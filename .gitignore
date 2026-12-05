@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+out-tsc/
+.angular/
+.turbo/
+*.tsbuildinfo
+
+# Test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+__screenshots__/.tmp/
+
+# Generated at build time (never commit; see tools/examples)
+apps/examples/src/app/examples.generated.ts
+
+# Agent worktrees (one per work package; see plan/PROTOCOL.md)
+.worktrees/
+.claude/worktrees/
+
+# Local environment
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

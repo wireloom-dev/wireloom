@@ -1,0 +1,18 @@
+# Normalise line endings so agents on any OS produce identical diffs.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+
+# Generated plan artefacts: keep them out of language stats and collapse them in diffs.
+plan/manifest.json linguist-generated=true
+plan/BOARD.md linguist-generated=true
+plan/PARITY.md linguist-generated=true
+plan/work-packages/*.md linguist-generated=true
+pnpm-lock.yaml linguist-generated=true
