@@ -42,7 +42,7 @@ export function applyEdgeChanges<E extends EdgeBase>(edges: readonly E[], change
 export function applyNodeChanges<N extends NodeBase>(nodes: readonly N[], changes: Iterable<NodeChange<N>>): N[];
 
 // @public
-export const areConnectionMapsEqual: (a?: ReadonlyMap<string, NodeConnection>, b?: ReadonlyMap<string, NodeConnection>) => boolean;
+export function areConnectionMapsEqual(a?: ReadonlyMap<string, NodeConnection>, b?: ReadonlyMap<string, NodeConnection>): boolean;
 
 // @public
 export function areSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
@@ -87,20 +87,20 @@ export function boxToRectInto<Target extends Rect>(target: Target, box: Readonly
 export const calcAutoPan: (pointer: XYPosition, size: Dimensions, speed?: number, distance?: number) => [x: number, y: number];
 
 // @public
-export const calculateNodePosition: (input: {
+export function calculateNodePosition(input: {
     nodeId: string;
-    nextPosition: XYPosition;
+    nextPosition: Readonly<XYPosition>;
     nodeLookup: Lookup;
-    nodeOrigin?: NodeOrigin;
-    nodeExtent?: CoordinateExtent;
-    onError?: OnError;
-}) => {
+    nodeOrigin?: Readonly<NodeOrigin> | undefined;
+    nodeExtent?: CoordinateExtent | undefined;
+    onError?: OnError | undefined;
+}): {
     position: XYPosition;
     positionAbsolute: XYPosition;
 };
 
 // @public
-export const changeParent: <N extends Node_2>(node: N, parentId: string | undefined, lookup: Lookup) => N;
+export function changeParent<NodeType extends NodeBase>(node: NodeType, parentId: string | null | undefined, lookup: Lookup, nodeOrigin?: Readonly<NodeOrigin>): NodeType;
 
 // @public
 export type ChangesEffect<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Readonly<{
@@ -132,6 +132,9 @@ export abstract class Changeset<ElementType extends NodeBase | EdgeBase, ChangeT
 }
 
 // @public
+export type ChildIndex = ReadonlyMap<string, ReadonlySet<string>>;
+
+// @public
 export function clamp(value: number, min?: number, max?: number): number;
 
 // @public
@@ -159,6 +162,9 @@ export type ColorMode = 'light' | 'dark';
 export type CommittedTransaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Transaction<NodeType, EdgeType> & Readonly<{
     inverse: TransactionChanges<NodeType, EdgeType>;
 }>;
+
+// @public
+export type ConnectingEdge = Readonly<Pick<EdgeBase, 'id' | 'source' | 'target' | 'sourceHandle' | 'targetHandle'>>;
 
 // @public
 export type Connection = {
@@ -593,11 +599,14 @@ export type EventEffect<Name extends string = string, Detail = unknown> = Readon
 }>;
 
 // @public
-export const expandParents: (children: readonly {
+export type ExpandParentChild = Readonly<{
     id: string;
     parentId: string;
-    rect: Rect;
-}[], lookup: Lookup, nodeOrigin?: NodeOrigin) => NodeChange[];
+    rect: Readonly<Rect>;
+}>;
+
+// @public
+export function expandParents(children: readonly ExpandParentChild[], lookup: ReadonlyMap<string, InternalNode<NodeBase>>, nodeOrigin?: Readonly<NodeOrigin>): (PositionChange | DimensionChange)[];
 
 // @public
 export type FinalConnectionState<NodeType extends NodeBase = NodeBase> = (Omit<ConnectionInProgress<NodeType>, 'inProgress' | 'toPosition'> & {
@@ -626,7 +635,7 @@ export type FitViewOptions<NodeType extends NodeBase = Node_2> = FitBoundsOption
 export const fitViewport: (nodes: ReadonlyMap<string, InternalNode>, constraints: ViewportConstraints, options?: FitViewOptions) => Viewport;
 
 // @public
-export const getAncestorIds: (id: string, lookup: Lookup) => string[];
+export function getAncestorIds(id: string, lookup: ReadonlyMap<string, HierarchyNode>): string[];
 
 // @public
 export function getBezierEdgeCenter(input: EdgeEndPoints & {
@@ -657,7 +666,7 @@ export function getBoundsOfRects(a: Readonly<Rect>, b: Readonly<Rect>): Rect;
 export function getBoundsOfRectsInto<Target extends Rect>(target: Target, a: Readonly<Rect>, b: Readonly<Rect>): Target;
 
 // @public
-export const getChildIds: (parentId: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
+export function getChildIds(parentId: string, index: ChildIndex): string[];
 
 // @public
 export const getClosestHandle: (index: SpatialIndex<InternalNode>, point: XYPosition, radius: number, from: Readonly<{
@@ -667,13 +676,13 @@ export const getClosestHandle: (index: SpatialIndex<InternalNode>, point: XYPosi
 }>, connectionMode: ConnectionMode) => HandleBounds | null;
 
 // @public
-export const getConnectedEdges: <E extends EdgeBase>(nodes: NodeBase[], edges: E[]) => E[];
+export function getConnectedEdges<EdgeType extends EdgeBase>(nodes: readonly NodeBase[], edges: readonly EdgeType[]): EdgeType[];
 
 // @public
-export const getConnectionLookupKey: (nodeId: string, handleType?: HandleType | null, handleId?: string | null) => string;
+export function getConnectionLookupKey(nodeId: string, handleType?: HandleType | null, handleId?: string | null): string;
 
 // @public
-export const getDescendantIds: (id: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
+export function getDescendantIds(id: string, index: ChildIndex): string[];
 
 // @public
 export function getDeselectionChanges(items: ReadonlyMap<string, {
@@ -697,18 +706,18 @@ export const getEdgeId: GetEdgeId;
 export const getEdgesInRect: (index: SpatialIndex<unknown>, rect: Rect) => string[];
 
 // @public
-export const getElementsToRemove: <N extends Node_2, E extends Edge>(input: {
+export function getElementsToRemove<NodeType extends NodeBase, EdgeType extends EdgeBase>(input: {
     nodesToRemove?: readonly {
         id: string;
-    }[];
+    }[] | undefined;
     edgesToRemove?: readonly {
         id: string;
-    }[];
-    nodes: readonly N[];
-    edges: readonly E[];
-}) => {
-    nodes: N[];
-    edges: E[];
+    }[] | undefined;
+    nodes: readonly NodeType[];
+    edges: readonly EdgeType[];
+}): {
+    nodes: NodeType[];
+    edges: EdgeType[];
 };
 
 // @public
@@ -725,14 +734,14 @@ export function getElevatedEdgeZIndex(input: {
 export function getHandlePosition(node: Pick<NodeGeometry, 'positionAbsolute' | 'dimensions'>, handle: Readonly<HandleBounds> | null, fallbackPosition?: Position, center?: boolean): XYPosition;
 
 // @public
-export const getIncomers: <N extends NodeBase>(node: N | {
+export function getIncomers<NodeType extends NodeBase>(node: NodeType | {
     id: string;
-}, nodes: N[], edges: EdgeBase[]) => N[];
+}, nodes: readonly NodeType[], edges: readonly EdgeBase[]): NodeType[];
 
 // @public
-export const getInternalNodesBounds: (lookup: Lookup, params?: {
-    filter?: (node: InternalNode) => boolean;
-}) => Rect;
+export function getInternalNodesBounds<Internal extends InternalNode<NodeBase>>(lookup: ReadonlyMap<string, Internal>, params?: {
+    filter?: ((node: Internal) => boolean) | undefined;
+}): Rect;
 
 // @public
 export const getIntersectingNodes: (index: SpatialIndex<InternalNode>, target: {
@@ -746,7 +755,7 @@ export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | nu
 export function getNearestPointOnPath(path: string, position: Readonly<XYPosition>): XYPosition;
 
 // @public
-export const getNodeDepth: (id: string, lookup: Lookup) => number;
+export function getNodeDepth(id: string, lookup: ReadonlyMap<string, HierarchyNode>): number;
 
 // @public
 export function getNodeDimensions(node: SizedNode): Dimensions;
@@ -755,7 +764,7 @@ export function getNodeDimensions(node: SizedNode): Dimensions;
 export function getNodeDimensionsInto<Target extends Dimensions>(target: Target, node: SizedNode): Target;
 
 // @public
-export const getNodeExtent: (node: InternalNode, lookup: Lookup, nodeExtent: CoordinateExtent, onError?: OnError) => CoordinateExtent;
+export function getNodeExtent(node: InternalNode<NodeBase>, lookup: Lookup, nodeExtent: CoordinateExtent, onError?: OnError): CoordinateExtent;
 
 // @public
 export function getNodePositionWithOrigin(node: NodeBase, nodeOrigin?: Readonly<NodeOrigin>): XYPosition;
@@ -764,21 +773,21 @@ export function getNodePositionWithOrigin(node: NodeBase, nodeOrigin?: Readonly<
 export function getNodePositionWithOriginInto<Target extends XYPosition>(target: Target, node: NodeBase, nodeOrigin?: Readonly<NodeOrigin>): Target;
 
 // @public
-export const getNodesBounds: <N extends NodeBase>(nodes: (N | InternalNode<N> | string)[], params?: {
-    nodeOrigin?: NodeOrigin;
-    nodeLookup?: ReadonlyMap<string, InternalNode<N>>;
-}) => Rect;
+export function getNodesBounds<NodeType extends NodeBase>(nodes: readonly (NodeType | InternalNode<NodeType> | string)[], params?: {
+    nodeOrigin?: Readonly<NodeOrigin> | undefined;
+    nodeLookup?: ReadonlyMap<string, InternalNode<NodeType>> | undefined;
+}): Rect;
 
 // @public
-export const getNodesInside: (nodes: Lookup, rect: Rect, transform?: Transform, partially?: boolean, excludeNonSelectableNodes?: boolean) => InternalNode[];
+export function getNodesInside<Internal extends InternalNode<NodeBase>>(nodes: ReadonlyMap<string, Internal>, rect: Readonly<Rect>, transform?: Readonly<Transform>, partially?: boolean, excludeNonSelectableNodes?: boolean): Internal[];
 
 // @public
 export const getNodesInViewport: (index: SpatialIndex<InternalNode>, pane: Rect, transform: Transform) => InternalNode[];
 
 // @public
-export const getOutgoers: <N extends NodeBase>(node: N | {
+export function getOutgoers<NodeType extends NodeBase>(node: NodeType | {
     id: string;
-}, nodes: N[], edges: EdgeBase[]) => N[];
+}, nodes: readonly NodeType[], edges: readonly EdgeBase[]): NodeType[];
 
 // @public
 export function getOverlappingArea(a: Readonly<Rect>, b: Readonly<Rect>): number;
@@ -838,7 +847,8 @@ export const getViewportForCenter: (point: XYPosition, zoom: number, size: Dimen
 
 // @public
 export type GraphIssue = Readonly<{
-    code: ErrorCode;
+    code: ErrorCode | '104' | '105';
+    kind: 'node' | 'edge';
     ids: readonly string[];
 }>;
 
@@ -876,7 +886,7 @@ export type HandleBounds = {
 };
 
 // @public
-export const handleConnectionChange: (a: ReadonlyMap<string, NodeConnection>, b: ReadonlyMap<string, NodeConnection>, callback?: (difference: NodeConnection[]) => void) => void;
+export function handleConnectionChange(a: ReadonlyMap<string, NodeConnection>, b: ReadonlyMap<string, NodeConnection>, callback?: (difference: NodeConnection[]) => void): void;
 
 // @public
 export type HandleRef = Readonly<{
@@ -889,7 +899,16 @@ export type HandleRef = Readonly<{
 export type HandleType = 'source' | 'target';
 
 // @public
-export const indexChildren: (nodes: readonly Node_2[], previous?: ReadonlyMap<string, ReadonlySet<string>>) => ReadonlyMap<string, ReadonlySet<string>>;
+export type HierarchyNode = Readonly<{
+    id: string;
+    parentId?: string | undefined;
+}>;
+
+// @public
+export function indexChildren(nodes: Iterable<HierarchyNode>): Map<string, ReadonlySet<string>>;
+
+// @public
+export function indexRootParents(nodes: Iterable<HierarchyNode>): Map<string, number>;
 
 // @public
 export const infiniteExtent: CoordinateExtent;
@@ -924,7 +943,9 @@ export function invert<N extends NodeBase>(changes: Iterable<NodeChange<N>>, bef
 export function invert<E extends EdgeBase>(changes: Iterable<EdgeChange<E>>, before: readonly E[]): EdgeChange<E>[];
 
 // @public
-export const isAncestorSelected: (id: string, lookup: Lookup) => boolean;
+export function isAncestorSelected(id: string, lookup: ReadonlyMap<string, HierarchyNode & Readonly<{
+    selected?: boolean | undefined;
+}>>): boolean;
 
 // @public
 export const isConnectionValid: (from: HandleRef & {
@@ -941,10 +962,10 @@ export const isConnectionValid: (from: HandleRef & {
 export function isCoordinateExtent(extent?: CoordinateExtent | 'parent' | null): extent is CoordinateExtent;
 
 // @public
-export const isEdge: <E extends EdgeBase = Edge>(value: unknown) => value is E;
+export const isEdge: typeof isEdgeBase;
 
 // @public
-export const isEdgeBase: <E extends EdgeBase = Edge>(value: unknown) => value is E;
+export function isEdgeBase<EdgeType extends EdgeBase = Edge>(value: unknown): value is EdgeType;
 
 // @public
 export function isEdgeVisible(input: {
@@ -956,13 +977,13 @@ export function isEdgeVisible(input: {
 }): boolean;
 
 // @public
-export const isInternalNodeBase: (value: unknown) => value is InternalNode;
+export function isInternalNodeBase(value: unknown): value is InternalNode;
 
 // @public
-export const isNode: <N extends NodeBase = Node_2>(value: unknown) => value is N;
+export const isNode: typeof isNodeBase;
 
 // @public
-export const isNodeBase: <N extends NodeBase = Node_2>(value: unknown) => value is N;
+export function isNodeBase<NodeType extends NodeBase = Node_2>(value: unknown): value is NodeType;
 
 // @public
 export const isNodeIntersecting: (index: SpatialIndex<InternalNode>, target: {
@@ -1152,8 +1173,9 @@ export type NodeGeometryOptions = Readonly<{
     nodeExtent: CoordinateExtent;
     elevateNodesOnSelect: boolean;
     zIndexMode: ZIndexMode;
-    rootParentIndex?: number;
-    previous?: NodeGeometry;
+    rootParentIndex?: number | undefined;
+    isParent?: boolean | undefined;
+    previous?: NodeGeometry | undefined;
 }>;
 
 // @public
@@ -1372,7 +1394,7 @@ export function resolveEdgeEndpoints(edge: Pick<EdgeBase, 'sourceHandle' | 'targ
 }>, connectionMode: ConnectionMode): EdgeEndpointsResult;
 
 // @public
-export const resolveNodeGeometry: (node: Node_2, parent: NodeGeometry | undefined, options: NodeGeometryOptions) => NodeGeometry;
+export function resolveNodeGeometry(node: NodeBase, parent: NodeGeometry | undefined, options: NodeGeometryOptions): NodeGeometry;
 
 // @public
 export type SampleBase = Readonly<{
@@ -1545,7 +1567,7 @@ export type StepPathOptions = {
 export type StyleDeclarations = string | Record<string, string | number | null | undefined>;
 
 // @public
-export const toInternalNode: <N extends Node_2>(node: N, geometry: NodeGeometry, handleBounds?: NodeHandleBounds) => InternalNode<N>;
+export function toInternalNode<NodeType extends NodeBase>(node: NodeType, geometry: NodeGeometry, handleBounds?: NodeHandleBounds): InternalNode<NodeType>;
 
 // @public
 export type Transaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = TransactionChanges<NodeType, EdgeType> & Readonly<{
@@ -1588,11 +1610,10 @@ export function updateChange<T extends {
 }>(id: string, item: Partial<T>): UpdateChange<T>;
 
 // @public
-export const updateConnectionLookup: (lookup: Map<string, Map<string, NodeConnection>>, added: readonly (Connection & {
-    id: string;
-})[], removed?: readonly (Connection & {
-    id: string;
-})[]) => void;
+export function updateChildIndex(index: Map<string, ReadonlySet<string>>, added: Iterable<HierarchyNode>, removed?: Iterable<HierarchyNode>): void;
+
+// @public
+export function updateConnectionLookup(lookup: Map<string, ReadonlyMap<string, NodeConnection>>, added: Iterable<ConnectingEdge>, removed?: Iterable<ConnectingEdge>): void;
 
 // @public
 export type UseNodeConnectionsParams = {
@@ -1608,7 +1629,7 @@ export type UseNodeConnectionsParams = {
 });
 
 // @public
-export const validateGraph: (nodes: readonly Node_2[], edges: readonly Edge[]) => GraphIssue[];
+export function validateGraph(nodes: readonly NodeBase[], edges: readonly EdgeBase[]): GraphIssue[];
 
 // @public
 export const validateInput: (schema: unknown, value: unknown) => unknown;
