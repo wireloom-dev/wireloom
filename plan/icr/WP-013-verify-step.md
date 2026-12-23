@@ -1,6 +1,6 @@
 # WP-013: run the test-infrastructure spike from `pnpm verify`
 
-Status: open
+Status: declined
 Requested by: agent-013 on 2026-12-23
 Blocks: US-013-01, last criterion ("all four layers run from `pnpm verify`, locally and in CI, on Windows and Linux")
 
@@ -23,3 +23,4 @@ Do nothing: the product layers already run from `verify` (type check, `test-brow
 `node spikes/013-test-infra/run.mjs` runs the four layers. Nothing else waits.
 
 ## Outcome
+Declined 2026-12-23: a spike in `verify` would double its time for every agent. The product already runs the component, browser and hydration layers there; the upstream spec layer joins with the parity harness (WP-003), which has to show all four in `verify`. Until then the last criterion of US-013-01 is open.
