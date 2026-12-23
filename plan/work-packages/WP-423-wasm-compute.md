@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/423-wasm-compute` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,52 @@
 
 ## Goal
 
-WebAssembly where it pays: heavy graph algorithms in workers, never the rendering path.
+WebAssembly where it pays: heavy graph algorithms in workers, never the rendering path. The kernel is plain data in and plain data out, which is what makes moving a function behind a worker or into WASM possible at all.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E30 · Rendering backends and compute](../stories/E30-rendering-and-compute.md).
+
+<a id="US-423-01"></a>
+
+### US-423-01 · Heavy algorithms in a worker, loaded on demand
+
+*beyond* · As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout, routing and bulk queries on a large graph do not block the page.
+
+- `injectCompute()` offers kernels for layered and force layout steps, for orthogonal routing and for bulk spatial queries.
+- A kernel is loaded when it is first used and runs in a worker.
+- No kernel is on the rendering path.
+
+Note: The kernels serve the layout package (WP-404), the routing package (WP-405) and the spatial indexes (WP-420).
+
+<a id="US-423-02"></a>
+
+### US-423-02 · A kernel ships only when it is measurably worth it
+
+*system* · As a maintainer, I want every WASM kernel measured against its JavaScript fallback before it ships, so that the package contains WebAssembly only where it pays.
+
+- A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, with the cost of crossing the boundary included.
+- The measurements are part of the report of the work package.
+
+<a id="US-423-03"></a>
+
+### US-423-03 · The same results with or without WebAssembly
+
+*system* · As an application developer, I want every kernel to have a JavaScript fallback with the same interface and the same results, so that my application behaves the same on every platform.
+
+- For the same input a kernel and its JavaScript fallback return the same result (test).
+- Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.
+- The package works where WebAssembly is not supported.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
+
+<a id="US-423-04"></a>
+
+### US-423-04 · An optional shared-memory path
+
+*beyond* · As an application developer, I want an optional SharedArrayBuffer path for the kernels, so that I can use the faster path where my deployment allows cross-origin isolation.
+
+- With cross-origin isolation the kernels can use the SharedArrayBuffer path; without it they work as before.
+- The cross-origin isolation headers the path requires are documented.
 
 ## Paths you own
 
@@ -36,7 +81,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, boundary cost included; the package works without WASM support.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

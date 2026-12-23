@@ -5,35 +5,153 @@
 | | |
 |---|---|
 | Branch | `wp/170-composition-api` |
-| Wave | 2 · Core features |
+| Wave | 3 · Primitives and core features |
 | Milestone | M3 · Feature-complete API |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
 | Kind | feature |
-| Depends on | [WP-101](WP-101-nodes-state.md) nodes-state, [WP-102](WP-102-edges-state.md) edges-state, [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom, [WP-130](WP-130-handles-connections.md) handles-connections, [WP-140](WP-140-selection.md) selection, [WP-150](WP-150-keyboard-a11y.md) keyboard-a11y, [WP-160](WP-160-fit-view.md) fit-view |
-| Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-321](WP-321-schematics.md), [WP-331](WP-331-examples-basics.md), [WP-332](WP-332-examples-nodes.md), [WP-333](WP-333-examples-edges.md), [WP-334](WP-334-examples-interaction.md), [WP-335](WP-335-examples-composition.md), [WP-336](WP-336-examples-advanced.md), [WP-310](WP-310-stabilise-parity.md), [WP-400](WP-400-extensions-bootstrap.md) |
+| Depends on | [WP-101](WP-101-nodes-state.md) nodes-state, [WP-102](WP-102-edges-state.md) edges-state, [WP-103](WP-103-viewport.md) viewport, [WP-107](WP-107-commands-keymap.md) commands-keymap, [WP-121](WP-121-portals.md) portals, [WP-130](WP-130-connections.md) connections, [WP-140](WP-140-selection.md) selection, [WP-150](WP-150-keyboard-a11y.md) keyboard-a11y, [WP-160](WP-160-fit-view.md) fit-view, [WP-180](WP-180-shell-misc.md) shell-misc |
+| Unblocks | [WP-195](WP-195-agent-tools.md), [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-321](WP-321-schematics.md), [WP-331](WP-331-examples-basics.md), [WP-332](WP-332-examples-nodes.md), [WP-333](WP-333-examples-edges.md), [WP-334](WP-334-examples-interaction.md), [WP-335](WP-335-examples-composition.md), [WP-336](WP-336-examples-advanced.md), [WP-310](WP-310-stabilise-parity.md), [WP-400](WP-400-extensions-bootstrap.md) |
 
 ## Goal
 
-Assemble the public composition API: the flow instance returned by `injectFlow()` and exposed through `exportAs`, the remaining inject functions, the change middlewares, and the proof that every composable works wherever Angular allows `inject()`.
+The public composition API in one place: the flow instance, the inject functions that are not owned by a single feature, and the proof that every one of them works wherever Angular allows `inject()`.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E16 · Composition API and flow instance](../stories/E16-composition-api.md).
+
+<a id="US-170-01"></a>
+
+### US-170-01 · One instance with the methods of the React Flow instance
+
+*parity* · As an application developer, I want `injectFlow()` to return one object with the node, edge, viewport, selection, delete and fit-view methods under their upstream names, so that code written against `useReactFlow()` ports by changing one call.
+
+- Every method of the instance tables in plan/PARITY.md exists on the flow instance with the upstream name and argument order, is typed and is covered by a test.
+- `toObject()` returns the nodes, the edges and the viewport, with copies of the node and edge objects, as upstream.
+- `deleteElements` and the viewport methods return promises, as upstream.
+- A read through the instance directly after a write through the instance returns the new state; no change detection pass is needed in between.
+
+Note: The methods are implemented by the feature work packages (WP-101, WP-102, WP-103, WP-140, WP-150, WP-160). This work package assembles them behind one object and adds `toObject()`.
+
+<a id="US-170-02"></a>
+
+### US-170-02 · The same instance from `inject()`, a template reference and `(init)`
+
+*angular* · As an application developer, I want to reach the flow instance with `injectFlow()`, with a template reference and from the `(init)` output, so that I can call the flow from wherever my code happens to be.
+
+- `injectFlow()`, `#flow="angularFlow"` on `<angular-flow>`, `#flow="afFlow"` on an element with `afFlow`, and the payload of `(init)` are the same object (asserted by identity).
+- `(init)` fires once per flow, when the viewport is initialised, with the flow instance as payload, as upstream `onInit`.
+- A sibling of the flow under `<af-flow-provider>` gets the instance of that flow, and 10k custom nodes that call `injectFlow()` share one object.
+
+<a id="US-170-03"></a>
+
+### US-170-03 · Typed for my node and edge unions
+
+*angular* · As an application developer, I want `injectFlow<MyNode, MyEdge>()` to carry my node and edge types through every method, so that the compiler catches a wrong node type or a wrong `data` field.
+
+- Type tests prove that `injectFlow<MyNode, MyEdge>()` narrows the node and edge unions across all methods: `getNode` returns `MyNode | undefined`, `addEdges` accepts only `MyEdge`, and `updateNodeData` accepts only the data of the node union.
+- Without type arguments the methods use the base `Node` and `Edge` types, as upstream.
+- `nodesState<MyNode>(initial)` and `edgesState<MyEdge>(initial)` keep the same unions.
+- The type tests run with the unit tests and fail when a signature loses its type parameter.
+
+<a id="US-170-04"></a>
+
+### US-170-04 · Every inject function works wherever Angular allows `inject()`
+
+*angular* · As an application developer, I want every inject function of the library to work in any place inside a flow that has an injection context, so that I never have to learn where a function may be called.
+
+- A conformance suite calls every inject function from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<af-flow-provider>`, and each returns the value of that flow.
+- A directive or a host directive on the element that hosts the flow can inject the flow it sits on.
+- Called outside a flow and outside `<af-flow-provider>`, each function fails with the same clear error.
+
+Note: Vue Flow has to pass its store to composables called in the setup of the flow component itself, because `inject` cannot see what the same component provides. What each function returns and when it notifies is tested by the work package that owns it; the Angular mirrors of the React-only specs `nodes-data-hooks.spec.ts` and `connection-hooks.spec.ts` are in WP-101 and WP-102.
+
+<a id="US-170-05"></a>
+
+### US-170-05 · Flow-wide state, commands and hooks as inject functions
+
+*angular* · As an application developer, I want `injectViewportInitialized()`, `injectInteraction()`, `injectFlowCommands()`, `injectFlowEvent()` and `injectChangeInterceptor()`, so that a custom node, a panel or a service reads and extends the flow without a reference passed down from its parent.
+
+- `injectViewportInitialized()` returns a boolean signal that turns true when the viewport is initialised.
+- `injectInteraction()` returns the signals of `InteractionState`, and `injectFlowCommands()` returns the `FlowCommands` of the flow.
+- A handler registered with `injectFlowEvent(name, handler)` and an interceptor registered with `injectChangeInterceptor(fn)` are removed when the injection context that registered them is destroyed; after 1000 custom nodes are created and destroyed no registration is left (asserted with a counter).
+- Each function is a thin reader of one runtime contract and holds no state of its own.
+
+Note: The services behind them belong to WP-100 (events and transactions), WP-104 (interaction) and WP-107 (commands).
+
+<a id="US-170-06"></a>
+
+### US-170-06 · State helpers for code that owns the arrays
+
+*parity* · As an application developer, I want `nodesState(initial)` and `edgesState(initial)`: a writable signal with an `apply(changeset)` function, so that holding the nodes in my own service and applying the changes of the flow is one line, as with `useNodesState` in React Flow.
+
+- `nodesState(initial)` and `edgesState(initial)` return a writable signal of the array with `apply(changeset)`; both can be created outside a flow, for example in a service or a store.
+- With `[nodes]`, the `controlled` mode and `(nodeChanges)` wired to `apply`, a scripted drag, selection and delete end with the same array as the two-way binding `[(nodes)]`.
+- `apply` keeps the object identity of every node or edge the changeset does not touch, as upstream.
+
+Note: Replaces `useNodesState` and `useEdgesState`, which return a tuple of state, setter and change handler.
+
+<a id="US-170-07"></a>
+
+### US-170-07 · Transactions and commands on the instance
+
+*angular* · As an application developer, I want `transact(fn, meta)` and `commands` on the flow instance, next to the upstream methods, so that grouping writes and running a named action need no second lookup.
+
+- Writes made through the instance inside `flow.transact(fn, meta)` commit as one transaction with one changeset emission.
+- A method that writes and is called on its own is one synchronous transaction with the origin `api`.
+- `flow.commands` is the `FlowCommands` of the same flow: `execute(id, args)` and `canExecute(id)` give the results `injectFlowCommands()` gives.
+
+Note: The transaction pipeline is WP-100 and the command registry is WP-107; this work package exposes them on the instance.
+
+<a id="US-170-08"></a>
+
+### US-170-08 · Switch interactivity on and off with one call
+
+*parity* · As an application developer, I want `setInteractive(boolean)` on the flow instance, so that a lock button or a read-only mode is one line.
+
+- `setInteractive(false)` switches node dragging, connecting and element selection off together, and `setInteractive(true)` switches them on again, as `setInteractive` does in Vue Flow and the interactivity button does in React Flow.
+- Panning and zooming are not affected.
+- After the call the signals `nodesDraggable`, `nodesConnectable` and `elementsSelectable` of `FlowOptions` have the new value, so the next input sample and every consumer of those options see it.
+
+<a id="US-170-09"></a>
+
+### US-170-09 · A plugin needs nothing but public API
+
+*system* · As an extension author, I want to write a flow-level plugin, and undo and redo, with the public API only, so that an extension never reaches into the library and keeps working across releases.
+
+- A test plugin that uses only `provideAngularFlow()` features and inject functions adds a command, a key binding, a change interceptor and an event handler to a flow; a lint rule proves it imports nothing but the package entry points.
+- Undo and redo written on committed transactions and their inverses, with public API only, pass their test: a drag, a connection and a delete are each undone and redone as one step.
+- A behaviour attached to a component through `hostDirectives` calls the inject functions of the flow it is placed in.
+
+Note: This is the guard for the extension work packages of wave 7. If the test plugin needs something that is not public, that is an interface change request.
+
+<a id="US-170-10"></a>
+
+### US-170-10 · The API layer is thin, contract-only and safe on the server
+
+*system* · As a maintainer, I want the instance and the inject functions to be thin readers and writers of the runtime contracts, so that they work with any implementation of a contract, in tests and on the server.
+
+- The `api` directory reaches the features only through `contracts/` and `tokens/` (lint); a function that cannot be written that way is an interface change request, not an import from another work package.
+- Creating the flow instance and calling the inject functions of this work package on the server platform touches no browser global, attaches nothing and schedules nothing.
+- On the server `toObject()` returns the nodes, edges and viewport the server HTML was rendered from.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
-- `packages/core/src/lib/inject/flow/**`
-- `packages/core/src/lib/instance/**`
+- `packages/primitives/src/lib/api/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-170*`, `plan/icr/WP-170*`, `docs/adr/proposed/WP-170*`, `.changeset/WP-170*`, `e2e/parity/passing/WP-170*`.
 
 ## Deliverables
 
-- `DefaultAngularFlowInstance` aggregating the node, edge, viewport, selection, delete and fit-view APIs, plus `toObject()` and `setInteractive()`.
-- `injectFlow()` and the template reference (`#flow="angularFlow"`); the `(init)` output.
-- `injectViewportInitialized()`, `injectFlowEvent()`, `injectNodeChangesMiddleware()`, `injectEdgeChangesMiddleware()` (experimental).
-- Standalone state helpers for app code outside a flow: `nodesState(initial)` and `edgesState(initial)` returning a writable signal plus an `apply(changeset)` function.
-- A conformance suite: every inject function called from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<af-flow-provider>`; each fails with one clear error outside a flow.
-- Directive composition recipes verified by tests: behaviours used through `hostDirectives`, and a flow-level plugin written only with public API.
+- `DefaultAngularFlowInstance`: the node, edge, viewport, selection, delete and fit-view methods of the feature work packages behind one object, plus `toObject()`, `setInteractive()`, `transact()` and `commands`.
+- `injectFlow()`, the template references `#flow="angularFlow"` and `#flow="afFlow"`, and the `(init)` output.
+- `injectViewportInitialized()`. The inject functions owned by a feature are implemented there and only proven here: `injectFlowEvent()` and `injectChangeInterceptor()` by WP-100, `injectFlowCommands()` by WP-107, `injectInteraction()` by WP-104.
+- State helpers for application code outside a flow: `nodesState(initial)` and `edgesState(initial)`, each a writable signal with an `apply(changeset)` function.
+- A conformance suite: every inject function called from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<af-flow-provider>`. Outside a flow each fails with one clear error.
+- Composition recipes proven by tests: a behaviour attached through `hostDirectives`, and a flow-level plugin written with public API only.
 
 ## Acceptance
 
@@ -41,7 +159,7 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Every method of the instance tables in plan/PARITY.md is implemented, typed and covered.
 - Type tests prove that `injectFlow<MyNode, MyEdge>()` narrows node and edge unions across all methods.
-- A plugin directive that implements undo with only public API passes its test (this is the guard for the extension work in wave 6).
+- Undo and redo written as a plugin on committed transactions and their inverses, with public API only, passes its test. This is the guard for the extension work of wave 7.
 
 ## Upstream reference
 
@@ -62,7 +180,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- If a composable cannot be implemented with the frozen contracts, file an interface change request; do not reach into another work package.
+- If a function cannot be implemented with the frozen contracts, file an interface change request; do not reach into another work package.
+- `(init)` is emitted once, in the browser, after the first render with an initialised viewport, like upstream `onInit`. It is never emitted on the server.
+- `setInteractive()` writes the interactivity override of `FlowOptions` (WP-100) through the command `flow.setInteractive` (WP-107); it does not write inputs.
+- Vue has to pass its store as an argument to composables called in the setup of the flow component itself, because `inject` cannot see a component's own `provide`. Angular host directives and view providers do not have that limitation; the conformance suite proves it.
 
 ## Start and finish
 

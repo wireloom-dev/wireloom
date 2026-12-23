@@ -5,37 +5,112 @@
 | | |
 |---|---|
 | Branch | `wp/203-minimap` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | component |
-| Depends on | [WP-101](WP-101-nodes-state.md) nodes-state, [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom, [WP-180](WP-180-shell-misc.md) shell-misc |
-| Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-331](WP-331-examples-basics.md), [WP-334](WP-334-examples-interaction.md), [WP-336](WP-336-examples-advanced.md), [WP-310](WP-310-stabilise-parity.md) |
+| Depends on | [WP-101](WP-101-nodes-state.md) nodes-state, [WP-103](WP-103-viewport.md) viewport, [WP-104](WP-104-input-pipeline.md) input-pipeline, [WP-180](WP-180-shell-misc.md) shell-misc |
+| Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-304](WP-304-conformance-suite.md), [WP-320](WP-320-docs-site.md), [WP-331](WP-331-examples-basics.md), [WP-334](WP-334-examples-interaction.md), [WP-336](WP-336-examples-advanced.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-The `<af-minimap>` component built on XYMinimap, with custom node rendering.
+The `<af-minimap>` component. The view box and the pan and zoom arithmetic of upstream `XYMinimap` become pure kernel functions; panning and zooming through the minimap are two gestures on the input pipeline.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-203-01"></a>
+
+### US-203-01 · An overview of the whole diagram
+
+*parity* · As an end user, I want a small map that shows every node and the part of the diagram I am looking at, so that I keep my bearings in a large diagram.
+
+- `<af-minimap>` draws one shape per node at its absolute position and size, skips hidden nodes and nodes without a size, and draws a mask whose opening is the current viewport.
+- The view box covers the bounds of the visible nodes joined with the viewport, padded by `offsetScale` (default 5) times the view scale, as upstream.
+- `position` (default bottom-right) places the minimap; its default size is 200 by 150 pixels, as upstream.
+- The elements carry the upstream classes: `angular-flow__minimap`, `angular-flow__minimap-svg`, `angular-flow__minimap-node` and `angular-flow__minimap-mask`.
+
+<a id="US-203-02"></a>
+
+### US-203-02 · Style the minimap and its nodes
+
+*parity* · As an application developer, I want to colour the minimap, its mask and its nodes, per node if I wish, so that the overview matches the diagram it stands for.
+
+- `nodeColor`, `nodeStrokeColor` and `nodeClass` accept a value or a function of the node.
+- `nodeBorderRadius` (default 5), `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor` and `maskStrokeWidth` behave as upstream; the colours and widths are written to the `--xy-minimap-*` custom properties upstream uses.
+- The minimap shape of a selected node carries the `selected` class.
+- `ariaLabel` sets the accessible title of the minimap; without it the title comes from the message table under `minimap.ariaLabel`.
+
+<a id="US-203-03"></a>
+
+### US-203-03 · Move and zoom the diagram through the minimap
+
+*parity* · As an end user, I want to drag inside the minimap to move the viewport, and to scroll over it to zoom, so that I can jump across a large diagram in one move.
+
+- With `pannable` a drag on the minimap moves the viewport by the pointer delta times the upstream pan scale, in the opposite direction with `inversePan`, and never outside `translateExtent`.
+- With `zoomable` a wheel over the minimap zooms the viewport with the upstream formula; `zoomStep` (default 1) scales the step.
+- `pannable` and `zoomable` are off by default, as in React Flow.
+- `(minimapClick)` carries the clicked position in flow coordinates, and `(nodeClick)` carries the node.
+- Component tests cover panning and zooming through the minimap.
+
+Note: Svelte Flow makes the minimap pannable and zoomable by default; React Flow and Vue Flow do not.
+
+<a id="US-203-04"></a>
+
+### US-203-04 · Draw minimap nodes my way
+
+*angular* · As an application developer, I want to replace the shape of a minimap node with a component or a template, so that the overview can show the shapes, icons or status colours of my domain.
+
+- `nodeComponent` takes a component and `<ng-template afMiniMapNode let-node>` takes a template; both receive what upstream passes to a minimap node: id, position, size, colours, border radius and the selected state.
+- A custom shape is created in the SVG namespace by the rules of WP-120, so SVG elements declared in the component or the template render.
+- Component tests cover both mechanisms.
+
+<a id="US-203-05"></a>
+
+### US-203-05 · Minimap arithmetic in the kernel, minimap input as gestures
+
+*system* · As an extension author, I want the view box and the pan and zoom arithmetic as pure kernel functions, and minimap panning and zooming as gestures on the input pipeline, so that I can build an overview of my own on the same numbers, and the minimap adds no listener of its own.
+
+- The kernel `minimap` functions return the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap.
+- They agree with the arithmetic of upstream `XYMinimap` on generated input.
+- The minimap pan and zoom gestures are registered with the `InputPipeline` only while a pannable or zoomable minimap exists.
+- They take part in arbitration like every other gesture and can be replaced or removed with `withGestures()`.
+
+<a id="US-203-06"></a>
+
+### US-203-06 · The minimap is there on first paint and stays cheap
+
+*system* · As an end user, I want the overview to be there from the first paint and to cost almost nothing while I edit, so that a large diagram stays fluid with the overview switched on.
+
+- The static minimap is in the server HTML when node dimensions are known, and hydration does not change it.
+- With 10k nodes a node move re-renders one minimap node (render counters).
+- On the server the minimap attaches nothing and schedules nothing.
+
+Note: Upstream chooses the `shape-rendering` of the minimap nodes by detecting Chrome while it renders, which a server cannot do. The value in the server HTML has to be one the client keeps.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/core/minimap/**`
+- `packages/kernel/src/lib/minimap/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-203*`, `plan/icr/WP-203*`, `docs/adr/proposed/WP-203*`, `.changeset/WP-203*`, `e2e/parity/passing/WP-203*`.
 
 ## Deliverables
 
-- `<af-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`.
-- Custom node rendering with `nodeComponent` and `<ng-template afMiniMapNode let-node>` (SVG namespace rules of WP-120 apply).
-- XYMinimap created in the browser only.
+- Kernel `minimap`: the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap (`inversePan`, `zoomStep`, the upstream pan scale).
+- `<af-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`. React reads the size of the minimap from its `style` prop, Svelte and Vue have `width` and `height`; here they are inputs with the upstream defaults of 200 and 150. The test id is `af__minimap`.
+- Custom node rendering with `nodeComponent` and `<ng-template afMiniMapNode let-node>`; the SVG namespace rules of WP-120 apply.
+- The minimap pan and zoom gestures, registered with the pipeline while a pannable or zoomable minimap exists.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Component tests cover panning and zooming through the minimap and both custom node mechanisms.
+- The kernel functions agree with the arithmetic of upstream `XYMinimap` on generated input; component tests cover panning, zooming and both custom node mechanisms.
 - The static minimap is in the server HTML when node dimensions are known.
 - With 10k nodes a node move re-renders one minimap node.
 
@@ -47,6 +122,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/react/src/additional-components/MiniMap`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/additional-components/MiniMap)
 - [`packages/svelte/src/lib/plugins/Minimap`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/plugins/Minimap)
 - [`packages/vue/src/components/MiniMap`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/MiniMap)
+
+## Notes and pitfalls
+
+- Svelte Flow makes the minimap pannable and zoomable by default; React and Vue do not. The default is off.
 
 ## Start and finish
 

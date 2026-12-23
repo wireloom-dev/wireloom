@@ -15,7 +15,43 @@
 
 ## Goal
 
-Prove every test layer end to end on a toy component before forty work packages depend on it: component tests in a real browser, the upstream Playwright suite pointed at an Angular page, hydration assertions and type tests.
+Prove every test layer end to end on a toy component before the rest of the plan depends on it: component tests in a real browser, the upstream Playwright suite pointed at an Angular page, hydration assertions and type tests.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E01 · Foundation: workspace, kernel model, spikes and contracts](../stories/E01-foundation.md).
+
+<a id="US-013-01"></a>
+
+### US-013-01 · Every test layer is proven on a toy component
+
+*system* · As a maintainer, I want each kind of test the plan relies on to run end to end on a toy component, so that no work package discovers late that its tests cannot be written.
+
+- A component test runs in a real browser through Vitest browser mode, with real pointer, wheel and touch input through the Playwright provider.
+- A hydration assertion helper fails on any hydration console error and on an element whose identity changes across hydration.
+- Type tests with `expectTypeOf` run as part of `verify`.
+- All four layers (component tests, the upstream Playwright suite, hydration assertions and type tests) run from `pnpm verify` locally and in CI, on Windows and on Linux.
+
+<a id="US-013-02"></a>
+
+### US-013-02 · What the upstream suite assumes about a page
+
+*system* · As a maintainer, I want one upstream spec run unmodified against a hand-written Angular page, with a list of everything the shared suite assumes, so that the parity harness and the kit are built to those assumptions instead of finding them one failure at a time.
+
+- One upstream spec runs unmodified with `FRAMEWORK=angular` against the hand-written page.
+- The list covers class names, test ids, routes, the viewport size, the inline `transform` format of the viewport element, and reading state immediately after an input event without waiting.
+
+Note: The upstream suite drives real mouse, wheel and keyboard input, and touch through the Chromium DevTools protocol. It never dispatches synthetic DOM events, so it does not depend on whether the library listens to mouse or pointer events.
+
+<a id="US-013-03"></a>
+
+### US-013-03 · CI time and the flake policy are decided
+
+*system* · As a maintainer, I want the run time of each test layer measured and a policy for flaky tests written down, so that the full pipeline stays fast enough to run on every branch.
+
+- The wall-clock time per layer is documented, with the parallelism settings that keep CI under 15 minutes.
+- The flake policy states retries, tracing and how a test is quarantined.
+- The findings are recorded in `docs/adr/proposed/WP-013-test-infrastructure.md`.
 
 ## Paths you own
 
@@ -28,7 +64,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Vitest browser-mode component test with real pointer, wheel and touch input through the Playwright provider.
-- One upstream spec run unmodified with `FRAMEWORK=angular` against a hand-written page; list every assumption the shared suite makes (class names, test ids, routes, viewport size).
+- One upstream spec run unmodified with `FRAMEWORK=angular` against a hand-written page; list every assumption the shared suite makes: class names, test ids, routes, viewport size, the inline `transform` format of the viewport element, and reading state immediately after an input event without waiting.
 - A hydration assertion helper: fails on any hydration console error and on element identity change across hydration.
 - Type-test setup (`expectTypeOf`) wired into `verify`.
 - Flake policy: retries, tracing, how to quarantine.
@@ -38,7 +74,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- All four layers run from `pnpm verify` locally and in CI on Windows and Linux.
+- All four layers (component tests in a real browser, the upstream Playwright spec, the hydration assertion and the type tests) run from `pnpm verify` locally and in CI on Windows and Linux.
 - Documented wall-clock time per layer and the parallelism settings that keep CI under 15 minutes.
 
 ## Upstream reference
@@ -49,6 +85,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`tests/playwright/playwright.react.config.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/playwright.react.config.ts)
 - [`tests/playwright/e2e/constants.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/constants.ts)
 - [`tests/playwright/e2e/utils.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/utils.ts)
+
+## Notes and pitfalls
+
+- The upstream suite drives real mouse, wheel and keyboard input, and touch through Chromium CDP. It never dispatches synthetic DOM events, so it does not care whether the library listens to mouse or pointer events.
 
 ## Start and finish
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/401-history` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,52 @@
 
 ## Goal
 
-Undo and redo as a plugin: changeset-based, with transactions so that one drag is one step.
+Undo and redo as a plugin. The runtime already commits transactions with their inverses, so the plugin is a stack and a policy, not a diff engine.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-401-01"></a>
+
+### US-401-01 · Undo and redo any edit
+
+*beyond* · As an end user, I want to take back my last edit and to bring it back again, so that I can try things out without fear of breaking the diagram.
+
+- Undo restores nodes, edges and selection exactly, after a drag, a resize, a connect, a reconnect and a delete that removed edges together with their nodes.
+- One gesture is one step: a drag of many frames is taken back by one undo.
+- Redo applies the undone step again and gives the state from before the undo.
+
+<a id="US-401-02"></a>
+
+### US-401-02 · History as a directive, an inject function and two commands
+
+*beyond* · As an application developer, I want to switch history on with `afHistory` and to drive it with `injectHistory()` or the commands `history.undo` and `history.redo`, so that my buttons, menu entries and shortcuts all run the same code.
+
+- `injectHistory()` offers `undo`, `redo`, `canUndo`, `canRedo` and `clear`.
+- The commands `history.undo` and `history.redo` are registered through the keymap with the key bindings of the platform, and an application can rebind them with `withKeymap()`.
+- A button bound to `canExecute("history.undo")` is disabled while there is nothing to undo.
+- After `clear` there is nothing to undo and nothing to redo.
+
+<a id="US-401-03"></a>
+
+### US-401-03 · Decide what counts as an undo step
+
+*beyond* · As an application developer, I want a size limit, a filter by origin and label, and grouping of adjacent transactions, so that the undo stack holds the steps my users think in and does not grow without bound.
+
+- With a size limit set, the oldest step is dropped when a new one would exceed the limit.
+- A filter decides by origin and by label whether a committed transaction is recorded; a transaction it rejects is not an undo step.
+- Adjacent transactions that the grouping rule joins are taken back by one undo.
+
+<a id="US-401-04"></a>
+
+### US-401-04 · History is a stack and a policy, not a diff engine
+
+*system* · As an extension author, I want history to be built on committed transactions and their inverses, with its own writes marked by the origin `history`, so that it proves that an extension needs no access to library internals, and other plugins can tell an undo from a user edit.
+
+- The plugin stores the inverse that each committed transaction carries; it never compares node or edge arrays.
+- A transaction applied by undo or redo carries the origin `history` and is not recorded again.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -27,15 +72,16 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afHistory` directive and `injectHistory()` with `undo`, `redo`, `canUndo`, `canRedo`, `clear`, `transaction(fn)`, a size limit and a filter for what is recorded.
-- Default shortcuts registered through the shortcut registry.
+- `afHistory` directive and `injectHistory()` with `undo`, `redo`, `canUndo`, `canRedo`, `clear`, a size limit, a filter for what is recorded (by origin and label) and grouping of adjacent transactions.
+- Commands `history.undo` and `history.redo` with the platform key bindings, registered through the keymap.
+- Transactions applied by undo and redo carry the origin `history`, so they are not recorded again and collaborators can tell them apart.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Undo restores nodes, edges and selection exactly, including after drag, resize, connect, reconnect and delete with cascading edges.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Undo restores nodes, edges and selection exactly, including after drag, resize, connect, reconnect and delete with cascading edges; one gesture is one step.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

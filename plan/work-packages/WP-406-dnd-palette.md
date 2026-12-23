@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/406-dnd-palette` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -17,6 +17,32 @@
 
 Drag new nodes from a palette onto the flow, with mouse, touch and keyboard.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-406-01"></a>
+
+### US-406-01 · Drag a new node from a palette onto the canvas
+
+*beyond* · As an end user, I want to drag an item from a palette and drop it on the flow, with a mouse, a finger or a pen, so that I can add a node exactly where I want it.
+
+- An element with `afNodeSource` can be dragged onto an element with `afDropZone`, and a preview follows the pointer.
+- The new node appears at the flow position under the pointer, at any zoom and any viewport position.
+- The drag works on a touch device, because it runs on Pointer Events and not on HTML5 drag and drop.
+
+Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer`.
+
+<a id="US-406-02"></a>
+
+### US-406-02 · Insert a palette item without a pointer
+
+*beyond* · As a keyboard user, I want to add a palette item to the flow with the keyboard, so that I can build a diagram without a pointing device.
+
+- Activating a palette item with the keyboard runs the command `dnd.insert`, which inserts the node at the centre of the viewport.
+- The command is registered like any other command, with tool metadata, so an application can bind it to a key or a button and an agent can call it.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -27,14 +53,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afNodeSource` and `afDropZone` directives, a drag preview, and a keyboard alternative that inserts at the viewport centre.
+- `afNodeSource` and `afDropZone` directives on Pointer Events, a drag preview, and a keyboard alternative that inserts at the viewport centre through the command `dnd.insert`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Works on touch devices (pointer events, not only HTML5 drag and drop) and drops at the correct flow position at any zoom.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Works on touch devices (not only HTML5 drag and drop) and drops at the correct flow position at any zoom.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/417-animation` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -15,7 +15,41 @@
 
 ## Goal
 
-Animated position transitions, moving markers along edges and viewport easing presets.
+Animated position transitions, moving markers along edges and viewport easing presets, all on the injected clock.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-417-01"></a>
+
+### US-417-01 · Animate nodes to new positions
+
+*beyond* · As an application developer, I want `animateNodes(targets, options)` to move nodes to their targets over time, so that users can follow a change of layout instead of seeing nodes jump.
+
+- `animateNodes(targets, options)` runs as one live transaction and commits once.
+- Easing presets are available for node animations and for viewport transitions.
+- Animating 1k nodes holds 60 fps on the reference machine.
+
+<a id="US-417-02"></a>
+
+### US-417-02 · An edge type with a marker that travels along the path
+
+*beyond* · As an application developer, I want an animated edge type that moves a marker along the edge, so that I can show direction or activity on a connection.
+
+- The marker follows the path of the edge, using the path sampling of the kernel.
+- The marker advances with the `FlowClock`, like every other animation of this plugin.
+
+<a id="US-417-03"></a>
+
+### US-417-03 · Animations run on the clock and respect the user
+
+*system* · As a maintainer, I want every animation to run on the injected `FlowClock` and to respect `prefers-reduced-motion`, so that animations are deterministic in tests, absent on the server and considerate of people who asked for less motion.
+
+- With a `ManualClock` an animation is deterministic: when the clock has advanced by the duration, every node is at its target.
+- No animation runs on the server.
+- With `prefers-reduced-motion` set, no animation plays and the end state is applied at once.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
 
 ## Paths you own
 
@@ -27,14 +61,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `animateNodes(targets, options)`, an animated edge type, easing presets; everything respects `prefers-reduced-motion`.
+- `animateNodes(targets, options)` as a live transaction, an animated edge type that uses the path sampling of the kernel, easing presets; everything respects `prefers-reduced-motion`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Animating 1k nodes holds 60 fps on the reference machine; no animation runs on the server.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Animating 1k nodes holds 60 fps on the reference machine; no animation runs on the server; with a manual clock an animation is deterministic in a test.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

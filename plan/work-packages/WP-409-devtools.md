@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/409-devtools` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -17,6 +17,41 @@
 
 An in-page panel for debugging flows.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E29 · Data and integration](../stories/E29-data-and-integration.md).
+
+<a id="US-409-01"></a>
+
+### US-409-01 · Inspect nodes, edges and the viewport in the page
+
+*beyond* · As an application developer, I want a panel that shows the nodes, the edges and the viewport of a flow, so that I can see what the library sees while I debug.
+
+- `<af-devtools>` has an inspector for nodes and edges and a read-out of the viewport.
+- The values follow the flow while it is edited.
+
+Note: The upstream DevTools example has a node inspector and a change logger.
+
+<a id="US-409-02"></a>
+
+### US-409-02 · See every write and every input decision
+
+*beyond* · As an extension author, I want a log of transactions, the active gesture with its arbitration trace, and the list of commands with their key bindings, so that I can answer "what changed this node" and "why did this drag not start".
+
+- The transaction log lists each transaction with its origin, its label and its inverse.
+- The panel shows the active gesture and the trace of the arbitration.
+- The command list shows every registered command with its key bindings.
+
+<a id="US-409-03"></a>
+
+### US-409-03 · Measure rendering during development, ship nothing to production
+
+*system* · As an application developer, I want render counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users.
+
+- The panel shows render counters and a frame-time overlay.
+- A production build contains no devtools code unless the application enables it explicitly.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -27,14 +62,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-devtools>`: node and edge inspector, viewport read-out, changeset log, render counters and a frame-time overlay.
+- `<af-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, render counters and a frame-time overlay.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Removed entirely from production builds unless explicitly enabled.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

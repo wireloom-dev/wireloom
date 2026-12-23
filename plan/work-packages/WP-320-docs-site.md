@@ -5,17 +5,97 @@
 | | |
 |---|---|
 | Branch | `wp/320-docs-site` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
 | Kind | docs |
-| Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-201](WP-201-background.md) background, [WP-202](WP-202-controls.md) controls, [WP-203](WP-203-minimap.md) minimap, [WP-204](WP-204-node-resizer.md) node-resizer, [WP-205](WP-205-node-toolbar.md) node-toolbar, [WP-206](WP-206-edge-toolbar.md) edge-toolbar, [WP-207](WP-207-testing-harnesses.md) testing-harnesses |
-| Unblocks | [WP-322](WP-322-release.md) |
+| Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-190](WP-190-declarative-mode.md) declarative-mode, [WP-201](WP-201-background.md) background, [WP-202](WP-202-controls.md) controls, [WP-203](WP-203-minimap.md) minimap, [WP-204](WP-204-node-resizer.md) node-resizer, [WP-205](WP-205-node-toolbar.md) node-toolbar, [WP-206](WP-206-edge-toolbar.md) edge-toolbar, [WP-207](WP-207-testing-harnesses.md) testing-harnesses |
+| Unblocks | [WP-312](WP-312-stabilise-perf.md), [WP-322](WP-322-release.md) |
 
 ## Goal
 
 Write the user documentation and build the site that hosts it. The site is an Angular SSR application that renders live flows, so it is also the largest real consumer of the library.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-320-01"></a>
+
+### US-320-01 · From nothing to a first flow
+
+*angular* · As an application developer, I want guides for getting started, for the core concepts, and for the two authoring modes with advice on how to choose, so that I have a flow on screen quickly and know whether to write it as data or in my template.
+
+- The guides "getting started" and "core concepts" exist.
+- A guide presents the two authoring modes, data-driven and declarative, and says how to choose between them.
+
+<a id="US-320-02"></a>
+
+### US-320-02 · Guides for custom nodes, custom edges and theming
+
+*angular* · As an application developer, I want guides that show how to write my own nodes and edges and how to restyle the flow, so that my diagram looks and behaves like my product and not like a demo.
+
+- Guides exist for custom nodes and for custom edges.
+- The guide on custom edges includes the SVG namespace rules.
+- A guide exists for theming.
+
+<a id="US-320-03"></a>
+
+### US-320-03 · Guides for state, behaviour and extension
+
+*angular* · As an application developer, I want guides on the state modes, on transactions and guards, on commands and key bindings, on writing a gesture, and on the composition API, so that I understand who owns the data, how a change travels, and where my own rules, shortcuts and interactions plug in.
+
+- Guides exist for the state modes and for transactions and guards.
+- Guides exist for commands and key bindings and for writing a gesture.
+- A guide exists for the composition API.
+
+<a id="US-320-04"></a>
+
+### US-320-04 · Guides for production concerns
+
+*angular* · As an application developer, I want guides on SSR and hydration, performance, accessibility and testing, so that I can ship a flow that renders on the server, stays fast, is accessible and is covered by my own tests.
+
+- A guide exists for SSR and hydration.
+- Guides exist for performance and for accessibility.
+- A guide exists for testing.
+
+<a id="US-320-05"></a>
+
+### US-320-05 · Migration guides with concept mapping tables
+
+*angular* · As an application developer, I want a migration guide from React Flow, from ngx-vflow and from Foblex Flow, so that I can estimate and plan a move to this library from what I use today.
+
+- Migration guides exist from React Flow, from ngx-vflow and from Foblex Flow.
+- Each migration guide has a table that maps the concepts of the other library to the concepts of this one.
+
+<a id="US-320-06"></a>
+
+### US-320-06 · An API reference that cannot miss a symbol
+
+*system* · As an application developer, I want an API reference for the kernel, the primitives and the kit, generated from TSDoc and the API goldens, so that every public symbol is documented and the reference never lags behind the code.
+
+- The reference is generated from TSDoc and the API goldens, for the kernel, the primitives and the kit.
+- Every public symbol appears in the reference.
+- A CI check fails on an undocumented export.
+
+<a id="US-320-07"></a>
+
+### US-320-07 · Samples that compile and examples that run
+
+*system* · As an application developer, I want every code sample in the guides to be compiled, and live examples embedded from the sources of the examples application, so that what I copy from the documentation works with the version I installed.
+
+- Every code sample in the guides is compiled as part of the build, so a sample that no longer compiles fails the build.
+- Live examples are embedded from the examples app sources, not from copies kept in the documentation.
+
+<a id="US-320-08"></a>
+
+### US-320-08 · The documentation site is itself a server-rendered consumer
+
+*system* · As a maintainer, I want the site built as an Angular SSR application that renders live flows, so that the largest real consumer of the library exercises server rendering and hydration on every build.
+
+- The site is an Angular SSR application and renders live flows.
+- The site prerenders and hydrates without console output.
 
 ## Paths you own
 
@@ -28,9 +108,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Guides: getting started, core concepts, custom nodes, custom edges (including the SVG namespace rules), state modes, composition API, theming, SSR and hydration, performance, accessibility, testing.
+- Guides: getting started, core concepts, the two authoring modes and how to choose, custom nodes, custom edges (including the SVG namespace rules), state modes, transactions and guards, commands and key bindings, writing a gesture, composition API, theming, SSR and hydration, performance, accessibility, testing.
 - Migration guides from React Flow, from ngx-vflow and from Foblex Flow, each with a concept mapping table.
-- API reference generated from TSDoc and the API goldens.
+- API reference generated from TSDoc and the API goldens, for the kernel, the primitives and the kit.
 - Live examples embedded from the examples app sources.
 
 ## Acceptance

@@ -3,140 +3,175 @@
 
 This is the static plan. For live status (done, claimed, ready, blocked) run `node tools/plan/board.mjs`.
 
-**71 work packages** · 63 for parallel agents · 8 for the integrator.
+**99 work packages** · 90 for parallel agents · 9 for the integrator · 592 stories in 30 epics ([STORIES.md](STORIES.md)).
 
 ## Milestones
 
 | | Milestone | Exit criterion |
 |---|---|---|
-| M0 | Foundation | An empty <angular-flow> renders in the examples app, on the server and after hydration; every contract, token and public type is frozen; every later work package has its directory and barrel. |
-| M1 | Walking skeleton | Static graph: nodes and edges render from signals, the viewport pans and zooms, custom node and edge types work. |
-| M2 | Interactive core | Drag, connect, reconnect, select, delete, keyboard and fit view work; the matching upstream e2e groups pass. |
-| M3 | Feature-complete API | Composition API and all additional components are implemented; every row of plan/PARITY.md has an implementation. |
-| M4 | Parity proven, 1.0 | Whole upstream e2e suite green on Chromium, Firefox and WebKit; SSR, performance and accessibility budgets met; docs, schematics and examples published; 1.0.0 released. |
+| M0 | Foundation | An empty <angular-flow> and an empty afFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel. |
+| M1 | Walking skeleton | The kernel computes geometry, hierarchy, edge paths and viewport math and agrees with the pinned upstream in differential tests; a static graph renders from entity signals; the viewport pans and zooms through the input pipeline; custom node and edge types work. |
+| M2 | Interactive core | Drag, connect, reconnect, select, delete, keyboard and fit view work as gestures and commands on one transaction path; the matching upstream e2e groups pass. |
+| M3 | Feature-complete API | Composition API, declarative authoring mode, agent tools with the WebMCP adapter and all additional components are implemented; every row of plan/PARITY.md has an implementation and every story of waves 1 to 4 is met. |
+| M4 | Parity proven, 1.0 | Whole upstream e2e suite green on Chromium, Firefox and WebKit; the conformance suite agrees with the React Flow reference; SSR, performance and accessibility budgets met; docs, schematics and examples published; 1.0.0 released. |
 | M5 | Beyond parity | Extension packages released independently; each is optional and tree-shakeable. |
 
 ## Waves
 
 ### Wave 0 · Foundation
 
-Workspace, risk spikes and frozen contracts. Nothing else starts before WP-001 merges.
+Workspace, the kernel data model, the test oracle, risk spikes and frozen contracts. Kernel work starts as soon as WP-005 and WP-006 merge; nothing in Angular starts before WP-001 merges.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-000](work-packages/WP-000-workspace.md) | Workspace bootstrap | L | integrator | — | `packages/**`<br>`apps/**`<br>`e2e/**`<br>… 4 more |
-| [WP-010](work-packages/WP-010-spike-dynamic-hosting.md) | Spike: hosting custom node and edge types | M | agent | WP-000 | `spikes/010-dynamic-hosting/**` |
-| [WP-011](work-packages/WP-011-spike-portals-ssr.md) | Spike: hydration-safe portals | M | agent | WP-000 | `spikes/011-portals-ssr/**` |
-| [WP-012](work-packages/WP-012-spike-reactivity-kernel.md) | Spike: signal store and keyed reactivity | M | agent | WP-000 | `spikes/012-reactivity-kernel/**` |
-| [WP-013](work-packages/WP-013-spike-test-infra.md) | Spike: test infrastructure | S | agent | WP-000 | `spikes/013-test-infra/**` |
-| [WP-014](work-packages/WP-014-spike-gpu-renderer.md) | Spike: Canvas, WebGL and WASM | M | agent | WP-000 | `spikes/014-gpu-renderer/**` |
-| [WP-002](work-packages/WP-002-styles.md) | Stylesheets and theming | M | agent | WP-000 | `packages/core/styles/**`<br>`tools/styles/**` |
-| [WP-004](work-packages/WP-004-upstream-sync.md) | Upstream tracking and vendored test suite | M | agent | WP-000 | `tools/upstream/**`<br>`upstream/**` |
-| [WP-001](work-packages/WP-001-contracts.md) | Frozen contracts, root shell and seams | XL | integrator | WP-000, WP-010, WP-011, WP-012, WP-013, WP-014 | `packages/core/src/**` |
-| [WP-003](work-packages/WP-003-parity-harness.md) | Parity harness and examples shell | L | agent | WP-001, WP-002, WP-004 | `e2e/parity/**`<br>`apps/examples/src/app/generic-tests/**`<br>`apps/examples/src/app/shell/**`<br>… 2 more |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-000](work-packages/WP-000-workspace.md) | Workspace bootstrap | L | integrator | 10 | — | `packages/**`<br>`apps/**`<br>`e2e/**`<br>… 4 more |
+| [WP-006](work-packages/WP-006-kernel-model.md) | Kernel data model and session protocol | M | integrator | 6 | WP-000 | `packages/kernel/src/**` |
+| [WP-005](work-packages/WP-005-oracle.md) | Differential test oracle | S | agent | 4 | WP-000 | `tools/oracle/**` |
+| [WP-010](work-packages/WP-010-spike-dynamic-hosting.md) | Spike: hosting custom node and edge types | M | agent | 3 | WP-000 | `spikes/010-dynamic-hosting/**` |
+| [WP-011](work-packages/WP-011-spike-portals-ssr.md) | Spike: hydration-safe portals | M | agent | 3 | WP-000 | `spikes/011-portals-ssr/**` |
+| [WP-012](work-packages/WP-012-spike-entity-store.md) | Spike: entity signal store | M | agent | 3 | WP-000 | `spikes/012-entity-store/**` |
+| [WP-013](work-packages/WP-013-spike-test-infra.md) | Spike: test infrastructure | S | agent | 3 | WP-000 | `spikes/013-test-infra/**` |
+| [WP-014](work-packages/WP-014-spike-gpu-renderer.md) | Spike: Canvas, WebGL and WASM | M | agent | 3 | WP-000 | `spikes/014-gpu-renderer/**` |
+| [WP-015](work-packages/WP-015-spike-native-panzoom.md) | Spike: pan and zoom without d3 | M | agent | 3 | WP-000, WP-005 | `spikes/015-native-panzoom/**` |
+| [WP-016](work-packages/WP-016-spike-input-pipeline.md) | Spike: input pipeline and gesture arbitration | M | agent | 3 | WP-000 | `spikes/016-input-pipeline/**` |
+| [WP-017](work-packages/WP-017-spike-agent-interfaces.md) | Spike: agent tools, WebMCP, AG-UI and A2UI | M | agent | 4 | WP-000 | `spikes/017-agent-interfaces/**` |
+| [WP-002](work-packages/WP-002-styles.md) | Stylesheets and theming | M | agent | 6 | WP-000 | `packages/core/styles/**`<br>`packages/primitives/styles/**`<br>`tools/styles/**` |
+| [WP-004](work-packages/WP-004-upstream-sync.md) | Upstream tracking and vendored test suite | M | agent | 5 | WP-000 | `tools/upstream/**`<br>`upstream/**` |
+| [WP-001](work-packages/WP-001-contracts.md) | Frozen contracts, primitives shell and kit shell | XL | integrator | 9 | WP-000, WP-006, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017 | `packages/primitives/src/**`<br>`packages/core/src/**`<br>`packages/kernel/src/lib/model/**`<br>… 2 more |
+| [WP-003](work-packages/WP-003-parity-harness.md) | Parity harness and examples shell | L | agent | 8 | WP-001, WP-002, WP-004 | `e2e/parity/**`<br>`apps/examples/src/app/generic-tests/**`<br>`apps/examples/src/app/shell/**`<br>… 2 more |
 
-### Wave 1 · Kernel
+### Wave 1 · Engine kernel
 
-The signal store: options, events, change dispatch, nodes, edges, viewport.
+Pure TypeScript with no Angular, no DOM and no dependency: geometry, graph, changes, edge paths, spatial index, viewport math, then the interaction sessions.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-100](work-packages/WP-100-store-kernel.md) | Store kernel: options, events, change dispatch, provider | L | agent | WP-001 | `packages/core/src/lib/store/kernel/**`<br>`packages/core/src/lib/components/provider/**`<br>`packages/core/src/lib/inject/store/**` |
-| [WP-101](work-packages/WP-101-nodes-state.md) | Nodes state and node composables | L | agent | WP-100 | `packages/core/src/lib/store/nodes/**`<br>`packages/core/src/lib/inject/nodes/**` |
-| [WP-102](work-packages/WP-102-edges-state.md) | Edges state and edge composables | M | agent | WP-100 | `packages/core/src/lib/store/edges/**`<br>`packages/core/src/lib/inject/edges/**` |
-| [WP-103](work-packages/WP-103-viewport-panzoom.md) | Viewport state, pan and zoom | L | agent | WP-100 | `packages/core/src/lib/store/viewport/**`<br>`packages/core/src/lib/container/zoom-pane/**`<br>`packages/core/src/lib/container/viewport/**`<br>… 2 more |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-020](work-packages/WP-020-kernel-geometry.md) | Kernel: geometry | S | agent | 4 | WP-005, WP-006 | `packages/kernel/src/lib/geometry/**` |
+| [WP-021](work-packages/WP-021-kernel-graph.md) | Kernel: hierarchy, derived geometry and graph queries | L | agent | 10 | WP-020 | `packages/kernel/src/lib/graph/**` |
+| [WP-022](work-packages/WP-022-kernel-changes.md) | Kernel: changes, changesets, transactions and inverses | M | agent | 7 | WP-005, WP-006 | `packages/kernel/src/lib/changes/**` |
+| [WP-023](work-packages/WP-023-kernel-edges.md) | Kernel: edge paths, end points and markers | M | agent | 7 | WP-020 | `packages/kernel/src/lib/edges/**` |
+| [WP-024](work-packages/WP-024-kernel-spatial.md) | Kernel: spatial index | M | agent | 6 | WP-020 | `packages/kernel/src/lib/spatial/**` |
+| [WP-025](work-packages/WP-025-kernel-viewport.md) | Kernel: viewport math and transitions | M | agent | 6 | WP-020, WP-015 | `packages/kernel/src/lib/viewport/**` |
+| [WP-026](work-packages/WP-026-kernel-drag-session.md) | Kernel: drag session | L | agent | 9 | WP-001, WP-021, WP-022, WP-025 | `packages/kernel/src/lib/interaction/drag/**` |
+| [WP-027](work-packages/WP-027-kernel-connect-session.md) | Kernel: connection session | M | agent | 8 | WP-001, WP-021, WP-024, WP-025 | `packages/kernel/src/lib/interaction/connect/**` |
+| [WP-028](work-packages/WP-028-kernel-select-session.md) | Kernel: selection session | M | agent | 8 | WP-001, WP-021, WP-022, WP-024, WP-025 | `packages/kernel/src/lib/interaction/select/**` |
+| [WP-029](work-packages/WP-029-kernel-resize-session.md) | Kernel: resize session | M | agent | 7 | WP-001, WP-021, WP-022 | `packages/kernel/src/lib/interaction/resize/**` |
+| [WP-030](work-packages/WP-030-kernel-panzoom-session.md) | Kernel: pan and zoom session | M | agent | 7 | WP-001, WP-025 | `packages/kernel/src/lib/interaction/panzoom/**` |
+| [WP-031](work-packages/WP-031-kernel-tools.md) | Kernel: tool schemas, input validation and flow description | M | agent | 5 | WP-001, WP-020, WP-021 | `packages/kernel/src/lib/tools/**` |
 
-### Wave 2 · Core features
+### Wave 2 · Runtime
 
-Rendering, dragging, connecting, selection, keyboard, fit view, composition API.
+The per-flow Angular services: scope, options, events, transactions and commands, entity signal stores, input pipeline, clock, measurement, viewport, spatial service.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-110](work-packages/WP-110-node-rendering.md) | Node rendering and custom node types | L | agent | WP-101, WP-002 | `packages/core/src/lib/container/node-renderer/**`<br>`packages/core/src/lib/components/node-wrapper/**`<br>`packages/core/src/lib/components/nodes/**`<br>… 3 more |
-| [WP-111](work-packages/WP-111-node-drag.md) | Node dragging | M | agent | WP-110, WP-103 | `packages/core/src/lib/behaviors/drag/**` |
-| [WP-120](work-packages/WP-120-edge-rendering.md) | Edge rendering and custom edge types | L | agent | WP-101, WP-102, WP-002 | `packages/core/src/lib/container/edge-renderer/**`<br>`packages/core/src/lib/components/edge-wrapper/**`<br>`packages/core/src/lib/components/edges/**`<br>… 3 more |
-| [WP-121](work-packages/WP-121-portals.md) | Portals, edge labels and viewport portal | M | agent | WP-001 | `packages/core/src/lib/portal/**`<br>`packages/core/src/lib/components/edge-label/**`<br>`packages/core/src/lib/components/viewport-portal/**` |
-| [WP-130](work-packages/WP-130-handles-connections.md) | Handles and connections | L | agent | WP-110, WP-102, WP-103 | `packages/core/src/lib/components/handle/**`<br>`packages/core/src/lib/components/connection-line/**`<br>`packages/core/src/lib/store/connection/**`<br>… 3 more |
-| [WP-131](work-packages/WP-131-edge-reconnect.md) | Edge reconnection | M | agent | WP-120, WP-130, WP-140 | `packages/core/src/lib/components/edge-reconnect/**` |
-| [WP-140](work-packages/WP-140-selection.md) | Pane, selection and marquee | L | agent | WP-110, WP-111, WP-120, WP-103 | `packages/core/src/lib/container/pane/**`<br>`packages/core/src/lib/components/selection/**`<br>`packages/core/src/lib/store/selection/**`<br>… 1 more |
-| [WP-150](work-packages/WP-150-keyboard-a11y.md) | Keyboard, deletion and accessibility | L | agent | WP-140 | `packages/core/src/lib/behaviors/keyboard/**`<br>`packages/core/src/lib/components/a11y/**`<br>`packages/core/src/lib/store/delete/**`<br>… 1 more |
-| [WP-160](work-packages/WP-160-fit-view.md) | Fit view and intersection helpers | M | agent | WP-101, WP-103 | `packages/core/src/lib/store/fit-view/**`<br>`packages/core/src/lib/store/intersections/**` |
-| [WP-170](work-packages/WP-170-composition-api.md) | Composition API and flow instance | L | agent | WP-101, WP-102, WP-103, WP-130, WP-140, WP-150, WP-160 | `packages/core/src/lib/inject/flow/**`<br>`packages/core/src/lib/instance/**` |
-| [WP-180](work-packages/WP-180-shell-misc.md) | Panel, attribution, colour mode, configuration, diagnostics | M | agent | WP-001, WP-002 | `packages/core/src/lib/components/panel/**`<br>`packages/core/src/lib/components/attribution/**`<br>`packages/core/src/lib/behaviors/interaction-classes/**`<br>… 2 more |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-100](work-packages/WP-100-flow-runtime.md) | Flow runtime: scope, options, events, transactions, configuration | L | agent | 11 | WP-001, WP-022 | `packages/primitives/src/lib/scope/**`<br>`packages/primitives/src/lib/state/options/**`<br>`packages/primitives/src/lib/state/events/**`<br>… 3 more |
+| [WP-101](work-packages/WP-101-nodes-state.md) | Nodes state: the entity store for nodes | L | agent | 12 | WP-100, WP-021 | `packages/primitives/src/lib/state/nodes/**` |
+| [WP-102](work-packages/WP-102-edges-state.md) | Edges state: the entity store for edges | M | agent | 8 | WP-100, WP-021, WP-023 | `packages/primitives/src/lib/state/edges/**` |
+| [WP-104](work-packages/WP-104-input-pipeline.md) | Input pipeline, element registry and gesture arbitration | L | agent | 13 | WP-001 | `packages/primitives/src/lib/input/**` |
+| [WP-105](work-packages/WP-105-clock-measurement.md) | Clock and measurement | M | agent | 7 | WP-001 | `packages/primitives/src/lib/clock/**`<br>`packages/primitives/src/lib/measure/**` |
+| [WP-107](work-packages/WP-107-commands-keymap.md) | Commands, keymap and key state | M | agent | 8 | WP-100, WP-104 | `packages/primitives/src/lib/state/commands/**`<br>`packages/primitives/src/lib/keyboard/**`<br>`packages/kernel/src/lib/keys/**` |
+| [WP-103](work-packages/WP-103-viewport.md) | Viewport: state, pan and zoom gestures, transitions | L | agent | 14 | WP-003, WP-100, WP-104, WP-105, WP-107, WP-030 | `packages/primitives/src/lib/state/viewport/**`<br>`packages/primitives/src/lib/viewport/**`<br>`packages/core/src/lib/viewport/**` |
+| [WP-106](work-packages/WP-106-spatial-service.md) | Spatial service and culling | M | agent | 6 | WP-101, WP-102, WP-024 | `packages/primitives/src/lib/spatial/**` |
 
-### Wave 3 · Additional components
+### Wave 3 · Primitives and core features
+
+One vertical slice per feature: the headless directive, the gesture, and the part of the xyflow-compatible kit that makes the upstream tests pass. Ends with the composition API, the declarative authoring mode, and the agent tools with their WebMCP adapter.
+
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-110](work-packages/WP-110-node-rendering.md) | Nodes: the node primitive, rendering and custom node types | L | agent | 11 | WP-003, WP-101, WP-104, WP-105, WP-002 | `packages/primitives/src/lib/node/**`<br>`packages/core/src/lib/nodes/**` |
+| [WP-111](work-packages/WP-111-node-drag.md) | Dragging nodes and selections | M | agent | 11 | WP-003, WP-110, WP-103, WP-026 | `packages/primitives/src/lib/drag/**` |
+| [WP-120](work-packages/WP-120-edge-rendering.md) | Edges: the edge primitive, rendering and custom edge types | L | agent | 13 | WP-003, WP-101, WP-102, WP-104, WP-002, WP-023 | `packages/primitives/src/lib/edge/**`<br>`packages/core/src/lib/edges/**` |
+| [WP-121](work-packages/WP-121-portals.md) | Portals, edge labels and viewport portal | M | agent | 5 | WP-001 | `packages/primitives/src/lib/portal/**`<br>`packages/core/src/lib/portals/**` |
+| [WP-125](work-packages/WP-125-handles.md) | Handles: the handle primitive, registry and bounds | M | agent | 6 | WP-110, WP-104, WP-105 | `packages/primitives/src/lib/handle/**`<br>`packages/core/src/lib/handle/**` |
+| [WP-130](work-packages/WP-130-connections.md) | Connections: connect gestures, connection state and line | L | agent | 13 | WP-003, WP-125, WP-102, WP-103, WP-106, WP-027 | `packages/primitives/src/lib/connection/**`<br>`packages/core/src/lib/connection-line/**` |
+| [WP-131](work-packages/WP-131-edge-reconnect.md) | Edge reconnection | M | agent | 7 | WP-003, WP-120, WP-130, WP-140 | `packages/primitives/src/lib/reconnect/**`<br>`packages/core/src/lib/reconnect/**` |
+| [WP-140](work-packages/WP-140-selection.md) | Pane, selection and marquee | L | agent | 13 | WP-003, WP-110, WP-111, WP-120, WP-103, WP-106, WP-028 | `packages/primitives/src/lib/selection/**`<br>`packages/primitives/src/lib/pane/**`<br>`packages/core/src/lib/selection/**`<br>… 1 more |
+| [WP-150](work-packages/WP-150-keyboard-a11y.md) | Deletion, keyboard navigation and accessibility | L | agent | 13 | WP-003, WP-140, WP-107 | `packages/primitives/src/lib/a11y/**`<br>`packages/primitives/src/lib/deletion/**`<br>`packages/core/src/lib/a11y/**` |
+| [WP-160](work-packages/WP-160-fit-view.md) | Fit view and intersection helpers | M | agent | 5 | WP-003, WP-101, WP-103 | `packages/primitives/src/lib/fit-view/**`<br>`packages/primitives/src/lib/intersections/**` |
+| [WP-170](work-packages/WP-170-composition-api.md) | Composition API and flow instance | L | agent | 10 | WP-101, WP-102, WP-103, WP-107, WP-121, WP-130, WP-140, WP-150, WP-160, WP-180 | `packages/primitives/src/lib/api/**` |
+| [WP-180](work-packages/WP-180-shell-misc.md) | Panel, attribution and colour mode | S | agent | 3 | WP-003, WP-110, WP-002 | `packages/core/src/lib/panel/**`<br>`packages/core/src/lib/attribution/**`<br>`packages/core/src/lib/color-mode/**` |
+| [WP-190](work-packages/WP-190-declarative-mode.md) | Declarative authoring mode | L | agent | 11 | WP-110, WP-120, WP-125, WP-130, WP-131, WP-140, WP-150, WP-160 | `packages/primitives/src/lib/declarative/**`<br>`apps/examples/src/app/examples/declarative/**`<br>`e2e/declarative/**` |
+| [WP-195](work-packages/WP-195-agent-tools.md) | Agent tools: the catalogue, the graph commands and the call path | L | agent | 12 | WP-031, WP-107, WP-170 | `packages/primitives/src/lib/tools/**` |
+| [WP-196](work-packages/WP-196-webmcp.md) | WebMCP adapter | M | agent | 8 | WP-195 | `packages/primitives/webmcp/**`<br>`apps/examples/src/app/examples/agents/**`<br>`e2e/agents/**` |
+
+### Wave 4 · Additional components
 
 Background, Controls, MiniMap, resizer, toolbars, test harnesses.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-201](work-packages/WP-201-background.md) | Background | S | agent | WP-103 | `packages/core/background/**` |
-| [WP-202](work-packages/WP-202-controls.md) | Controls | S | agent | WP-160, WP-180 | `packages/core/controls/**` |
-| [WP-203](work-packages/WP-203-minimap.md) | MiniMap | M | agent | WP-101, WP-103, WP-180 | `packages/core/minimap/**` |
-| [WP-204](work-packages/WP-204-node-resizer.md) | Node resizer | M | agent | WP-110 | `packages/core/node-resizer/**` |
-| [WP-205](work-packages/WP-205-node-toolbar.md) | Node toolbar | S | agent | WP-110, WP-121, WP-103 | `packages/core/node-toolbar/**` |
-| [WP-206](work-packages/WP-206-edge-toolbar.md) | Edge toolbar | S | agent | WP-120, WP-121 | `packages/core/edge-toolbar/**` |
-| [WP-207](work-packages/WP-207-testing-harnesses.md) | Testing entry point for consumers | M | agent | WP-130, WP-140 | `packages/core/testing/**` |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-201](work-packages/WP-201-background.md) | Background | S | agent | 3 | WP-003, WP-103 | `packages/core/background/**` |
+| [WP-202](work-packages/WP-202-controls.md) | Controls | S | agent | 3 | WP-160, WP-180, WP-107 | `packages/core/controls/**` |
+| [WP-203](work-packages/WP-203-minimap.md) | MiniMap | M | agent | 6 | WP-101, WP-103, WP-104, WP-180 | `packages/core/minimap/**`<br>`packages/kernel/src/lib/minimap/**` |
+| [WP-204](work-packages/WP-204-node-resizer.md) | Node resizer | M | agent | 6 | WP-110, WP-104, WP-029 | `packages/core/node-resizer/**`<br>`packages/primitives/src/lib/resize/**` |
+| [WP-205](work-packages/WP-205-node-toolbar.md) | Node toolbar | S | agent | 3 | WP-003, WP-110, WP-121, WP-103 | `packages/core/node-toolbar/**`<br>`packages/kernel/src/lib/toolbars/node/**` |
+| [WP-206](work-packages/WP-206-edge-toolbar.md) | Edge toolbar | S | agent | 3 | WP-120, WP-121 | `packages/core/edge-toolbar/**`<br>`packages/kernel/src/lib/toolbars/edge/**` |
+| [WP-207](work-packages/WP-207-testing-harnesses.md) | Testing entry points for consumers | M | agent | 6 | WP-130, WP-140 | `packages/core/testing/**`<br>`packages/primitives/testing/**` |
 
-### Wave 4 · Proof
+### Wave 5 · Proof
 
-SSR, performance and accessibility suites, docs, schematics, the example gallery.
+SSR, performance, accessibility and conformance suites, docs, schematics, the example gallery.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-301](work-packages/WP-301-ssr-suite.md) | SSR and hydration suite | M | agent | WP-170, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206 | `apps/ssr-fixture/**`<br>`e2e/ssr/**` |
-| [WP-302](work-packages/WP-302-bench-harness.md) | Performance benchmark harness | M | agent | WP-111, WP-120 | `apps/bench/**`<br>`e2e/bench/**` |
-| [WP-303](work-packages/WP-303-a11y-suite.md) | Accessibility suite | M | agent | WP-150 | `e2e/a11y/**` |
-| [WP-320](work-packages/WP-320-docs-site.md) | Documentation site and guides | L | agent | WP-170, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `apps/docs/**`<br>`docs/guides/**` |
-| [WP-321](work-packages/WP-321-schematics.md) | Schematics | M | agent | WP-170 | `packages/schematics/**` |
-| [WP-331](work-packages/WP-331-examples-basics.md) | Examples: basics and state | M | agent | WP-170, WP-180, WP-201, WP-202, WP-203 | `apps/examples/src/app/examples/basics/**` |
-| [WP-332](work-packages/WP-332-examples-nodes.md) | Examples: nodes | M | agent | WP-170, WP-204, WP-205 | `apps/examples/src/app/examples/nodes/**` |
-| [WP-333](work-packages/WP-333-examples-edges.md) | Examples: edges and connections | M | agent | WP-170, WP-131, WP-206 | `apps/examples/src/app/examples/edges/**` |
-| [WP-334](work-packages/WP-334-examples-interaction.md) | Examples: interaction and accessibility | M | agent | WP-170, WP-203 | `apps/examples/src/app/examples/interaction/**` |
-| [WP-335](work-packages/WP-335-examples-composition.md) | Examples: composition API | M | agent | WP-170 | `apps/examples/src/app/examples/composition/**` |
-| [WP-336](work-packages/WP-336-examples-advanced.md) | Examples: advanced and integrations | M | agent | WP-170, WP-202, WP-203 | `apps/examples/src/app/examples/advanced/**` |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-301](work-packages/WP-301-ssr-suite.md) | SSR and hydration suite | M | agent | 6 | WP-170, WP-190, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206 | `apps/ssr-fixture/**`<br>`e2e/ssr/**` |
+| [WP-302](work-packages/WP-302-bench-harness.md) | Performance benchmark harness | M | agent | 5 | WP-111, WP-120 | `apps/bench/**`<br>`e2e/bench/**` |
+| [WP-303](work-packages/WP-303-a11y-suite.md) | Accessibility suite | M | agent | 5 | WP-150 | `e2e/a11y/**` |
+| [WP-304](work-packages/WP-304-conformance-suite.md) | Differential conformance suite | L | agent | 10 | WP-005, WP-003, WP-111, WP-130, WP-131, WP-140, WP-150, WP-160, WP-203, WP-204 | `apps/reference/**`<br>`e2e/conformance/**` |
+| [WP-320](work-packages/WP-320-docs-site.md) | Documentation site and guides | L | agent | 8 | WP-170, WP-190, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `apps/docs/**`<br>`docs/guides/**` |
+| [WP-321](work-packages/WP-321-schematics.md) | Schematics | M | agent | 5 | WP-170, WP-190 | `packages/schematics/**` |
+| [WP-331](work-packages/WP-331-examples-basics.md) | Examples: basics and state | M | agent | 4 | WP-170, WP-180, WP-201, WP-202, WP-203 | `apps/examples/src/app/examples/basics/**` |
+| [WP-332](work-packages/WP-332-examples-nodes.md) | Examples: nodes | M | agent | 5 | WP-170, WP-204, WP-205 | `apps/examples/src/app/examples/nodes/**` |
+| [WP-333](work-packages/WP-333-examples-edges.md) | Examples: edges and connections | M | agent | 5 | WP-170, WP-131, WP-206 | `apps/examples/src/app/examples/edges/**` |
+| [WP-334](work-packages/WP-334-examples-interaction.md) | Examples: interaction and accessibility | M | agent | 5 | WP-170, WP-203 | `apps/examples/src/app/examples/interaction/**` |
+| [WP-335](work-packages/WP-335-examples-composition.md) | Examples: composition API | M | agent | 5 | WP-170 | `apps/examples/src/app/examples/composition/**` |
+| [WP-336](work-packages/WP-336-examples-advanced.md) | Examples: advanced and integrations | M | agent | 5 | WP-170, WP-202, WP-203 | `apps/examples/src/app/examples/advanced/**` |
 
-### Wave 5 · Hardening and release
+### Wave 6 · Hardening and release
 
 Serial stabilisation lane that turns every suite green, then 1.0.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity | XL | integrator | WP-003, WP-131, WP-150, WP-160, WP-170, WP-180, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/core/src/**`<br>`packages/core/background/**`<br>`packages/core/controls/**`<br>… 9 more |
-| [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | WP-310, WP-301 | `packages/core/src/**`<br>`packages/core/background/**`<br>`packages/core/controls/**`<br>… 11 more |
-| [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | WP-311, WP-302 | `packages/core/src/**`<br>`packages/core/background/**`<br>`packages/core/controls/**`<br>… 11 more |
-| [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | WP-312, WP-303 | `packages/core/src/**`<br>`packages/core/background/**`<br>`packages/core/controls/**`<br>… 10 more |
-| [WP-322](work-packages/WP-322-release.md) | Release 1.0 | M | integrator | WP-313, WP-320, WP-321, WP-004, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336 | `.changeset/**` |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 20 more |
+| [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | 4 | WP-310, WP-301 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 16 more |
+| [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | 7 | WP-311, WP-302, WP-320 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
+| [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | 4 | WP-312, WP-303 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 16 more |
+| [WP-322](work-packages/WP-322-release.md) | Release 1.0 | M | integrator | 8 | WP-313, WP-320, WP-321, WP-004, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336 | `.changeset/**` |
 
-### Wave 6 · Beyond parity
+### Wave 7 · Beyond parity
 
-Plugins, layout, routing, collaboration, Canvas/WebGL renderers, WASM compute.
+Plugins, layout, routing, collaboration, agent protocol adapters (AG-UI, A2UI), Canvas/WebGL renderers, WASM compute.
 
-| Work package | Title | Size | Who | Depends on | Owns |
-|---|---|---|---|---|---|
-| [WP-400](work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | M | integrator | WP-170 | `packages/plugins/**`<br>`packages/layout/**`<br>`packages/routing/**`<br>… 5 more |
-| [WP-401](work-packages/WP-401-history.md) | Undo and redo | M | agent | WP-400 | `packages/plugins/history/**` |
-| [WP-402](work-packages/WP-402-clipboard.md) | Copy, cut, paste, duplicate | M | agent | WP-400 | `packages/plugins/clipboard/**` |
-| [WP-403](work-packages/WP-403-helper-lines.md) | Helper lines and smart snapping | M | agent | WP-400 | `packages/plugins/helper-lines/**` |
-| [WP-404](work-packages/WP-404-layout.md) | Automatic layout | L | agent | WP-400 | `packages/layout/**` |
-| [WP-405](work-packages/WP-405-edge-routing.md) | Edge routing | L | agent | WP-400 | `packages/routing/**` |
-| [WP-406](work-packages/WP-406-dnd-palette.md) | Drag and drop palette | S | agent | WP-400 | `packages/plugins/dnd/**` |
-| [WP-407](work-packages/WP-407-export-persistence.md) | Image export and persistence | M | agent | WP-400 | `packages/plugins/export/**`<br>`packages/plugins/persistence/**` |
-| [WP-408](work-packages/WP-408-collab.md) | Real-time collaboration | L | agent | WP-400, WP-401 | `packages/collab/**` |
-| [WP-409](work-packages/WP-409-devtools.md) | Developer tools | M | agent | WP-400 | `packages/devtools/**` |
-| [WP-410](work-packages/WP-410-forms-typed-ports.md) | Forms integration and typed ports | M | agent | WP-400 | `packages/plugins/forms/**`<br>`packages/plugins/ports/**` |
-| [WP-411](work-packages/WP-411-grouping.md) | Grouping, expand and collapse | M | agent | WP-400 | `packages/plugins/grouping/**` |
-| [WP-412](work-packages/WP-412-lasso-freehand.md) | Lasso selection and freehand drawing | S | agent | WP-400 | `packages/plugins/lasso/**` |
-| [WP-413](work-packages/WP-413-context-menu.md) | Context menus | S | agent | WP-400 | `packages/plugins/context-menu/**` |
-| [WP-414](work-packages/WP-414-elements.md) | Custom element distribution | M | agent | WP-400 | `packages/elements/**` |
-| [WP-415](work-packages/WP-415-editable-edges.md) | Editable edges | M | agent | WP-400 | `packages/plugins/editable-edges/**` |
-| [WP-416](work-packages/WP-416-shapes-annotations.md) | Shape and annotation nodes | S | agent | WP-400 | `packages/plugins/shapes/**` |
-| [WP-417](work-packages/WP-417-animation.md) | Animation helpers | S | agent | WP-400 | `packages/plugins/animation/**` |
-| [WP-420](work-packages/WP-420-spatial-index.md) | Spatial index | M | agent | WP-400 | `packages/plugins/spatial-index/**` |
-| [WP-421](work-packages/WP-421-renderer-canvas.md) | Canvas 2D renderer | L | agent | WP-400, WP-302, WP-420 | `packages/renderers/canvas/**` |
-| [WP-422](work-packages/WP-422-renderer-webgl.md) | WebGL renderer | L | agent | WP-421 | `packages/renderers/webgl/**` |
-| [WP-423](work-packages/WP-423-wasm-compute.md) | WASM compute kernels | L | agent | WP-400, WP-404, WP-405, WP-420 | `packages/compute/**` |
-| [WP-424](work-packages/WP-424-xl-mode.md) | Research: 100k-node mode | M | agent | WP-422, WP-423 | `spikes/424-xl-mode/**` |
+| Work package | Title | Size | Who | Stories | Depends on | Owns |
+|---|---|---|---|---|---|---|
+| [WP-400](work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | M | integrator | 4 | WP-170 | `packages/plugins/**`<br>`packages/layout/**`<br>`packages/routing/**`<br>… 5 more |
+| [WP-401](work-packages/WP-401-history.md) | Undo and redo | M | agent | 4 | WP-400 | `packages/plugins/history/**` |
+| [WP-402](work-packages/WP-402-clipboard.md) | Copy, cut, paste, duplicate | M | agent | 3 | WP-400 | `packages/plugins/clipboard/**` |
+| [WP-403](work-packages/WP-403-helper-lines.md) | Helper lines and smart snapping | M | agent | 3 | WP-400 | `packages/plugins/helper-lines/**` |
+| [WP-404](work-packages/WP-404-layout.md) | Automatic layout | L | agent | 4 | WP-400 | `packages/layout/**` |
+| [WP-405](work-packages/WP-405-edge-routing.md) | Edge routing | L | agent | 4 | WP-400 | `packages/routing/**` |
+| [WP-406](work-packages/WP-406-dnd-palette.md) | Drag and drop palette | S | agent | 2 | WP-400 | `packages/plugins/dnd/**` |
+| [WP-407](work-packages/WP-407-export-persistence.md) | Image export and persistence | M | agent | 3 | WP-400 | `packages/plugins/export/**`<br>`packages/plugins/persistence/**` |
+| [WP-408](work-packages/WP-408-collab.md) | Real-time collaboration | L | agent | 4 | WP-400, WP-401 | `packages/collab/**` |
+| [WP-409](work-packages/WP-409-devtools.md) | Developer tools | M | agent | 3 | WP-400 | `packages/devtools/**` |
+| [WP-410](work-packages/WP-410-forms-typed-ports.md) | Forms integration and typed ports | M | agent | 3 | WP-400 | `packages/plugins/forms/**`<br>`packages/plugins/ports/**` |
+| [WP-411](work-packages/WP-411-grouping.md) | Grouping, expand and collapse | M | agent | 3 | WP-400 | `packages/plugins/grouping/**` |
+| [WP-412](work-packages/WP-412-lasso-freehand.md) | Lasso selection and freehand drawing | S | agent | 3 | WP-400 | `packages/plugins/lasso/**` |
+| [WP-413](work-packages/WP-413-context-menu.md) | Context menus | S | agent | 3 | WP-400 | `packages/plugins/context-menu/**` |
+| [WP-414](work-packages/WP-414-elements.md) | Custom element distribution | M | agent | 3 | WP-400 | `packages/elements/**` |
+| [WP-415](work-packages/WP-415-editable-edges.md) | Editable edges | M | agent | 3 | WP-400 | `packages/plugins/editable-edges/**` |
+| [WP-416](work-packages/WP-416-shapes-annotations.md) | Shape and annotation nodes | S | agent | 3 | WP-400 | `packages/plugins/shapes/**` |
+| [WP-417](work-packages/WP-417-animation.md) | Animation helpers | S | agent | 3 | WP-400 | `packages/plugins/animation/**` |
+| [WP-420](work-packages/WP-420-spatial-index.md) | Spatial indexes for very large graphs | M | agent | 2 | WP-400 | `packages/plugins/spatial-index/**` |
+| [WP-421](work-packages/WP-421-renderer-canvas.md) | Canvas 2D renderer | L | agent | 5 | WP-400, WP-302 | `packages/renderers/canvas/**` |
+| [WP-422](work-packages/WP-422-renderer-webgl.md) | WebGL renderer | L | agent | 4 | WP-421 | `packages/renderers/webgl/**` |
+| [WP-423](work-packages/WP-423-wasm-compute.md) | WASM compute kernels | L | agent | 4 | WP-400, WP-404, WP-405, WP-420 | `packages/compute/**` |
+| [WP-424](work-packages/WP-424-xl-mode.md) | Research: 100k-node mode | M | agent | 2 | WP-422, WP-423 | `spikes/424-xl-mode/**` |
+| [WP-418](work-packages/WP-418-ag-ui.md) | AG-UI adapter | L | agent | 6 | WP-400, WP-195 | `packages/plugins/ag-ui/**` |
+| [WP-419](work-packages/WP-419-a2ui.md) | A2UI catalog: a flow as a component an agent can place | L | agent | 6 | WP-400, WP-195 | `packages/plugins/a2ui/**` |
 
 ## Parallelism profile
 
@@ -145,26 +180,29 @@ Work packages on the same level have no dependency on each other and no overlapp
 | Level | In parallel | Work packages |
 |---|---|---|
 | 0 | 1 | WP-000\* |
-| 1 | 7 | WP-010, WP-011, WP-012, WP-013, WP-014, WP-002, WP-004 |
-| 2 | 1 | WP-001\* |
-| 3 | 4 | WP-003, WP-100, WP-121, WP-180 |
-| 4 | 3 | WP-101, WP-102, WP-103 |
-| 5 | 5 | WP-110, WP-120, WP-160, WP-201, WP-203 |
-| 6 | 6 | WP-111, WP-130, WP-202, WP-204, WP-205, WP-206 |
-| 7 | 2 | WP-140, WP-302 |
-| 8 | 3 | WP-131, WP-150, WP-207 |
-| 9 | 2 | WP-170, WP-303 |
-| 10 | 11 | WP-301, WP-320, WP-321, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336, WP-310\*, WP-400\* |
-| 11 | 18 | WP-311\*, WP-401, WP-402, WP-403, WP-404, WP-405, WP-406, WP-407, WP-409, WP-410, WP-411, WP-412, WP-413, WP-414, WP-415, WP-416, WP-417, WP-420 |
-| 12 | 4 | WP-312\*, WP-408, WP-421, WP-423 |
-| 13 | 2 | WP-313\*, WP-422 |
-| 14 | 2 | WP-322\*, WP-424 |
+| 1 | 11 | WP-006\*, WP-005, WP-010, WP-011, WP-012, WP-013, WP-014, WP-016, WP-017, WP-002, WP-004 |
+| 2 | 3 | WP-015, WP-020, WP-022 |
+| 3 | 5 | WP-001\*, WP-021, WP-023, WP-024, WP-025 |
+| 4 | 11 | WP-003, WP-026, WP-027, WP-028, WP-029, WP-030, WP-031, WP-100, WP-104, WP-105, WP-121 |
+| 5 | 3 | WP-101, WP-102, WP-107 |
+| 6 | 4 | WP-103, WP-106, WP-110, WP-120 |
+| 7 | 8 | WP-111, WP-125, WP-160, WP-180, WP-201, WP-204, WP-205, WP-206 |
+| 8 | 5 | WP-130, WP-140, WP-202, WP-203, WP-302 |
+| 9 | 3 | WP-131, WP-150, WP-207 |
+| 10 | 4 | WP-170, WP-190, WP-303, WP-304 |
+| 11 | 11 | WP-195, WP-301, WP-320, WP-321, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336, WP-400\* |
+| 12 | 21 | WP-196, WP-401, WP-402, WP-403, WP-404, WP-405, WP-406, WP-407, WP-409, WP-410, WP-411, WP-412, WP-413, WP-414, WP-415, WP-416, WP-417, WP-420, WP-421, WP-418, WP-419 |
+| 13 | 4 | WP-310\*, WP-408, WP-422, WP-423 |
+| 14 | 2 | WP-311\*, WP-424 |
+| 15 | 1 | WP-312\* |
+| 16 | 1 | WP-313\* |
+| 17 | 1 | WP-322\* |
 
 \* integrator work package.
 
 ## Critical path to 1.0
 
-Longest chain by size weight (S=1, M=2, L=4, XL=6): [WP-000](work-packages/WP-000-workspace.md) → [WP-010](work-packages/WP-010-spike-dynamic-hosting.md) → [WP-001](work-packages/WP-001-contracts.md) → [WP-100](work-packages/WP-100-store-kernel.md) → [WP-101](work-packages/WP-101-nodes-state.md) → [WP-110](work-packages/WP-110-node-rendering.md) → [WP-111](work-packages/WP-111-node-drag.md) → [WP-140](work-packages/WP-140-selection.md) → [WP-150](work-packages/WP-150-keyboard-a11y.md) → [WP-170](work-packages/WP-170-composition-api.md) → [WP-310](work-packages/WP-310-stabilise-parity.md) → [WP-311](work-packages/WP-311-stabilise-ssr.md) → [WP-312](work-packages/WP-312-stabilise-perf.md) → [WP-313](work-packages/WP-313-stabilise-a11y.md) → [WP-322](work-packages/WP-322-release.md).
+Longest chain by size weight (S=1, M=2, L=4, XL=6): [WP-000](work-packages/WP-000-workspace.md) → [WP-005](work-packages/WP-005-oracle.md) → [WP-015](work-packages/WP-015-spike-native-panzoom.md) → [WP-001](work-packages/WP-001-contracts.md) → [WP-100](work-packages/WP-100-flow-runtime.md) → [WP-101](work-packages/WP-101-nodes-state.md) → [WP-110](work-packages/WP-110-node-rendering.md) → [WP-111](work-packages/WP-111-node-drag.md) → [WP-140](work-packages/WP-140-selection.md) → [WP-150](work-packages/WP-150-keyboard-a11y.md) → [WP-170](work-packages/WP-170-composition-api.md) → [WP-195](work-packages/WP-195-agent-tools.md) → [WP-196](work-packages/WP-196-webmcp.md) → [WP-310](work-packages/WP-310-stabilise-parity.md) → [WP-311](work-packages/WP-311-stabilise-ssr.md) → [WP-312](work-packages/WP-312-stabilise-perf.md) → [WP-313](work-packages/WP-313-stabilise-a11y.md) → [WP-322](work-packages/WP-322-release.md).
 
 Everything not on this chain has slack; put the strongest agents on the chain.
 
@@ -176,36 +214,63 @@ Transitively implied edges are omitted. Double borders mark integrator work pack
 graph LR
   subgraph W0["Wave 0 · Foundation"]
     WP000[["WP-000<br/>workspace"]]
+    WP006[["WP-006<br/>kernel-model"]]
+    WP005["WP-005<br/>oracle"]
     WP010["WP-010<br/>spike-dynamic-hosting"]
     WP011["WP-011<br/>spike-portals-ssr"]
-    WP012["WP-012<br/>spike-reactivity-kernel"]
+    WP012["WP-012<br/>spike-entity-store"]
     WP013["WP-013<br/>spike-test-infra"]
     WP014["WP-014<br/>spike-gpu-renderer"]
+    WP015["WP-015<br/>spike-native-panzoom"]
+    WP016["WP-016<br/>spike-input-pipeline"]
+    WP017["WP-017<br/>spike-agent-interfaces"]
     WP002["WP-002<br/>styles"]
     WP004["WP-004<br/>upstream-sync"]
     WP001[["WP-001<br/>contracts"]]
     WP003["WP-003<br/>parity-harness"]
   end
-  subgraph W1["Wave 1 · Kernel"]
-    WP100["WP-100<br/>store-kernel"]
+  subgraph W1["Wave 1 · Engine kernel"]
+    WP020["WP-020<br/>kernel-geometry"]
+    WP021["WP-021<br/>kernel-graph"]
+    WP022["WP-022<br/>kernel-changes"]
+    WP023["WP-023<br/>kernel-edges"]
+    WP024["WP-024<br/>kernel-spatial"]
+    WP025["WP-025<br/>kernel-viewport"]
+    WP026["WP-026<br/>kernel-drag-session"]
+    WP027["WP-027<br/>kernel-connect-session"]
+    WP028["WP-028<br/>kernel-select-session"]
+    WP029["WP-029<br/>kernel-resize-session"]
+    WP030["WP-030<br/>kernel-panzoom-session"]
+    WP031["WP-031<br/>kernel-tools"]
+  end
+  subgraph W2["Wave 2 · Runtime"]
+    WP100["WP-100<br/>flow-runtime"]
     WP101["WP-101<br/>nodes-state"]
     WP102["WP-102<br/>edges-state"]
-    WP103["WP-103<br/>viewport-panzoom"]
+    WP104["WP-104<br/>input-pipeline"]
+    WP105["WP-105<br/>clock-measurement"]
+    WP107["WP-107<br/>commands-keymap"]
+    WP103["WP-103<br/>viewport"]
+    WP106["WP-106<br/>spatial-service"]
   end
-  subgraph W2["Wave 2 · Core features"]
+  subgraph W3["Wave 3 · Primitives and core features"]
     WP110["WP-110<br/>node-rendering"]
     WP111["WP-111<br/>node-drag"]
     WP120["WP-120<br/>edge-rendering"]
     WP121["WP-121<br/>portals"]
-    WP130["WP-130<br/>handles-connections"]
+    WP125["WP-125<br/>handles"]
+    WP130["WP-130<br/>connections"]
     WP131["WP-131<br/>edge-reconnect"]
     WP140["WP-140<br/>selection"]
     WP150["WP-150<br/>keyboard-a11y"]
     WP160["WP-160<br/>fit-view"]
     WP170["WP-170<br/>composition-api"]
     WP180["WP-180<br/>shell-misc"]
+    WP190["WP-190<br/>declarative-mode"]
+    WP195["WP-195<br/>agent-tools"]
+    WP196["WP-196<br/>webmcp"]
   end
-  subgraph W3["Wave 3 · Additional components"]
+  subgraph W4["Wave 4 · Additional components"]
     WP201["WP-201<br/>background"]
     WP202["WP-202<br/>controls"]
     WP203["WP-203<br/>minimap"]
@@ -214,10 +279,11 @@ graph LR
     WP206["WP-206<br/>edge-toolbar"]
     WP207["WP-207<br/>testing-harnesses"]
   end
-  subgraph W4["Wave 4 · Proof"]
+  subgraph W5["Wave 5 · Proof"]
     WP301["WP-301<br/>ssr-suite"]
     WP302["WP-302<br/>bench-harness"]
     WP303["WP-303<br/>a11y-suite"]
+    WP304["WP-304<br/>conformance-suite"]
     WP320["WP-320<br/>docs-site"]
     WP321["WP-321<br/>schematics"]
     WP331["WP-331<br/>examples-basics"]
@@ -227,14 +293,14 @@ graph LR
     WP335["WP-335<br/>examples-composition"]
     WP336["WP-336<br/>examples-advanced"]
   end
-  subgraph W5["Wave 5 · Hardening and release"]
+  subgraph W6["Wave 6 · Hardening and release"]
     WP310[["WP-310<br/>stabilise-parity"]]
     WP311[["WP-311<br/>stabilise-ssr"]]
     WP312[["WP-312<br/>stabilise-perf"]]
     WP313[["WP-313<br/>stabilise-a11y"]]
     WP322[["WP-322<br/>release"]]
   end
-  subgraph W6["Wave 6 · Beyond parity"]
+  subgraph W7["Wave 7 · Beyond parity"]
     WP400[["WP-400<br/>extensions-bootstrap"]]
     WP401["WP-401<br/>history"]
     WP402["WP-402<br/>clipboard"]
@@ -258,56 +324,125 @@ graph LR
     WP422["WP-422<br/>renderer-webgl"]
     WP423["WP-423<br/>wasm-compute"]
     WP424["WP-424<br/>xl-mode"]
+    WP418["WP-418<br/>ag-ui"]
+    WP419["WP-419<br/>a2ui"]
   end
+  WP000 --> WP006
+  WP000 --> WP005
   WP000 --> WP010
   WP000 --> WP011
   WP000 --> WP012
   WP000 --> WP013
   WP000 --> WP014
+  WP005 --> WP015
+  WP000 --> WP016
+  WP000 --> WP017
   WP000 --> WP002
   WP000 --> WP004
+  WP006 --> WP001
   WP010 --> WP001
   WP011 --> WP001
   WP012 --> WP001
   WP013 --> WP001
   WP014 --> WP001
+  WP015 --> WP001
+  WP016 --> WP001
+  WP017 --> WP001
   WP001 --> WP003
   WP002 --> WP003
   WP004 --> WP003
+  WP005 --> WP020
+  WP006 --> WP020
+  WP020 --> WP021
+  WP005 --> WP022
+  WP006 --> WP022
+  WP020 --> WP023
+  WP020 --> WP024
+  WP020 --> WP025
+  WP015 --> WP025
+  WP001 --> WP026
+  WP021 --> WP026
+  WP022 --> WP026
+  WP025 --> WP026
+  WP001 --> WP027
+  WP021 --> WP027
+  WP024 --> WP027
+  WP025 --> WP027
+  WP001 --> WP028
+  WP021 --> WP028
+  WP022 --> WP028
+  WP024 --> WP028
+  WP025 --> WP028
+  WP001 --> WP029
+  WP021 --> WP029
+  WP022 --> WP029
+  WP001 --> WP030
+  WP025 --> WP030
+  WP001 --> WP031
+  WP021 --> WP031
   WP001 --> WP100
+  WP022 --> WP100
   WP100 --> WP101
+  WP021 --> WP101
   WP100 --> WP102
-  WP100 --> WP103
+  WP021 --> WP102
+  WP023 --> WP102
+  WP001 --> WP104
+  WP001 --> WP105
+  WP100 --> WP107
+  WP104 --> WP107
+  WP003 --> WP103
+  WP105 --> WP103
+  WP107 --> WP103
+  WP030 --> WP103
+  WP101 --> WP106
+  WP102 --> WP106
+  WP024 --> WP106
+  WP003 --> WP110
   WP101 --> WP110
-  WP002 --> WP110
+  WP104 --> WP110
+  WP105 --> WP110
   WP110 --> WP111
   WP103 --> WP111
+  WP026 --> WP111
+  WP003 --> WP120
   WP101 --> WP120
   WP102 --> WP120
-  WP002 --> WP120
+  WP104 --> WP120
   WP001 --> WP121
-  WP110 --> WP130
-  WP102 --> WP130
+  WP110 --> WP125
+  WP125 --> WP130
   WP103 --> WP130
+  WP106 --> WP130
+  WP027 --> WP130
   WP130 --> WP131
   WP140 --> WP131
   WP111 --> WP140
   WP120 --> WP140
+  WP106 --> WP140
+  WP028 --> WP140
   WP140 --> WP150
   WP101 --> WP160
   WP103 --> WP160
+  WP121 --> WP170
   WP130 --> WP170
   WP150 --> WP170
   WP160 --> WP170
-  WP001 --> WP180
-  WP002 --> WP180
+  WP180 --> WP170
+  WP110 --> WP180
+  WP131 --> WP190
+  WP150 --> WP190
+  WP160 --> WP190
+  WP031 --> WP195
+  WP170 --> WP195
+  WP195 --> WP196
   WP103 --> WP201
   WP160 --> WP202
   WP180 --> WP202
-  WP101 --> WP203
   WP103 --> WP203
   WP180 --> WP203
   WP110 --> WP204
+  WP029 --> WP204
   WP110 --> WP205
   WP121 --> WP205
   WP103 --> WP205
@@ -316,6 +451,7 @@ graph LR
   WP130 --> WP207
   WP140 --> WP207
   WP170 --> WP301
+  WP190 --> WP301
   WP201 --> WP301
   WP202 --> WP301
   WP203 --> WP301
@@ -325,7 +461,13 @@ graph LR
   WP111 --> WP302
   WP120 --> WP302
   WP150 --> WP303
+  WP131 --> WP304
+  WP150 --> WP304
+  WP160 --> WP304
+  WP203 --> WP304
+  WP204 --> WP304
   WP170 --> WP320
+  WP190 --> WP320
   WP201 --> WP320
   WP202 --> WP320
   WP203 --> WP320
@@ -334,6 +476,7 @@ graph LR
   WP206 --> WP320
   WP207 --> WP320
   WP170 --> WP321
+  WP190 --> WP321
   WP170 --> WP331
   WP201 --> WP331
   WP202 --> WP331
@@ -350,13 +493,11 @@ graph LR
   WP170 --> WP336
   WP202 --> WP336
   WP203 --> WP336
-  WP003 --> WP310
-  WP131 --> WP310
-  WP170 --> WP310
+  WP304 --> WP310
+  WP190 --> WP310
+  WP196 --> WP310
   WP201 --> WP310
   WP202 --> WP310
-  WP203 --> WP310
-  WP204 --> WP310
   WP205 --> WP310
   WP206 --> WP310
   WP207 --> WP310
@@ -364,10 +505,10 @@ graph LR
   WP301 --> WP311
   WP311 --> WP312
   WP302 --> WP312
+  WP320 --> WP312
   WP312 --> WP313
   WP303 --> WP313
   WP313 --> WP322
-  WP320 --> WP322
   WP321 --> WP322
   WP331 --> WP322
   WP332 --> WP322
@@ -394,14 +535,18 @@ graph LR
   WP400 --> WP416
   WP400 --> WP417
   WP400 --> WP420
+  WP400 --> WP421
   WP302 --> WP421
-  WP420 --> WP421
   WP421 --> WP422
   WP404 --> WP423
   WP405 --> WP423
   WP420 --> WP423
   WP422 --> WP424
   WP423 --> WP424
+  WP400 --> WP418
+  WP195 --> WP418
+  WP400 --> WP419
+  WP195 --> WP419
 ```
 
 ## Shared paths (integrator only)
@@ -417,15 +562,22 @@ Every file at the repository root, plus:
 - `docs/standards/**`
 - `docs/research/**`
 - `docs/adr/**`
+- `packages/kernel/package.json`
+- `packages/kernel/src/public-api.ts`
+- `packages/kernel/src/lib/model/**`
+- `packages/kernel/src/lib/interaction/session/**`
+- `packages/primitives/package.json`
+- `packages/primitives/src/public-api.ts`
+- `packages/primitives/src/lib/types/**`
+- `packages/primitives/src/lib/tokens/**`
+- `packages/primitives/src/lib/contracts/**`
+- `packages/primitives/src/lib/flow/**`
+- `packages/primitives/src/lib/utils/**`
+- `packages/primitives/src/lib/testing-internal/**`
 - `packages/core/package.json`
 - `packages/core/src/public-api.ts`
+- `packages/core/src/lib/flow/**`
 - `packages/core/src/lib/types/**`
-- `packages/core/src/lib/tokens/**`
-- `packages/core/src/lib/contracts/**`
-- `packages/core/src/lib/container/flow/**`
-- `packages/core/src/lib/utils/**`
-- `packages/core/src/lib/testing-internal/**`
-- `packages/core/src/lib/store/flow-store.ts`
 - `apps/examples/src/main.ts`
 - `apps/examples/src/index.html`
 - `apps/examples/src/styles.css`

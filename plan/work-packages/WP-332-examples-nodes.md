@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/332-examples-nodes` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,62 @@
 ## Goal
 
 Port the "nodes" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-332-01"></a>
+
+### US-332-01 · Examples for custom node types
+
+*parity* · As an application developer, I want Angular counterparts of CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode, so that I can see how to define my own node types and how to change a node after it was created.
+
+- CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode each have an Angular counterpart in the `nodes` group, or a written reason in the report why it does not apply.
+- The examples define node types the Angular way: as components and as `<ng-template afNodeType>` templates.
+- Each example has its own directory `examples/nodes/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
+
+<a id="US-332-02"></a>
+
+### US-332-02 · Examples for dragging and visibility
+
+*parity* · As an application developer, I want Angular counterparts of DragHandle, DragThreshold and Hidden, so that I can see how to limit where a node is grabbed, when a press becomes a drag, and how to hide nodes.
+
+- DragHandle, DragThreshold and Hidden each have an Angular counterpart, or a written reason in the report.
+- The DragHandle counterpart restricts the grab area with `afDragHandle`.
+- The DragThreshold counterpart changes `nodeDragThreshold` and `paneDragThreshold` while the flow is running.
+
+<a id="US-332-03"></a>
+
+### US-332-03 · Examples for nested nodes
+
+*parity* · As an application developer, I want Angular counterparts of Subflow, ZIndexMode and the Vue example Nesting, so that I can see how child nodes, parent extents and stacking order work together.
+
+- Subflow and ZIndexMode from the React examples and Nesting from the Vue examples each have an Angular counterpart, or a written reason in the report.
+- The examples show children with `parentId`, the parent extent, `expandParent` and `zIndexMode`.
+
+<a id="US-332-04"></a>
+
+### US-332-04 · Examples for handles, the resizer and the toolbar
+
+*angular* · As an application developer, I want Angular counterparts of MovingHandles, DetachedHandle, NodeResizer and NodeToolbar, so that I can see handles that change at run time and the two node add-ons in working code.
+
+- MovingHandles, DetachedHandle, NodeResizer and NodeToolbar each have an Angular counterpart, or a written reason in the report.
+- The MovingHandles counterpart changes its handles in the template without calling `injectUpdateNodeInternals()`.
+- The NodeResizer and NodeToolbar counterparts import `<af-node-resizer>` and `<af-node-toolbar>` from their secondary entry points.
+
+Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the Angular counterpart turns out to need the call, that is a finding against WP-125 and is filed as an interface change request.
+
+<a id="US-332-05"></a>
+
+### US-332-05 · Every nodes example is a regression page
+
+*system* · As a maintainer, I want the upstream regression examples BrokenNodes and NodeSelectionBug ported, and a smoke test for each example of the group, so that the situations these two examples reproduce stay under watch here, and a broken example is found by a test.
+
+- BrokenNodes and NodeSelectionBug each have an Angular counterpart, or a written reason in the report.
+- Each example of the group renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,8 +84,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/nodes/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
 
 ## Acceptance
 
@@ -66,6 +122,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

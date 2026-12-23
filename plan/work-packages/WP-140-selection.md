@@ -5,46 +5,225 @@
 | | |
 |---|---|
 | Branch | `wp/140-selection` |
-| Wave | 2 · Core features |
+| Wave | 3 · Primitives and core features |
 | Milestone | M2 · Interactive core |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
 | Kind | feature |
-| Depends on | [WP-110](WP-110-node-rendering.md) node-rendering, [WP-111](WP-111-node-drag.md) node-drag, [WP-120](WP-120-edge-rendering.md) edge-rendering, [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom |
-| Unblocks | [WP-131](WP-131-edge-reconnect.md), [WP-150](WP-150-keyboard-a11y.md), [WP-170](WP-170-composition-api.md), [WP-207](WP-207-testing-harnesses.md) |
+| Depends on | [WP-003](WP-003-parity-harness.md) parity-harness, [WP-110](WP-110-node-rendering.md) node-rendering, [WP-111](WP-111-node-drag.md) node-drag, [WP-120](WP-120-edge-rendering.md) edge-rendering, [WP-103](WP-103-viewport.md) viewport, [WP-106](WP-106-spatial-service.md) spatial-service, [WP-028](WP-028-kernel-select-session.md) kernel-select-session |
+| Unblocks | [WP-131](WP-131-edge-reconnect.md), [WP-150](WP-150-keyboard-a11y.md), [WP-170](WP-170-composition-api.md), [WP-190](WP-190-declarative-mode.md), [WP-207](WP-207-testing-harnesses.md), [WP-304](WP-304-conformance-suite.md) |
 
 ## Goal
 
-Implement the pane and everything about selection: click selection of nodes and edges, the marquee, the selection rectangle that can be dragged as a unit, and the selection events.
+The pane and everything about selection: selecting nodes and edges by click, the marquee as a gesture on the kernel session, the box around a multi-selection, and the selection events. Upstream writes this three times; the rules live in the kernel once and this work package connects them to the pipeline.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E14 · Pane and selection](../stories/E14-selection.md).
+
+<a id="US-140-01"></a>
+
+### US-140-01 · Select a node or an edge with a click
+
+*parity* · As an end user, I want to click a node or an edge to select it, and to click the empty pane to deselect everything, so that I can say what my next action applies to.
+
+- A click on a selectable node selects it and deselects every other node and every edge; a click on a selectable edge selects it and deselects everything else.
+- A click on a node that is already selected keeps the selection as it is, so a multi-selection survives a click on one of its nodes.
+- A click beside an edge, inside its `interactionWidth`, selects the edge.
+- A click on the pane deselects everything; with `elementsSelectable` off it changes nothing.
+- With `nodeDragThreshold` 0 and `selectNodesOnDrag` on, a draggable node is selected by the press that starts its drag, as upstream; the upstream test page runs in this configuration.
+- With `selectNodesOnDrag` off a click still selects a selectable node, and the start of a drag of an unselected node deselects everything without selecting that node, as upstream.
+
+Upstream tests that prove it: `nodes.spec.ts › Nodes › selection › selecting a node by click`, `edges.spec.ts › Edges › selection › selecting an edge by click`, `edges.spec.ts › Edges › properties › interactionWidth is working`.
+
+<a id="US-140-02"></a>
+
+### US-140-02 · Add to the selection with the multi-selection key
+
+*parity* · As an end user, I want to hold the multi-selection key and click further nodes and edges, so that I can build a selection of exactly the elements I mean.
+
+- While the key of `multiSelectionKeyCode` is held, a click on an unselected node or edge adds it to the selection and keeps the rest.
+- With the key held, a click on a selected node or edge deselects only that element.
+- Nodes and edges can be in the selection together this way.
+- The key state is read from the `Keymap` contract, so a key set with the input or rebound with `withKeymap()` works without a change to the selection code; the upstream test page sets the key to `s`.
+
+Upstream test that proves it: `edges.spec.ts › Edges › selection › selecting multiple edges by meta-click`.
+
+<a id="US-140-03"></a>
+
+### US-140-03 · Decide what can be selected
+
+*parity* · As an application developer, I want to switch selection off for the flow or for single nodes and edges, so that the parts of a diagram that are only there to be read cannot be picked.
+
+- `elementsSelectable` on the flow and `selectable` on a node or an edge decide whether it can be selected; the field of the element wins.
+- A click on a node or an edge that is not selectable changes nothing in the selection.
+- The marquee never selects a node that is not selectable, and no marquee can start while `elementsSelectable` is off.
+
+Upstream tests that prove it: `nodes.spec.ts › Nodes › selection › selectable=false prevents selection`, `edges.spec.ts › Edges › properties › selectable=false prevents selecting of edges`.
+
+<a id="US-140-04"></a>
+
+### US-140-04 · Draw a marquee with the selection key
+
+*parity* · As an end user, I want to hold the selection key and drag a rectangle over the canvas, so that I can select many nodes in one move.
+
+- While the key of `selectionKeyCode` (default Shift) is held, a primary-button drag draws the marquee from the first movement, also when it starts over a node or an edge, and the pane does not pan.
+- When the marquee starts, the previous selection is cleared.
+- While it is drawn the nodes inside the rectangle are selected: with `selectionMode` full (the default) a node must lie completely inside, with partial an overlap is enough. Hidden nodes are never included.
+- Every selectable edge attached to a selected node is selected with it, as upstream.
+- Releasing the button ends the marquee and keeps the selection; a press inside an `afNoKey` boundary starts no marquee.
+
+Upstream test that proves it: `nodes.spec.ts › Nodes › selection › selecting multiple nodes with shift drag`.
+
+Note: A third test of the upstream group, "panning from a multi-selection rectangle with the middle mouse button", is skipped upstream for every framework but React and uses React class names, so it never runs against this library. React Flow is the reference, so the behaviour is ported (US-103-01), and this work package keeps an Angular copy of that test among its own.
+
+<a id="US-140-05"></a>
+
+### US-140-05 · Select by dragging on the empty pane
+
+*parity* · As an end user, I want a plain drag on the pane to draw the marquee when the application chooses that mode, so that the editor behaves like the design tools I know.
+
+- With `selectionOnDrag` on and the primary button not used for panning (`panOnDrag` off, or a list of buttons without the primary one), a primary-button drag that starts on the pane draws the marquee and the viewport does not move.
+- With `selectionOnDrag` on while `panOnDrag` uses the primary button, the drag pans and no marquee is drawn, as upstream.
+- In this mode the marquee starts once the pointer has moved more than `paneDragThreshold`; a press released before that is a pane click.
+- A drag that starts on a node or an edge draws no marquee in this mode; that needs the selection key.
+
+Upstream test that proves it: `pane.spec.ts › Pane non-default › pan & zoom › primary mouse drag still creates a selection marquee`.
+
+<a id="US-140-06"></a>
+
+### US-140-06 · Touch pans while the mouse selects
+
+*parity* · As an end user, I want a finger drag to pan the canvas even when the primary mouse button is reserved for the marquee, and to draw the marquee by touch while I hold the selection key, so that a computer with a touch screen stays usable in selection mode.
+
+- With `selectionOnDrag` on and `panOnDrag` limited to other mouse buttons, a touch drag on the pane pans the viewport and draws no marquee.
+- With the selection key held, a touch drag draws the marquee and the viewport does not move.
+- With `panOnDrag` off a touch drag follows the same rule as the mouse.
+- The marquee and the pane pan gesture never both claim one pointer; the rule is declared for the arbiter and not coded in either gesture.
+- The upstream tests named in the stories of WP-140 pass on Chromium, Firefox and WebKit, the two touch tests on Chromium only, and are listed in the passing file of the work package.
+
+Upstream tests that prove it: `pane.spec.ts › Pane non-default › pan & zoom › touch input › touch drag pans when primary mouse drag is reserved for selection`, `pane.spec.ts › Pane non-default › pan & zoom › touch input › selection key keeps touch drag in selection mode`.
+
+Note: Upstream skips the two touch tests outside Chromium, because it dispatches touch input through the Chrome DevTools Protocol.
+
+<a id="US-140-07"></a>
+
+### US-140-07 · The canvas follows the marquee to the edge
+
+*parity* · As an end user, I want the viewport to pan by itself when I drag the marquee to the edge of the pane, so that I can select nodes that were not visible when I started.
+
+- With `autoPanOnSelection` (default on) the viewport pans at `autoPanSpeed` while the pointer is near the edge of the pane during a marquee.
+- The start corner of the rectangle stays on the same flow position while the viewport pans, and the selected set is computed again after each pan step.
+- Auto-pan stops when the marquee ends or is cancelled.
+- Auto-pan runs on the `FlowClock`: with a `ManualClock` it is deterministic, and on the server nothing is scheduled.
+
+<a id="US-140-08"></a>
+
+### US-140-08 · A box around the nodes I selected
+
+*parity* · As an end user, I want a box around the nodes I selected with the marquee, so that I can see the selection as one thing, drag it and open a menu for it.
+
+- After a marquee that selected at least one node, the nodes-selection box is shown around the bounds of the selected nodes and follows the viewport; a multi-selection made by clicks has no box, as upstream.
+- A click on a node or an edge outside the box, or on the pane, removes the box; it is hidden while a new marquee is drawn.
+- `(selectionContextMenu)` fires with the selected nodes for a context-menu click on the box, and `(selectionClick)` for a click on it, as in Svelte Flow.
+- Unless `disableKeyboardA11y` is set, the box takes focus when it appears, without scrolling the page.
+- The kit element writes the upstream classes: `angular-flow__nodesselection` with the no-pan class, and `angular-flow__nodesselection-rect` inside it.
+
+Note: Dragging the box is the selection drag of WP-111. Moving the selection with the arrow keys from the focused box is WP-150.
+
+<a id="US-140-09"></a>
+
+### US-140-09 · Selection events
+
+*parity* · As an application developer, I want to be told when the selection changes and when a marquee starts and ends, so that I can show a properties panel for what is selected.
+
+- `(selectionChange)` carries the selected nodes and the selected edges, and fires once per logical change of either set, whatever caused it: a click, the marquee, a command or a write from the application.
+- `(selectionChange)` never fires twice in a row with the same sets.
+- `(selectionStart)` fires once when a marquee begins, after the previous selection was cleared, and `(selectionEnd)` once when it ends.
+- `injectOnSelectionChange(handler)` receives the same payload in a child component and stops when that child is destroyed.
+
+<a id="US-140-10"></a>
+
+### US-140-10 · The selection is state I can read and drive
+
+*angular* · As an application developer, I want the selection as signals, with commands and instance helpers to change it, so that my toolbars, panels and shortcuts work with the selection without searching the node array.
+
+- `SelectionState` exposes the selected node ids and the selected edge ids as signals; `getSelectedNodes()` and `getSelectedEdges()` on the flow instance return the matching elements.
+- A node or an edge given with `selected: true` is part of the selection from the first render, and the selection sets never disagree with the `selected` fields.
+- Select, deselect, replace and clear go through a transaction: interceptors see them, and `(nodeChanges)` and `(edgeChanges)` carry them as select changes, so a controlled application decides whether they apply.
+- The command `selection.selectAll` selects every selectable node and edge, and `selection.clear` deselects everything; `canExecute("selection.clear")` is false while nothing is selected.
+- Creating the selection state, the pane and the marquee gesture on the server platform touches no browser global, attaches nothing and schedules nothing.
+
+<a id="US-140-11"></a>
+
+### US-140-11 · A pane on my own markup, with pane events
+
+*angular* · As an application developer, I want `afPane` on any element of my template, and the pane events as outputs of the flow, so that I decide what the background of my canvas is and I can react to clicks and pointer movement on it.
+
+- `afPane` on a plain element inside `afFlow`, with only `primitives.css` loaded, is the surface for pan, marquee and pane clicks.
+- `(paneClick)` and `(paneContextMenu)` fire only when the pane itself is the target, not a node, an edge or a panel; `(paneClick)` does not fire at the end of a marquee.
+- `(paneMouseEnter)`, `(paneMouseMove)` and `(paneMouseLeave)` fire in the situations in which React Flow calls the callbacks of the same name.
+- The kit pane writes `angular-flow__pane` and the state classes `draggable`, `dragging` and `selection` in the situations upstream writes them.
+- The kit directories of this work package import the primitives through the package name only (lint).
+
+Note: React Flow does not report pane enter and pane move while selection mode is active. With right-button panning the context menu is delivered by the pan gesture of WP-103.
+
+<a id="US-140-12"></a>
+
+### US-140-12 · A marquee over thousands of nodes stays interactive
+
+*system* · As an end user, I want the marquee to stay smooth in a diagram of thousands of nodes, so that selecting a large area is as quick as selecting a small one.
+
+- A marquee is one live transaction: a frame is at most one transaction frame, and the gesture commits once.
+- A frame in which the selected set did not change writes no signal and emits nothing (asserted with a counter).
+- The nodes under the rectangle come from the `SpatialService`: in a flow of 10k nodes a frame tests no node outside the rectangle (asserted with a counter).
+- Only the nodes and edges whose selected state changed re-execute their views (render counters).
+- Selecting 5k nodes with the marquee stays interactive; the measurement is recorded in the report of the work package.
+
+Note: Upstream tests every node against the rectangle on every pointer move.
+
+<a id="US-140-13"></a>
+
+### US-140-13 · Selection gestures are thin and replaceable
+
+*system* · As an extension author, I want the marquee and click selection to be gestures like any other, built on the selection rules of the kernel, so that I can replace the marquee with a lasso, or reuse the rules in a gesture of my own.
+
+- The marquee gesture and click selection contain no selection rules: they pass samples and tap notifications to the kernel selection session of WP-028 and apply the changes it returns.
+- While the marquee is active no other gesture runs, by declared coexistence, and `InteractionState` reports it as the active gesture.
+- With the marquee removed through `withGestures()`, click selection, the commands and the selection events still work, and another gesture can claim the pointers the marquee would have taken.
+- `afSelectionBox` and `afNodesSelection` draw the rectangle and the box on markup of my own; the kit elements are these primitives plus the upstream classes.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
-- `packages/core/src/lib/container/pane/**`
-- `packages/core/src/lib/components/selection/**`
-- `packages/core/src/lib/store/selection/**`
-- `packages/core/src/lib/inject/selection/**`
+- `packages/primitives/src/lib/selection/**`
+- `packages/primitives/src/lib/pane/**`
+- `packages/core/src/lib/selection/**`
+- `packages/core/src/lib/pane/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-140*`, `plan/icr/WP-140*`, `docs/adr/proposed/WP-140*`, `.changeset/WP-140*`, `e2e/parity/passing/WP-140*`.
 
 ## Deliverables
 
-- `Pane` component: marquee selection and the pane outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.
-- `DefaultSelectionState`: selected node and edge ids, add, remove and reset, multi-selection, selection changes emitted through the dispatcher (`getSelectionChanges`).
-- Select behaviour directives for node and edge wrappers (replacing the stubs).
-- User selection rectangle and the draggable nodes-selection box.
-- Options: `elementsSelectable`, node and edge `selectable`, `selectionOnDrag`, `selectionMode`, `selectionKeyCode`, `multiSelectionKeyCode`, `autoPanOnSelection`.
-- Outputs: `(selectionChange)`, `(selectionStart)`, `(selectionEnd)`, `(selectionContextMenu)`, `(selectionClick)`.
-- `injectOnSelectionChange(handler)`; instance helpers `getSelectedNodes`, `getSelectedEdges`.
+- `DefaultSelectionState`: selected node and edge ids as signals, select, deselect, replace and clear through transactions, and one `(selectionChange)` per logical change.
+- The `afPane` primitive and the kit `Pane` with the upstream class list; outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.
+- Click selection for nodes and edges from pipeline notifications, with the kernel rules for the multi-selection key and for `selectNodesOnDrag`.
+- The marquee gesture on the kernel session of WP-028, with rectangle queries from the spatial service and auto-pan on the clock; the `afSelectionBox` primitive and the kit rectangle.
+- The box around a multi-selection: the `afNodesSelection` primitive and the kit element, with `(selectionContextMenu)` and `(selectionClick)`.
+- Options: `elementsSelectable`, node and edge `selectable`, `selectionOnDrag`, `selectionMode`, `autoPanOnSelection`; the selection and multi-selection keys through the `Keymap` contract.
+- Outputs: `(selectionChange)`, `(selectionStart)`, `(selectionEnd)`.
+- Commands `selection.selectAll` and `selection.clear`; `injectOnSelectionChange(handler)`; instance helpers `getSelectedNodes` and `getSelectedEdges`.
+- Every command registered here carries tool metadata (ADR-0017): a description written for a model, an input schema, and the statements `readOnly`, `consequential` and `untrustedContent`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- The listed upstream groups pass on all three browsers (touch tests on Chromium).
-- Selecting 5k nodes with the marquee stays interactive: selection changes are applied as one changeset.
-- `(selectionChange)` fires once per logical change, never with identical consecutive payloads.
+- The listed upstream groups pass on all three browsers (touch tests on Chromium) and are recorded in the passing file.
+- Selecting 5k nodes with the marquee stays interactive: each frame is one transaction, and a frame that does not change the selected set writes nothing.
+- `(selectionChange)` never fires twice in a row with the same sets.
+- The kit directory imports the primitives through the package name only (lint), and the headless directive works on a plain element with only `primitives.css` loaded.
 
 ## Upstream tests to turn green
 
@@ -53,8 +232,9 @@ These come from the vendored xyflow suite. List every test that passes in `e2e/p
 - `nodes.spec.ts › Nodes › selection`
 - `edges.spec.ts › Edges › selection`
 - `edges.spec.ts › Edges › properties › selectable=false prevents selecting of edges`
-- `pane.spec.ts › Pane non-default › touch input`
-- `pane.spec.ts › Pane non-default › primary mouse drag still creates a selection marquee`
+- `edges.spec.ts › Edges › properties › interactionWidth is working`
+- `pane.spec.ts › Pane non-default › pan & zoom › touch input`
+- `pane.spec.ts › Pane non-default › pan & zoom › primary mouse drag still creates a selection marquee`
 
 ## Upstream reference
 
@@ -79,7 +259,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- The upstream middle-button panning test for the selection rectangle is React-only; do not port its behaviour unless decision D6 asks for it.
+- The upstream test for middle-button panning from the selection rectangle is skipped for every framework except React and uses React class names, so it never runs here. React Flow is the reference, so the behaviour is ported: the pan gesture of WP-103 claims a middle-button drag over the nodes-selection box. This work package adds an Angular copy of that test to its own tests.
+- The upstream test `interactionWidth is working` clicks the invisible interaction path of an edge and expects the edge to be selected, so it is claimed here and not by WP-120, which only draws the path.
 
 ## Start and finish
 

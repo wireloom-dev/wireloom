@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/415-editable-edges` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -17,6 +17,40 @@
 
 Edges with user-editable control points.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-415-01"></a>
+
+### US-415-01 · Shape an edge with control points
+
+*beyond* · As an end user, I want to add, move and remove control points on an edge, so that I can lead an edge by hand where the automatic path is not what I want.
+
+- A control point can be added to an edge, dragged to another place and removed again.
+- The edge is drawn through its control points with linear, Catmull-Rom or bezier interpolation.
+
+<a id="US-415-02"></a>
+
+### US-415-02 · Edited edges survive the rest of my editing
+
+*beyond* · As an end user, I want an edge I shaped to behave well when I move its nodes, reconnect it or undo, so that the work I put into a path is not lost by the next edit.
+
+- When a connected node moves, each control point keeps its offset from the nearer end of the edge, and the edge stays attached to its handles; a table test covers the rule.
+- An edge with control points can be reconnected: it keeps its points, anchored to the new end.
+- With the history plugin, adding, moving and removing a control point can each be undone.
+
+<a id="US-415-03"></a>
+
+### US-415-03 · A gesture, path functions and edge data are all it takes
+
+*system* · As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and the data of the edge, so that it proves that a new kind of edge needs no change in the edge layer.
+
+- Adding, moving and removing a control point is a gesture registered with the input pipeline.
+- The three interpolations are path functions of the type `EdgePathFn`.
+- The control points are stored in the data of the edge, so they are saved and loaded with the flow.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -27,14 +61,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- An edge type with draggable waypoints (add, move, remove), linear, Catmull-Rom and bezier interpolation, points stored in edge data.
+- An edge type with draggable waypoints (add, move, remove) as a gesture, linear, Catmull-Rom and bezier interpolation as path functions, points stored in edge data.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Control points follow their nodes sensibly when a node moves; works with undo and with reconnect.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- When a node moves, the control points of its edges move by one documented rule (each point keeps its offset from the nearer end), covered by a table test; moving a point is one undoable transaction; reconnecting an edge keeps its points and anchors them to the new end.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

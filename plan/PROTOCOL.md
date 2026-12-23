@@ -15,7 +15,7 @@ How many agents build this library at the same time without ever editing the sam
 | Mechanism | What it prevents | Enforced by |
 |---|---|---|
 | Disjoint path ownership. Two work packages may own overlapping paths only if one depends (transitively) on the other, so they are never in progress together. | Two agents editing one file | `tools/plan/validate.mjs` (fails on any other overlap) |
-| Frozen contracts. Types, tokens, abstract services, the root component and the public barrel are created by WP-001 and are integrator-only afterwards. | Conflicts in the files everybody needs | `sharedPaths` in the manifest + ownership check |
+| Frozen contracts. The kernel data model (WP-006) and the types, tokens, abstract services, root component and public barrels of the Angular packages (WP-001) are integrator-only once they exist. | Conflicts in the files everybody needs | `sharedPaths` in the manifest + ownership check |
 | Stubs at every seam. Each component, directive and service that another part references already exists at its final path as a stub, inside the directory of the work package that will implement it. | "I need to register my thing in a shared file" | WP-001 acceptance criteria |
 | One barrel per owned directory. The public entry file re-exports directory barrels. | Conflicts in `public-api.ts` | WP-001 |
 | Generated registries. Example routes are generated from the directory layout. | Conflicts in route tables and menus | `tools/examples` (WP-003) |
@@ -51,7 +51,7 @@ flowchart LR
 
 1. **Pick.** `node tools/plan/board.mjs --ready` lists what can be claimed now. Prefer work packages on the critical path (see [BOARD.md](BOARD.md)).
 2. **Claim.** `node tools/plan/claim.mjs WP-110 --as <your-name> --worktree`. This creates `wp/110-node-rendering` with one claim commit and a private worktree in `.worktrees/WP-110`. Add `--push` when agents work from different clones; without a shared remote the claim is only visible in this clone.
-3. **Read.** Your brief in `plan/work-packages/`, then the contracts you implement (`packages/core/src/lib/contracts`), then the upstream files the brief links. Upstream is a behavioural reference: port what it does, write it the Angular way.
+3. **Read.** Your brief in `plan/work-packages/` and the stories it links in `plan/stories/`: they say what somebody can do when you are done, and their acceptance criteria are your test list. Then the contracts you implement (`packages/primitives/src/lib/contracts`, and `packages/kernel/src/lib/model` for kernel work), the [glossary](../docs/architecture/glossary.md), and the upstream files the brief links. Upstream is a behavioural reference: port what it does, write it the Angular way.
 4. **Build.** Tests first where practical. Commit small, with messages like `feat(WP-110): render built-in node types`.
 5. **Verify.** `pnpm verify` and `node tools/plan/check-ownership.mjs`. Rebase on `main` before handing over.
 6. **Report.** Add `plan/reports/WP-110.md` from the template in [reports/README.md](reports/README.md).
@@ -62,6 +62,7 @@ flowchart LR
 
 A work package is done only when all of these hold. The report must show evidence for each.
 
+- [ ] Every story of the work package is met: each acceptance criterion has a test, or for a document or a decision a file, that shows it, and the report names it.
 - [ ] Every deliverable and acceptance criterion of the brief is met, or the gap is listed in the report with an interface change request.
 - [ ] `pnpm verify` passes: format, lint, type check, unit and component tests, build, API goldens, size budget.
 - [ ] `node tools/plan/check-ownership.mjs` passes.
@@ -88,7 +89,7 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 ## Integrator duties
 
 - Keep `main` green. Merge in the order that unblocks the most work: critical path first.
-- Be the only editor of `plan/manifest/**`. After any change: `node tools/plan/validate.mjs`, `node tools/plan/render.mjs`, commit both.
+- Be the only editor of `plan/manifest/**`, which includes the stories. After any change: `node tools/plan/validate.mjs`, `node tools/plan/render.mjs`, commit both.
 - Answer interface change requests quickly; batch contract changes so agents rebase once.
 - Accept or reject proposed ADRs and move accepted ones to `docs/adr/`.
 - Release stale claims: a claimed branch with no new commit for a working day gets a ping, then the branch is deleted (which frees the work package).
@@ -105,11 +106,11 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 
 **Orchestrated.** A lead session loops: read `node tools/plan/board.mjs --json`, start one agent per `ready` work package (up to the concurrency limit), wait for hand-overs, merge, repeat. Each agent gets exactly this prompt:
 
-> You are implementing work package **WP-xxx** of this repository. Read `AGENTS.md`, then `plan/PROTOCOL.md`, then your brief `plan/work-packages/WP-xxx-<slug>.md`. Claim it with `node tools/plan/claim.mjs WP-xxx --as <name> --worktree` and work only inside that worktree. Edit only the paths the brief says you own. If you need anything else, write an interface change request and continue with the rest. Finish with the Definition of Done and the report. Do not merge.
+> You are implementing work package **WP-xxx** of this repository. Read `AGENTS.md`, then `plan/PROTOCOL.md`, then your brief `plan/work-packages/WP-xxx-<slug>.md` and the stories it links. Claim it with `node tools/plan/claim.mjs WP-xxx --as <name> --worktree` and work only inside that worktree. Edit only the paths the brief says you own. If you need anything else, write an interface change request and continue with the rest. Finish with the Definition of Done and the report. Do not merge.
 
 **Self-serve.** Each agent runs `node tools/plan/board.mjs --ready`, claims one work package and follows the same prompt.
 
-**Concurrency.** By dependency level the graph allows 7 work packages at once during the spikes, 2 to 6 during the core phase, 11 once the composition API is merged and 18 when the extension wave opens ([BOARD.md](BOARD.md) has the profile; neighbouring levels overlap in practice). The practical limit is the integrator: start with 4 to 6 agents and raise it while the merge queue stays short.
+**Concurrency.** How many work packages can run at once changes with every merge: the spikes and the kernel are wide, the contract freeze is a single step, and the extension wave is the widest. `node tools/plan/validate.mjs` prints the shape of the graph and [BOARD.md](BOARD.md) has the profile per level; neighbouring levels overlap in practice. The practical limit is the integrator: start with 4 to 6 agents and raise it while the merge queue stays short.
 
 **Isolation.** One git worktree per work package (`.worktrees/WP-xxx`, git-ignored). Agents must not share a working directory: an uncommitted file in a shared directory is the one collision this protocol cannot see.
 
@@ -118,7 +119,7 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 - Branch: `wp/<number>-<slug>`, exactly as the brief states.
 - Commits: Conventional Commits with the work package as scope, e.g. `fix(WP-130): keep handle bounds after a node type change`.
 - Merge: rebase on `main`, then a `--no-ff` merge by the integrator titled `feat(WP-130): handles and connections`.
-- Never commit generated files other than the ones the plan generates (`plan/manifest.json`, `plan/BOARD.md`, `plan/PARITY.md`, `plan/work-packages/**`).
+- Never commit generated files other than the ones the plan generates (`plan/manifest.json`, `plan/BOARD.md`, `plan/PARITY.md`, `plan/STORIES.md`, `plan/stories/**`, `plan/work-packages/**`).
 - Commits follow the repository's signing and hook configuration. Never pass `--no-gpg-sign` or `--no-verify`, and never override those settings. If a commit cannot be signed, stop and report it ([decision D10](OPEN-DECISIONS.md#d10--signing-agent-commits)).
 - Pushing, opening pull requests and publishing packages are outward-facing actions. Do them only when the repository owner has asked for them.
 

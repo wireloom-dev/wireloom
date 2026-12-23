@@ -15,7 +15,65 @@
 
 ## Goal
 
-Parity is a moving target. Vendor the shared upstream Playwright suite verbatim and build the tooling that tells us, for any newer upstream commit, which work packages are affected.
+Parity is a moving target, and with an own engine nothing arrives by upgrading a dependency. Vendor the shared upstream Playwright suite verbatim and build the tooling that tells us, for any newer upstream commit, which stories and work packages are affected and have to be ported by hand.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E23 · Proof of parity](../stories/E23-parity-proof.md).
+
+<a id="US-004-01"></a>
+
+### US-004-01 · The upstream test suite is vendored byte for byte
+
+*system* · As a maintainer, I want the shared upstream Playwright specs copied unchanged into the repository at the pinned commit, with the upstream licence beside them, so that the referee is exactly what xyflow runs, and its origin and licence are on record.
+
+- `tools/upstream/sync.mjs` copies `tests/playwright/e2e/**` of the pinned commit to `upstream/tests/playwright/e2e/`, at the same directory depth as upstream, with the upstream LICENSE next to it.
+- The vendored specs are byte-identical to upstream at the pin, and running the sync twice produces no diff.
+- `upstream/UPSTREAM.json` records repository, commit and versions, and a check fails when it differs from `plan/manifest/project.mjs`.
+
+<a id="US-004-02"></a>
+
+### US-004-02 · Upstream code is read and copied, never executed
+
+*system* · As a maintainer, I want the sync to fetch the pinned commit into a cache outside the repository and to treat every file in it as data, so that nothing from a third-party checkout can run on a development machine or in CI.
+
+- The sync cache lives outside the repository and outside any directory an interpreter loads modules from.
+- No tool of this work package imports, requires or runs a file from the checkout.
+- The public surface is extracted with the TypeScript compiler API, which reads the sources without running them.
+
+Note: The vendored specs are executed only by the Playwright runner of WP-003. Upstream packages run only as published npm packages at the pinned version, inside the oracle (WP-005) and the reference apps (WP-302, WP-304).
+
+<a id="US-004-03"></a>
+
+### US-004-03 · Import shims point upstream specs at the kernel
+
+*system* · As a maintainer, I want a generated shim for every import in a vendored spec that leaves the test directory, so that an unmodified upstream spec that imports engine source ends up testing `@angular-flow/kernel`.
+
+- For the import of `../../../packages/system/src/utils/edges/general` in `reconnect-edge.spec.ts` the sync generates `upstream/packages/system/src/utils/edges/general.ts`, which re-exports the same names from `@angular-flow/kernel`.
+- A shim contains only `export { name } from "@angular-flow/kernel"` lines and never a copy of upstream source.
+- The table of shims is `tools/upstream/shims.json`, and the sync fails when a spec imports a path the table does not cover.
+- The generated shims are the only files under `upstream/packages`.
+
+Note: At the pin this is the only import that leaves the test directory.
+
+<a id="US-004-04"></a>
+
+### US-004-04 · The public surface of upstream is recorded and held against the plan
+
+*system* · As a maintainer, I want the exports, flow props, component props and instance methods of each upstream package at the pin written to `upstream/api.json` and compared with the parity matrix, so that no upstream prop or method can be missing from the plan without a failing check.
+
+- `upstream/api.json` lists the exports, flow props, component props and instance methods of each upstream package at the pin.
+- A parity check fails when `upstream/api.json` contains a flow prop, a component prop or an instance method that `plan/manifest/features.mjs` does not list.
+
+<a id="US-004-05"></a>
+
+### US-004-05 · A newer upstream release becomes a list of work
+
+*system* · As a maintainer, I want `tools/upstream/diff.mjs <ref>` to compare a newer upstream ref with the pin, so that moving the pin is a planned porting task with named owners, because with an own engine nothing arrives by upgrading a dependency.
+
+- The diff prints the changed files grouped by the work packages whose `upstream` field references them, names the stories affected, and lists API additions and removals.
+- Changes under `packages/system` are marked "port by hand", and changes to stylesheets are passed to the style drift check of WP-002.
+- Against the pin itself the diff reports nothing; against an older tag it reports a non-empty, correctly grouped list.
 
 ## Paths you own
 
@@ -29,18 +87,19 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `upstream/UPSTREAM.json` (repo, commit, versions) kept identical to plan/manifest/project.mjs by a check.
-- `tools/upstream/sync.mjs`: fetch the pinned commit into a cache outside the repo and copy `tests/playwright/e2e/**` to `upstream/tests/` unchanged, with the upstream LICENSE next to it.
+- `tools/upstream/sync.mjs`: fetch the pinned commit into a cache outside the repo and copy `tests/playwright/e2e/**` to `upstream/tests/playwright/e2e/` unchanged, with the upstream LICENSE next to it. The directory depth is the same as upstream on purpose: one spec imports engine source by a relative path.
+- Import shims: for every import in a vendored spec that leaves the test directory (at the pin `reconnect-edge.spec.ts` imports `../../../packages/system/src/utils/edges/general`), generate a module at the path the import resolves to (`upstream/packages/system/src/utils/edges/general.ts`) that re-exports the same names from `@angular-flow/kernel`. The table of shims lives in `tools/upstream/shims.json`; the sync fails when a spec imports a path the table does not cover. This is how an unmodified upstream spec ends up testing our kernel.
 - `upstream/api.json`: the public surface of each upstream package at the pin (exports, flow props, component props, instance methods), extracted with the TypeScript compiler API.
-- `tools/upstream/diff.mjs <ref>`: compare a newer upstream ref with the pin and print changed files grouped by the work packages whose `upstream` field references them, plus API additions and removals.
+- `tools/upstream/diff.mjs <ref>`: compare a newer upstream ref with the pin and print changed files grouped by the work packages whose `upstream` field references them, each with its stories, plus API additions and removals. Changes under `packages/system` are marked "port by hand" and changes to stylesheets are passed to the style drift check of WP-002.
 - A parity check that fails when `upstream/api.json` contains a flow prop, component prop or instance method that plan/manifest/features.mjs does not list.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Running sync twice produces no diff; vendored specs are byte-identical to upstream at the pin.
+- Running sync twice produces no diff; vendored specs are byte-identical to upstream at the pin, and the generated shims are the only files under `upstream/packages`.
 - `diff` against the pin itself reports nothing; against an older tag it reports a non-empty, correctly grouped list.
-- Upstream code is only read and copied, never executed.
+- Upstream code from the checkout is only read and copied, never executed.
 
 ## Upstream reference
 
@@ -56,6 +115,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 ## Notes and pitfalls
 
 - The sync cache must live outside the repository and outside any directory an interpreter loads modules from.
+- A shim contains only `export { name } from "@angular-flow/kernel"` lines. It never copies upstream source.
 
 ## Start and finish
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/422-renderer-webgl` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,51 @@
 ## Goal
 
 A GPU `EdgeLayer` for very large graphs.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E30 · Rendering backends and compute](../stories/E30-rendering-and-compute.md).
+
+<a id="US-422-01"></a>
+
+### US-422-01 · Very large graphs on the GPU with one provider
+
+*beyond* · As an application developer, I want to draw the edges with WebGL2 through `provideWebglEdgeLayer()`, so that a graph with a hundred thousand edges stays interactive.
+
+- Panning 100k edges holds 60 fps on the reference machine.
+- Curves are tessellated on the GPU and drawn instanced; dashes and edge animation run in the shader; edges are anti-aliased.
+- The picture matches the canvas layer within the documented tolerance.
+- Picking finds the edge under the pointer.
+
+<a id="US-422-02"></a>
+
+### US-422-02 · The GPU layer never leaves a blank canvas
+
+*system* · As an end user, I want the renderer to recover from a lost context and to fall back when WebGL2 is not available, so that the diagram is always visible.
+
+- Where WebGL2 is unavailable the layer falls back to the canvas layer or to SVG by itself, without an error.
+- After a lost context the layer recovers and draws the edges again.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the edges are rendered as SVG.
+
+Note: The canvas layer it falls back to is WP-421.
+
+<a id="US-422-03"></a>
+
+### US-422-03 · Node sprites at low zoom
+
+*beyond* · As an end user, I want nodes to be drawn as sprites when I am zoomed far out, so that I can see the whole of a huge diagram without waiting.
+
+- At low zoom levels nodes are drawn as instanced sprites.
+- The text of the sprites is cached and is not laid out again on every frame.
+
+<a id="US-422-04"></a>
+
+### US-422-04 · WebGPU and a worker mode only where the spike found a gain
+
+*system* · As a maintainer, I want a WebGPU path and an OffscreenCanvas worker mode to be built only if the WP-014 spike found them worthwhile, so that the package carries no speculative code.
+
+- Each of the two is built only if the ADR of WP-014 records it as worthwhile; otherwise the report says that it was left out and why.
+- A WebGPU path that is built is feature-detected, and WebGL2 remains the path for browsers without it.
 
 ## Paths you own
 
@@ -36,7 +81,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

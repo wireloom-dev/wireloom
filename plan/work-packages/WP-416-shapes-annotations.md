@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/416-shapes-annotations` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -16,6 +16,39 @@
 ## Goal
 
 A library of ready-made node types.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-416-01"></a>
+
+### US-416-01 · Ready-made shape nodes
+
+*beyond* · As an application developer, I want a library of SVG shape nodes that can be resized, so that I can build a flowchart without drawing the shapes myself.
+
+- The node types include rectangle, rounded rectangle, ellipse, diamond, hexagon, parallelogram and cylinder.
+- Every shape can be resized.
+- Every shape places its handles on its outline at any size.
+
+<a id="US-416-02"></a>
+
+### US-416-02 · Notes, annotations and text I can edit in place
+
+*beyond* · As an end user, I want annotation and note nodes, and text I can edit where it stands, so that I can comment on a diagram inside the diagram.
+
+- Annotation and note node types are available next to the shapes.
+- The text of a text node can be edited in place.
+- While the text is being edited, typing runs no flow shortcut and dragging inside the text does not move the node.
+
+<a id="US-416-03"></a>
+
+### US-416-03 · Shapes are ordinary custom nodes
+
+*system* · As an extension author, I want every shape to be a node type built with the public API, so that the library doubles as a set of worked examples for my own node types.
+
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
+- On the server it gives a correct static render: the outline of every shape is in the HTML.
 
 ## Paths you own
 
@@ -34,7 +67,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Every shape places its handles on the outline at any size.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

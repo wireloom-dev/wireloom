@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/302-bench-harness` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,62 @@
 
 ## Goal
 
-Build the benchmark that every performance claim is measured with, including a React Flow 13 reference build of the same scenarios so results are relative, not absolute.
+Build the benchmark that every performance claim is measured with, including a React Flow 13 reference build of the same scenarios so results are relative, not absolute. An own engine has to earn its numbers.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E24 · Performance](../stories/E24-performance.md).
+
+<a id="US-302-01"></a>
+
+### US-302-01 · One set of scenarios for every performance claim
+
+*system* · As a maintainer, I want a fixed set of benchmark scenarios at 100, 1k, 5k and 10k nodes, so that every statement about speed in this project points at a scenario anybody can run.
+
+- Scenarios exist at 100, 1k, 5k and 10k nodes for: first render, drag one node, drag a selection of 100, drag a parent with 1000 children, pan, zoom, start a connection and move the pointer, marquee over half the graph, replace all nodes, update the data of one node, and select all.
+- A leak check mounts and destroys 100 flows.
+
+<a id="US-302-02"></a>
+
+### US-302-02 · The same scenarios on React Flow, so results are relative
+
+*system* · As a maintainer, I want a self-contained reference app inside `apps/bench` that implements the same scenarios with `@xyflow/react` 13, so that a result says how the library compares with React Flow on the same machine, and not a number that means nothing elsewhere.
+
+- Every scenario exists twice: against the library, and against `@xyflow/react` 13 in the reference app.
+- Both are measured by the same runner, on the same machine and browser.
+- The reference app is self-contained inside `apps/bench`, and is one of the two places outside `tools/oracle` that may import xyflow.
+
+<a id="US-302-03"></a>
+
+### US-302-03 · Measurements that can be repeated
+
+*system* · As a maintainer, I want a Playwright runner that records frame times, scripting time and heap after garbage collection, so that a regression is a number in a report and not an impression.
+
+- The runner records frame times, scripting time and heap after garbage collection, and produces JSON plus a Markdown summary.
+- Two consecutive runs on the same machine differ by less than 5 percent for every scenario.
+- The report states machine, browser version and commit, and compares against the previous run.
+
+<a id="US-302-04"></a>
+
+### US-302-04 · Budgets are a file, reported in CI before they block
+
+*system* · As a maintainer, I want a budgets file with thresholds relative to the reference, reported by CI, so that everybody sees the distance to each budget long before the gate closes.
+
+- A budgets file holds relative thresholds against the reference.
+- CI reports the benchmark results against the budgets without blocking, until WP-312 makes the job blocking.
+
+Note: The budgets in `docs/standards/quality.md` are provisional until this harness produces numbers.
+
+<a id="US-302-05"></a>
+
+### US-302-05 · The harness measures any edge layer
+
+*system* · As an extension author, I want the scenarios to be independent of the edge layer in use, so that the Canvas and WebGL renderers of wave 7 are measured with the scenarios the SVG layer is measured with.
+
+- A scenario runs unchanged when a different `EdgeLayer` implementation is provided.
+- No scenario selects or counts the edge elements of one particular renderer.
+
+Note: The renderer packages of wave 7 reuse this harness.
 
 ## Paths you own
 
@@ -28,7 +83,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Scenarios at 100, 1k, 5k and 10k nodes: first render, drag one node, drag a selection of 100, pan, zoom, replace all nodes, update the data of one node, select all, mount and destroy 100 flows (leak check).
+- Scenarios at 100, 1k, 5k and 10k nodes: first render, drag one node, drag a selection of 100, drag a parent with 1000 children, pan, zoom, start a connection and move the pointer, marquee over half the graph, replace all nodes, update the data of one node, select all, mount and destroy 100 flows (leak check).
 - The same scenarios implemented with `@xyflow/react` 13 as a self-contained reference app inside `apps/bench`.
 - A Playwright runner that records frame times, scripting time, heap after garbage collection and produces JSON plus a Markdown summary.
 - Budgets file with relative thresholds against the reference, wired into CI as a non-blocking report until WP-312 makes it blocking.
@@ -50,7 +105,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- The renderer packages of wave 6 reuse this harness; keep scenarios independent of the edge layer in use.
+- The renderer packages of wave 7 reuse this harness; keep scenarios independent of the edge layer in use.
+- The reference app is one of the two places outside `tools/oracle` that may import xyflow.
 
 ## Start and finish
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/333-examples-edges` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,62 @@
 ## Goal
 
 Port the "edges" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-333-01"></a>
+
+### US-333-01 · Examples for edge types and custom edges
+
+*parity* · As an application developer, I want Angular counterparts of Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges, so that I can see every built-in edge type and how to draw, label and decorate an edge of my own.
+
+- Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges each have an Angular counterpart in the `edges` group, or a written reason in the report why it does not apply.
+- Custom edges are written the Angular way: as components or `<ng-template afEdgeType>` templates that use `<svg:g afBaseEdge>`, `<af-edge-label-renderer>` and `<af-edge-toolbar>`.
+- The FloatingEdges counterpart computes its end points from `injectInternalNode(id)`.
+- Each example has its own directory `examples/edges/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
+
+<a id="US-333-02"></a>
+
+### US-333-02 · Examples for the connection line and forgiving connections
+
+*parity* · As an application developer, I want Angular counterparts of CustomConnectionLine, EasyConnect, Undirectional and the Vue example SnapHandle, so that I can see how to draw my own connection line and how to make connecting more forgiving.
+
+- CustomConnectionLine, EasyConnect and Undirectional from the React examples and SnapHandle from the Vue examples each have an Angular counterpart, or a written reason in the report.
+- A custom connection line is given as `<ng-template afConnectionLine let-connection>` or as a component; the EasyConnect counterpart reads the connection in progress with `injectConnection()`.
+- The Undirectional counterpart sets `connectionMode` to the loose mode.
+
+<a id="US-333-03"></a>
+
+### US-333-03 · Examples for validating, cancelling and extending a connection
+
+*angular* · As an application developer, I want Angular counterparts of Validation, CancelConnection and AddNodeOnEdgeDrop, so that I can see where my rules decide about a connection and how to react when one ends.
+
+- Validation, CancelConnection and AddNodeOnEdgeDrop each have an Angular counterpart, or a written reason in the report.
+- The Validation counterpart decides with the `canConnect` guard, given as `isValidConnection`.
+- The CancelConnection counterpart cancels a connection in progress with the command `connection.cancel`.
+- The AddNodeOnEdgeDrop counterpart creates a node where a connection was dropped, from `(connectEnd)` and `screenToFlowPosition`.
+
+<a id="US-333-04"></a>
+
+### US-333-04 · A reconnect example that shows the deviation
+
+*angular* · As an application developer, I want an Angular counterpart of ReconnectEdge, so that I can see how to let users move the end of an edge, and where the default differs from React Flow.
+
+- ReconnectEdge has an Angular counterpart, or a written reason in the report.
+- The counterpart switches reconnection on with `edgesReconnectable`, and its description says that the option defaults to `false` here.
+- The counterpart handles `(reconnect)`, `(reconnectStart)` and `(reconnectEnd)`.
+
+<a id="US-333-05"></a>
+
+### US-333-05 · Every edges example is a regression page
+
+*system* · As a maintainer, I want a smoke test for each example of the group, so that an example that breaks is found by a test and not by a reader of the documentation.
+
+- Each example renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,8 +84,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/edges/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
 
 ## Acceptance
 
@@ -64,6 +120,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

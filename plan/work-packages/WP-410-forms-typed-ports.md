@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/410-forms-typed-ports` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,40 @@
 ## Goal
 
 Two Angular-specific additions: bind node data to forms, and give handles a type that drives validation.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-410-01"></a>
+
+### US-410-01 · Bind a form field to node data
+
+*beyond* · As an application developer, I want helpers for Signal Forms and Reactive Forms that bind a field to the data of a node, so that a node with a form edits the diagram data without glue code.
+
+- A field bound with the Signal Forms helper and a field bound with the Reactive Forms helper both show the data of their node and write edits back to it.
+- Each edit is one transaction with a label.
+- Typing in a bound field re-executes the view of that node only; no other node view executes (render counters).
+
+<a id="US-410-02"></a>
+
+### US-410-02 · Port types decide what may connect
+
+*beyond* · As an application developer, I want a registry of port types with compatibility rules and a maximum number of connections per port, so that users can only make connections that are valid in my domain.
+
+- A connection between ports of incompatible types is refused, and the refusal carries a reason.
+- A port that has reached its maximum number of connections refuses a further one.
+- Styling hooks let a stylesheet tell the port types apart.
+
+<a id="US-410-03"></a>
+
+### US-410-03 · Typed ports are a `canConnect` guard
+
+*system* · As an extension author, I want the port rules to plug in as a `canConnect` guard, so that they combine with the guards of the application and need no change in a connect gesture.
+
+- The plugin registers its rules as a `canConnect` guard; dragging a connection, click-connect and reconnect all ask it.
+- When the application provides a `canConnect` guard too, a connection needs the agreement of both.
+- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; server rendering is a no-op or a correct static render.
 
 ## Paths you own
 
@@ -28,15 +62,15 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Signal Forms and Reactive Forms helpers that bind a field to node data with proper change batching.
-- Port types: a registry of types, compatibility rules, maximum connections per port, and styling hooks; plugs into `isValidConnection`.
+- Signal Forms and Reactive Forms helpers that bind a field to node data, with each edit as one labelled transaction.
+- Port types: a registry of types, compatibility rules, maximum connections per port and styling hooks, plugged in as a `canConnect` guard.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection with a reason.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

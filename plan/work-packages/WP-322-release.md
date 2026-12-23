@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/322-release` |
-| Wave | 5 · Hardening and release |
+| Wave | 6 · Hardening and release |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
@@ -15,7 +15,92 @@
 
 ## Goal
 
-Cut 1.0.0: versioning, provenance publishing, licence and attribution, and the upstream drift check.
+Cut 1.0.0 of the kernel, the primitives and the kit together: versioning, provenance publishing, licence and attribution, and the upstream drift check.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E26 · Release](../stories/E26-release.md).
+
+<a id="US-322-01"></a>
+
+### US-322-01 · Three packages, one version, one workflow
+
+*system* · As a maintainer, I want a release workflow that versions the kernel, the primitives and the kit in lock step and publishes them with provenance, so that a release is a repeatable run of a workflow and not a sequence of manual steps.
+
+- Changesets versions `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core` in lock step, so the three always carry the same version.
+- The workflow publishes to npm with provenance and writes the GitHub release notes.
+- The workflow is rehearsed as a dry run on a release candidate before 1.0.0 is cut.
+
+<a id="US-322-02"></a>
+
+### US-322-02 · Nothing is published without the owner saying so
+
+*system* · As a maintainer, I want every publication to wait for the explicit confirmation of the repository owner at the time, so that a step that is outward-facing and cannot be undone is never taken by an agent or on the word of a plan.
+
+- Publishing a release candidate and publishing 1.0.0 each start only after the repository owner has confirmed that step explicitly at the time.
+- A sentence in this plan, in a brief or in a report does not count as that confirmation.
+- The work package belongs to the integrator; no agent work package publishes anything.
+
+<a id="US-322-03"></a>
+
+### US-322-03 · Licence and attribution travel with the packages
+
+*system* · As an application developer, I want LICENSE, NOTICE and the README attribution in place as decided in D2, so that I can use the library knowing what it is derived from and under which terms.
+
+- LICENSE, NOTICE and the attribution in the README are as decided in D2.
+- NOTICE carries the xyflow notice (MIT, Copyright (c) 2019-2025 webkid GmbH) for the adapted algorithms, the forked stylesheet and the vendored tests.
+- NOTICE carries the d3 notices where interpolation or constraint code was adapted.
+
+<a id="US-322-04"></a>
+
+### US-322-04 · The published packages contain nothing of xyflow or d3
+
+*system* · As an application developer, I want a check on the published tarballs of the three packages, so that I install an engine written for Angular and not a wrapper around another library.
+
+- The check inspects the tarballs that are published, not the build output in the repository.
+- It fails when a tarball contains a file from `@xyflow/*` or `d3-*`.
+- It fails when a package declares a dependency on `@xyflow/*` or `d3-*`.
+
+<a id="US-322-05"></a>
+
+### US-322-05 · The release states how far upstream has moved
+
+*system* · As a maintainer, I want an upstream drift report against the latest upstream release, so that version 1.0 ships with a stated position towards current xyflow and not an accidental one.
+
+- `tools/upstream/diff.mjs` is run against the latest upstream release, and its report is part of the release.
+- Every change in the report is either ported, with the pin moved, or listed as an accepted gap.
+
+Note: The diff tool is a deliverable of WP-004.
+
+<a id="US-322-06"></a>
+
+### US-322-06 · The supported Angular versions are tested, not assumed
+
+*system* · As an application developer, I want the peer range decided in D8 applied to the packages and tested at both ends, so that I know before I install whether the library works with the Angular version of my application.
+
+- The peer range of the published packages is the one decided in D8.
+- The packages are tested against the lowest and against the newest supported Angular version.
+
+<a id="US-322-07"></a>
+
+### US-322-07 · A published semver and deprecation policy
+
+*system* · As an application developer, I want a published policy for version numbers and for deprecations, so that I know what a version number promises and how an API is retired.
+
+- The semver policy is published.
+- The deprecation policy is published.
+
+<a id="US-322-08"></a>
+
+### US-322-08 · The release candidate works in a fresh application
+
+*system* · As an application developer, I want the release candidate proven in a newly created Angular application before 1.0.0 is cut, so that what I install from npm works outside the repository it was built in.
+
+- A fresh Angular application can `ng add` the published release candidate.
+- That application renders a flow on the server and hydrates it.
+- All gates are blocking and green on the release commit.
+
+Note: The `ng add` schematic is a deliverable of WP-321.
 
 ## Paths you own
 
@@ -27,9 +112,10 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Release workflow: Changesets versioning, npm publish with provenance, GitHub release notes; a dry run on a release candidate first.
-- LICENSE, NOTICE and README attribution for xyflow as decided in D2 and D3.
-- Upstream drift report from `tools/upstream/diff.mjs` against the latest upstream release; either bump the pin or list the accepted gaps.
+- Release workflow: Changesets versioning of the three packages in lock step, npm publish with provenance, GitHub release notes; a dry run on a release candidate first.
+- LICENSE, NOTICE and README attribution as decided in D2: the xyflow notice for adapted algorithms, the forked stylesheet and the vendored tests, and the d3 notices where interpolation or constraint code was adapted.
+- A check on the published tarballs: no file from `@xyflow/*` or `d3-*`, no dependency on them.
+- Upstream drift report from `tools/upstream/diff.mjs` against the latest upstream release; either port the changes and move the pin, or list the accepted gaps.
 - Peer range decision D8 applied and tested against the lowest and the newest supported Angular version.
 - Semver and deprecation policy published.
 

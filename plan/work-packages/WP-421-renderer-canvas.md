@@ -5,17 +5,70 @@
 | | |
 |---|---|
 | Branch | `wp/421-renderer-canvas` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
 | Kind | extension |
-| Depends on | [WP-400](WP-400-extensions-bootstrap.md) extensions-bootstrap, [WP-302](WP-302-bench-harness.md) bench-harness, [WP-420](WP-420-spatial-index.md) spatial-index |
+| Depends on | [WP-400](WP-400-extensions-bootstrap.md) extensions-bootstrap, [WP-302](WP-302-bench-harness.md) bench-harness |
 | Unblocks | [WP-422](WP-422-renderer-webgl.md) |
 
 ## Goal
 
 An `EdgeLayer` on Canvas 2D for graphs where SVG edges become the bottleneck, with an optional low-zoom node layer.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E30 · Rendering backends and compute](../stories/E30-rendering-and-compute.md).
+
+<a id="US-421-01"></a>
+
+### US-421-01 · Edges on a canvas with one provider
+
+*beyond* · As an application developer, I want to move the edges to Canvas 2D with `provideCanvasEdgeLayer()`, so that a graph whose SVG edges have become the bottleneck pans and zooms smoothly again.
+
+- Adding `provideCanvasEdgeLayer()` changes the edge layer; no template changes.
+- The built-in edge types, markers and labels, and the animated and selected states, are drawn from the path functions of the kernel and match the SVG layer in a pixel comparison.
+- The drawing takes the device pixel ratio into account.
+- The benchmarks of WP-302 run with this layer and show the graph size from which it wins.
+
+<a id="US-421-02"></a>
+
+### US-421-02 · Canvas edges still answer to the pointer and the keyboard
+
+*beyond* · As an end user, I want to click and select edges that are drawn on a canvas, and to reach them with the keyboard and assistive technology, so that a faster renderer takes nothing away from me.
+
+- A click on an edge drawn on the canvas selects that edge; the hit test comes from the `SpatialService`.
+- Edges remain reachable by keyboard and by assistive technology.
+
+<a id="US-421-03"></a>
+
+### US-421-03 · Custom edges stay in SVG
+
+*beyond* · As an application developer, I want an edge with a custom component or template to keep rendering in the SVG layer, so that I keep full freedom for the edges that need it and get speed for all the others.
+
+- In hybrid mode an edge with a custom component or template is rendered in the SVG layer, and every other edge is drawn on the canvas.
+- Both kinds live in one flow and can be selected.
+
+<a id="US-421-04"></a>
+
+### US-421-04 · Nodes become cheap when they are too small to use
+
+*beyond* · As an end user, I want nodes below a zoom threshold to be drawn as plain rectangles, so that the overview of a very large diagram stays fast.
+
+- With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is released.
+- Above the threshold the nodes are real DOM again.
+- The level of detail is optional: it is off unless the application switches it on.
+
+<a id="US-421-05"></a>
+
+### US-421-05 · The server renders SVG and the canvas takes over without a jump
+
+*system* · As an application developer, I want the server to render SVG edges whatever layer I provide, and the canvas to take over after hydration, so that the first paint is the same and nothing jumps when the page becomes interactive.
+
+- The server HTML contains SVG edges when `provideCanvasEdgeLayer()` is provided.
+- After hydration the canvas takes over without a visible jump.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
 
 ## Paths you own
 
@@ -27,7 +80,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `provideCanvasEdgeLayer()`: built-in edge types, markers, labels, animated and selected states drawn on canvas; hit-testing through the spatial index; device pixel ratio aware.
+- `provideCanvasEdgeLayer()`: built-in edge types, markers, labels, animated and selected states drawn on canvas from the kernel path functions; hit-testing through the spatial service; device pixel ratio aware.
 - Hybrid mode: edges with a custom component or template stay in the SVG layer.
 - Optional node level of detail: below a zoom threshold nodes are drawn as rectangles and their DOM is released.
 - The server always renders SVG; the canvas takes over after hydration without a visible jump.
@@ -37,7 +90,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Benchmarks from WP-302 run with this layer and show the size from which it wins; pixel comparison against the SVG layer for the built-in edge types; edges remain reachable by keyboard and assistive technology.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

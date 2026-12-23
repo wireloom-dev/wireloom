@@ -15,33 +15,109 @@
 
 ## Goal
 
-Produce the library stylesheets from the upstream sources. Upstream writes classes as `xy-flow__*` and renames them per framework at build time; do the same with `angular-flow__*` so future upstream style changes are a re-run, not a manual merge.
+Own the stylesheets. The kit ships the xyflow look: the upstream stylesheet forked once at the pin with the class prefix renamed, attributed, and from then on maintained here. The primitives ship only the few structural rules a headless canvas needs, keyed on the classes the directives write.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E19 · Shell, portals and theming](../stories/E19-shell-portals-theming.md).
+
+<a id="US-002-01"></a>
+
+### US-002-01 · The xyflow look with one import
+
+*parity* · As an application developer, I want to import `style.css`, `base.css` or `xy-theme.css` from the kit and get the look of xyflow, so that a flow looks right without my writing CSS, and a theme written for xyflow ports by renaming one class prefix.
+
+- `style.css` (the default theme), `base.css` (structural rules plus a minimal theme) and `xy-theme.css` (the upstream brand theme with its `--xy-theme-*` properties) are forked from the pinned upstream stylesheets with the class prefix `xy-flow` renamed to `angular-flow`, and include the resizer rules.
+- Every rule sits in the cascade layer `xyflow`, as upstream writes it, so application styles win without a specificity fight and a layer order written for xyflow still applies.
+- At the pin the drift check is empty: every upstream selector, custom property and layer statement of the three files has a counterpart in the fork.
+- Every selector in the kit stylesheet starts with `.angular-flow` or is a documented exception (stylelint rule).
+- Each file carries the upstream licence notice.
+- The package `exports` let a consumer import `@angular-flow/core/styles/style.css`, `@angular-flow/core/styles/base.css`, `@angular-flow/core/styles/xy-theme.css` and `@angular-flow/primitives/styles/primitives.css`.
+
+<a id="US-002-02"></a>
+
+### US-002-02 · Theme a flow with the `--xy-*` custom properties
+
+*parity* · As an application developer, I want the `--xy-*` custom properties of xyflow under their own names, with the upstream defaults, so that I restyle a flow by setting variables, and theming advice written for xyflow applies.
+
+- Every `--xy-*` custom property of the pinned upstream stylesheet exists in the fork with the same name and the same default.
+- The theming guide stub lists every custom property with its light and dark default.
+- With Angular `provideCssVarNamespacing()` switched on, the `--xy-*` variables still resolve; the guide documents the `--global--` prefix rule for applications that enable it.
+- The visual smoke page shows a flow whose look changes when a custom property is set on an ancestor.
+
+<a id="US-002-03"></a>
+
+### US-002-03 · Light and dark follow the page, in CSS alone
+
+*parity* · As an end user, I want the flow to follow the colour scheme of my system or of the page, and to be forced to light or dark when the application says so, so that a diagram never glares on a dark page.
+
+- By default the flow declares `color-scheme: light dark` and its themed colours are `light-dark()` values, as upstream.
+- `data-theme="dark"` or `data-theme="light"` on an ancestor, or a `dark` or `light` class on an ancestor, sets the scheme of the flows below it.
+- A `light` or `dark` class on the flow element itself wins over the page.
+- No script takes part, so the server HTML is painted with the right colours before hydration.
+
+Note: The input that writes the class, `forceColorMode`, and the upstream tests for it belong to WP-180.
+
+<a id="US-002-04"></a>
+
+### US-002-04 · A headless canvas needs only `primitives.css`
+
+*angular* · As an application developer, I want a stylesheet that holds nothing but the structural rules the headless directives need, so that I can build my own look from nothing instead of undoing a theme.
+
+- `primitives.css` has structural rules only (positioning, transform origin, pointer events, touch action, user select), keyed on the output classes of the headless directives (`af-flow`, `af-viewport`, `af-pane`, `af-node`, `af-edge-layer`, `af-handle`) and their state classes.
+- It contains no colour, font or spacing declaration (stylelint rule).
+- It is a file of its own with its own `exports` entry, so an application that builds its own look loads no theme.
+
+<a id="US-002-05"></a>
+
+### US-002-05 · Styles live in stylesheets and class names are output only
+
+*system* · As a maintainer, I want every style of the library in a stylesheet, and no behaviour that depends on a class name, so that an application can restyle or replace everything, and a missing stylesheet is noticed at once.
+
+- No style lives in a component `styles` array in any library package; view encapsulation is `None` (lint).
+- The pane keeps `z-index: 1`, the value upstream uses as its check that the styles are loaded (error 013), and this library uses the same check.
+- Class names are written for styling and for tests; no library code reads one to decide behaviour.
+
+<a id="US-002-06"></a>
+
+### US-002-06 · A change in the upstream styles is noticed, not missed
+
+*system* · As a maintainer, I want a drift check that compares the fork with the pinned upstream stylesheet, so that when the pin moves, every changed selector and custom property is on a list instead of being found by a user.
+
+- `tools/styles/check-drift.mjs` compares the selectors and custom properties of the fork with the pinned upstream stylesheet and lists the differences.
+- At the pin it lists nothing; a selector or a custom property removed from the fork is listed by name.
+- WP-004 runs it as part of the drift report.
+
+Note: After this work package the fork is maintained by hand. A later upstream style change arrives through the drift report, not through a generator.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/core/styles/**`
+- `packages/primitives/styles/**`
 - `tools/styles/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-002*`, `plan/icr/WP-002*`, `docs/adr/proposed/WP-002*`, `.changeset/WP-002*`, `e2e/parity/passing/WP-002*`.
 
 ## Deliverables
 
-- `tools/styles` build that generates `base.css` (structural, required) and `style.css` (default theme) from the pinned upstream styles with the `xy` -> `angular` class rename; the `--xy-*` custom properties and the `.xyflow__viewport` class keep their upstream names.
-- Package `exports` entries so consumers import `@angular-flow/core/styles/style.css` or `base.css`.
-- Colour mode handled in CSS exactly like upstream 13 (`color-scheme`, page-level `data-theme`, `light`/`dark` class forced on the flow element).
+- `packages/core/styles`: `base.css` (structural plus minimal theme), `style.css` (default theme) and `xy-theme.css` (the upstream brand theme on top of the base, with its `--xy-theme-*` properties), forked from the pinned upstream styles with the class prefix `xy-flow` renamed to `angular-flow`. The `--xy-*` custom properties keep their names, and every rule sits in the cascade layer `xyflow` as upstream writes it, so application styles win without a specificity fight and a layer order written for xyflow still applies. The resizer rules are included. Each file carries the upstream licence notice.
+- `packages/primitives/styles/primitives.css`: structural rules only (positioning, transform origin, pointer events, touch action, user select) keyed on the output classes of the headless directives (`af-flow`, `af-viewport`, `af-pane`, `af-node`, `af-edge-layer`, `af-handle`) and their state classes.
+- Package `exports` entries so consumers import `@angular-flow/core/styles/style.css`, `base.css`, `xy-theme.css` or `@angular-flow/primitives/styles/primitives.css`.
+- Colour mode handled in CSS exactly like upstream 13 (`color-scheme`, `light-dark()`, page-level `data-theme`, `light` or `dark` class forced on the flow element).
 - A check that Angular `provideCssVarNamespacing()` (22.1) does not break the `--xy-*` variables; document the `--global--` prefix rule if consumers enable it.
-- Stylelint configuration and a visual smoke page.
-- Theming guide stub listing every custom property.
+- `tools/styles/check-drift.mjs`: compares the selectors and custom properties of the fork with the pinned upstream stylesheet and lists differences; WP-004 uses it in the drift report.
+- Stylelint configuration, a visual smoke page, and a theming guide stub that lists every custom property with its light and dark default.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Generated CSS is byte-stable (re-running the generator produces no diff) and a CI step fails when the committed output is stale.
-- Every selector in the generated files starts with `.angular-flow`, `.xyflow__` or a documented exception.
-- No style lives in a component `styles` array in the core library (encapsulation is `None`).
+- At the pin the drift check is empty: every upstream selector, custom property (the `--xy-theme-*` ones included) and layer statement of the three files has a counterpart in the fork.
+- Every selector in the kit stylesheet starts with `.angular-flow` or a documented exception; the stylesheet of the primitives contains no colour, font or spacing declaration (stylelint rule).
+- No style lives in a component `styles` array in any library package (encapsulation is `None`).
+- The pane keeps `z-index: 1`: upstream uses that value as the "styles are loaded" check (error 013), and so does this library.
 
 ## Upstream reference
 
@@ -54,7 +130,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- `node-resizer.css` belongs to this work package even though the component is built in WP-204.
+- The fork is hand-maintained after this work package. A later upstream style change arrives through the drift report, not through a generator.
+- Class names are output for styling and tests. No library code may read them to decide behaviour.
 
 ## Start and finish
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/303-a11y-suite` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,61 @@
 ## Goal
 
 Automated and scripted accessibility checks for the flow and its components.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E15 · Deletion, keyboard and accessibility](../stories/E15-keyboard-and-accessibility.md).
+
+<a id="US-303-01"></a>
+
+### US-303-01 · Automated accessibility rules on every test page
+
+*system* · As a maintainer, I want axe-core scans of the generic test pages in light, dark and forced-colours mode, so that a regression in roles, names or contrast is caught by a job and not by a user.
+
+- The suite in `e2e/a11y` scans each generic test page with axe-core in light mode, in dark mode and in forced-colours mode.
+- A violation fails the test and names the rule, the page, the mode and the element.
+- A rule is switched off only with a written reason next to it, and the reason is repeated in the gap list.
+
+<a id="US-303-02"></a>
+
+### US-303-02 · Keyboard-only walkthroughs of the main paths
+
+*system* · As a keyboard user, I want scripted walkthroughs that use nothing but the keyboard, so that the promise that everything can be done without a pointer is tested on every change.
+
+- One walkthrough reaches a node with the Tab key, selects it, moves it with the arrow keys and deletes it, with key presses only.
+- One walkthrough reaches an edge, selects it and deletes it.
+- One walkthrough operates the buttons of the controls and the minimap.
+- Each walkthrough asserts the resulting state (the selection, the position, the removed element) and not only that no error occurred.
+
+<a id="US-303-03"></a>
+
+### US-303-03 · Announcements, focus and motion are asserted
+
+*system* · As a keyboard user, I want tests on what is announced, where the focus is and what moves, so that screen-reader output and focus behaviour cannot regress without a failing test.
+
+- The text of the live region is asserted after every keyboard move of the walkthroughs.
+- The focused element has a visible focus indicator at every step of the walkthroughs.
+- The focus order of each walkthrough page is asserted element by element.
+- With `prefers-reduced-motion: reduce` emulated, the suite records every animation and transition of the library that still runs; each one is a failing test or an entry in the gap list.
+
+<a id="US-303-04"></a>
+
+### US-303-04 · Every control has a name that can be translated
+
+*system* · As an application developer, I want every interactive element of the library to have an accessible name that comes from the message table, so that nothing is announced as an unlabelled button, in any language.
+
+- A test walks the accessibility tree of the test pages and fails for an interactive element of the library that has no accessible name.
+- With every message replaced through `withMessages()`, none of the default English texts of the library is left in the accessibility tree.
+
+<a id="US-303-05"></a>
+
+### US-303-05 · A written gap list against WCAG 2.2 AA
+
+*system* · As a maintainer, I want a written list of where the library does not yet meet WCAG 2.2 AA, for what the library renders, so that the stabilisation work has a precise scope and applications know what is theirs to do.
+
+- The list names each success criterion in scope, whether it is met, and the evidence: a test of the suite or a described manual check.
+- Each gap names the element, the criterion, and a proposed fix or the reason why a library cannot meet it.
+- The suite runs in CI on every change; until WP-313 its job reports without blocking, and every failure is listed in the report for WP-313.
 
 ## Paths you own
 
@@ -37,7 +92,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - The suite runs in CI; failures are listed for WP-313.
-- Every interactive element of the library has an accessible name that can be localised through `ariaLabelConfig`.
+- Every interactive element of the library has an accessible name that can be localised through the message table.
 
 ## Upstream reference
 

@@ -17,6 +17,44 @@
 
 Decide the renderer seam before contracts freeze. Edges are the first bottleneck in large graphs, so the default SVG layer must be replaceable by Canvas 2D or WebGL without changing any public API, and WASM must have a defined place (compute, not rendering).
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E01 · Foundation: workspace, kernel model, spikes and contracts](../stories/E01-foundation.md).
+
+<a id="US-014-01"></a>
+
+### US-014-01 · The edge renderer can be swapped with one provider
+
+*system* · As an extension author, I want proof that SVG, Canvas 2D and WebGL2 edge layers fit behind one `EdgeLayer` contract, so that a faster renderer can ship later as an extension without a change to any public API.
+
+- The prototype has three interchangeable edge layers: SVG as the default, Canvas 2D, and WebGL2 with instanced, GPU-tessellated bezier curves.
+- Switching the layer is one provider and zero template changes.
+- In hybrid mode edges with a custom component or template stay in SVG and all others go to the GPU layer, with written z-order rules.
+- The server always renders SVG, a GPU layer takes over after hydration, and edges stay reachable for assistive technology.
+
+<a id="US-014-02"></a>
+
+### US-014-02 · Frame times that say when each backend wins
+
+*system* · As a maintainer, I want frame times for each backend at 5k, 20k and 100k edges, so that the plan knows from which graph size a GPU layer is worth its cost.
+
+- A table gives the frame time while panning, zooming and dragging one node at 5k, 20k and 100k edges, at device pixel ratio 1 and 2.
+- Hit testing through a spatial index is compared with colour picking, and both honour the interaction width.
+- An experiment draws nodes as sprites below a zoom threshold and removes their DOM; its result is recorded.
+
+<a id="US-014-03"></a>
+
+### US-014-03 · A defined place for WASM and contracts for the renderer seam
+
+*system* · As a maintainer, I want WASM measured against plain JavaScript for compute tasks, and the renderer contracts proposed in an ADR, so that WP-001 freezes a seam the Canvas, WebGL and WASM extensions can use.
+
+- A micro-benchmark compares WASM with plain JavaScript for spatial queries, bezier bounds, a force-layout step and orthogonal routing, including the cost of crossing the boundary.
+- `docs/adr/proposed/WP-014-rendering-backends.md` states for each backend the graph size from which it wins, and which WASM kernels are worth shipping, against the target of at least twice the speed of JavaScript at the sizes that matter.
+- The ADR contains the `EdgeLayer` contract for WP-001 and states how nodes get a cheaper level of detail without a node layer of their own.
+- It lists what a renderer needs from the kernel (path sampling, bounding boxes, spatial queries) for WP-023 and WP-024.
+
+Note: OffscreenCanvas in a worker and WebGPU are stretch items: their feasibility is recorded, they are not built here.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -34,7 +72,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - Node level-of-detail experiment: below a zoom threshold draw nodes as sprites and remove their DOM.
 - WASM micro-benchmark against plain JS for spatial queries, bezier bounds, a force-layout step and orthogonal routing, including the cost of crossing the boundary.
 - SSR and accessibility story: the server always renders SVG; a GPU layer takes over after hydration; edges stay reachable for assistive technology.
-- Proposed ADR `docs/adr/proposed/WP-014-rendering-backends.md` with the `EdgeLayer`, `NodeLayer` and `SpatialIndex` contracts for WP-001.
+- Proposed ADR `docs/adr/proposed/WP-014-rendering-backends.md` with the `EdgeLayer` contract for WP-001, a statement of whether a level of detail for nodes needs anything from the primitives or can live inside the renderer packages, and what a renderer needs from the kernel (path sampling, bounding boxes, spatial queries) for WP-023 and WP-024.
 
 ## Acceptance
 

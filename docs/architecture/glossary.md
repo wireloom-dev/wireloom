@@ -1,0 +1,226 @@
+# Glossary
+
+The vocabulary of the project. Stories, work-package briefs, ADRs and code use these names and no others. A name that is missing here is either upstream's (then it keeps upstream's spelling) or it does not exist yet: propose it in an interface change request instead of inventing it in a story or a brief.
+
+The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-layers.md), state [0013](../adr/0013-entity-signal-store.md), input [0014](../adr/0014-input-pipeline-and-gestures.md), writes [0015](../adr/0015-commands-transactions-interceptors.md), authoring modes [0016](../adr/0016-two-authoring-modes.md). Exact signatures are frozen by WP-001 (and WP-006 for the kernel).
+
+## Layers and packages
+
+| Term | Package | What it is |
+|---|---|---|
+| **kernel** | `@angular-flow/kernel` | Pure TypeScript: data types, geometry, graph algorithms, changes and transactions, edge paths, viewport math, the spatial index and the interaction sessions. No Angular, no DOM, no dependency, no clock. |
+| **primitives** | `@angular-flow/primitives` | The runtime (one set of services per flow), the headless directives and the composition API. No look, no xyflow class names. |
+| **kit** | `@angular-flow/core` | The xyflow-compatible component `<angular-flow>`, its built-in node and edge types, the additional components and the stylesheet. Built only from the public API of the primitives. This is what applications install. |
+| **extension** | `@angular-flow/plugins/*`, `layout`, `routing`, `renderers`, `compute`, `collab`, `devtools`, `elements` | Everything beyond parity, built on the public seams. |
+| **upstream** | `xyflow/xyflow` at the pinned commit | The reference: behaviour, data shapes, test suite. Never a dependency. "The pin" is that commit. |
+
+## The two authoring modes
+
+| Term | Meaning |
+|---|---|
+| **data-driven mode** | The application passes arrays: `<angular-flow [(nodes)] [(edges)]>`. The xyflow way. |
+| **declarative mode** | The application writes the nodes and edges in its own template with the headless directives: `<div afFlow>` … `<app-card afNode [id] [(position)]>`. |
+| **source** | Where an entity is defined. The **array source** reconciles an array input into entities; a **directive source** defines one entity from the inputs and models of an `afNode` or `afEdge`. One id has exactly one source. |
+| **state mode** (data-driven only) | **two-way** `[(nodes)]`: the flow writes back. **one-way** `[nodes]`: the flow keeps changes locally until the parent passes a new array. **default** `[defaultNodes]`: an initial value, never re-read. **controlled**: the flow only emits changesets and renders what the application sets. The mode is explicit; it is never inferred from whether an output has a listener. |
+
+## Kernel
+
+| Term | Meaning |
+|---|---|
+| **entity** | A node or an edge, identified by its id. |
+| `Node`, `Edge`, `Connection`, `Viewport`, `XYPosition`, `Rect`, `CoordinateExtent`, … | Upstream's data types with upstream's field names, so data saved by React Flow type-checks unchanged. `className` is accepted as an alias of `class`. |
+| `NodeGeometry` | The derived facts of one node as an immutable value: absolute position, size, bounds, z. Computed by `resolveNodeGeometry(node, parentGeometry, options)`. |
+| `EdgeEndpoints` | Where an edge starts and ends, computed by `resolveEdgeEndpoints(edge, source, target, handles, connectionMode)`. |
+| `InternalNode` | A read-only view with upstream's shape (`internals.positionAbsolute`, `internals.z`, `internals.handleBounds`, `measured`), assembled on demand for API parity. Nothing mutates it. |
+| `HandleBounds`, `NodeHandle` | Measured handles and declared handles (upstream names). |
+| **change** | One of upstream's change objects: add, remove, replace, position, dimensions, select. |
+| `NodeChangeset`, `EdgeChangeset` | The object the `(nodeChanges)` and `(edgeChanges)` outputs carry: the changes of one transaction, which the handler may filter, rewrite and extend before they are applied. |
+| **transaction** | A group of changes with **meta**: `origin` (`user`, `api`, `remote`, `history`, `agent`), a `label`, the `gesture` that produced it and whether it is `live`. Plain data. |
+| **live transaction** | A transaction that is still running: a drag, a resize, a marquee. It emits frames and commits once. |
+| **committed transaction** | A finished transaction with its changes and its **inverse**: the changes that undo it. |
+| **interaction session** | A pure state machine for one kind of interaction (drag, connect, select, resize, pan-zoom): `start`, `move`, `end`, `cancel`, `tick` take samples, geometry and options as values and return the next state and a list of **effects** (changes, a viewport, an auto-pan request, connection state, event descriptions). |
+| `DragModifier` | A function in the position pipeline of a drag (snap to grid is the built-in one). |
+| `EdgePathFn` | A function from end points to an SVG path and label position. The built-ins are registered as `default`, `straight`, `step`, `smoothstep`, `simplebezier`. |
+| `SpatialIndex` | The interface behind "what is here?": `LinearIndex` is the reference, `GridIndex` the default. |
+| **kernel function names** | Upstream names are kept where a function has an upstream counterpart (`addEdge`, `getBezierPath`, `getNodesBounds`, …). The names of the functions that have none are fixed by the wave 1 briefs, not here. |
+| **defaults table** | `model/defaults.ts`: every upstream default in one place, each with the upstream file and line it was read from. |
+| **differential test** | A property test that feeds the same generated input to a kernel function and to the pinned upstream function and compares the results (`*.oracle.spec.ts`, helper in `tools/oracle`). |
+
+## Runtime contracts
+
+Abstract classes in the primitives package, used as injection tokens. One instance of each per flow.
+
+| Contract | Owns |
+|---|---|
+| `FlowOptions` | One signal per option, resolved from the input, then the nearest `withDefaults()`, then the defaults table. |
+| `FlowEvents` | The event hub: one typed channel per output, plus `transaction` (every committed transaction) and `transactionFrame` (the frames of a live one). Outputs and `injectFlowEvent()` are fed from here. |
+| `FlowTransactions` | The write path: `transact`, live transactions, guards, interceptors, apply, inverse. |
+| `FlowCommands` | Named commands: `execute(id, args)` and `canExecute(id)`. |
+| `Keymap` | Key bindings to commands, activation keys, key state. |
+| `NodesState`, `EdgesState` | The entity stores. Nodes: `ids`, `node(id)`, `geometry(id)`, `handles(id)`, `measured(id)`, `children(id)` and the signal `nodesInitialized`. Edges: `ids`, `edge(id)`, `endpoints(id)`, `zIndex(id)`, `connections(nodeId, filter)`. |
+| `ViewportState` | The viewport signal and the container size. |
+| `ConnectionState` | The connection in progress, in upstream's shape. |
+| `SelectionState` | Selected node and edge ids. |
+| `InteractionState` | The active gesture and whether a pointer is down. |
+| `InputPipeline` | The one listener set of a flow; turns native events into samples. |
+| `ElementRegistry` | Which element is which part: node, handle, edge, pane, resize control, … |
+| `HandleRegistry` | Handle descriptors by node, type and id. |
+| `FlowClock` | Frames and timers: `BrowserClock`, `ServerClock`, `ManualClock`. |
+| `FlowMeasurer` | Node sizes and handle bounds, read in one batch per frame. |
+| `SpatialService` | The spatial indexes kept in step with the stores; visible ids and queries. |
+| `FitViewController` | Fit view, initially and on demand. |
+| `PortalRegistry` | Templates rendered in another layer. |
+| `EdgeLayer` | The renderer seam for edges: SVG by default, Canvas or WebGL as extensions. |
+| `FlowAnnouncer` | What is spoken to assistive technology. |
+| `FlowDiagnostics` | Error codes, development checks, the debug log. |
+| `FlowTools` | The door for agents: the catalogue of exposed tools as a signal, and `call(name, input)`. Empty unless `withAgentTools()` is provided. |
+
+**scope**: the set of these services for one flow, bound by `provideFlowScope()`. A flow adopts the nearest unclaimed `<af-flow-provider>` or creates its own; nested flows are isolated. **runtime**: the scope seen as one object, `injectFlowRuntime()`. **flow instance**: `AngularFlowInstance`, what `injectFlow()` returns.
+
+Supporting types frozen by WP-001: `FlowGesture` with its claim and session types, `FlowCommand`, the sample types, the guard and interceptor function types, `DragModifier`, `EdgePathFn`. `testing-internal/` is the directory of the primitives that holds render helpers, the sample driver, graph fixtures, fakes of every contract and render counters for the library's own tests.
+
+## Input
+
+| Term | Meaning |
+|---|---|
+| **sample** | A typed value made from a native event: `PointerSample`, `WheelSample`, `KeySample`. Carries positions in client, container and flow coordinates, buttons, modifiers, pointer kind, a time stamp and the resolved target. |
+| **target** | What a sample hit, resolved through the `ElementRegistry`: the innermost registered part, the node or edge it belongs to, and the boundaries crossed. |
+| **interaction boundary** | An area that opts out: `afNoDrag`, `afNoPan`, `afNoWheel`, `afNoKey`. The xyflow class names `nodrag`, `nopan`, `nowheel`, `nokey` are honoured as boundaries too. |
+| **gesture** | A `FlowGesture`: `recognize(sample, context)` returns nothing, a **claim** or a **pending claim** with a threshold; a claim comes with a session (`move`, `end`, `cancel`) that owns the pointer. Registered with `provideFlowGesture()` or `withGestures()`. |
+| **arbiter** | Gives each pointer to at most one gesture, by priority and declared coexistence. |
+| **built-in gestures** | Pane pan, wheel zoom, wheel pan, pinch, double-click zoom, node drag, selection drag, marquee, connect, click-connect, reconnect, resize, minimap pan and zoom. |
+| **marquee** | The selection rectangle drawn on the pane (upstream: "user selection"). |
+| **nodes-selection box** | The box around a multi-selection that can be dragged (upstream: "nodes selection"). |
+| **sample driver** | Test tooling that feeds samples to the pipeline without a browser. |
+
+## Headless directives (primitives)
+
+Selectors are attributes; classes carry the `Af` prefix (`AfNode`); `exportAs` equals the selector.
+
+| Directive | Role |
+|---|---|
+| `afFlow` | A flow on any element. Declares every behavioural input and output once. |
+| `afViewport` | The transformed layer. The only writer of the viewport transform. |
+| `afPane` | The background surface that receives pan, marquee and pane clicks. |
+| `afNode` | A node. `[id]`, `[(position)]`, `[(selected)]`, …; provides the node context. |
+| `afDragHandle` | Restricts where a node can be dragged from. |
+| `afHandle` | A handle on any element. |
+| `afEdgeLayer`, `afEdge` | The edge layer and one edge. `#edge="afEdge"` exposes `endpoints()`, `path()`, `labelPosition()`. |
+| `afConnectionLine` | The line shown while connecting. |
+| `afSelectionBox`, `afNodesSelection` | The marquee rectangle and the nodes-selection box. |
+| `afReconnectAnchor` | A grab area at one end of an edge. |
+| `afResizeControl` | A resize control for one direction. |
+| `*afPortal="target"` | Renders its template in another layer: `viewport-back`, `viewport-front`, `edge-labels`, `root`. |
+| `afNoDrag`, `afNoPan`, `afNoWheel`, `afNoKey` | Interaction boundaries. |
+
+## Kit components and templates (`@angular-flow/core`)
+
+| Selector | Upstream name |
+|---|---|
+| `<angular-flow>` (class `AngularFlow`, `exportAs: "angularFlow"`) | `ReactFlow`, `SvelteFlow`, `VueFlow` |
+| `<af-flow-provider>` (primitives) | `ReactFlowProvider` |
+| `<af-handle>` | `Handle` |
+| `<af-panel>` | `Panel` |
+| `<af-viewport-portal>`, `<af-edge-label-renderer>`, `<af-edge-label>` | `ViewportPortal`, `EdgeLabelRenderer`, Svelte's `EdgeLabel` |
+| `<af-edge-reconnect-anchor>` | Svelte's `EdgeReconnectAnchor` |
+| `<svg:g afBaseEdge>`, `<svg:g afEdgeText>` | `BaseEdge`, `EdgeText` |
+| `<ng-template afNodeType="name" let-node>`, `<ng-template afEdgeType="name" let-edge>`, `<ng-template afConnectionLine let-connection>`, `<ng-template afMiniMapNode let-node>` | type maps, slots and custom components |
+| `<af-background>`, `<af-controls>`, `<af-control-button>`, `<af-minimap>`, `<af-node-resizer>`, `<af-node-resize-control>`, `<af-node-toolbar>`, `<af-edge-toolbar>` | the additional components, each a secondary entry point |
+
+Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*`) and keeps the `--xy-*` custom properties. Class names are output for styling and for the upstream test suite; no library code reads them.
+
+## Configuration and extension points
+
+`provideAngularFlow(...features)` at application, route or component level. A child level adds to its parent or overrides it key by key.
+
+| Feature | Adds |
+|---|---|
+| `withDefaults({ … })` | Default values for options. |
+| `withGestures(…)`, `provideFlowGesture()` | Gestures: add, replace, remove. |
+| `withCommands(…)`, `provideFlowCommand()` | Commands. |
+| `withKeymap({ … })` | Key bindings. |
+| `withGuards({ canConnect, beforeConnect, beforeReconnect, beforeDelete })` | Guards. |
+| `withChangeInterceptors(…)` | Change interceptors. |
+| `withDragModifiers(…)` | Drag modifiers. |
+| `withEdgePaths({ … })` | Edge types as path functions. |
+| `withIdFactory(fn)` | Generated ids. |
+| `withMessages({ … })` | Labels and announcements. |
+| `withSpatialIndex(factory)` | The spatial index implementation. |
+| `withClock(clock)` | The clock. |
+| `withAgentTools({ expose, project, confirm, prefix })` | The tool catalogue for agents. Off until provided. |
+| `withWebMcp(options)` from `@angular-flow/primitives/webmcp` | Registration of the catalogue with the browser (WebMCP). |
+
+**guard**: a function that answers "may the user do this?" before a transaction is built. `canConnect` is upstream's `isValidConnection`; the `before*` guards may rewrite, veto and be asynchronous. Guards run in the injection context of the flow.
+**interceptor**: a function `(changes, next) => next(changes)` that sees every transaction before the application does.
+**behaviour**: code that runs in the injection context of each node, edge or flow, registered with `provideNodeBehavior()` and its siblings; the hook for plugins that attach to every element.
+
+## Commands
+
+`viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`.
+
+## Agents
+
+The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are described in [agent-interfaces.md](../research/agent-interfaces.md).
+
+| Term | Meaning |
+|---|---|
+| **agent** | Software that acts for a person through tools instead of a pointer or a keyboard: the agent of a browser, the copilot of an application. A user of the library like any other. |
+| **tool** | A command offered to agents: a name, a description, an input schema, optionally a result schema, and three statements. |
+| **tool metadata** | What a `FlowCommand` carries to become a tool. A command without it is never offered to an agent. |
+| `readOnly`, `consequential`, `untrustedContent` | The three statements of a tool: it changes nothing; it cannot be taken back in one step or destroys work; its result contains text the application does not control. |
+| **catalogue** | The tools a flow exposes right now, a signal on `FlowTools`. It follows `canExecute` and the `expose` option. |
+| **call** | `FlowTools.call(name, input)`: validate, check availability, confirm, run as one transaction with the origin `agent`, answer with plain data. |
+| **result**, **refusal** | The two answers of a call. A refusal is `{ ok: false, error: { code, message, issues } }` with the code `invalid-input`, `unknown-tool`, `unavailable`, `rejected` or `failed`. A call never throws. |
+| **projection** | The `project` option: the function every node and edge passes through before an agent sees it. |
+| **confirmation** | The `confirm` option: the function asked before a consequential command runs for an agent. |
+| **adapter** | The translation of the catalogue to one protocol. It holds no flow logic and no validation. |
+| `validateInput(schema, value)`, `describeFlow(document, options)`, the model schemas | The pure half, in the kernel directory `tools`: validation against the supported subset of JSON Schema, the compact description of a flow, and the data model as JSON Schema. |
+| `withWebMcp()`, **binding** | The WebMCP adapter and the one file that names the browser API or Angular's WebMCP API. |
+| `provideWebMcpTesting()`, `WebMcpTestingController` | The fake model context for unit tests, in `@angular-flow/primitives/webmcp/testing`. |
+| `injectAgUi()` | The AG-UI adapter (`@angular-flow/plugins/ag-ui`): `tools`, `context` and `state` for the run input, `handle(event)` for the event stream, `run` for what the agent is doing. |
+| `flowCatalog(options)` | The A2UI adapter (`@angular-flow/plugins/a2ui`): a catalog with a `Flow` component for the Angular renderer of A2UI. |
+
+## Composition API
+
+| Function | Returns |
+|---|---|
+| `injectFlow()` | The flow instance: upstream's instance methods plus `transact()` and `commands`. |
+| `injectFlowRuntime()` | The runtime contracts as one object. |
+| `injectNodes()`, `injectNode(id)`, `injectInternalNode(id)`, `injectInternalNodes()`, `injectNodesData(ids)`, `injectNodesInitialized(options)` | Node signals. |
+| `injectEdges()`, `injectEdge(id)`, `injectEdgesData(ids)`, `injectNodeConnections(options)` | Edge signals. |
+| `injectViewport()`, `injectOnViewportChange(handlers)`, `injectViewportInitialized()` | The viewport. |
+| `injectNodeId()`, `injectNodeContext()`, `injectEdgeContext()` | The node or edge the caller is inside. |
+| `injectConnection(selector?)`, `injectOnSelectionChange(handler)`, `injectInteraction()` | What the user is doing. |
+| `injectKeyPress(keyCode, options)`, `injectFlowCommands()` | Keys and commands. |
+| `injectFlowTools()` | The tool catalogue and `call()`: what an agent may do, usable from application code and tests. |
+| `injectFlowEvent(name, handler)`, `injectChangeInterceptor(fn)` | Events and interceptors with automatic clean-up. |
+| `injectUpdateNodeInternals()` | A request to re-measure nodes. |
+| `nodesState(initial)`, `edgesState(initial)` | A writable signal with `apply(changeset)`, for application code outside a flow. |
+
+## Proof
+
+| Term | Meaning |
+|---|---|
+| **parity** | Behaving like upstream at the pin. Where React Flow, Svelte Flow and Vue Flow disagree, React Flow is the reference. |
+| **deviation** | A deliberate difference from upstream, recorded in an ADR and listed in [public-api.md](public-api.md). |
+| **parity suite** | The vendored upstream Playwright suite, run unmodified with `FRAMEWORK=angular`. |
+| **ratchet** | `e2e/parity/passing/WP-xxx.txt`: the upstream tests a work package turned green. A listed test may never fail again. |
+| **import shim** | A generated module under `upstream/packages/` that re-exports kernel functions, so an upstream spec that imports engine source tests our kernel. |
+| **oracle** | `tools/oracle`: the pinned upstream packages as a development dependency, for differential tests. The only place besides the reference apps that may import xyflow. |
+| **conformance suite** | The same scripted interaction replayed against a React Flow page and an Angular page, results compared (WP-304). |
+| **render counter** | Test tooling that counts how often a view executes; how "one moving node re-executes one view" is asserted. |
+| **API golden** | One `.api.md` file per entry point that records its public API. A change to a golden is reviewed as an API change. Tool descriptions and schemas are part of it. |
+| **test id** | The `data-testid` values React Flow writes, with the prefix `af__` instead of `rf__`: `af__wrapper` on the flow, `af__node-<id>`, `af__edge-<id>`, `af__background`, `af__controls`, `af__minimap`. They are for the tests of applications; the upstream suite uses none of them. |
+| **reference pages** | `apps/reference`: pages built with the pinned `@xyflow/react`, one per scenario family of the conformance suite, each with a matching Angular page. |
+
+## Plan
+
+| Term | Meaning |
+|---|---|
+| **work package** (WP-xxx) | A unit of work with exclusive paths, dependencies, deliverables and acceptance criteria. Who builds what, where. |
+| **story** (US-xxx-nn) | What somebody can do when a work package is done, with acceptance criteria. The number is the work package's. |
+| **epic** (Enn) | A group of stories with one goal, covering one or more work packages. |
+| **persona** | Who a story is for: **end user** (edits a diagram), **keyboard user** (works with the keyboard or assistive technology), **application developer** (builds with the library), **extension author** (adds behaviour from outside), **agent** (software that acts for a person through tools), **maintainer** (develops and releases the library). |
+| **story kind** | **parity** (as upstream), **angular** (the Angular-native shape of a capability), **system** (a property of the design: cost, isolation, determinism, a seam), **beyond** (not in upstream). |
+| **integrator** | The person or agent who owns the shared paths, the manifest and the merges. |
+| **interface change request** (ICR) | How a work package asks for a change outside its paths. |

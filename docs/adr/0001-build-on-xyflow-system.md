@@ -1,6 +1,8 @@
 # ADR-0001: Build on `@xyflow/system`, pinned exactly
 
-Status: Awaiting owner (decision D3) · Date: 2026-12-05
+Status: Superseded by [ADR-0011](0011-angular-native-engine.md). The repository owner decided D3 on 2026-12-23: xyflow is the reference, not a dependency · Date: 2026-12-05
+
+> Kept for the record. It describes the option that was not chosen: wrapping `@xyflow/system`. Nothing below is in force.
 
 ## Context
 

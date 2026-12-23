@@ -147,6 +147,132 @@ export function depthOf(workPackages) {
   return depth;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Stories: the requirement layer
+// ---------------------------------------------------------------------------------------------
+
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const isText = (value) => typeof value === 'string' && value.trim() !== '';
+
+/** `US-111-02` -> `WP-111`; null when the id does not have that shape. */
+export function workPackageOfStory(storyId) {
+  const match = /^US-(\d{3})-\d{2}$/.exec(storyId ?? '');
+  return match ? `WP-${match[1]}` : null;
+}
+
+/**
+ * Upstream test references are `file › describe › … › test`. `inner` is within `outer` when it is
+ * the same reference or names something inside it (a test inside a describe, a describe inside a file).
+ */
+export function parityWithin(inner, outer) {
+  return inner === outer || inner.startsWith(`${outer} › `);
+}
+
+/** The upstream tests a story names. Authors may write one reference or a list. */
+export function parityRefs(story) {
+  return [story.parity ?? []].flat();
+}
+
+/** The sentence a story stands for. */
+export function storySentence(story, personas) {
+  return `As ${personas[story.as] ?? story.as}, I want ${story.want}, so that ${story.so}.`;
+}
+
+/**
+ * Checks epics and stories against the work packages. Pure: returns a list of problems.
+ *
+ *   - every story is well formed and belongs to exactly one work package (its id says which);
+ *   - every work package belongs to exactly one epic and has at least one story, so "done" always
+ *     has a meaning somebody outside the code can check;
+ *   - an upstream test named by a story is claimed by the story's work package, and every upstream
+ *     test a work package claims is the evidence for at least one of its stories.
+ */
+export function checkStories({ epics, personas, storyKinds, workPackages }) {
+  const problems = [];
+  const byId = new Map(workPackages.map((wp) => [wp.id, wp]));
+  const epicOf = new Map();
+  const storiesOf = new Map(workPackages.map((wp) => [wp.id, []]));
+  const seenEpicIds = new Set();
+  const seenEpicSlugs = new Set();
+  const seenStoryIds = new Set();
+
+  for (const epic of epics) {
+    const at = `epic ${epic.slug ?? epic.id ?? '(unnamed)'}`;
+    if (!/^E\d{2}$/.test(epic.id ?? '')) problems.push(`${at}: id must look like E07.`);
+    if (seenEpicIds.has(epic.id)) problems.push(`${at}: duplicate id ${epic.id}.`);
+    seenEpicIds.add(epic.id);
+    if (!KEBAB.test(epic.slug ?? '')) problems.push(`${at}: slug must be kebab-case.`);
+    if (seenEpicSlugs.has(epic.slug)) problems.push(`${at}: duplicate slug.`);
+    seenEpicSlugs.add(epic.slug);
+    for (const key of ['title', 'goal']) {
+      if (!isText(epic[key])) problems.push(`${at}: "${key}" is required.`);
+    }
+    const members = Array.isArray(epic.workPackages) ? epic.workPackages : [];
+    if (members.length === 0) problems.push(`${at}: "workPackages" must list at least one work package.`);
+    for (const id of members) {
+      if (!byId.has(id)) problems.push(`${at}: lists ${id}, which is not in the manifest.`);
+      else if (epicOf.has(id)) problems.push(`${id}: listed by two epics, ${epicOf.get(id)} and ${epic.slug}.`);
+      else epicOf.set(id, epic.slug);
+    }
+    if (!Array.isArray(epic.stories)) {
+      problems.push(`${at}: "stories" must be an array.`);
+      continue;
+    }
+
+    for (const story of epic.stories) {
+      const where = `${story.id ?? '(story without id)'} in ${epic.slug ?? epic.id}`;
+      const wpId = workPackageOfStory(story.id);
+      if (wpId === null) {
+        problems.push(`${where}: id must look like US-111-02 (the number of its work package, then a sequence).`);
+        continue;
+      }
+      if (seenStoryIds.has(story.id)) problems.push(`${where}: duplicate story id.`);
+      seenStoryIds.add(story.id);
+      if (!byId.has(wpId)) {
+        problems.push(`${where}: there is no ${wpId}.`);
+      } else {
+        storiesOf.get(wpId).push(story);
+        if (!members.includes(wpId)) problems.push(`${where}: ${wpId} is not one of the work packages of this epic.`);
+      }
+      if (!(story.as in personas)) problems.push(`${where}: "as" must be one of ${Object.keys(personas).join(', ')}.`);
+      if (!(story.kind in storyKinds)) problems.push(`${where}: "kind" must be one of ${Object.keys(storyKinds).join(', ')}.`);
+      for (const key of ['title', 'want', 'so']) {
+        if (!isText(story[key])) problems.push(`${where}: "${key}" is required.`);
+        else if (/[.!?]$/.test(story[key].trim())) problems.push(`${where}: "${key}" is a phrase inside a sentence; drop the punctuation at its end.`);
+      }
+      if (!Array.isArray(story.acceptance) || story.acceptance.length === 0) {
+        problems.push(`${where}: "acceptance" needs at least one criterion.`);
+      } else {
+        for (const criterion of story.acceptance) {
+          if (!isText(criterion)) problems.push(`${where}: an acceptance criterion is empty.`);
+          else if (!criterion.trim().endsWith('.')) problems.push(`${where}: an acceptance criterion is a full sentence and ends with a full stop: "${criterion.slice(0, 60)}".`);
+        }
+      }
+      if (!parityRefs(story).every(isText)) problems.push(`${where}: "parity" must be an upstream test reference or a list of them.`);
+      if (story.notes !== undefined && !isText(story.notes)) problems.push(`${where}: "notes" must be text when present.`);
+    }
+  }
+
+  for (const wp of workPackages) {
+    if (!epicOf.has(wp.id)) problems.push(`${wp.id}: belongs to no epic.`);
+    const stories = storiesOf.get(wp.id);
+    if (stories.length === 0) problems.push(`${wp.id}: has no story, so nobody can say what "done" gives a user.`);
+    const claims = wp.parity ?? [];
+    const named = stories.flatMap((story) => parityRefs(story).filter(isText).map((ref) => ({ ref, story })));
+    for (const { ref, story } of named) {
+      if (!claims.some((claim) => parityWithin(ref, claim))) {
+        problems.push(`${story.id}: names the upstream test "${ref}", which ${wp.id} does not claim in its "parity" list.`);
+      }
+    }
+    for (const claim of claims) {
+      if (stories.length > 0 && !named.some(({ ref }) => parityWithin(ref, claim))) {
+        problems.push(`${wp.id}: claims the upstream test "${claim}", but none of its stories names it.`);
+      }
+    }
+  }
+  return problems;
+}
+
 export function branchName(wp) {
   return `wp/${wp.id.slice(3)}-${wp.slug}`;
 }

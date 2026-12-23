@@ -54,7 +54,7 @@ Nothing offers the xyflow API and behaviour, natively, on current Angular.
 | Keyboard navigation and ARIA | yes (parity with xyflow) | opt-in in one, absent in most |
 | Custom nodes, edges, handles, connection line as components or templates | yes | yes |
 | Composition API: inject functions and composable directives | yes | no equivalent |
-| Canvas/WebGL edge rendering for very large graphs | planned (wave 6) | none |
+| Canvas/WebGL edge rendering for very large graphs | planned (wave 7) | none |
 
 ## What xyflow users ask for
 

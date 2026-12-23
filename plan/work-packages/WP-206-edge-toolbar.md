@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/206-edge-toolbar` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -17,23 +17,64 @@
 
 The `<af-edge-toolbar>` component: unscaled content anchored to a point of an edge.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-206-01"></a>
+
+### US-206-01 · A toolbar anchored to a point of an edge
+
+*parity* · As an application developer, I want to show buttons at a point of an edge, such as its centre, without them scaling with the viewport, so that users can act on an edge where they are looking.
+
+- `<af-edge-toolbar>` places its content at the flow position `x`, `y`, aligned with `alignX` (left, center or right) and `alignY` (top, center or bottom); both default to center.
+- The content keeps its size at every zoom level.
+- It is drawn with the z-index of its edge, including the elevation of a selected edge, as upstream.
+- The toolbar element carries the class `angular-flow__edge-toolbar` and a `data-id` attribute with the edge id, and it receives pointer events.
+
+<a id="US-206-02"></a>
+
+### US-206-02 · The edge toolbar shows for the selected edge, or when I say so
+
+*parity* · As an application developer, I want the toolbar to appear while its edge is selected by default, and to control it myself when I need to, so that an edge shows its actions only when the user has turned to it.
+
+- Without `isVisible` the toolbar shows while its edge is selected; `isVisible` set to `true` or `false` overrides that.
+- Inside a custom edge `edgeId` can be left out: the edge comes from the edge context, as in Svelte Flow.
+- With `selectEdgeOnClick` a click on the toolbar selects its edge, as in Svelte Flow.
+- Component tests cover the nine alignments, the visibility rules and the use inside a custom edge without `edgeId`.
+
+Note: React Flow requires `edgeId` and has no `selectEdgeOnClick`; both behaviours come from Svelte Flow.
+
+<a id="US-206-03"></a>
+
+### US-206-03 · Edge toolbar placement is a kernel function and hydrates cleanly
+
+*system* · As a maintainer, I want the placement as a pure kernel function, and the content rendered in the edge label layer through the portal registry, so that the numbers are proven against upstream and the toolbar is safe on the server.
+
+- `getEdgeToolbarTransform` is a pure kernel function of the position, the zoom and the two alignments, and agrees with upstream on generated input (differential test).
+- The content is rendered in the edge label layer through the `PortalRegistry`; no element is moved in the DOM.
+- A toolbar declared inside a custom edge hydrates without a mismatch.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/core/edge-toolbar/**`
+- `packages/kernel/src/lib/toolbars/edge/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-206*`, `plan/icr/WP-206*`, `docs/adr/proposed/WP-206*`, `.changeset/WP-206*`, `e2e/parity/passing/WP-206*`.
 
 ## Deliverables
 
-- `<af-edge-toolbar>` with inputs `edgeId`, `x`, `y`, `isVisible`, `alignX`, `alignY`, `selectEdgeOnClick`; positioned with `getEdgeToolbarTransform`.
+- Kernel `toolbars/edge`: `getEdgeToolbarTransform` as a pure function.
+- `<af-edge-toolbar>` with inputs `edgeId`, `x`, `y`, `isVisible`, `alignX`, `alignY`, `selectEdgeOnClick`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Component tests cover the nine alignments, visibility rules and use inside a custom edge without `edgeId`.
+- Component tests cover the nine alignments, the visibility rules and use inside a custom edge without `edgeId`.
+- The kernel function agrees with upstream on generated input (differential test).
 - Hydration-safe when declared inside a custom edge.
 
 ## Upstream reference

@@ -11,11 +11,102 @@
 | Who | any agent |
 | Kind | test |
 | Depends on | [WP-001](WP-001-contracts.md) contracts, [WP-002](WP-002-styles.md) styles, [WP-004](WP-004-upstream-sync.md) upstream-sync |
-| Unblocks | [WP-310](WP-310-stabilise-parity.md) |
+| Unblocks | [WP-103](WP-103-viewport.md), [WP-110](WP-110-node-rendering.md), [WP-111](WP-111-node-drag.md), [WP-120](WP-120-edge-rendering.md), [WP-130](WP-130-connections.md), [WP-131](WP-131-edge-reconnect.md), [WP-140](WP-140-selection.md), [WP-150](WP-150-keyboard-a11y.md), [WP-160](WP-160-fit-view.md), [WP-180](WP-180-shell-misc.md), [WP-201](WP-201-background.md), [WP-205](WP-205-node-toolbar.md), [WP-304](WP-304-conformance-suite.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-Stand up the proof of parity before the features exist: the examples application shell, the generic test pages the upstream suite drives, and a Playwright project that runs the vendored specs against Angular. Pages compile against the stubs today and light up as features merge.
+Stand up the proof of parity before the features exist: the examples application shell, the generic test pages the upstream suite drives, and a Playwright project that runs the vendored specs against the xyflow-compatible component. Pages compile against the stubs today and light up as features merge.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E23 · Proof of parity](../stories/E23-parity-proof.md).
+
+<a id="US-003-01"></a>
+
+### US-003-01 · The upstream suite runs against the Angular library, unmodified
+
+*system* · As a maintainer, I want the vendored upstream Playwright specs to run unmodified against the examples application with `FRAMEWORK=angular`, on Chromium, Firefox and WebKit, so that parity is judged by the tests xyflow wrote and not by tests written to agree with our own code.
+
+- The Playwright project in `e2e/parity` runs every spec under `upstream/tests/playwright/e2e` on Chromium, Firefox and WebKit with `FRAMEWORK=angular`.
+- No vendored spec is edited or copied: the project runs the files in the vendored directory.
+- The selectors the specs build from the framework name match the `angular-flow__*` classes that the kit writes.
+- Module resolution is set up so that the import shims of WP-004 resolve to the built `@angular-flow/kernel`.
+
+<a id="US-003-02"></a>
+
+### US-003-02 · Every page the upstream suite visits exists from the first day
+
+*system* · As a maintainer, I want a test page for every route the vendored specs open, built on the data-driven component, so that a feature work package only has to make the behaviour right and never has to build or argue about its test page.
+
+- Generic test pages exist under `/tests/generic/<area>/<name>` for nodes (general, auto-pan, connection-updates, data-updates, intersection-origin, parent-extent-autopan), edges (general, reconnect), node-toolbar (general), pane (general, non-defaults, activation-keys, click-connect, click-connect-selection) and viewport (transitions).
+- The three example pages the suite opens exist as `/examples/backgrounds`, `/examples/color-mode` and `/examples/measurement-race`, in the `parity` example group.
+- Every route visited by the vendored specs renders without console errors against the stubs of WP-001.
+- The pages use the data-driven component `<angular-flow>` only.
+
+Note: Pages written with the headless directives belong to WP-190.
+
+<a id="US-003-03"></a>
+
+### US-003-03 · The examples application finds its pages by itself
+
+*system* · As a maintainer, I want an examples shell whose routes are generated from the directory tree, so that work packages add pages in parallel without ever editing a shared route file.
+
+- `tools/examples/generate-routes.mjs` scans `generic-tests/<area>/<name>/` and `examples/<group>/<name>/` and writes `examples.generated.ts`, which git ignores.
+- A page added as a new directory is served at `/tests/generic/<area>/<name>` or `/examples/<name>` with no other file changed.
+- Two examples with the same name in different groups make the generator fail.
+- The shell in `shell/` provides layout, navigation and a router that reads the generated registry; no hand-edited route file exists.
+
+<a id="US-003-04"></a>
+
+### US-003-04 · A test that passed once can never fail again
+
+*system* · As a maintainer, I want a ratchet: the upstream tests listed in `e2e/parity/passing/*.txt` must pass, and every other upstream test runs and is reported without failing the build, so that parity only moves forward while features merge in any order.
+
+- The union of `e2e/parity/passing/*.txt` is the set of tests that must pass; a failure of one of them fails the build.
+- An upstream test that is not listed runs, is reported, and does not fail the build.
+- A line of a passing file is removed only by the integrator; a branch that removes one fails CI.
+
+<a id="US-003-05"></a>
+
+### US-003-05 · The ratchet is proven before anyone relies on it
+
+*system* · As a maintainer, I want a self-test of the ratchet with a throw-away spec, so that a gate that every feature work package depends on is known to fail when it must.
+
+- In the self-test a listed test that breaks fails the build.
+- In the self-test an unlisted failing test does not fail the build.
+- In the self-test removing a line from a passing file fails CI.
+
+<a id="US-003-06"></a>
+
+### US-003-06 · One command says where parity stands
+
+*system* · As a maintainer, I want a status report from `pnpm e2e:parity --report` that lists passing, pending and skipped tests per spec file, so that the board and every work package report can quote real numbers instead of impressions.
+
+- The report prints the passing, pending and skipped tests of each vendored spec file.
+- A test that upstream skips for the framework or for the browser is reported as skipped, never as pending or passing.
+- When this work package merges no test is reported as passing and every test that upstream runs for Angular is pending: nothing is implemented yet, and the harness says so.
+
+Note: At the pin upstream skips three whole specs and one test of `nodes.spec.ts` for every framework but React, one test of `viewport.spec.ts` for every framework but Vue, and three touch tests outside Chromium. The Angular equivalents of the three React-only specs are unit tests in WP-101, WP-102 and WP-110, and the Angular copy of the React-only test of `nodes.spec.ts` is in WP-140.
+
+<a id="US-003-07"></a>
+
+### US-003-07 · An upstream spec that imports engine source runs against the kernel
+
+*system* · As a maintainer, I want `reconnect-edge.spec.ts`, which imports `reconnectEdge` from the upstream source tree, to run in the parity project like every other spec, so that the one unit test hidden in the upstream suite tests our function and needs no special case.
+
+- The spec runs in the parity project, and its import resolves through the shim of WP-004 to the built kernel.
+- The spec opens no page of the examples application.
+- It is reported as pending until the kernel provides `reconnectEdge` (WP-023), and it is entered in the ratchet by WP-131, which claims it.
+
+<a id="US-003-08"></a>
+
+### US-003-08 · Test pages are sealed once the harness merges
+
+*system* · As a maintainer, I want the generic test pages and the three parity examples to be frozen after this work package, so that no work package bends a shared fixture towards its own implementation.
+
+- The pages compile against the stubs when this work package merges and start to pass as features merge, without a change to the pages.
+- A later work package that finds a wrong fixture files an interface change request instead of editing the page.
+- The ownership check fails a feature branch that changes a sealed page.
 
 ## Paths you own
 
@@ -35,7 +126,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - `tools/examples/generate-routes.mjs`: scans `generic-tests/<area>/<name>/` and `examples/<group>/<name>/` and writes the git-ignored `examples.generated.ts`. Routes are `/tests/generic/<area>/<name>` and `/examples/<name>`; duplicate names across groups fail the generator. No hand-edited route file exists.
 - Generic test pages for every route the upstream suite visits: nodes (general, auto-pan, connection-updates, data-updates, intersection-origin, parent-extent-autopan), edges (general, reconnect), node-toolbar (general), pane (general, non-defaults, activation-keys, click-connect, click-connect-selection), viewport (transitions).
 - The three example pages the suite visits (`/examples/backgrounds`, `/examples/color-mode`, `/examples/measurement-race`) in the `parity` example group.
-- Playwright project running `upstream/tests/**` unmodified with `FRAMEWORK=angular` on Chromium, Firefox and WebKit.
+- Playwright project running `upstream/tests/playwright/e2e/**` unmodified with `FRAMEWORK=angular` on Chromium, Firefox and WebKit, with module resolution set up so the import shims of WP-004 resolve to the built `@angular-flow/kernel`.
 - Ratchet: the union of `e2e/parity/passing/*.txt` is the set of tests that must pass (blocking); all other tests run and are reported but do not fail the build. A test listed as passing may never be removed except by the integrator.
 - A status report (`pnpm e2e:parity --report`) that prints passing, pending and skipped tests per spec file.
 
@@ -44,14 +135,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Every route visited by the vendored specs exists and renders without console errors against the stubs.
-- The pure-utility spec `reconnect-edge.spec.ts` passes and is listed in `e2e/parity/passing/WP-003.txt`.
-- Removing a line from a passing file, or breaking a listed test, fails CI.
-
-## Upstream tests to turn green
-
-These come from the vendored xyflow suite. List every test that passes in `e2e/parity/passing/WP-003.txt`; a test that also needs an unmerged work package goes into your report as pending.
-
-- `reconnect-edge.spec.ts`
+- The ratchet is proven by a self-test with a throw-away spec: a listed test that breaks fails the build, an unlisted failing test does not, and removing a line from a passing file fails CI.
+- The status report lists every test of the vendored suite as pending, or as skipped by upstream for this framework or browser, and none as passing: at this point nothing is implemented, and the harness says so.
 
 ## Upstream examples to port
 
@@ -70,12 +155,15 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples/ColorMode`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/ColorMode)
 - [`examples/react/src/examples/MeasurementRace`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/MeasurementRace)
 - [`tests/playwright/playwright.shared.config.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/playwright.shared.config.ts)
-- [`tests/playwright/e2e/reconnect-edge.spec.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/reconnect-edge.spec.ts)
+- [`tests/playwright/e2e/constants.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/constants.ts)
+- [`tests/playwright/e2e/utils.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/utils.ts)
 
 ## Notes and pitfalls
 
 - Pages are sealed after this work package: a later work package that finds a wrong fixture files an interface change request instead of editing it.
-- Three upstream specs are skipped for every framework except React (hook regressions); their Angular equivalents are unit tests in WP-101, WP-102 and WP-110.
+- Three upstream specs are skipped for every framework except React (hook regressions); their Angular equivalents are unit tests in WP-101, WP-102 and WP-110. Single tests are skipped too: one selection test is React-only, one viewport test is Vue-only, and the touch tests run on Chromium only. The report shows each with the reason upstream gives.
+- `reconnect-edge.spec.ts` is a unit test in disguise: it imports `reconnectEdge` from the engine source. Through the shim of WP-004 it tests the kernel function, so it turns green with WP-023 and is claimed by WP-131.
+- The pages use the data-driven component only. Pages written with the headless directives belong to WP-190.
 
 ## Start and finish
 

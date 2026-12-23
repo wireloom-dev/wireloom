@@ -5,17 +5,57 @@
 | | |
 |---|---|
 | Branch | `wp/202-controls` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
 | Kind | component |
-| Depends on | [WP-160](WP-160-fit-view.md) fit-view, [WP-180](WP-180-shell-misc.md) shell-misc |
+| Depends on | [WP-160](WP-160-fit-view.md) fit-view, [WP-180](WP-180-shell-misc.md) shell-misc, [WP-107](WP-107-commands-keymap.md) commands-keymap |
 | Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-331](WP-331-examples-basics.md), [WP-336](WP-336-examples-advanced.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-The `<af-controls>` panel with zoom, fit-view and interactivity buttons, and `<af-control-button>` for custom buttons.
+The `<af-controls>` panel with zoom, fit-view and interactivity buttons, and `<af-control-button>` for custom buttons. Every button runs a command: `viewport.zoomIn`, `viewport.zoomOut`, `viewport.fitView` and `flow.setInteractive`.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-202-01"></a>
+
+### US-202-01 · Buttons to zoom, fit and lock the diagram
+
+*parity* · As an end user, I want a small panel with buttons to zoom in, zoom out, fit the whole diagram into view and lock it against changes, so that I can navigate without knowing a single gesture.
+
+- `<af-controls>` shows zoom in, zoom out, fit view and the interactivity toggle; `showZoom`, `showFitView` and `showInteractive` (all on by default) hide them.
+- `position` (default bottom-left) places the panel, and `orientation` (default vertical) stacks the buttons vertically or horizontally.
+- The interactivity toggle sets `nodesDraggable`, `nodesConnectable` and `elementsSelectable` together, and shows the lock icon when all three are off, as upstream.
+- The outputs `(zoomIn)`, `(zoomOut)`, `(fitView)` and `(interactiveChange)` fire with the action; `(interactiveChange)` carries the new state, and `fitViewOptions` is passed to the fit.
+- The panel and the buttons carry the upstream classes: `angular-flow__controls` with the orientation, `angular-flow__controls-button`, and one class per button for zoom in, zoom out, fit view and the toggle.
+
+<a id="US-202-02"></a>
+
+### US-202-02 · Every control button runs a command, and so can mine
+
+*angular* · As an application developer, I want the built-in buttons and my own `<af-control-button>` to run commands, so that a button, a shortcut and a menu entry share one implementation and one disabled state.
+
+- Zoom in, zoom out and fit view run `viewport.zoomIn`, `viewport.zoomOut` and `viewport.fitView`; the lock button runs `flow.setInteractive`.
+- An `<af-control-button>` bound to a command id runs the command on click and is disabled while `canExecute` is false. So the zoom-in button is disabled at `maxZoom` and the zoom-out button at `minZoom`, as upstream.
+- Buttons projected into `<af-controls>` appear after the built-in ones; an `<af-control-button>` without a command id is a plain button with the upstream class.
+- The panel is in the server HTML with the disabled states of the initial viewport, and hydration changes nothing.
+
+Note: `flow.setInteractive` is registered by WP-107 and writes the interactivity override of `FlowOptions`; it never writes an input.
+
+<a id="US-202-03"></a>
+
+### US-202-03 · The controls work with the keyboard and say what they do
+
+*parity* · As a keyboard user, I want to reach and press every control with the keyboard and to hear its name, so that I can zoom, fit and lock the diagram without a pointer.
+
+- Every control is a native button: reachable with Tab, pressed with Enter or Space, and announced as disabled when it is.
+- The panel and each button take their accessible name from the message table under the upstream keys (`controls.ariaLabel`, `controls.zoomIn.ariaLabel`, `controls.zoomOut.ariaLabel`, `controls.fitView.ariaLabel`, `controls.interactive.ariaLabel`); `withMessages()` replaces them.
+- axe reports no violation for the panel in either orientation.
+- Component tests cover every button, the disabled states and the interactivity toggle.
 
 ## Paths you own
 
@@ -27,9 +67,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-controls>` with inputs `showZoom`, `showFitView`, `showInteractive`, `fitViewOptions`, `position`, `orientation` and outputs `(zoomIn)`, `(zoomOut)`, `(fitView)`, `(interactiveChange)`; projected content for extra buttons.
-- `<af-control-button>`.
-- Labels from `ariaLabelConfig`; buttons disabled at the zoom limits.
+- `<af-controls>` with inputs `showZoom`, `showFitView`, `showInteractive`, `fitViewOptions`, `position`, `orientation`, `ariaLabel` and outputs `(zoomIn)`, `(zoomOut)`, `(fitView)`, `(interactiveChange)`; projected content for extra buttons. The test id is `af__controls`.
+- `<af-control-button>`, optionally bound to a command id: its disabled state follows `canExecute`.
+- Labels from the message table; the zoom buttons are disabled at the zoom limits.
 
 ## Acceptance
 
@@ -48,7 +88,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- Until WP-170 merges, use the `FitViewController` and `ViewportState` contracts directly.
+- The interactivity toggle sets `nodesDraggable`, `nodesConnectable` and `elementsSelectable` together, as upstream.
 
 ## Start and finish
 

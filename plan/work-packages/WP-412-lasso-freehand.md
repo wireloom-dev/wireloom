@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/412-lasso-freehand` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -15,7 +15,40 @@
 
 ## Goal
 
-A polygon lasso as an alternative to the rectangular marquee, and a freehand annotation layer.
+A polygon lasso as an alternative to the rectangular marquee, and a freehand annotation layer, each a gesture registered with the pipeline.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-412-01"></a>
+
+### US-412-01 · Select with a lasso
+
+*beyond* · As an end user, I want to draw a free shape around the nodes I want to select, so that I can pick an irregular group that a rectangle cannot isolate.
+
+- The nodes inside the polygon drawn with the pointer are selected when the pointer is released.
+- A lasso over 5k nodes completes its selection within one frame after release.
+
+<a id="US-412-02"></a>
+
+### US-412-02 · The lasso is a gesture that replaces or complements the marquee
+
+*system* · As an extension author, I want `afLasso` to register a `FlowGesture` and to declare whether it replaces the marquee or runs beside it, so that it proves that a selection tool can be added without a change in the pane.
+
+- Declared as a replacement, the lasso receives the pointers the marquee would have claimed, and the marquee is never asked.
+- Declared as a complement, the lasso and the marquee are both registered, and the arbiter gives a pointer to one of them only.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the gestures are a no-op.
+
+<a id="US-412-03"></a>
+
+### US-412-03 · Draw freehand annotations that stay
+
+*beyond* · As an end user, I want to draw freehand strokes on the canvas, so that I can mark up a diagram the way I would on paper.
+
+- A stroke drawn with the freehand gesture is stored as a node, so it is saved and loaded with the flow.
+- With the history plugin, one undo removes the last stroke.
+- The freehand gesture is registered with the input pipeline like the lasso, and never claims a pointer that another gesture holds.
 
 ## Paths you own
 
@@ -27,14 +60,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afLasso` selection mode; a freehand layer whose strokes are stored as nodes so they persist and undo.
+- `afLasso`: a gesture that replaces or complements the marquee by declaration; a freehand gesture whose strokes are stored as nodes so they persist and undo.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Lasso selection of 5k nodes completes within one frame after release.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Lasso selection of 5k nodes completes within one frame after release; the marquee and the lasso never both claim one pointer.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

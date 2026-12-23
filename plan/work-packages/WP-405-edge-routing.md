@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/405-edge-routing` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,51 @@
 
 ## Goal
 
-Edges that avoid nodes, separate when parallel and show crossings.
+Edges that avoid nodes, separate when parallel and show crossings, delivered as edge path functions.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E28 · Automatic layout and edge routing](../stories/E28-layout-and-routing.md).
+
+<a id="US-405-01"></a>
+
+### US-405-01 · Edges go around nodes
+
+*beyond* · As an end user, I want edges to find an orthogonal way around the nodes that lie between their ends, so that no connection is hidden behind a node.
+
+- In the test graphs no routed edge crosses a node rectangle.
+- Every segment of a routed edge is horizontal or vertical.
+
+Note: The upstream EdgeRouting example only varies the options of the built-in smooth step path; it has no obstacle avoidance.
+
+<a id="US-405-02"></a>
+
+### US-405-02 · Parallel edges separate and crossings show
+
+*beyond* · As an end user, I want edges that run along the same line to be drawn apart, and crossings to be marked, so that I can follow a single connection through a dense diagram.
+
+- Edges that would share a segment are drawn side by side.
+- Where two routed edges cross, one of them is drawn with a bridge.
+
+<a id="US-405-03"></a>
+
+### US-405-03 · Routing is delivered as edge path functions
+
+*system* · As an extension author, I want the routers to reach the flow as `EdgePathFn` functions registered with `withEdgePaths()`, behind an `EdgeRouter` contract, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way.
+
+- Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.
+- A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.
+- The obstacles come from the `SpatialService`.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
+
+<a id="US-405-04"></a>
+
+### US-405-04 · Routing keeps up while I move nodes
+
+*system* · As an end user, I want only the edges near a change to be routed again, so that dragging a node in a routed diagram stays smooth.
+
+- Moving one node re-routes only the edges near it (asserted with a counter).
+- With the worker option switched on, routing runs off the main thread.
 
 ## Paths you own
 
@@ -27,14 +71,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `EdgeRouter` contract; orthogonal obstacle-avoiding router, parallel-edge separation, crossing bridges; incremental re-routing of affected edges only; worker option.
+- `EdgeRouter` contract; an orthogonal obstacle-avoiding router, parallel-edge separation, crossing bridges; obstacles from the spatial service; incremental re-routing of affected edges only; a worker option.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Routed edges never cross a node rectangle in the test graphs; moving one node re-routes only edges near it.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/424-xl-mode` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,32 @@
 
 ## Goal
 
-Find out what it takes to edit graphs with a hundred thousand nodes: GPU nodes, DOM only for what is being edited, and a store that lives in a worker.
+Find out what it takes to edit graphs with a hundred thousand nodes: GPU nodes, DOM only for what is being edited, and the kernel and entity state running in a worker.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E30 · Rendering backends and compute](../stories/E30-rendering-and-compute.md).
+
+<a id="US-424-01"></a>
+
+### US-424-01 · A prototype that edits a hundred thousand nodes
+
+*beyond* · As a maintainer, I want a prototype with GPU-drawn nodes, DOM only for what is being edited, and the kernel and entity state in a worker, so that we learn what a 100k-node editor takes before anyone promises one.
+
+- The prototype lives in the spike directory and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`.
+- It records measurements at growing graph sizes, up to the size at which editing is no longer interactive.
+
+Note: This is research. It ends in a decision, not in a shipped feature.
+
+<a id="US-424-02"></a>
+
+### US-424-02 · A written recommendation on an XL mode
+
+*system* · As a maintainer, I want an ADR that proposes whether an XL mode becomes a supported product feature, so that the owner can decide with the limits and the costs on the table.
+
+- The ADR states the largest graph that stays interactive, with the measurements behind the number.
+- The ADR states what that mode costs in features.
+- The ADR ends with a recommendation for or against a supported XL mode.
 
 ## Paths you own
 
@@ -34,7 +59,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - The ADR states the largest graph that stays interactive and what it costs in features.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

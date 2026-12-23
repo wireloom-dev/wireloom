@@ -5,35 +5,84 @@
 | | |
 |---|---|
 | Branch | `wp/205-node-toolbar` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
 | Kind | component |
-| Depends on | [WP-110](WP-110-node-rendering.md) node-rendering, [WP-121](WP-121-portals.md) portals, [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom |
+| Depends on | [WP-003](WP-003-parity-harness.md) parity-harness, [WP-110](WP-110-node-rendering.md) node-rendering, [WP-121](WP-121-portals.md) portals, [WP-103](WP-103-viewport.md) viewport |
 | Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-332](WP-332-examples-nodes.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
 The `<af-node-toolbar>` component: content rendered outside the node, unscaled, positioned next to one or several nodes.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-205-01"></a>
+
+### US-205-01 · A toolbar beside a node that keeps its size
+
+*parity* · As an application developer, I want to show buttons or a tooltip beside a node, outside the node and not scaled with the viewport, so that the toolbar stays readable and clickable at every zoom level.
+
+- `<af-node-toolbar>` places its content on the side given by `position` (default top), `offset` pixels (default 10) away from the node, aligned with `align`: start, center (the default) or end.
+- The content keeps its size at every zoom level and follows the node when the node or the viewport moves.
+- The toolbar element carries the class `angular-flow__node-toolbar` and a `data-id` attribute with the ids of its nodes, as upstream.
+
+Upstream test that proves it: `node-toolbar.spec.ts › Node Toolbar › all toolbars are positioned correctly`.
+
+<a id="US-205-02"></a>
+
+### US-205-02 · The node toolbar shows when it is useful
+
+*parity* · As an application developer, I want the toolbar to appear for the one selected node by default, and to decide myself when I need to, so that toolbars do not pile up when several nodes are selected.
+
+- Without `isVisible` the toolbar shows only while its node is selected and no other node is selected.
+- `isVisible` set to `true` or `false` overrides that rule.
+- `nodeId` takes one id or several; with several the toolbar is placed at the bounds of all of them. Inside a custom node the id comes from the node context.
+- The z-index is one above the highest z-index of its nodes, as React Flow computes it.
+
+Upstream test that proves it: `node-toolbar.spec.ts › Node Toolbar › toolbar default behaviour`.
+
+Note: The three upstream frameworks compute the z-index of the toolbar differently; React Flow is the reference.
+
+<a id="US-205-03"></a>
+
+### US-205-03 · Node toolbar placement is a kernel function and nothing is moved in the DOM
+
+*system* · As a maintainer, I want the placement as a pure kernel function, and the content rendered through the portal registry, so that the numbers are proven against upstream and the toolbar survives server rendering and hydration.
+
+- `getNodeToolbarTransform` is a pure function of node bounds, viewport, position, offset and alignment, and agrees with upstream on generated input (differential test).
+- The content is rendered through the `PortalRegistry` in a layer outside the transformed viewport; no element is moved in the DOM.
+- A toolbar declared inside a custom node hydrates without a mismatch.
+- The upstream node-toolbar spec passes on Chromium, Firefox and WebKit and is recorded in `e2e/parity/passing/WP-205.txt`.
+
+Upstream test that proves it: `node-toolbar.spec.ts › Node Toolbar`.
+
+Note: React Flow portals the toolbar into an element that it finds with a class-name query.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/core/node-toolbar/**`
+- `packages/kernel/src/lib/toolbars/node/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-205*`, `plan/icr/WP-205*`, `docs/adr/proposed/WP-205*`, `.changeset/WP-205*`, `e2e/parity/passing/WP-205*`.
 
 ## Deliverables
 
-- `<af-node-toolbar>` with inputs `nodeId` (one id or several), `isVisible`, `position`, `offset`, `align`; rendered through the portal registry and positioned with `getNodeToolbarTransform`.
+- Kernel `toolbars/node`: `getNodeToolbarTransform` as a pure function of node bounds, viewport, position, offset and alignment.
+- `<af-node-toolbar>` with inputs `nodeId` (one id or several), `isVisible`, `position`, `offset`, `align`, rendered through the portal registry.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- The upstream node-toolbar spec passes on all three browsers.
+- The upstream node-toolbar spec passes on all three browsers and is recorded in the passing file.
+- The kernel function agrees with upstream on generated input (differential test).
 - Hydration-safe when declared inside a custom node.
 
 ## Upstream tests to turn green
@@ -51,6 +100,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/vue/src/components/NodeToolbar`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/NodeToolbar)
 - [`packages/system/src/utils/node-toolbar.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/system/src/utils/node-toolbar.ts)
 - [`tests/playwright/e2e/node-toolbar.spec.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/node-toolbar.spec.ts)
+
+## Notes and pitfalls
+
+- The three upstream frameworks compute the toolbar z-index differently. Follow React.
 
 ## Start and finish
 

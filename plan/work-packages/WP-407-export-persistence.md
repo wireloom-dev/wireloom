@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/407-export-persistence` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,44 @@
 ## Goal
 
 Export a flow as an image, and save and restore flows with versioned snapshots.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E29 · Data and integration](../stories/E29-data-and-integration.md).
+
+<a id="US-407-01"></a>
+
+### US-407-01 · Export a flow as a picture
+
+*beyond* · As an application developer, I want to export a flow as a PNG or an SVG file in the browser, with a recipe for doing it on the server, so that a diagram can go into a document, a slide or a thumbnail.
+
+- A flow can be exported as PNG and as SVG on the client.
+- An exported SVG that is loaded again shows a picture identical to the flow it came from.
+- A documented recipe shows how to render the flow with server rendering and rasterise the result.
+
+Note: The upstream Screenshot example (Vue) rasterises the DOM in the browser with a third-party library.
+
+<a id="US-407-02"></a>
+
+### US-407-02 · Save and restore a flow with versioned snapshots
+
+*beyond* · As an application developer, I want a snapshot schema with a version field and migrations, so that a diagram saved today still opens after the format has changed.
+
+- Every snapshot carries a version field.
+- A snapshot from an older schema version loads after its migrations ran.
+- Restoring a snapshot that was just saved gives back the same flow.
+
+Note: The upstream SaveRestore example stores the result of `toObject()` in browser storage, without a version field.
+
+<a id="US-407-03"></a>
+
+### US-407-03 · Storage adapters and autosave
+
+*beyond* · As an application developer, I want storage adapters for localStorage, IndexedDB and a backend of my own, with autosave, so that persistence is configuration and not code I have to write.
+
+- The same snapshot can be stored and loaded through the localStorage adapter, the IndexedDB adapter and a custom adapter.
+- Autosave follows committed transactions and is debounced: a drag of many frames is one committed transaction and leads to one save.
+- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.
 
 ## Paths you own
 
@@ -29,14 +67,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - PNG and SVG export on the client; a documented server-side recipe that renders the flow with SSR and rasterises it.
-- Snapshot schema with a version field and migrations; storage adapters for localStorage, IndexedDB and a custom backend, with debounced autosave.
+- Snapshot schema with a version field and migrations; storage adapters for localStorage, IndexedDB and a custom backend, with autosave debounced on committed transactions.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - An exported SVG re-imports as an identical picture; a snapshot from an older schema version loads after migration.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

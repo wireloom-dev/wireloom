@@ -15,7 +15,43 @@
 
 ## Goal
 
-Edge labels, node toolbars and viewport portals must render in a different layer than the component that declares them. Upstream moves DOM nodes, which breaks Angular hydration. Prove a template-registry design that never moves a node.
+Edge labels, node toolbars and viewport portals must render in a different layer than the component that declares them. Upstream moves DOM nodes or portals into a container found by a class-name query, which breaks Angular hydration and leaves the content out of the server HTML. Prove a template-registry design that never moves a node.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E01 · Foundation: workspace, kernel model, spikes and contracts](../stories/E01-foundation.md).
+
+<a id="US-011-01"></a>
+
+### US-011-01 · Content appears in another layer without moving a DOM node
+
+*system* · As a maintainer, I want proof that a template registered by a structural directive can be rendered by an outlet in another layer, so that edge labels, toolbars and viewport portals can be server-rendered and hydrated.
+
+- In the prototype a structural directive registers its `TemplateRef` in a registry scoped to the flow, and an outlet component in the target layer renders it with `ngTemplateOutlet` and the injector of the declaring place.
+- `injectNodeContext()` and `injectEdgeContext()` work inside the portal content.
+- Portal content is present in the server HTML, in its target layer.
+- No DOM node is moved at any time.
+
+Note: React Flow renders such content through a framework portal into a container it finds with a class-name query, and Svelte Flow moves the element. In Angular a moved node breaks hydration and leaves the content out of the server HTML.
+
+<a id="US-011-02"></a>
+
+### US-011-02 · Portals survive every hydration mode
+
+*system* · As a maintainer, I want the prototype run through every hydration mode with identity checks, so that I know portals do not break hydration in any mode an application may use.
+
+- The matrix covers full hydration, incremental hydration with `@defer (hydrate on ...)` around the flow, event replay, and a flow below an `ngSkipHydration` host.
+- For portals declared inside custom nodes and custom edges there is no NG05xx hydration error, and every element is the same object before and after hydration.
+- The behaviour is written down for ordering, for a portal declared after its outlet rendered, for destruction, and for 1k edge labels.
+
+<a id="US-011-03"></a>
+
+### US-011-03 · The portal registry contract is proposed in an ADR
+
+*system* · As a maintainer, I want the registry contract and its timing rule recorded in a proposed ADR, so that WP-001 can freeze `PortalRegistry` and WP-121 can build it.
+
+- `docs/adr/proposed/WP-011-portals.md` contains the registry contract for WP-001.
+- It states the registration timing rule that keeps the view order on the server and on the client identical.
 
 ## Paths you own
 
@@ -37,6 +73,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - No NG05xx hydration error and no node re-creation (assert element identity before and after hydration) for portals declared inside custom nodes and custom edges.
+- Portal content is present in the server HTML, in its target layer.
 - The ADR states the registration timing rule that keeps server and client view order identical.
 
 ## Upstream reference
@@ -48,6 +85,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/svelte/src/lib/actions/portal`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/actions/portal)
 - [`packages/svelte/src/lib/components/EdgeLabel`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/EdgeLabel)
 - [`packages/svelte/src/lib/components/ViewportPortal`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/ViewportPortal)
+- [`packages/vue/src/components/Edges/EdgeLabelRenderer.vue`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/Edges/EdgeLabelRenderer.vue)
 
 ## Notes and pitfalls
 

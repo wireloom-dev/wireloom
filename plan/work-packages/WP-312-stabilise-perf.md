@@ -5,22 +5,98 @@
 | | |
 |---|---|
 | Branch | `wp/312-stabilise-perf` |
-| Wave | 5 · Hardening and release |
+| Wave | 6 · Hardening and release |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
 | Kind | stabilisation |
-| Depends on | [WP-311](WP-311-stabilise-ssr.md) stabilise-ssr, [WP-302](WP-302-bench-harness.md) bench-harness |
+| Depends on | [WP-311](WP-311-stabilise-ssr.md) stabilise-ssr, [WP-302](WP-302-bench-harness.md) bench-harness, [WP-320](WP-320-docs-site.md) docs-site |
 | Unblocks | [WP-313](WP-313-stabilise-a11y.md) |
 
 ## Goal
 
 Profile against the React Flow 13 reference, fix what the profiles show, and turn the budgets into a blocking gate.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E24 · Performance](../stories/E24-performance.md).
+
+<a id="US-312-01"></a>
+
+### US-312-01 · Editing is no slower than in React Flow
+
+*system* · As an end user, I want dragging, panning, zooming and selecting in diagrams of 1k and 5k nodes to be no slower than in React Flow, so that choosing the Angular library never costs me responsiveness.
+
+- Every interaction scenario of the benchmark is no slower than the React Flow 13 reference at 1k and 5k nodes.
+- Dragging one node at 1k and 5k nodes re-executes the view of that node and of its connected edges only (render counters).
+- Updating the data of one node among 10k re-executes one node view.
+
+<a id="US-312-02"></a>
+
+### US-312-02 · Faster where the design promises it
+
+*system* · As an end user, I want dragging in a large graph, the connection search and the marquee to be faster than in React Flow, so that the design pays off where a large diagram hurts most.
+
+- The scenarios for drag in large graphs, connection search and marquee are faster than the React Flow 13 reference.
+- The report states the measured numbers for the three, next to the numbers of the reference.
+
+<a id="US-312-03"></a>
+
+### US-312-03 · First render stays within the agreed margin
+
+*system* · As an application developer, I want the first render of a flow to stay within the agreed margin of React Flow, so that a page with a diagram does not load slower because it is built with this library.
+
+- First render is within the margin agreed in `docs/standards/quality.md`, provisionally 20 percent of the reference at 1k nodes.
+- The number comes from the first-render scenario of the benchmark, measured against the React Flow 13 reference on the same machine and browser.
+
+<a id="US-312-04"></a>
+
+### US-312-04 · A destroyed flow leaves nothing behind
+
+*system* · As an application developer, I want no heap growth when flows are created and destroyed again and again, so that my single-page application can open and close diagrams all day.
+
+- Mounting and destroying a flow 100 times shows no retained heap growth.
+- The heap is measured after garbage collection, by the leak check of the benchmark.
+
+<a id="US-312-05"></a>
+
+### US-312-05 · Pay only for what I import
+
+*system* · As an application developer, I want a bundle size budget for every entry point of the kernel, the primitives and the kit, so that my bundle grows only with the parts of the library I use.
+
+- A size budget per entry point is enforced for the kernel, the primitives and the kit.
+- A flow written with the primitives only does not pull the kit into the bundle.
+- An additional component adds nothing to a bundle that does not import it.
+
+<a id="US-312-06"></a>
+
+### US-312-06 · The budgets are a blocking gate
+
+*system* · As a maintainer, I want the performance job and the size job to block a merge that breaks a budget, so that a number that was earned once cannot be lost quietly.
+
+- The performance job and the size job are green and blocking.
+- The report records before and after numbers for every optimisation, measured against the React Flow 13 reference.
+
+<a id="US-312-07"></a>
+
+### US-312-07 · Know what each opt-in feature costs
+
+*system* · As an application developer, I want a section of the performance guide that lists the measured cost of each opt-in feature, so that I can decide with numbers which features to switch on in a large diagram.
+
+- The performance guide has a section that lists the cost of each opt-in feature.
+- Each cost in that section is a measurement, not an estimate.
+
+Note: The performance guide itself is written by WP-320.
+
 ## Paths you own
 
 Integrator work package: besides the paths below it may change shared paths and root files.
 
+- `packages/kernel/src/**`
+- `packages/primitives/src/**`
+- `packages/primitives/testing/**`
+- `packages/primitives/styles/**`
+- `packages/primitives/webmcp/**`
 - `packages/core/src/**`
 - `packages/core/background/**`
 - `packages/core/controls/**`
@@ -35,13 +111,14 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `apps/examples/src/app/examples/parity/**`
 - `apps/bench/**`
 - `e2e/bench/**`
+- `docs/guides/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-312*`, `plan/icr/WP-312*`, `docs/adr/proposed/WP-312*`, `.changeset/WP-312*`, `e2e/parity/passing/WP-312*`.
 
 ## Deliverables
 
-- Budgets met (see docs/standards/quality.md): interaction scenarios no slower than the reference at 1k and 5k nodes, first render within the agreed margin, no heap growth across 100 mount and destroy cycles.
-- Bundle size budgets per entry point enforced.
+- Budgets met (see docs/standards/quality.md): interaction scenarios no slower than the reference at 1k and 5k nodes and faster where the design promises it (drag in large graphs, connection search, marquee), first render within the agreed margin, no heap growth across 100 mount and destroy cycles.
+- Bundle size budgets per entry point enforced, for the kernel, the primitives and the kit; a flow written with primitives only does not pull in the kit.
 - A performance guide section listing the measured cost of each opt-in feature.
 
 ## Acceptance

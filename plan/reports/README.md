@@ -14,6 +14,13 @@ Branch: `wp/xxx-<slug>` · Agent: <name> · Finished: <YYYY-MM-DD>
 ## What was built
 <Three to six sentences. What exists now that did not before.>
 
+## Stories
+| Story | Criterion | Result | Evidence |
+|---|---|---|---|
+| US-xxx-01 | <the criterion, shortened> | met / not met / partly | test name, upstream test title, command output or file |
+
+One row per acceptance criterion of every story of this work package. A criterion that is not met stays in the table.
+
 ## Acceptance criteria
 | Criterion (from the brief) | Result | Evidence |
 |---|---|---|

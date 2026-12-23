@@ -5,46 +5,128 @@
 | | |
 |---|---|
 | Branch | `wp/131-edge-reconnect` |
-| Wave | 2 · Core features |
+| Wave | 3 · Primitives and core features |
 | Milestone | M2 · Interactive core |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | feature |
-| Depends on | [WP-120](WP-120-edge-rendering.md) edge-rendering, [WP-130](WP-130-handles-connections.md) handles-connections, [WP-140](WP-140-selection.md) selection |
-| Unblocks | [WP-333](WP-333-examples-edges.md), [WP-310](WP-310-stabilise-parity.md) |
+| Depends on | [WP-003](WP-003-parity-harness.md) parity-harness, [WP-120](WP-120-edge-rendering.md) edge-rendering, [WP-130](WP-130-connections.md) connections, [WP-140](WP-140-selection.md) selection |
+| Unblocks | [WP-190](WP-190-declarative-mode.md), [WP-304](WP-304-conformance-suite.md), [WP-333](WP-333-examples-edges.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-Let users drag an edge end to another handle: the built-in anchors rendered by the edge wrapper, the standalone anchor for custom edges, and the reconnect events.
+Dragging one end of an edge to another handle: a gesture on the kernel connection session with the edge as payload, the anchors the built-in edges render, the standalone anchor for custom edges, and the guard and events.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E13 · Handles, connections and reconnection](../stories/E13-handles-and-connections.md).
+
+<a id="US-131-01"></a>
+
+### US-131-01 · Move one end of an edge to another handle
+
+*parity* · As an end user, I want to grab an end of an edge and drop it on a different handle, so that I can rewire without deleting and redrawing.
+
+- A reconnectable edge has a grab area of `reconnectRadius` (default 10) at each end that may be moved.
+- Dragging an anchor shows the connection line from the fixed end; dropping on a valid handle emits `(reconnect)` with the old edge and the new connection.
+- In two-way and one-way mode the edge is rewritten with `reconnectEdge` in one transaction; in `controlled` mode the flow only emits.
+- Only the primary button starts a reconnect.
+
+<a id="US-131-02"></a>
+
+### US-131-02 · Decide which edges and which ends can be moved
+
+*parity* · As an application developer, I want to switch reconnection on for the flow and to limit it per edge, so that only the connections that may change can be changed.
+
+- `edgesReconnectable` switches reconnection on for the flow; `reconnectable` on an edge accepts `true`, `false`, `"source"` or `"target"` and wins over the flow option.
+- An end that is not reconnectable has no anchor and no grab area.
+- `edgesReconnectable` defaults to `false`. This is a documented deviation: upstream defaults to `true` but shows anchors only when an `onReconnect` handler is passed, which Angular cannot detect.
+
+<a id="US-131-03"></a>
+
+### US-131-03 · `reconnectEdge` behaves as upstream
+
+*parity* · As an application developer, I want the `reconnectEdge` function with the options of upstream, so that reconnect handlers ported from React Flow give the same edges and the same ids.
+
+- By default the reconnected edge gets a new id from the edge id function; with `shouldReplaceId: false` it keeps its id; `getEdgeId` replaces the id function.
+- Passing only `onError` still replaces the id.
+- The upstream spec runs unmodified: its import of the engine source resolves to the kernel through the import shim of WP-004.
+
+Upstream test that proves it: `reconnect-edge.spec.ts › reconnectEdge`.
+
+<a id="US-131-04"></a>
+
+### US-131-04 · The selected edge wins where anchors overlap
+
+*parity* · As an end user, I want the anchors of the edge I selected to be on top when several edges end at the same handle, so that I move the edge I mean.
+
+- With `elevateEdgesOnSelect` a selected edge is drawn above an unselected edge that overlaps it, so its anchors receive the pointer.
+- The z-index of each edge layer is the value upstream computes.
+
+Upstream test that proves it: `edges.spec.ts › elevate edges on select for overlapping reconnect anchors › selected edge gets elevated z-index above non-selected overlapping edge`.
+
+<a id="US-131-05"></a>
+
+### US-131-05 · Veto or rewrite a reconnect, and hear how it ended
+
+*angular* · As an application developer, I want the guard `beforeReconnect` and the events `(reconnectStart)` and `(reconnectEnd)`, so that I can apply the rules of my domain, or delete an edge that was dropped on the pane.
+
+- `beforeReconnect` receives the old edge and the new connection, and returns the edge to use or nothing to veto; it may return a promise and runs in the injection context of the flow.
+- `(reconnectStart)` and `(reconnectEnd)` carry the edge and the handle type; `(reconnectEnd)` also carries the final connection state.
+- Dropping on the pane leaves the edge untouched and emits `(reconnectEnd)`.
+- `canConnect` is asked for a reconnect as for a new connection.
+
+<a id="US-131-06"></a>
+
+### US-131-06 · Reconnect anchors for custom edges
+
+*angular* · As an application developer, I want an anchor I can place in my own edge: `<af-edge-reconnect-anchor>` in the kit and `afReconnectAnchor` as a primitive, so that a custom edge can be reconnected from wherever I put the grip.
+
+- `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` starts a reconnect of the edge it is in; `reconnecting` is true while it runs.
+- `afReconnectAnchor` on any element inside `afEdge` does the same without the kit.
+- The built-in edges of the kit render their anchors with the same primitive.
+
+<a id="US-131-07"></a>
+
+### US-131-07 · A reconnect is one undoable step on the connection session
+
+*system* · As an extension author, I want a reconnect to be one transaction, built on the same session as a new connection, so that history treats it as one step and there is no second implementation of connecting.
+
+- A reconnect commits one transaction with the origin `user`; undoing it restores the old edge with its old id.
+- The reconnect gesture is claimed on reconnect-anchor targets and drives the kernel connection session of WP-027 with the edge as payload.
+- Validation, snapping to the closest handle and auto-pan behave exactly as for a new connection, because it is the same session.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
-- `packages/core/src/lib/components/edge-reconnect/**`
+- `packages/primitives/src/lib/reconnect/**`
+- `packages/core/src/lib/reconnect/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-131*`, `plan/icr/WP-131*`, `docs/adr/proposed/WP-131*`, `.changeset/WP-131*`, `e2e/parity/passing/WP-131*`.
 
 ## Deliverables
 
-- Built-in reconnect anchors (replacing the stub the edge wrapper renders).
-- `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.
-- Options: `edgesReconnectable`, edge `reconnectable` (`boolean | "source" | "target"`), `reconnectRadius`, `[beforeReconnect]`.
+- The reconnect gesture, claimed on reconnect-anchor targets.
+- The `afReconnectAnchor` primitive, the built-in anchors of the kit edge wrapper, and `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.
+- Options: `edgesReconnectable`, edge `reconnectable` (`boolean`, `"source"` or `"target"`), `reconnectRadius`.
+- The guard `beforeReconnect`, which may rewrite or veto and may be asynchronous. In two-way and flow-local mode `reconnectEdge` is applied in a transaction; in `controlled` mode the flow only emits.
 - Outputs: `(reconnect)`, `(reconnectStart)`, `(reconnectEnd)`.
-- Mode behaviour: two-way and flow-local modes apply `reconnectEdge` automatically; `controlled` only emits.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- The listed upstream group passes on all three browsers.
+- The listed upstream tests pass on Chromium, Firefox and WebKit and are recorded in the passing file of this work package.
 - Dropping on the pane leaves the edge untouched and emits `(reconnectEnd)` with the final connection state.
+- Undoing a reconnect restores the old edge with its old id.
 
 ## Upstream tests to turn green
 
 These come from the vendored xyflow suite. List every test that passes in `e2e/parity/passing/WP-131.txt`; a test that also needs an unmerged work package goes into your report as pending.
 
 - `edges.spec.ts › elevate edges on select for overlapping reconnect anchors`
+- `reconnect-edge.spec.ts`
 
 ## Upstream reference
 
@@ -52,9 +134,15 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 - [`packages/react/src/components/EdgeWrapper`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/components/EdgeWrapper)
 - [`packages/svelte/src/lib/components/EdgeReconnectAnchor`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/EdgeReconnectAnchor)
+- [`packages/vue/src/components/Edges/EdgeWrapper.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/Edges/EdgeWrapper.ts)
 - [`packages/system/src/utils/edges/general.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/system/src/utils/edges/general.ts)
 - [`tests/playwright/e2e/edges.spec.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/edges.spec.ts)
 - [`tests/playwright/e2e/reconnect-edge.spec.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/reconnect-edge.spec.ts)
+
+## Notes and pitfalls
+
+- React shows anchors only when an `onReconnect` handler is passed. Angular cannot see whether an output has a listener, so the switch is the option: `edgesReconnectable` defaults to `false` here (upstream `true`). This deviation is listed in docs/architecture/public-api.md.
+- The upstream spec `reconnect-edge.spec.ts` imports `reconnectEdge` by a relative path into the upstream source tree; the shim of WP-004 points that import at the kernel.
 
 ## Start and finish
 

@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/413-context-menu` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
@@ -15,7 +15,42 @@
 
 ## Goal
 
-Accessible context menus for nodes, edges, the pane and the selection.
+Accessible context menus for nodes, edges, the pane and the selection, whose entries are commands.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-413-01"></a>
+
+### US-413-01 · A context menu for nodes, edges, the pane and the selection
+
+*beyond* · As an end user, I want a menu with the actions that apply to the thing I right-clicked, so that I find an action where I look for it.
+
+- A menu can be opened by pointer for a node, an edge, the pane and the selection.
+- The menu stays inside the bounds of the flow, also when it is opened near a border.
+- The menu closes on Escape, on a click outside it, and when the viewport pans or zooms.
+
+<a id="US-413-02"></a>
+
+### US-413-02 · Open and use a context menu from the keyboard
+
+*beyond* · As a keyboard user, I want to open the context menu of the focused element and to operate it with the keyboard, so that every action in a menu is within my reach.
+
+- The menu of the focused node or edge can be opened from the keyboard.
+- Every entry can be reached and activated with the keyboard, and Escape closes the menu.
+- The menu and its entries carry the roles and names that assistive technology needs to announce them.
+
+<a id="US-413-03"></a>
+
+### US-413-03 · Menu entries are commands
+
+*system* · As an application developer, I want to bind a menu entry to a command, so that the entry shows the right shortcut and its availability without code of mine.
+
+- An entry bound to a command shows the key binding of that command.
+- The entry is disabled while `canExecute` of its command is false, and activating it executes the command.
+- The menu primitives are rendered through the portal registry.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -27,14 +62,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Menu primitives rendered through the portal registry, opened by pointer and by keyboard, positioned inside the flow bounds.
+- Menu primitives rendered through the portal registry, opened by pointer and by keyboard, positioned inside the flow bounds; an entry bound to a command shows its key binding and follows `canExecute`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Fully operable by keyboard; closes on Escape, outside click, pan and zoom.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

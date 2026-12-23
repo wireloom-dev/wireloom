@@ -5,17 +5,88 @@
 | | |
 |---|---|
 | Branch | `wp/301-ssr-suite` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | test |
-| Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-201](WP-201-background.md) background, [WP-202](WP-202-controls.md) controls, [WP-203](WP-203-minimap.md) minimap, [WP-204](WP-204-node-resizer.md) node-resizer, [WP-205](WP-205-node-toolbar.md) node-toolbar, [WP-206](WP-206-edge-toolbar.md) edge-toolbar |
+| Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-190](WP-190-declarative-mode.md) declarative-mode, [WP-201](WP-201-background.md) background, [WP-202](WP-202-controls.md) controls, [WP-203](WP-203-minimap.md) minimap, [WP-204](WP-204-node-resizer.md) node-resizer, [WP-205](WP-205-node-toolbar.md) node-toolbar, [WP-206](WP-206-edge-toolbar.md) edge-toolbar |
 | Unblocks | [WP-311](WP-311-stabilise-ssr.md) |
 
 ## Goal
 
-Prove server rendering and hydration for the whole public surface. No upstream suite covers this, so it is written from scratch against the guarantees in docs/architecture/overview.md.
+Prove server rendering and hydration for the whole public surface, in both authoring modes. No upstream suite covers this, so it is written from scratch against the guarantees in docs/architecture/overview.md.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E21 · Server rendering and hydration](../stories/E21-server-rendering.md).
+
+<a id="US-301-01"></a>
+
+### US-301-01 · The whole diagram is in the server HTML
+
+*angular* · As an application developer, I want a flow whose sizes are known to be complete in the HTML the server sends, so that users, crawlers and static pages get the diagram before any script runs.
+
+- For the sized-flow route, where the container size and the node dimensions are given, the server HTML contains every node at its position, every edge path and the fitted viewport transform.
+- Portal content, such as edge labels and toolbars, is in the server HTML inside its layer.
+- No inline script is needed to display the graph: a screenshot taken with JavaScript disabled shows the complete graph for the sized-flow route.
+- The same assertions pass for the prerendered route.
+
+Note: WP-301 writes and runs the assertions of this epic. An assertion that fails because of a defect in the libraries is reported (US-301-06) and fixed in WP-311.
+
+<a id="US-301-02"></a>
+
+### US-301-02 · Hydration changes nothing I can see
+
+*angular* · As an end user, I want the page to become interactive without the diagram moving, flashing or being rebuilt, so that I can start reading at once and nothing jumps under my eyes.
+
+- Hydration logs zero errors on every fixture route.
+- Element identity is preserved: the node and edge elements of the server HTML are the same objects after hydration.
+- There is no layout shift between the server paint and the hydrated paint.
+- On the route that is measured on the client, a node without a known size stays hidden until its first measurement and then appears without a jump.
+
+<a id="US-301-03"></a>
+
+### US-301-03 · The whole public surface is covered, in both authoring modes
+
+*angular* · As an application developer, I want the same guarantees for custom nodes and edges, for the additional components and for a flow written with the headless directives, so that server rendering is not limited to the default look or to one way of writing a flow.
+
+- The fixture has routes for custom nodes and edges, for edge labels and toolbars, for background, controls and minimap, for a flow written with the headless directives, and for two flows on one page.
+- Every one of these routes runs the server HTML assertions and the hydration assertions of this suite.
+- On the route with two flows no element id occurs twice in the server HTML.
+
+<a id="US-301-04"></a>
+
+### US-301-04 · A deferred flow hydrates late, and an early click is not lost
+
+*angular* · As an application developer, I want to put a flow inside `@defer (hydrate on viewport)` and to rely on event replay, so that a long page with several diagrams loads fast, and a click made before hydration still counts.
+
+- A flow inside `@defer (hydrate on viewport)` shows its server HTML until it enters the viewport, then hydrates without an error.
+- Event replay: a click on a node before hydration selects that node after hydration.
+
+<a id="US-301-05"></a>
+
+### US-301-05 · A server render that touches the browser fails the build
+
+*system* · As a maintainer, I want a server-platform test that fails on any access to a browser global, and on any clock or pipeline activity, during a render, so that a regression is caught in CI and not on the server of an application.
+
+- The test fails when a render on the server platform reads `window`, `document`, `navigator`, `ResizeObserver` or `requestAnimationFrame`.
+- It fails when the `FlowClock` schedules anything or the `InputPipeline` attaches a listener during a server render.
+- A fixture component that reads `window` while it renders proves that the test fails when it must.
+
+Note: `afterNextRender` and `afterRenderEffect` do not run on the server, so nothing that must be in the server HTML may depend on them.
+
+<a id="US-301-06"></a>
+
+### US-301-06 · The suite runs in CI and reports instead of patching
+
+*system* · As a maintainer, I want the suite to run in CI in server-rendered and in prerendered mode, and every failure to become a tracked item, so that the stabilisation lane starts from a complete and honest list.
+
+- The suite runs in CI in server-rendered mode and in prerendered mode.
+- Every failure is filed as an interface change request or listed for WP-311 in the report.
+- This work package changes no file of the three library packages.
+
+Note: No upstream suite covers server rendering. This one is written from scratch against the guarantees in docs/architecture/overview.md and ADR-0008.
 
 ## Paths you own
 
@@ -28,10 +99,10 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Fixture routes: sized flow with known node dimensions, flow measured on the client, custom nodes and edges, edge labels and toolbars, background, controls and minimap, two flows on one page, a flow inside `@defer (hydrate on viewport)`, a prerendered route.
-- Server HTML assertions: node positions, edge paths, fitted viewport, no inline script required to display the graph.
+- Fixture routes: sized flow with known node dimensions, flow measured on the client, custom nodes and edges, edge labels and toolbars, background, controls and minimap, a flow written with the headless directives, two flows on one page, a flow inside `@defer (hydrate on viewport)`, a prerendered route, and a 1k-node flow for the render-time and HTML-size budget.
+- Server HTML assertions: node positions, edge paths, fitted viewport, portal content in its layer, no inline script required to display the graph.
 - Hydration assertions: zero hydration console errors, element identity preserved, no layout shift between server paint and hydrated paint.
-- A server-platform test that fails on any access to `window`, `document`, `navigator`, `ResizeObserver` or `requestAnimationFrame` during render.
+- A server-platform test that fails on any access to `window`, `document`, `navigator`, `ResizeObserver` or `requestAnimationFrame` during render, and on any clock or pipeline activity.
 - Event replay: a click on a node before hydration selects it after hydration.
 
 ## Acceptance
@@ -40,7 +111,7 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - The suite runs in CI in server-rendered and prerendered modes.
 - A screenshot with JavaScript disabled shows the complete graph for the sized-flow route.
-- Every failure is filed as an interface change request or listed for WP-311; this work package does not patch core.
+- Every failure is filed as an interface change request or listed for WP-311; this work package does not patch the libraries.
 
 ## Upstream reference
 
@@ -49,6 +120,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/astro-xyflow`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/astro-xyflow)
 - [`packages/svelte/src/lib/store/initial-store.svelte.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/store/initial-store.svelte.ts)
 - [`packages/vue/src/store/createStore.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/store/createStore.ts)
+- [`packages/vue/src/container/Viewport/Viewport.vue`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/container/Viewport/Viewport.vue)
 
 ## Notes and pitfalls
 

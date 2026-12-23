@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/402-clipboard` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,42 @@
 
 ## Goal
 
-Clipboard operations with id remapping, sub-flow preservation and cross-flow paste.
+Clipboard operations with id remapping, sub-flow preservation and cross-flow paste, as commands.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-402-01"></a>
+
+### US-402-01 · Copy, cut, paste and duplicate a selection
+
+*beyond* · As an end user, I want to copy or cut the selected nodes and edges, and to paste or duplicate them, so that I can reuse a part of the diagram instead of drawing it again.
+
+- Paste inserts the copied nodes and the edges between them, at the pointer or with an offset from the originals.
+- Cut copies the selection and removes it; duplicate inserts a copy of the selection in one step.
+- Pasting a selection that contains a parent and its children keeps the hierarchy and the edges inside the selection.
+
+<a id="US-402-02"></a>
+
+### US-402-02 · Paste into another flow
+
+*beyond* · As an end user, I want to copy in one flow and paste in another, so that I can move parts between diagrams.
+
+- A selection copied in one flow can be pasted into another flow.
+- The system clipboard is used when the browser permits it; when it does not, an in-memory clipboard gives the same result inside the page.
+- Ids of pasted nodes and edges never collide with ids that exist in the target flow.
+
+<a id="US-402-03"></a>
+
+### US-402-03 · Clipboard actions are commands, and a paste is one transaction
+
+*system* · As an application developer, I want the clipboard as `afClipboard`, `injectClipboard()` and the commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`, so that keys, buttons and menus run the same code, and a paste is one step for undo.
+
+- Each command gives the same result as the matching operation of `injectClipboard()`.
+- A paste commits exactly one transaction.
+- New ids come from the configured id factory (`withIdFactory()`), and the pasted edges point to the new ids of the pasted nodes.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -27,14 +62,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afClipboard` directive and `injectClipboard()`; system clipboard when permitted with an in-memory fallback; paste at pointer or with an offset.
+- `afClipboard` directive and `injectClipboard()`; commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`; the system clipboard when permitted with an in-memory fallback; paste at the pointer or with an offset; ids from the configured id factory.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Pasting a selection that contains a parent and its children keeps the hierarchy and the internal edges; ids never collide.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Pasting a selection that contains a parent and its children keeps the hierarchy and the internal edges; ids never collide; a paste is one transaction.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

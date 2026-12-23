@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/336-examples-advanced` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,63 @@
 ## Goal
 
 Port the "advanced" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-336-01"></a>
+
+### US-336-01 · External state, the Angular way
+
+*angular* · As an application developer, I want the Redux and Pinia examples as one example with NgRx SignalStore and one with a plain signal service, so that I can see how the flow works with state that lives outside it, in two forms Angular applications use.
+
+- Redux from the React examples and Pinia from the Vue examples become one "external state" example that uses NgRx SignalStore and one that uses a plain signal service.
+- Both keep the nodes and the edges in the external store and bind them to the flow.
+
+Note: NgRx SignalStore is a third-party package. An agent may not add a dependency, so it is requested from the integrator with an interface change request.
+
+<a id="US-336-02"></a>
+
+### US-336-02 · Examples that compute with the graph
+
+*parity* · As an application developer, I want Angular counterparts of the Vue examples Math and RGBFlow, so that I can see how values travel from node to node along the edges.
+
+- Math and RGBFlow from the Vue examples each have an Angular counterpart in the `advanced` group, or a written reason in the report why it does not apply.
+- The Math counterpart reads its inputs with `injectNodeConnections()` and `injectNodesData()`.
+- Each example has its own directory `examples/advanced/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
+
+<a id="US-336-03"></a>
+
+### US-336-03 · Layout and stress examples
+
+*parity* · As an application developer, I want Angular counterparts of Layouting and Stress, so that I can see an automatic layout applied to a flow, and how the library behaves with many nodes.
+
+- Layouting and Stress each have an Angular counterpart, or a written reason in the report.
+- The Stress counterpart renders a large generated graph.
+
+Note: The upstream Layouting example uses dagre, a third-party package; the dependency is requested from the integrator with an interface change request. The layout package of the library itself is WP-404.
+
+<a id="US-336-04"></a>
+
+### US-336-04 · Examples for inspecting and exporting a flow
+
+*parity* · As an application developer, I want Angular counterparts of DevTools and the Vue example Screenshot, so that I can see how to watch what a flow does and how to turn it into an image.
+
+- DevTools from the React examples and Screenshot from the Vue examples each have an Angular counterpart, or a written reason in the report.
+- The DevTools counterpart shows the changes and the nodes of a running flow, using public API only.
+
+Note: The upstream Screenshot example uses html-to-image, a third-party package; the dependency is requested with an interface change request. The developer tools of the library are WP-409 and its image export is WP-407.
+
+<a id="US-336-05"></a>
+
+### US-336-05 · Every advanced example is a regression page
+
+*system* · As a maintainer, I want a smoke test for each example of the group, so that an example that breaks is found by a test and not by a reader of the documentation.
+
+- Each example renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,8 +85,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/advanced/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
 - The Redux and Pinia examples become one "external state" example using NgRx SignalStore and one using a plain signal service.
 
 ## Acceptance
@@ -58,6 +115,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

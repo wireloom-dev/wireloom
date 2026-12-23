@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/334-examples-interaction` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,63 @@
 ## Goal
 
 Port the "interaction" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-334-01"></a>
+
+### US-334-01 · Examples for the interaction options
+
+*parity* · As an application developer, I want Angular counterparts of Interaction, ClickDistance, TouchDevice and Figma, so that I can try the pan, zoom and selection options and see a configuration that feels like a design tool.
+
+- Interaction, ClickDistance, TouchDevice and Figma each have an Angular counterpart in the `interaction` group, or a written reason in the report why it does not apply.
+- The options are bound to signals, so the examples switch them while the flow is running; the ClickDistance counterpart does so with `paneDragThreshold`.
+- Each example has its own directory `examples/interaction/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
+
+<a id="US-334-02"></a>
+
+### US-334-02 · Examples for drag and drop, intersections and confirmed deletion
+
+*parity* · As an application developer, I want Angular counterparts of DragNDrop, Intersection and the Vue example ConfirmDelete, so that I can see how to drop new nodes on the canvas, detect overlapping nodes and ask before deleting.
+
+- DragNDrop and Intersection from the React examples and ConfirmDelete from the Vue examples each have an Angular counterpart, or a written reason in the report.
+- The DragNDrop counterpart places the dropped node with `screenToFlowPosition`.
+- The Intersection counterpart uses `getIntersectingNodes` and `isNodeIntersecting`.
+- The ConfirmDelete counterpart asks the user in an asynchronous `beforeDelete` guard.
+
+<a id="US-334-03"></a>
+
+### US-334-03 · Examples for accessibility and the minimap
+
+*parity* · As an application developer, I want Angular counterparts of A11y, InteractiveMinimap and CustomMiniMapNode, so that I can see how the labels for assistive technology are configured, and a minimap that I can use and restyle.
+
+- A11y, InteractiveMinimap and CustomMiniMapNode each have an Angular counterpart, or a written reason in the report.
+- The A11y counterpart sets its own labels and announcements with `ariaLabelConfig` and switches `autoPanOnNodeFocus`.
+- The CustomMiniMapNode counterpart draws its nodes with `<ng-template afMiniMapNode let-node>`.
+
+<a id="US-334-04"></a>
+
+### US-334-04 · Examples that add a gesture and rebind keys
+
+*angular* · As an extension author, I want one example that adds a gesture of its own, a lasso, and one that rebinds keys and adds a command, so that I can see the extension points of the input pipeline and of the commands in working code.
+
+- One example adds a lasso gesture of its own with `provideFlowGesture()`.
+- One example rebinds keys with `withKeymap()` and adds a command with `provideFlowCommand()`.
+- Both use public API only.
+
+Note: The lasso here is a demonstration of the seam; the lasso plugin is WP-412.
+
+<a id="US-334-05"></a>
+
+### US-334-05 · Every interaction example is a regression page
+
+*system* · As a maintainer, I want a smoke test for each example of the group, so that an example that breaks is found by a test and not by a reader of the documentation.
+
+- Each example renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,8 +85,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/interaction/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
+- An extra example that adds a gesture of its own (a lasso) with `provideFlowGesture()`, and one that rebinds keys and adds a command.
 
 ## Acceptance
 
@@ -59,6 +117,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

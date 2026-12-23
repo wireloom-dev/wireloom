@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/331-examples-basics` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,52 @@
 ## Goal
 
 Port the "basics" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-331-01"></a>
+
+### US-331-01 · The first examples a newcomer opens
+
+*parity* · As an application developer, I want Angular counterparts of the upstream examples Basic, Empty, Overview and DefaultNodes, so that I can copy a minimal working flow and see the main features on one page.
+
+- Basic, Empty, Overview and DefaultNodes each have an Angular counterpart in the `basics` group, or a written reason in the report why it does not apply.
+- Each example is a small standalone component with a short description, written with signals, `inject` functions, templates and directives rather than as a transliteration of JSX.
+- Each example has its own directory `examples/basics/<kebab-name>/`; the route registry is generated, so no shared file is edited.
+
+Note: Together with the parity group of WP-003, the six galleries list each of the 68 example directories of the React examples application at the pin exactly once, plus seven examples taken from the Vue examples application.
+
+<a id="US-331-02"></a>
+
+### US-331-02 · Examples that make the state modes concrete
+
+*angular* · As an application developer, I want Angular counterparts of ControlledUncontrolled, ControlledViewport and SaveRestore, so that I can see who owns the nodes, the edges and the viewport in each state mode before I choose one.
+
+- ControlledUncontrolled, ControlledViewport and SaveRestore each have an Angular counterpart, or a written reason in the report.
+- The examples say which state mode they use and show its binding, such as `[(nodes)]`, `[defaultNodes]` or `[(viewport)]`.
+- The SaveRestore counterpart saves a flow with `toObject` and restores its nodes, edges and viewport.
+
+<a id="US-331-03"></a>
+
+### US-331-03 · Examples for scope and lifecycle
+
+*angular* · As an application developer, I want Angular counterparts of Provider, MultiFlows, Switch and Remount, so that I can see how a flow shares its state with a sidebar, lives beside other flows, swaps its data and is destroyed and created again.
+
+- Provider, MultiFlows, Switch and Remount each have an Angular counterpart, or a written reason in the report.
+- The Provider counterpart drives a flow from a component beside it, through `<af-flow-provider>` and `injectFlow()`.
+- The MultiFlows counterpart shows several flows on one page, each with its own state.
+
+<a id="US-331-04"></a>
+
+### US-331-04 · Every basics example is a regression page
+
+*system* · As a maintainer, I want a smoke test for each example of the group, so that an example that breaks is found by a test and not by a reader of the documentation.
+
+- Each example renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,8 +74,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/basics/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
 
 ## Acceptance
 
@@ -60,6 +106,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

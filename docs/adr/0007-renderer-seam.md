@@ -17,13 +17,14 @@ Retrofitting a second renderer into a code base that assumed SVG everywhere is e
 
 ## Decision
 
-Core defines three contracts, frozen by WP-001 with the shape WP-014 recommends:
+Two seams, frozen by WP-001 with the shape WP-014 recommends:
 
-| Contract | Default in core | Optional implementations |
+| Seam | Default | Optional implementations |
 |---|---|---|
-| `EdgeLayer`: draws the visible edges and answers hit tests | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
-| `NodeLayer` level of detail: full DOM or a cheap proxy per node | Always DOM | Sprites below a zoom threshold (WP-421, WP-422) |
-| `SpatialIndex`: rectangle and point queries | Linear scan | Grid or packed R-tree (WP-420) |
+| `EdgeLayer` (a runtime contract of the primitives): draws the visible edges and answers hit tests | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
+| `SpatialIndex` (a kernel interface, [ADR-0011](0011-angular-native-engine.md)): rectangle, point and nearest queries | A uniform grid; a linear scan is the reference | R-trees and a hierarchical grid (WP-420) |
+
+The Canvas and WebGL packages may add a level of detail for nodes (a cheap proxy below a zoom threshold); that stays inside those packages and needs no contract in the primitives.
 
 Rules:
 

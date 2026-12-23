@@ -6,7 +6,7 @@ Status: Awaiting owner for the product name (decision D1); the conventions are A
 
 Names appear in three places with different constraints:
 
-- **The DOM contract.** The engine receives `lib` and builds class names from it. Upstream styles are written as `xy-flow__*` and renamed per library, and the upstream end-to-end suite selects elements as `.${FRAMEWORK}-flow__*`. Some names are not renamed: `.xyflow__viewport` and the `--xy-*` custom properties.
+- **The DOM contract.** The upstream engine receives `lib` and builds class names from it. Upstream styles are written as `xy-flow__*` and renamed per library, and the upstream end-to-end suite selects elements as `.${FRAMEWORK}-flow__*`. Some names are not renamed: `.xyflow__viewport` and the `--xy-*` custom properties.
 - **The Angular API.** The 2025 style guide drops type suffixes from file and class names and prefers `inject()` and `host` metadata.
 - **The product.** "Angular" is a Google trademark and "React Flow" / "Svelte Flow" are xyflow's product names ([plan/OPEN-DECISIONS.md](../../plan/OPEN-DECISIONS.md#d1--names)).
 
@@ -15,7 +15,7 @@ Names appear in three places with different constraints:
 **Fixed, whatever the product is called**
 
 - `lib: 'angular'`. CSS classes are `angular-flow__*`, exactly as upstream writes `react-flow__*`; `.xyflow__viewport` and `--xy-*` are kept as they are. This is what lets the upstream suite run unchanged.
-- Data attributes follow upstream exactly (`data-id`, `data-handleid`, `data-nodeid`, `data-handlepos`): the engine and the upstream suite read them.
+- Data attributes follow upstream exactly (`data-id`, `data-handleid`, `data-nodeid`, `data-handlepos`): the upstream suite and application stylesheets read them. No library code does; parts are found through a typed registry ([ADR-0012](0012-three-layers.md), [ADR-0014](0014-input-pipeline-and-gestures.md)).
 - Test ids on library elements use the class prefix (`data-testid="angular-flow__wrapper"`), as Svelte Flow does. React uses `rf__*`; the upstream suite depends on neither.
 
 **Working names, centralised in `plan/manifest/project.mjs`**

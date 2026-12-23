@@ -15,7 +15,47 @@
 
 ## Goal
 
-Prove how user-supplied node and edge types are rendered: component classes created with `ViewContainerRef.createComponent` and signal `bindings`, and `<ng-template>` types with typed context. The edge case is the hard one because the host must live in the SVG namespace.
+Prove how user-supplied node and edge types are rendered in the data-driven kit: component classes created with `ViewContainerRef.createComponent` and signal `bindings`, and `<ng-template>` types with typed context. The edge case is the hard one because the host must live in the SVG namespace.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E01 · Foundation: workspace, kernel model, spikes and contracts](../stories/E01-foundation.md).
+
+<a id="US-010-01"></a>
+
+### US-010-01 · How a custom node or edge type is hosted
+
+*system* · As a maintainer, I want working prototypes of every way an application can supply a node or edge type, so that WP-110 and WP-120 build on a mechanism that is known to work, also in the SVG namespace.
+
+- A custom node component is created with `ViewContainerRef.createComponent`; its declared inputs are discovered with `reflectComponentType` and bound with `inputBinding`, and an undeclared input is never bound.
+- A custom edge component with a `g[...]` selector is created through a container whose anchor is an `<ng-container>` directly inside an SVG element; the `namespaceURI` of the host and of its children is the SVG namespace.
+- `<ng-template afNodeType="...">` and `<ng-template afEdgeType="...">` render with a typed context, including the generic inference of `Node<Data, Type>`.
+- An application component carries `afNode` through `hostDirectives`, so the component itself is the node element.
+
+Note: Only `ViewContainerRef.createComponent` passes the namespace on, and only since Angular 22.1.4. The anchor used here is the only one Angular covers with tests (Angular issue 70465 lists the others).
+
+<a id="US-010-02"></a>
+
+### US-010-02 · What each hosting mechanism costs, and whether it hydrates
+
+*system* · As a maintainer, I want the cost of each hosting mechanism measured and both checked under hydration, so that the choice between components and templates is made on evidence.
+
+- Measurements at 1k and 10k nodes give the creation cost per node for component and for template types, the memory per node injector, and the cost of the ancestor refresh that `inputBinding` updates cause, compared with reading signals from a node context.
+- A page renders 3 node types and 3 edge types through both mechanisms, server-renders, and hydrates with zero console errors.
+- The hydration check records that views created in server order through the container are reused, and that `createComponent` followed by `insert` is not.
+
+<a id="US-010-03"></a>
+
+### US-010-03 · The hosting decision is an ADR the contracts can freeze
+
+*system* · As a maintainer, I want the result written as a proposed ADR with the exact contract for WP-001, so that the integrator can freeze the hosting contract without repeating the experiment.
+
+- `docs/adr/proposed/WP-010-custom-type-hosting.md` names the primary mechanism (component or template), how data reaches the user component, the minimum Angular patch version, and what happens for `OnPush` and `Eager` user components.
+- It lists the development-mode diagnostics to add: a wrong namespace, an edge selector that is not a `g` element, and an undeclared input.
+- It documents the `svg:` prefix rule for the root elements of edge templates.
+- It states the exact contract WP-001 must freeze.
+
+Note: An unknown element in the SVG namespace does not render its children, which is why a custom edge with an HTML-style selector must be reported in development mode.
 
 ## Paths you own
 
@@ -30,6 +70,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - Prototype: custom node component whose declared inputs are discovered with `reflectComponentType(...).inputs` (`templateName` is the public name) and bound with `inputBinding`; undeclared props are never bound (dev mode throws NG0315, production ignores silently).
 - Prototype: custom edge component with selector `g[...]` created through a `ViewContainerRef` whose anchor is an `<ng-container>` directly inside an SVG element (the only test-covered anchor; see Angular issue 70465 for the others). Verify `namespaceURI` of host and children; document the `svg:` prefix rule for root elements of edge templates.
 - Prototype: `<ng-template afNodeType="...">` and `<ng-template afEdgeType="...">` with `ngTemplateContextGuard`, including generic inference of `Node<Data, Type>`.
+- Prototype: a user component that carries `afNode` through `hostDirectives`, so the application component itself is the node element (declarative mode).
 - Measurements at 1k and 10k nodes: creation cost per node for component vs template types, memory per node injector, and the cost of ancestor refresh caused by `inputBinding` updates (`markViewDirty`) compared with reading signals from a DI node context.
 - Hydration check for both paths: views created in server order through the container are reused; `createComponent` + `insert` is not.
 - Proposed ADR `docs/adr/proposed/WP-010-custom-type-hosting.md` with the chosen mechanism, the dev-mode diagnostics to add (wrong namespace, non-`g` edge selector, undeclared input) and the exact contract WP-001 must freeze.
@@ -50,6 +91,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/react/src/components/EdgeWrapper`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/components/EdgeWrapper)
 - [`packages/svelte/src/lib/components/EdgeWrapper`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/EdgeWrapper)
 - [`packages/svelte/src/lib/components/NodeWrapper`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/NodeWrapper)
+- [`packages/vue/src/components/Nodes/NodeWrapper.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/Nodes/NodeWrapper.ts)
+- [`packages/vue/src/utils/vnode.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/utils/vnode.ts)
 
 ## Notes and pitfalls
 

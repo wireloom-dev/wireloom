@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/311-stabilise-ssr` |
-| Wave | 5 · Hardening and release |
+| Wave | 6 · Hardening and release |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
@@ -17,10 +17,57 @@
 
 Make the SSR and hydration suite pass completely and make it a blocking gate.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E21 · Server rendering and hydration](../stories/E21-server-rendering.md).
+
+<a id="US-311-01"></a>
+
+### US-311-01 · Every fixture route hydrates cleanly, in both authoring modes
+
+*system* · As an application developer, I want every route of the server-rendering fixture to pass, for data-driven and for declarative flows, so that I can rely on server rendering whichever way I write my flow.
+
+- Every fixture route shows zero hydration errors and zero layout shift, in data-driven mode and in declarative mode.
+- The suite of WP-301 passes completely: no test is skipped and none is marked as an expected failure.
+- Every failure that WP-301 listed is closed by a change in the libraries.
+
+<a id="US-311-02"></a>
+
+### US-311-02 · Incremental hydration and event replay work for every component
+
+*angular* · As an application developer, I want incremental hydration and event replay verified for flows and for each additional component, so that I can defer any part of a page with a diagram, and no early interaction is lost.
+
+- Incremental hydration is verified for a flow and for background, controls, minimap, node resizer, node toolbar and edge toolbar.
+- Event replay is verified for the same list: an interaction made before hydration takes effect after it.
+- The three packages contain no `ngSkipHydration`.
+
+<a id="US-311-03"></a>
+
+### US-311-03 · The server-globals guard covers every component and directive
+
+*system* · As a maintainer, I want the server-globals guard to run in the unit test job for every component and directive of the libraries, so that a browser global on the server path is caught where it is written, long before the fixture runs.
+
+- The guard runs in the unit test job for every component and directive of the primitives and of the kit.
+- Rendering any of them on the server platform touches no browser global, attaches nothing and schedules nothing.
+
+<a id="US-311-04"></a>
+
+### US-311-04 · Server rendering is a blocking gate with a recorded budget
+
+*system* · As a maintainer, I want the SSR job to block a merge when it fails, and the cost of a server render to be on record, so that server rendering cannot break or slow down unnoticed.
+
+- The SSR job is green and blocking.
+- Server render time and HTML size for the 1k-node fixture are recorded as a budget.
+
 ## Paths you own
 
 Integrator work package: besides the paths below it may change shared paths and root files.
 
+- `packages/kernel/src/**`
+- `packages/primitives/src/**`
+- `packages/primitives/testing/**`
+- `packages/primitives/styles/**`
+- `packages/primitives/webmcp/**`
 - `packages/core/src/**`
 - `packages/core/background/**`
 - `packages/core/controls/**`
@@ -40,9 +87,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Zero hydration errors and zero layout shift across the fixture routes.
+- Zero hydration errors and zero layout shift across the fixture routes, in both authoring modes.
 - Incremental hydration and event replay verified for flows and for each additional component.
-- The server-globals guard runs in the unit test job for every component of the library.
+- The server-globals guard runs in the unit test job for every component and directive of the libraries.
 
 ## Acceptance
 

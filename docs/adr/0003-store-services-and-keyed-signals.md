@@ -1,6 +1,8 @@
 # ADR-0003: Store as per-flow services with keyed signals
 
-Status: Provisional, to be confirmed by spike WP-012 · Date: 2026-12-05
+Status: Superseded by [ADR-0013](0013-entity-signal-store.md) · Date: 2026-12-05
+
+> Kept for the record. It assumed the upstream engine, which mutates lookup maps and reports the ids it touched. With an engine of our own the entities themselves are signals. Nothing below is in force.
 
 ## Context
 

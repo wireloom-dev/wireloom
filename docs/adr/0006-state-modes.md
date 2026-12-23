@@ -24,7 +24,7 @@ So the library cannot infer "controlled" from the template.
 | `[defaultNodes]` | Uncontrolled: initial value only |
 | `[nodes]` with `controlled` | Controlled: the flow only emits |
 
-In every mode the flow first emits `(nodeChanges)` / `(edgeChanges)` with the engine's mutable `NodeChangeset` / `EdgeChangeset`. Subscribers may inspect, rewrite or empty it. Then, unless `controlled`, the flow applies it.
+In every mode the flow first emits `(nodeChanges)` / `(edgeChanges)` with a `NodeChangeset` / `EdgeChangeset` built by the transaction ([ADR-0015](0015-commands-transactions-interceptors.md)). Subscribers may inspect, rewrite or empty it. Then, unless `controlled`, the flow applies it.
 
 In the non-controlled modes a completed connection is added as an edge automatically (Svelte semantics), after `[beforeConnect]`. In controlled mode `(connect)` is emitted and nothing else happens (React semantics).
 

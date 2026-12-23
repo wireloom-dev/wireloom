@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/408-collab` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
@@ -17,6 +17,50 @@
 
 Multi-user editing on Yjs: shared nodes and edges, remote cursors and selections.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E29 · Data and integration](../stories/E29-data-and-integration.md).
+
+<a id="US-408-01"></a>
+
+### US-408-01 · Edit a diagram together
+
+*beyond* · As an end user, I want several people to edit the same diagram at the same time, so that we work on one diagram instead of passing files around.
+
+- Two clients converge to the same nodes and edges after concurrent drag, connect and delete.
+- A node dragged on one client moves smoothly on the other client while the drag is still running, through live transactions.
+
+<a id="US-408-02"></a>
+
+### US-408-02 · See where the others are
+
+*beyond* · As an end user, I want to see the cursors, the selections and the viewports of the other users, so that we do not work on the same spot by accident.
+
+- Awareness carries the cursor, the selection and the viewport of every user.
+- The cursor and the selection of a remote user are shown on the canvas of the other clients.
+
+<a id="US-408-03"></a>
+
+### US-408-03 · My undo takes back my own edits only
+
+*beyond* · As an end user, I want undo to take back what I did and to leave the edits of others alone, so that I never destroy the work of a colleague by pressing undo.
+
+- With the history plugin, undo on one client reverts the last edit made on that client and leaves remote edits in place.
+- A transaction with the origin `remote` is never recorded as a local undo step.
+
+Note: Depends on the history plugin of WP-401; the two cooperate through transaction origins only.
+
+<a id="US-408-04"></a>
+
+### US-408-04 · Collaboration is a binding on committed transactions
+
+*system* · As an extension author, I want the binding between Yjs maps and the flow to use committed transactions and the public write path only, so that it works with any Yjs provider, and it proves that a sync engine needs no access to library internals.
+
+- A local committed transaction is published to the Yjs document; a remote change is applied as a transaction with the origin `remote` and is not published again.
+- A remote change enters through the public write path like any other transaction, so change interceptors and the transaction log see it, marked with the origin `remote`.
+- The binding is provider-agnostic: it names no network provider.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -27,14 +71,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Binding between Yjs maps and changesets (provider-agnostic), awareness for cursors, selections and viewports, per-user undo that cooperates with the history plugin.
+- A binding between Yjs maps and committed transactions (provider-agnostic): local transactions are published, remote ones are applied with the origin `remote`; awareness for cursors, selections and viewports; per-user undo that cooperates with the history plugin through transaction origins.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Two clients converge after concurrent drag, connect and delete; a dragged node moves smoothly on the remote client.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Two clients converge after concurrent drag, connect and delete; a dragged node moves smoothly on the remote client through live transactions.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

@@ -11,11 +11,127 @@
 | Who | **integrator** (not for parallel agents) |
 | Kind | infra |
 | Depends on | nothing |
-| Unblocks | [WP-010](WP-010-spike-dynamic-hosting.md), [WP-011](WP-011-spike-portals-ssr.md), [WP-012](WP-012-spike-reactivity-kernel.md), [WP-013](WP-013-spike-test-infra.md), [WP-014](WP-014-spike-gpu-renderer.md), [WP-002](WP-002-styles.md), [WP-004](WP-004-upstream-sync.md), [WP-001](WP-001-contracts.md) |
+| Unblocks | [WP-006](WP-006-kernel-model.md), [WP-005](WP-005-oracle.md), [WP-010](WP-010-spike-dynamic-hosting.md), [WP-011](WP-011-spike-portals-ssr.md), [WP-012](WP-012-spike-entity-store.md), [WP-013](WP-013-spike-test-infra.md), [WP-014](WP-014-spike-gpu-renderer.md), [WP-015](WP-015-spike-native-panzoom.md), [WP-016](WP-016-spike-input-pipeline.md), [WP-017](WP-017-spike-agent-interfaces.md), [WP-002](WP-002-styles.md), [WP-004](WP-004-upstream-sync.md), [WP-001](WP-001-contracts.md) |
 
 ## Goal
 
-Create the pnpm + Angular CLI workspace described in docs/architecture/overview.md: the core library with its seven secondary entry points, the application shells, strict compiler and lint configuration, test runners and CI. Every package, entry point and app is created here as a stub, so no later work package has to edit a workspace-level file.
+Create the pnpm + Angular CLI workspace described in docs/architecture/overview.md: the three library packages (kernel, primitives, core) with their entry points, the application shells, strict compiler and lint configuration that enforces the layering, test runners and CI. Every package, entry point and app is created here as a stub, so no later work package has to edit a workspace-level file.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E01 · Foundation: workspace, kernel model, spikes and contracts](../stories/E01-foundation.md).
+
+<a id="US-000-01"></a>
+
+### US-000-01 · One command runs every gate, locally and in CI
+
+*system* · As a maintainer, I want one command that runs every gate, on my machine and in CI, on Windows and on Linux, so that I know before I hand over a branch whether it will be accepted.
+
+- `pnpm install --frozen-lockfile` followed by `pnpm verify` is green on a clean clone on Windows and on Linux.
+- `pnpm verify` runs every gate of the CI workflow, in the same order.
+- The CI workflow covers plan validation, the ownership check, lint, type check, unit tests, build, the API golden check, the size budget, the check for xyflow or d3 code in the built packages and the end-to-end matrix, on Ubuntu and Windows runners.
+- The root scripts `verify`, `plan:validate`, `plan:render`, `plan:test`, `plan:board`, `plan:claim`, `plan:ownership` and `examples:generate` exist; the last one is a stub generator until WP-003 replaces it.
+
+<a id="US-000-02"></a>
+
+### US-000-02 · A wrong toolchain is refused before anything runs
+
+*system* · As a maintainer, I want the workspace to refuse a Node, pnpm or TypeScript version that Angular 22 does not support, so that a wrong toolchain fails at once instead of producing a confusing build error.
+
+- A prerequisite check fails when Node does not satisfy `^22.22.3 || ^24.15.0 || >=26.0.0`, and `.node-version` records the version to use.
+- The check requires pnpm 12, and TypeScript is pinned to `~6.0` because Angular 22 rejects TypeScript 7.
+- The pnpm workspace covers `packages/*`, `apps/*`, `e2e/*` and `tools/oracle`, with one lockfile and exact versions.
+
+Note: The plan uses the plain Angular CLI and no pnpm catalogs (decision D4).
+
+<a id="US-000-03"></a>
+
+### US-000-03 · Every package, entry point and application exists as a stub
+
+*system* · As a maintainer, I want the three library packages, their entry points and the application shells created as stubs in one go, so that no later work package has to edit a workspace-level file.
+
+- `@angular-flow/primitives` has its primary entry point and `testing`; `@angular-flow/core` has its primary entry point and `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar` and `testing`; both export a `styles` directory as CSS.
+- `packages/schematics` and the applications `examples`, `ssr-fixture`, `bench`, `docs` and `reference` exist, and every entry point has a barrel that exports nothing yet.
+- The built `@angular-flow/core` and `@angular-flow/primitives` are valid Angular Package Format, and `apps/examples` consumes them through their package names, never through a relative path.
+- The plan manifest is reconciled with the layout the Angular CLI generated (file names of barrels, entry-point folders), and `pnpm plan:render --check` is clean afterwards.
+
+Note: Decision D12 (three packages, or the primitives as an entry point of the kit) must be closed before this work package starts, because it decides the package list.
+
+<a id="US-000-04"></a>
+
+### US-000-04 · The kernel cannot reach Angular, the DOM or a dependency
+
+*system* · As a maintainer, I want a kernel package that a runtime dependency, a DOM type or a browser global cannot get into, so that the engine stays pure by construction and not by review.
+
+- The kernel package has an empty `dependencies` object, no peer dependencies and `sideEffects: false`.
+- Its tsconfig has no `dom` entry in `lib`, so code that names a DOM type does not compile.
+- The built `@angular-flow/kernel` imports and runs in plain Node with no global defined.
+- How the kernel is built, with the Angular library builder or with plain `tsc`, is decided and recorded.
+
+<a id="US-000-05"></a>
+
+### US-000-05 · The layer rules are lint rules, each with a failing fixture
+
+*system* · As a maintainer, I want the layering of the architecture enforced by lint rules that are each proven by a fixture, so that a wrong import fails on my machine and not in review.
+
+- Imports point down only: extensions to the kit, the kit to the primitives, the primitives to the kernel; the kernel imports nothing.
+- `@angular-flow/core` imports the primitives and the kernel through their package names, never through a relative or deep path.
+- No library code decides behaviour from a class name, a data attribute or a selector query.
+- Each project rule has a fixture that proves it fires, including an Angular import in the kernel, a DOM global in the kernel, a deep import from the kit into the primitives and an `@xyflow/system` import in library code.
+
+<a id="US-000-06"></a>
+
+### US-000-06 · Nothing we publish contains xyflow or d3 code
+
+*system* · As a maintainer, I want `@xyflow/*` and `d3-*` to be usable only inside `tools/oracle` and the reference apps, with a check on the built packages, so that the library has no runtime dependency on upstream and I can prove it.
+
+- No publishable package lists `@xyflow/*` or a `d3-*` package; the pinned xyflow packages are development dependencies of `tools/oracle` and of the reference apps only.
+- A lint rule rejects an import of `@xyflow/*` or `d3-*` from any other place.
+- CI checks the built packages and fails when one contains xyflow or d3 code.
+- `LICENSE` is MIT. `NOTICE` carries the xyflow notice for adapted algorithms, the forked stylesheet and the vendored test suite, and the d3 notices for any adapted interpolation or constraint code, as decision D2 says.
+
+<a id="US-000-07"></a>
+
+### US-000-07 · Strict compiler, strict templates and no zone.js from the first commit
+
+*system* · As a maintainer, I want the strictest TypeScript, Angular and ESLint settings switched on, and zone.js absent, before any library code exists, so that no work package has to clean up after a later tightening.
+
+- TypeScript compiles with `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax` and `isolatedModules`.
+- Angular compiles with `strictTemplates`, `strictInjectionParameters` and `strictInputAccessModifiers`, and its extended diagnostics are errors.
+- ESLint uses a flat config with typescript-eslint `strictTypeChecked` and `stylisticTypeChecked`, angular-eslint including templates, and the project rules in `tools/lint`.
+- `zone.js` is not installed anywhere in the workspace, no test set-up adds a zone polyfill or `provideZoneChangeDetection`, and `apps/examples` boots without it.
+
+<a id="US-000-08"></a>
+
+### US-000-08 · A test project for every kind of test
+
+*system* · As a maintainer, I want a test project for Node, for jsdom, for a real browser and for Playwright, so that every work package has a place for its tests from its first commit.
+
+- Unit tests run through `@angular/build:unit-test` with Vitest in three projects: Node without jsdom for the kernel, jsdom for Angular logic, and Chromium through the Playwright provider for component tests.
+- `fast-check` is installed as a development dependency for property tests.
+- A Playwright workspace skeleton exists for `e2e/parity`, `e2e/ssr`, `e2e/a11y`, `e2e/bench`, `e2e/conformance` and `e2e/declarative`.
+
+<a id="US-000-09"></a>
+
+### US-000-09 · Public API, bundle size and versions are tracked by tooling
+
+*system* · As a maintainer, I want tooling that records the public API of every entry point, checks a size budget and versions the three packages together, so that an accidental API change or a size regression fails the build instead of reaching a release.
+
+- There is one `.api.md` golden per entry point of the three packages, and CI fails when the build disagrees with a golden.
+- A size budget check runs in CI.
+- Changesets is configured so that the three packages are versioned together.
+- The libraries build with `@angular/build:library`; the outcome is recorded in an ADR, and `@angular/build:ng-packagr` is used only if a blocking defect is found.
+
+<a id="US-000-10"></a>
+
+### US-000-10 · The plan tooling is a CI gate
+
+*system* · As a maintainer, I want the manifest, the generated plan files and the plan tooling itself checked on every build, so that the plan that keeps parallel work apart cannot rot unnoticed.
+
+- `pnpm plan:validate`, `pnpm plan:render --check` and `pnpm plan:test` run in CI.
+- A manifest error, a stale generated file or a broken tool fails the build.
+- The tests of the plan tooling include the claim flow from end to end.
+- CI runs the ownership check for the work package of the branch.
 
 ## Paths you own
 
@@ -34,19 +150,21 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Prerequisite check: Node satisfies `^22.22.3 || ^24.15.0 || >=26.0.0` (add `.node-version`), pnpm 12, TypeScript pinned to `~6.0` (Angular 22 rejects TypeScript 7).
-- pnpm workspace (`packages/*`, `apps/*`, `e2e/*`) with a single lockfile and exact versions for `@xyflow/system` (pinned to the version in plan/manifest/project.mjs).
-- `angular.json` with library `core` (`@angular-flow/core`, primary entry plus `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar`, `testing`), `packages/schematics`, and applications `examples` (CSR), `ssr-fixture` (SSR + hydration), `bench`, `docs` (SSR). Every entry point has a barrel that exports nothing yet.
-- Library build with `@angular/build:library` (new in CLI 22.3). Record the outcome in an ADR; fall back to `@angular/build:ng-packagr` only if a blocking defect is found.
+- pnpm workspace (`packages/*`, `apps/*`, `e2e/*`, `tools/oracle`) with a single lockfile and exact versions. No publishable package lists `@xyflow/*` or any `d3-*` package; the pinned xyflow packages are development dependencies of `tools/oracle` and of the reference apps only.
+- `@angular-flow/kernel` (`packages/kernel`): a plain TypeScript library with an empty `dependencies` object, no peer dependencies, `sideEffects: false`, and a tsconfig whose `lib` has no `dom` entry, so a DOM type cannot compile.
+- `@angular-flow/primitives` (`packages/primitives`): primary entry plus `testing`, `webmcp` and `webmcp/testing`, and a `styles` directory exported as CSS.
+- `@angular-flow/core` (`packages/core`): primary entry plus `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar`, `testing`, and a `styles` directory exported as CSS.
+- `packages/schematics`, and applications `examples` (CSR), `ssr-fixture` (SSR + hydration), `bench`, `docs` (SSR), `reference` (stub for the React Flow reference pages of WP-304). Every entry point has a barrel that exports nothing yet.
+- Library builds with `@angular/build:library` (new in CLI 22.3). Record the outcome in an ADR; fall back to `@angular/build:ng-packagr` only if a blocking defect is found. Decide and record how the kernel is built (same builder or plain `tsc`).
 - Compiler settings: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`, `isolatedModules`; Angular `strictTemplates`, `strictInjectionParameters`, `strictInputAccessModifiers`, `extendedDiagnostics` as errors.
-- ESLint flat config: typescript-eslint `strictTypeChecked` + `stylisticTypeChecked`, angular-eslint (templates included), and the project rules in `tools/lint` (see docs/standards/quality.md: banned zone APIs, decorator inputs/outputs/queries, `@HostBinding`/`@HostListener`, unguarded browser globals, `any`, direct d3 imports, deep imports across layers).
-- Layer boundaries enforced by lint (types -> contracts -> store -> behaviors/components -> container -> entry points), matching docs/architecture/overview.md.
-- Unit and component tests through `@angular/build:unit-test` (Vitest): a jsdom project for pure logic and a browser project (Playwright provider, Chromium) for component tests.
-- Playwright workspace skeleton for `e2e/parity`, `e2e/ssr`, `e2e/a11y`, `e2e/bench`.
-- Root scripts: `verify` (every gate, in CI order), `plan:validate`, `plan:render`, `plan:test`, `plan:board`, `plan:claim`, `plan:ownership`, `examples:generate` (stub generator in `tools/examples`, replaced by WP-003).
-- CI workflow: plan validation, ownership check for the branch work package, lint, type check, unit tests, build, API golden check, size budget, e2e matrix; Ubuntu and Windows runners.
-- API golden tooling (one `.api.md` per entry point), size budget tooling and Changesets configuration under `tools/build`.
-- A smoke test that proves `@xyflow/system` bundles correctly for the browser and for the server build (it reads `process.env.NODE_ENV`); add a build-time define if needed.
-- LICENSE and NOTICE according to decisions D2 and D3 (xyflow attribution included).
+- ESLint flat config: typescript-eslint `strictTypeChecked` + `stylisticTypeChecked`, angular-eslint (templates included), and the project rules in `tools/lint` (see docs/standards/quality.md).
+- Layer rules enforced by lint, each with a fixture: imports point down only (extensions -> core -> primitives -> kernel); the kernel imports nothing; `@angular-flow/core` imports primitives and kernel through their package names, never through a relative or deep path; `@xyflow/*` and `d3-*` are importable only inside `tools/oracle` and the reference apps; no library code decides behaviour from a class name, a data attribute or a selector query.
+- Unit tests through `@angular/build:unit-test` (Vitest): a Node project for the kernel (no jsdom), a jsdom project for Angular logic and a browser project (Playwright provider, Chromium) for component tests. `fast-check` as a development dependency for property tests.
+- Playwright workspace skeleton for `e2e/parity`, `e2e/ssr`, `e2e/a11y`, `e2e/bench`, `e2e/conformance`, `e2e/declarative`, `e2e/agents` (its own CI job, on a Chromium started with the WebMCP flag).
+- Root scripts: `verify` (every gate, in CI order; the ownership check runs when the current branch is a work-package branch), `plan:validate`, `plan:render`, `plan:test`, `plan:board`, `plan:claim`, `plan:ownership`, `examples:generate` (stub generator in `tools/examples`, replaced by WP-003).
+- CI workflow: plan validation, ownership check for the branch work package, lint, type check, unit tests, build, API golden check, size budget, a check that built packages contain no xyflow or d3 code, e2e matrix; Ubuntu and Windows runners.
+- API golden tooling (one `.api.md` per entry point of the three packages), size budget tooling and Changesets configuration (the three packages are versioned together) under `tools/build`.
+- LICENSE and NOTICE according to decision D2: this project is MIT; NOTICE carries the xyflow notice (MIT, webkid GmbH) for adapted algorithms, the forked stylesheet and the vendored test suite, and the d3 notices (ISC) for any adapted interpolation or constraint code.
 - Reconcile plan/manifest with the layout the CLI actually generated (file names of barrels, entry-point folders) and re-run `plan:render`.
 
 ## Acceptance
@@ -54,9 +172,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - `pnpm install --frozen-lockfile && pnpm verify` is green on a clean clone on Windows and Linux.
-- The built `@angular-flow/core` package is valid Angular Package Format with eight entry points and is consumed by `apps/examples` through the package name, never through a relative path.
+- The built `@angular-flow/kernel` imports and runs in plain Node with no global defined; the built `@angular-flow/core` and `@angular-flow/primitives` are valid Angular Package Format and are consumed by `apps/examples` through the package names, never through a relative path.
 - `zone.js` is not installed anywhere in the workspace and `apps/examples` boots without it.
-- Each project lint rule has a failing fixture that proves the rule fires.
+- Each project lint rule has a failing fixture that proves the rule fires, including: an Angular import in the kernel, a DOM global in the kernel, a deep import from the kit into the primitives, an `@xyflow/system` import in library code.
 - `pnpm plan:validate`, `pnpm plan:render --check` and `pnpm plan:test` (the tests of the plan tooling, including the end-to-end claim flow) run in CI and fail the build on a manifest error, a stale generated file or a broken tool.
 
 ## Upstream reference
@@ -70,9 +188,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- Local machine at planning time had Node 22.18.0, which is below the Angular 22 minimum. Upgrade before starting.
+- On the planning machine the system Node is 22.18.0, below the Angular 22 minimum, while fnm has 22.23.2, 24.22.2 and newer. Add `.node-version` first and make sure the shell that runs the Angular CLI uses a supported version.
 - Nx 24.1 supports Angular only up to 22.2 and `ng update` aborts on pnpm `catalog:` entries; this is why the plan uses the plain Angular CLI and no catalogs (decision D4).
 - Do not add `provideZoneChangeDetection` or a `zone.js` polyfill anywhere, including test setups.
+- Decision D12 (three packages, or primitives as an entry point of core) must be closed before this work package starts: it decides the package list.
 
 ## Start and finish
 

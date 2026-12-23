@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/414-elements` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,37 @@
 ## Goal
 
 Ship the flow as a custom element for hosts that are not Angular applications.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E29 · Data and integration](../stories/E29-data-and-integration.md).
+
+<a id="US-414-01"></a>
+
+### US-414-01 · The flow as a custom element
+
+*beyond* · As an application developer, I want to use the flow as `<angular-flow-element>` in a page that is not an Angular application, so that a team without Angular can use the same editor.
+
+- The element works in a plain HTML page, inside a React host page and inside a Vue host page.
+- The element is built with Angular elements and runs zoneless.
+
+<a id="US-414-02"></a>
+
+### US-414-02 · Properties in, events out
+
+*beyond* · As an application developer, I want the inputs of the flow as properties of the element and its outputs as DOM events, so that I can drive the flow with the means my framework has for custom elements.
+
+- The mapping from inputs to properties and from outputs to events is documented.
+- Setting the nodes and edges through properties renders them, and an edit by the user dispatches the matching event.
+
+<a id="US-414-03"></a>
+
+### US-414-03 · Custom nodes registered by the host
+
+*beyond* · As an application developer, I want a documented way to register node templates from the host page, so that a host that is not written in Angular can still have its own nodes.
+
+- A node template registered in the documented way is rendered for the nodes of its type.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -34,7 +65,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Works in a plain HTML page and inside a React and a Vue host page.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

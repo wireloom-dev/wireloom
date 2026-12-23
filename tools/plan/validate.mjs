@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { depthOf, findCollisions, loadManifest, parsePattern, patternsOverlap, topoSort } from './lib.mjs';
+import { ancestorsOf, checkStories, depthOf, findCollisions, loadManifest, parityRefs, parsePattern, patternsOverlap, topoSort } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const upstreamFlag = args.indexOf('--upstream');
@@ -21,7 +21,7 @@ const warnings = [];
 const error = (message) => errors.push(message);
 const warn = (message) => warnings.push(message);
 
-const { project, waves, milestones, sharedPaths, sizes, workPackages, features } = await loadManifest();
+const { project, waves, milestones, sharedPaths, sizes, workPackages, features, epics, personas, storyKinds } = await loadManifest();
 const byId = new Map(workPackages.map((wp) => [wp.id, wp]));
 
 // ---------------------------------------------------------------------------------------------
@@ -74,6 +74,20 @@ for (const wp of workPackages) {
 }
 const { cyclic } = topoSort(workPackages);
 if (cyclic.length > 0) error(`Dependency cycle through: ${cyclic.join(', ')}.`);
+
+// A work package that claims upstream tests records them in the ratchet of the parity harness,
+// so the harness has to exist before it starts.
+const harness = project.parityHarness;
+if (!byId.has(harness)) {
+  error(`project.parityHarness names ${harness}, which is not in the manifest.`);
+} else if (cyclic.length === 0) {
+  const ancestorCache = new Map();
+  for (const wp of workPackages) {
+    if ((wp.parity ?? []).length > 0 && wp.id !== harness && !ancestorsOf(wp.id, byId, ancestorCache).has(harness)) {
+      error(`${wp.id}: claims upstream tests but does not depend on ${harness}, the harness that runs them.`);
+    }
+  }
+}
 
 // ---------------------------------------------------------------------------------------------
 // 3. Ownership: the collision check
@@ -137,7 +151,13 @@ for (const group of features) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 5. Upstream verification (optional)
+// 5. Epics and stories
+// ---------------------------------------------------------------------------------------------
+for (const problem of checkStories({ epics, personas, storyKinds, workPackages })) error(problem);
+const stories = epics.flatMap((epic) => epic.stories);
+
+// ---------------------------------------------------------------------------------------------
+// 6. Upstream verification (optional)
 // ---------------------------------------------------------------------------------------------
 let upstreamChecks = 0;
 if (upstreamDir) {
@@ -161,7 +181,7 @@ function verifyUpstream(dir) {
     warn('Upstream directory is not a git checkout; the pinned commit could not be confirmed.');
   }
 
-  // 5a. Every `prefix:path` reference exists.
+  // 6a. Every `prefix:path` reference exists.
   for (const wp of workPackages) {
     for (const ref of wp.upstream) {
       const separator = ref.indexOf(':');
@@ -176,34 +196,45 @@ function verifyUpstream(dir) {
     }
   }
 
-  // 5b. Parity references: spec file exists and every title occurs in it as a string literal.
+  // 6b. Parity references, of work packages and of stories: the spec file exists and every title
+  //     occurs in it as a string literal.
   const specDir = join(dir, roots.tests);
   const specFiles = readdirSync(specDir).filter((name) => name.endsWith('.spec.ts'));
+  const specSource = new Map();
   const referencedSpecs = new Set();
+  const verifyParity = (owner, entry) => {
+    const [file, ...titles] = entry.split(' › ');
+    upstreamChecks += 1;
+    if (!specFiles.includes(file)) {
+      error(`${owner}: parity reference "${entry}" names a spec file that does not exist.`);
+      return;
+    }
+    if (!specSource.has(file)) specSource.set(file, readFileSync(join(specDir, file), 'utf8'));
+    const source = specSource.get(file);
+    for (const title of titles) {
+      const found = [`'${title}'`, `"${title}"`, `\`${title}\``].some((literal) => source.includes(literal));
+      if (!found) error(`${owner}: parity title "${title}" was not found in ${file}.`);
+    }
+  };
   for (const wp of workPackages) {
     for (const ref of wp.upstream) {
       if (ref.startsWith('tests:') && ref.endsWith('.spec.ts')) referencedSpecs.add(ref.slice('tests:'.length));
     }
     for (const entry of wp.parity ?? []) {
-      const [file, ...titles] = entry.split(' › ');
-      referencedSpecs.add(file);
-      upstreamChecks += 1;
-      if (!specFiles.includes(file)) {
-        error(`${wp.id}: parity reference "${entry}" names a spec file that does not exist.`);
-        continue;
-      }
-      const source = readFileSync(join(specDir, file), 'utf8');
-      for (const title of titles) {
-        const found = [`'${title}'`, `"${title}"`, `\`${title}\``].some((literal) => source.includes(literal));
-        if (!found) error(`${wp.id}: parity title "${title}" was not found in ${file}.`);
-      }
+      referencedSpecs.add(entry.split(' › ')[0]);
+      verifyParity(wp.id, entry);
+    }
+  }
+  for (const story of stories) {
+    for (const entry of parityRefs(story)) {
+      if (typeof entry === 'string') verifyParity(story.id, entry);
     }
   }
   for (const file of specFiles) {
     if (!referencedSpecs.has(file)) error(`Upstream spec ${file} is not claimed by any work package.`);
   }
 
-  // 5c. Examples: each exists, each React example is ported exactly once.
+  // 6c. Examples: each exists, each React example is ported exactly once.
   const exampleDir = { react: 'react/src/examples', vue: 'vue/src' };
   const assigned = new Map();
   for (const wp of workPackages) {
@@ -225,7 +256,7 @@ function verifyUpstream(dir) {
     if (!assigned.has(`react/${name}`)) error(`Upstream React example "${name}" is not assigned to any work package.`);
   }
 
-  // 5d. API names: the matrix must list exactly what upstream exposes.
+  // 6d. API names: the matrix must list exactly what upstream exposes.
   const membersOf = (source, startPattern) => {
     const lines = source.split(/\r?\n/);
     const start = lines.findIndex((line) => startPattern.test(line));
@@ -295,4 +326,6 @@ console.log(`  work packages : ${workPackages.length} (${agents} agent, ${workPa
 console.log(`  dependency DAG: acyclic, ${Math.max(...depth.values()) + 1} levels, widest level ${Math.max(...widthByDepth.values())} in parallel`);
 console.log(`  ownership     : no collisions (${overlapsAllowed} overlaps, all between a work package and one of its ancestors)`);
 console.log(`  parity matrix : ${rows} rows in ${features.length} groups`);
+const byKind = Object.keys(storyKinds).map((kind) => `${stories.filter((story) => story.kind === kind).length} ${kind}`);
+console.log(`  stories       : ${stories.length} in ${epics.length} epics (${byKind.join(', ')}); every work package has at least one`);
 if (upstreamDir) console.log(`  upstream      : ${upstreamChecks} references verified against ${project.upstream.commit.slice(0, 12)}`);

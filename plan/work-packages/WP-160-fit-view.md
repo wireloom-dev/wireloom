@@ -5,38 +5,99 @@
 | | |
 |---|---|
 | Branch | `wp/160-fit-view` |
-| Wave | 2 · Core features |
+| Wave | 3 · Primitives and core features |
 | Milestone | M2 · Interactive core |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | feature |
-| Depends on | [WP-101](WP-101-nodes-state.md) nodes-state, [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom |
-| Unblocks | [WP-170](WP-170-composition-api.md), [WP-202](WP-202-controls.md), [WP-310](WP-310-stabilise-parity.md) |
+| Depends on | [WP-003](WP-003-parity-harness.md) parity-harness, [WP-101](WP-101-nodes-state.md) nodes-state, [WP-103](WP-103-viewport.md) viewport |
+| Unblocks | [WP-170](WP-170-composition-api.md), [WP-190](WP-190-declarative-mode.md), [WP-202](WP-202-controls.md), [WP-304](WP-304-conformance-suite.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-Implement fit view (initial and on demand, including the server-side initial fit) and the geometric helpers of the flow instance.
+Fit view, initially and on demand, including the fit computed on the server, plus the geometric helpers of the flow instance.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E09 · Viewport: pan, zoom, transitions and fit view](../stories/E09-viewport.md).
+
+<a id="US-160-01"></a>
+
+### US-160-01 · Fit the diagram into view when it opens
+
+*parity* · As an application developer, I want to set `fitView` and have the whole diagram visible on first display, so that users see everything without navigating first.
+
+- With `fitView` the first visible frame shows all nodes inside the container with the default padding of the pin.
+- `fitViewOptions` accepts `padding` (pixels, a percentage string or per side), `includeHiddenNodes`, `minZoom`, `maxZoom`, `nodes`, `duration`, `ease` and `interpolate`, as upstream.
+- The initial fit waits until the nodes are measured and runs once; nodes added later do not trigger it again.
+
+<a id="US-160-02"></a>
+
+### US-160-02 · Fit on demand, with promises that settle correctly
+
+*parity* · As an application developer, I want to call `fitView()` at any time and get a promise that tells me whether it completed, so that I can fit after a layout or after loading data and continue when the camera has arrived.
+
+- A fit that runs to its end resolves `true`; a fit interrupted by a scroll or by another viewport change resolves `false`.
+- A second `fitView` call during a fit transition shares the promise of the last fit, as in React Flow and Svelte Flow.
+- An interrupted fit does not run again later, for example when a node is dragged afterwards.
+- `fitView` called before the nodes are measured is queued and runs when they are.
+
+Upstream test that proves it: `viewport.spec.ts › Viewport transitions`.
+
+Note: Upstream has a Vue-only variant in which a second call interrupts the first; it is skipped for every other framework and is not the behaviour here.
+
+<a id="US-160-03"></a>
+
+### US-160-03 · Already fitted in the server HTML
+
+*angular* · As an application developer, I want a flow with `fitView` to be fitted in the HTML the server sends, so that the page does not jump when it hydrates.
+
+- With `fitView`, `width`, `height` and known node dimensions, the viewport transform in the server HTML equals the transform after hydration.
+- Without known dimensions the server renders `defaultViewport` and the fit happens once after measurement in the browser.
+- The fit on the server uses the same kernel function as in the browser and schedules nothing.
+
+<a id="US-160-04"></a>
+
+### US-160-04 · Move the camera to bounds or to a point
+
+*parity* · As an application developer, I want `fitBounds` and `setCenter` on the flow instance, and fitting as the command `viewport.fitView`, so that I can focus a search result, a group or a newly created node.
+
+- `fitBounds(bounds, options)` and `setCenter(x, y, options)` give the viewport upstream gives for the same input, with the same transition options and promise semantics as the other viewport calls.
+- `viewport.fitView` runs the same code as the instance method and is unavailable while there are no nodes.
+
+<a id="US-160-05"></a>
+
+### US-160-05 · Ask which nodes intersect
+
+*parity* · As an application developer, I want `getIntersectingNodes` and `isNodeIntersecting` on the flow instance, so that I can build drop targets, collision hints and grouping by overlap.
+
+- Both functions accept a node or a rectangle and the `partially` flag, and return what upstream returns.
+- Results are correct for a non-default `nodeOrigin`.
+- With a spatial index in place the query does not scan nodes outside the rectangle; without one it falls back to the linear reference with the same result.
+
+Upstream test that proves it: `intersection-origin.spec.ts`.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
-- `packages/core/src/lib/store/fit-view/**`
-- `packages/core/src/lib/store/intersections/**`
+- `packages/primitives/src/lib/fit-view/**`
+- `packages/primitives/src/lib/intersections/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-160*`, `plan/icr/WP-160*`, `docs/adr/proposed/WP-160*`, `.changeset/WP-160*`, `e2e/parity/passing/WP-160*`.
 
 ## Deliverables
 
-- `DefaultFitViewController`: `fitView` input with `fitViewOptions`, queued until nodes are measured; repeated calls during a transition share one promise (React and Svelte semantics).
-- Initial fit on the server when `width`, `height` and node dimensions are known, so the server HTML is already fitted and hydration does not move the viewport.
-- Instance methods: `fitView`, `fitBounds`, `setCenter`, `getIntersectingNodes`, `isNodeIntersecting`.
+- `DefaultFitViewController`: the `fitView` input with `fitViewOptions`, queued until the nodes are measured. Calls made during a fit transition share one promise, as in React Flow and Svelte Flow, and an interrupted fit does not run again.
+- The initial fit on the server when `width`, `height` and the node dimensions are known, so the server HTML is already fitted and hydration does not move the viewport.
+- Instance methods: `fitView`, `fitBounds`, `setCenter`, `getIntersectingNodes`, `isNodeIntersecting`; the command `viewport.fitView`.
+- Every command registered here carries tool metadata (ADR-0017): a description written for a model, an input schema, and the statements `readOnly`, `consequential` and `untrustedContent`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- The listed upstream specs pass on all three browsers (the Vue-only variant is skipped by upstream).
+- The listed upstream specs pass on all three browsers (upstream skips the Vue-only variant) and are recorded in the passing file.
 - With dimensions provided, the viewport transform in the server HTML equals the transform after hydration.
 - Intersections honour a non-default `nodeOrigin`.
 
@@ -54,6 +115,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/system/src/utils/general.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/system/src/utils/general.ts)
 - [`packages/system/src/utils/graph.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/system/src/utils/graph.ts)
 - [`packages/react/src/store/index.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/store/index.ts)
+- [`packages/react/src/store/initialState.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/store/initialState.ts)
 - [`packages/react/src/hooks/useViewportHelper.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/hooks/useViewportHelper.ts)
 - [`packages/svelte/src/lib/store/initial-store.svelte.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/store/initial-store.svelte.ts)
 - [`packages/vue/src/store/fitView.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/store/fitView.ts)
@@ -63,7 +125,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- One transition test also drags a node and needs WP-111; record it as pending if WP-111 has not merged yet.
+- One transition test also drags a node and needs WP-111; record it as pending in the report if WP-111 has not merged yet.
 
 ## Start and finish
 

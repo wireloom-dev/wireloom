@@ -5,41 +5,100 @@
 | | |
 |---|---|
 | Branch | `wp/121-portals` |
-| Wave | 2 · Core features |
+| Wave | 3 · Primitives and core features |
 | Milestone | M2 · Interactive core |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | feature |
 | Depends on | [WP-001](WP-001-contracts.md) contracts |
-| Unblocks | [WP-205](WP-205-node-toolbar.md), [WP-206](WP-206-edge-toolbar.md) |
+| Unblocks | [WP-170](WP-170-composition-api.md), [WP-205](WP-205-node-toolbar.md), [WP-206](WP-206-edge-toolbar.md) |
 
 ## Goal
 
-Implement the template registry chosen by the WP-011 ADR and the three public features built on it: the edge label renderer, the edge label component and the viewport portal.
+Content that is declared in one place and rendered in another layer, without moving a DOM node. Upstream portals into a container found by a class-name query (React, Vue) or moves the element with `appendChild` (Svelte); both leave the content out of the server HTML and the second breaks Angular hydration. Here a template registers itself and an outlet in the target layer stamps it.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E19 · Shell, portals and theming](../stories/E19-shell-portals-theming.md).
+
+<a id="US-121-01"></a>
+
+### US-121-01 · Declare content in one place, render it in another layer
+
+*angular* · As an application developer, I want to write content inside a node or an edge and have `*afPortal` render it in another layer of the flow, so that a label or a badge is declared next to its data and drawn where it has to be.
+
+- `*afPortal="target"` renders its template in the outlet of the target `viewport-back`, `viewport-front`, `edge-labels` or `root`, and not in place.
+- The stamped view keeps the injector of the place where it was declared, so `injectNodeContext()` and `injectEdgeContext()` work inside it.
+- Destroying the declaring view removes the portal content in the same change detection pass.
+- The order of the content inside a target follows the rule of the WP-011 ADR and is the same on the server and in the browser.
+
+<a id="US-121-02"></a>
+
+### US-121-02 · HTML labels on edges, the React way and the Svelte way
+
+*parity* · As an application developer, I want `<af-edge-label-renderer>` and `<af-edge-label>` for custom edges, so that edge labels written for React Flow or Svelte Flow port without a redesign.
+
+- Content inside `<af-edge-label-renderer>` in a custom edge is rendered as HTML in the edge label layer of the viewport, as `EdgeLabelRenderer` does in React Flow.
+- `<af-edge-label>` centres its content on `x` and `y`, accepts `width` and `height`, selects its edge on click when `selectEdgeOnClick` is set and has a transparent background when `transparent` is set, as `EdgeLabel` does in Svelte Flow.
+- Both register their content with the `PortalRegistry` for the target `edge-labels`, as `*afPortal` does, and import the primitives by package name only.
+- The label layer carries the class `angular-flow__edgelabel-renderer`, the name React Flow gives it, so selectors written for xyflow match.
+
+<a id="US-121-03"></a>
+
+### US-121-03 · Add my own content to the viewport
+
+*parity* · As an application developer, I want `<af-viewport-portal>` to place content in the coordinate system of the flow, so that annotations and overlays pan and zoom with the diagram without being nodes.
+
+- Content inside `<af-viewport-portal>` is rendered in the transformed viewport and moves and scales with it, as `ViewportPortal` does upstream.
+- `target` chooses the layer in front of the nodes and edges, which is the default, or the layer behind them, as in Svelte Flow.
+- It works from every place that can inject the flow: a custom node, a panel or a sibling under `<af-flow-provider>`.
+
+<a id="US-121-04"></a>
+
+### US-121-04 · Portal content is in the server HTML and survives hydration
+
+*angular* · As an application developer, I want labels and other portal content to be part of the server-rendered page, so that the first paint is complete and hydration does not rebuild it.
+
+- Portal content is in the server HTML, in its target layer.
+- Hydration reports no error and keeps element identity for labels declared inside custom edges (asserted by comparing the elements before and after).
+- No DOM node is created or moved outside the renderer of Angular: the library calls no `appendChild` and does not use the DOM portal outlet of the CDK (lint).
+
+Note: React Flow portals into a container found with a selector query and renders nothing until that container exists; Svelte Flow moves the element with `appendChild` and hides it during server rendering.
+
+<a id="US-121-05"></a>
+
+### US-121-05 · A portal registry that other components build on
+
+*system* · As an extension author, I want the `PortalRegistry` and its outlets as public API, so that a toolbar or an overlay of mine renders in the right layer without knowing how the layers are built.
+
+- `DefaultPortalRegistry` holds the registered templates per target, and one outlet per target layer stamps them.
+- A test component outside this directory registers a template for the `root` target through the public API; its content is rendered outside the transformed viewport and is not scaled.
+- Registering 1k labels does no quadratic work (asserted with a counter).
+- Creating the registry and its outlets on the server platform touches no browser global, attaches nothing and schedules nothing.
+
+Note: The node toolbar (WP-205) and the edge toolbar (WP-206) are the first users outside this work package.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
-- `packages/core/src/lib/portal/**`
-- `packages/core/src/lib/components/edge-label/**`
-- `packages/core/src/lib/components/viewport-portal/**`
+- `packages/primitives/src/lib/portal/**`
+- `packages/core/src/lib/portals/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-121*`, `plan/icr/WP-121*`, `docs/adr/proposed/WP-121*`, `.changeset/WP-121*`, `e2e/parity/passing/WP-121*`.
 
 ## Deliverables
 
-- `DefaultPortalRegistry` and the outlet components for the targets `viewport-back`, `viewport-front`, `edge-labels` and `root` (replacing the stubs placed by WP-001).
-- `*afPortal="target"` structural directive.
-- `<af-edge-label-renderer>` (React model) and `<af-edge-label x y width height selectEdgeOnClick transparent>` (Svelte model).
-- `<af-viewport-portal target>`.
+- `DefaultPortalRegistry` and the outlets for the targets `viewport-back`, `viewport-front`, `edge-labels` and `root`, as decided by the WP-011 ADR.
+- The structural directive `*afPortal="target"`; the stamped view keeps the injector of the place where it was declared.
+- Kit: `<af-edge-label-renderer>` (the React model), `<af-edge-label x y width height selectEdgeOnClick transparent>` (the Svelte model) and `<af-viewport-portal target>`.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Portal content can inject the node or edge context of the place where it was declared.
-- SSR + hydration: zero hydration errors and unchanged element identity for labels declared inside custom edges.
+- Portal content is in the server HTML, in its target layer; hydration reports no error and keeps element identity for labels declared inside custom edges.
 - Destroying the declaring view removes the portal content in the same change detection pass; 1k labels register without quadratic work.
 
 ## Upstream reference
@@ -51,10 +110,11 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/svelte/src/lib/actions/portal`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/actions/portal)
 - [`packages/svelte/src/lib/components/EdgeLabel`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/EdgeLabel)
 - [`packages/svelte/src/lib/components/ViewportPortal`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/components/ViewportPortal)
+- [`packages/vue/src/components/Edges/EdgeLabelRenderer.vue`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/Edges/EdgeLabelRenderer.vue)
 
 ## Notes and pitfalls
 
-- Never move DOM nodes (`appendChild`, CDK DomPortalOutlet): it is the documented way to break hydration.
+- Never move DOM nodes (`appendChild`, the DOM portal outlet of the CDK): it is the documented way to break hydration.
 
 ## Start and finish
 

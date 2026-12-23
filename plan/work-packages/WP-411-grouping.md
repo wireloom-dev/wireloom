@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/411-grouping` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -17,6 +17,40 @@
 
 Group and ungroup a selection, drag nodes into and out of groups, collapse groups and subtrees.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-411-01"></a>
+
+### US-411-01 · Group and ungroup nodes
+
+*beyond* · As an end user, I want to turn a selection into a group, to dissolve a group, and to drag nodes into and out of groups, so that I can organise a large diagram into parts.
+
+- Creating a group makes the selected nodes children of a new group node; dissolving it removes the group and keeps its children.
+- A node dragged into a group becomes its child, and a node dragged out of a group leaves it.
+- No node changes its place on screen because it was grouped or ungrouped.
+
+<a id="US-411-02"></a>
+
+### US-411-02 · Collapse and expand groups and subtrees
+
+*beyond* · As an end user, I want to collapse a group or a subtree into one node and to expand it again, so that I can hide detail I do not need at the moment.
+
+- Collapsing hides the descendants and re-targets their edges to the collapsed node.
+- Expanding after a collapse restores positions and edges exactly.
+- The collapsed state is serialisable: it survives saving and loading the flow.
+
+<a id="US-411-03"></a>
+
+### US-411-03 · Grouping is commands on the public write path
+
+*system* · As an application developer, I want grouping as `afGrouping`, `injectGrouping()` and the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`, so that menus and shortcuts can trigger it, and undo takes each action back.
+
+- Each command gives the same result as the matching operation of `injectGrouping()`.
+- With the history plugin, creating, dissolving, collapsing and expanding a group can each be undone.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
@@ -27,14 +61,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afGrouping` directive and `injectGrouping()`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable.
+- `afGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Collapse then expand restores positions and edges exactly; works with undo.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

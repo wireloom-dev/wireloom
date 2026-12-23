@@ -2,6 +2,8 @@
 
 What was learned from reading the xyflow monorepo at commit `510a0c407862637b4ee4e8c43ef17174e770fce0` (2026-12-02). Everything here was read in the source; nothing was executed. This is the factual basis for the architecture and the work-package split.
 
+> **Read with decision D3 in mind.** This note was written when the plan was to build on `@xyflow/system`. On 2026-12-23 the owner decided on an Angular-native engine with no dependency on xyflow ([ADR-0011](../adr/0011-angular-native-engine.md)). The facts below still hold and are still the reference for behaviour; the conclusions that assumed a wrapper are marked. The deeper reading of the engine that the native design is based on is [xyflow-engine-internals.md](xyflow-engine-internals.md).
+
 ## The shape of the monorepo
 
 | Package | Version | Role |
@@ -13,7 +15,7 @@ What was learned from reading the xyflow monorepo at commit `510a0c407862637b4ee
 
 Licence MIT, Copyright (c) 2019-2025 webkid GmbH. There is no Angular package and none is announced.
 
-The important finding: **the three framework packages are thin**. Interaction, geometry and graph logic live in `@xyflow/system`; each framework package contributes a store, components, and glue that feeds DOM elements and callbacks into the engine. An Angular port is a fourth glue layer, not a re-implementation.
+The important finding: **the three framework packages are thin**. Interaction, geometry and graph logic live in `@xyflow/system`; each framework package contributes a store, components, and glue that feeds DOM elements and callbacks into the engine. A wrapper would therefore be a fourth glue layer. The owner chose otherwise: the same behaviour is rebuilt as a pure kernel plus Angular primitives, because the glue is exactly where the three frameworks look alike and Angular does not (ADR-0011).
 
 ## What the engine provides
 
@@ -35,13 +37,13 @@ Runtime dependencies of the engine: `d3-drag`, `d3-zoom`, `d3-selection`, `d3-in
 
 ### Caveats that shape the plan
 
-- The package describes itself as a shared layer for the three first-party libraries and "not intended for use with unrelated libraries". It has no API documentation and no stability promise for outsiders; it was `0.0.x` until 1.0.0 (2026-11-16), which contained breaking changes. First-party packages pin it exactly. See decision D3 and risk R6.
-- It reads `process.env.NODE_ENV` in four places (dev-only warnings). A browser bundle needs that replaced at build time (risk R12).
+- The package describes itself as a shared layer for the three first-party libraries and "not intended for use with unrelated libraries". It has no API documentation and no stability promise for outsiders; it was `0.0.x` until 1.0.0 (2026-11-16), which contained breaking changes. First-party packages pin it exactly. This was one reason for decision D3; the package is now used only as a test oracle (`tools/oracle`).
+- It reads `process.env.NODE_ENV` in four places (dev-only warnings). A browser bundle that included it would need that replaced at build time; this library does not include it.
 - It is not DOM-free. `updateNodeInternals` queries `.xyflow__viewport` and calls `window.getComputedStyle`; the handle logic queries elements by class. None of that may run during server rendering.
 
 ## The DOM contract
 
-The engine finds elements by class name and data attribute. The Angular port must produce exactly this, which is also what lets the upstream tests run against it. `lib` is the string passed to the engine: `react`, `svelte`, `vue`, and for this project `angular`.
+The upstream engine finds elements by class name and data attribute. The kit (`@angular-flow/core`) writes exactly these classes and attributes, with `angular` as the `lib` part, because that is what lets the upstream tests run against it and what existing stylesheets target. Unlike upstream, no library code reads them: parts are found through registries ([ADR-0014](../adr/0014-input-pipeline-and-gestures.md)).
 
 | Selector | Meaning |
 |---|---|

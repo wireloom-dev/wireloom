@@ -1,47 +1,69 @@
 # Beyond parity
 
-What this library offers that xyflow does not ship in its open-source packages. Everything here is optional: a separate package or entry point, built only with the public API of core, and free for applications that do not import it.
+What this library offers that xyflow does not ship in its open-source packages. Everything in the package tables is optional: a separate package or entry point, built only with the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`, and free for applications that do not import it.
 
-The work is wave 6 of the plan. It can start once the composition API (WP-170) is merged and WP-400 has registered the packages and confirmed the extension seams are sufficient.
+The packages are wave 7 of the plan. The work can start once the composition API (WP-170) is merged and WP-400 has registered the packages and confirmed the extension seams are sufficient.
 
-## Angular-native advantages (in core)
+## What the design itself adds (no extra package)
 
-These are not extra packages; they come from building for Angular 22 specifically.
+These are not plugins. They come from building an Angular-native engine instead of wrapping the upstream one ([overview.md](overview.md)).
 
 | | Why it matters |
 |---|---|
-| Server rendering with hydration, incremental hydration and event replay | A graph that is visible and clickable before JavaScript loads; React Flow's server story stops at static output |
+| A declarative authoring mode | The template is the diagram: `afNode`, `afEdge` and `afHandle` on your own components, with two-way bindings. No node array, no type map |
+| Headless primitives | The whole behaviour without the look. A design system can ship its own flavour of the kit |
+| Gestures as providers | A lasso, drag-to-create or a custom pan is a class registered with `provideFlowGesture()`; built-in gestures can be replaced or removed |
+| Commands and a keymap | Everything a user can do has a name; keys, buttons, menus and tests run the same code, with `canExecute` for disabled states |
+| Transactions with inverses | One drag is one step; undo, collaboration and audit need no diffing |
+| Guards and interceptors with dependency injection | Veto or rewrite connect, reconnect and delete, sync or async, from a service |
+| Options through the injector tree | House defaults for an application, a route or one component with `provideAngularFlow()` |
 | Signals end to end | Per-node and per-edge updates without selectors, memoisation or equality helpers in application code |
-| Template-declared node and edge types | Small custom nodes without a component file |
-| Inject functions that accept signals | `injectNode(selectedId)` follows the signal |
-| Directive composition | Any behaviour (`afNoDrag`, drag handle, handle) can be composed into your own components with `hostDirectives` |
-| `before*` hooks on every user action | Veto or rewrite connect, reconnect and delete, sync or async |
-| A testing entry point | Harnesses for application tests |
-| Schematics | `ng add`, generators for flows, nodes and edges |
+| Server rendering with hydration | The same code path on the server: positioned nodes, edge paths and a fitted viewport in the first HTML |
+| A pure kernel | Geometry, paths, layout input and hit tests run in Node, in a worker or in WASM, and are testable without a DOM |
+| One listener set per flow, spatial queries by default | Cost that follows what changes, not the size of the graph |
+| No d3, no upstream runtime | Smaller bundles; nothing schedules outside Angular's control |
+| A testing entry point and schematics | Harnesses, a sample driver and a manual clock for application tests; `ng add` and generators |
+| Agents as first-class users | Every command describes itself, so it is a tool an AI agent can call: validated input, the same guards as a gesture, one undoable transaction marked as made by an agent. `withAgentTools()` switches it on, and `withWebMcp()` registers the tools with the browser. See [Agents](#agents) |
 
 ## Plugins
 
-| Package | What it adds | Work package |
-|---|---|---|
-| `plugins/history` | Undo and redo with transactions (one drag is one step) | WP-401 |
-| `plugins/clipboard` | Copy, cut, paste, duplicate, across flows | WP-402 |
-| `plugins/helper-lines` | Alignment guides and snapping to other nodes | WP-403 |
-| `layout` | Layered, tree and force layout behind one contract; workers; animated transitions | WP-404 |
-| `routing` | Obstacle-avoiding orthogonal edges, parallel-edge separation, crossing bridges | WP-405 |
-| `plugins/dnd` | Palette drag and drop, including touch and keyboard | WP-406 |
-| `plugins/export`, `plugins/persistence` | PNG and SVG export, a server-side image recipe, versioned snapshots with migrations and storage adapters | WP-407 |
-| `collab` | Real-time collaboration on Yjs with remote cursors and selections | WP-408 |
-| `devtools` | Inspector, change log, render counters, frame-time overlay | WP-409 |
-| `plugins/forms`, `plugins/ports` | Signal Forms and Reactive Forms binding for node data; typed ports with compatibility rules | WP-410 |
-| `plugins/grouping` | Group and ungroup, drag into groups, expand and collapse | WP-411 |
-| `plugins/lasso` | Lasso selection and freehand annotations | WP-412 |
-| `plugins/context-menu` | Accessible context menus | WP-413 |
-| `elements` | The flow as a custom element for non-Angular hosts | WP-414 |
-| `plugins/editable-edges` | Edges with draggable control points | WP-415 |
-| `plugins/shapes` | Shape, annotation and note nodes | WP-416 |
-| `plugins/animation` | Animated layout transitions and edge animations | WP-417 |
+Each plugin is built on a seam the library itself uses, which is the test of the design: if a plugin needed a private hook, the seam would be wrong.
 
-Most of these correspond to features xyflow sells as Pro examples or that top its discussion board ([prior-art.md](../research/prior-art.md#what-xyflow-users-ask-for)). They are implemented from the described behaviour, not from that code.
+| Package | What it adds | Built on | Work package |
+|---|---|---|---|
+| `plugins/history` | Undo and redo; one drag is one step | Committed transactions and their inverses; commands | WP-401 |
+| `plugins/clipboard` | Copy, cut, paste, duplicate, across flows | Commands, transactions | WP-402 |
+| `plugins/helper-lines` | Alignment guides and snapping to other nodes | A drag modifier, a portal | WP-403 |
+| `layout` | Layered, tree and force layout behind one contract; workers; animated transitions | Kernel data in, transactions out | WP-404 |
+| `routing` | Obstacle-avoiding orthogonal edges, parallel-edge separation, crossing bridges | Edge path functions | WP-405 |
+| `plugins/dnd` | Palette drag and drop, including touch and keyboard | Directives, transactions | WP-406 |
+| `plugins/export`, `plugins/persistence` | PNG and SVG export, a server-side image recipe, versioned snapshots with migrations and storage adapters | The flow instance | WP-407 |
+| `collab` | Real-time collaboration with remote cursors and selections | Interceptors, transactions with the origin `remote` | WP-408 |
+| `devtools` | Inspector, transaction log, render counters, frame-time overlay | The runtime contracts, the event hub | WP-409 |
+| `plugins/forms`, `plugins/ports` | Forms binding for node data; typed ports with compatibility rules | The `canConnect` guard | WP-410 |
+| `plugins/grouping` | Group and ungroup, drag into groups, expand and collapse | Commands, transactions | WP-411 |
+| `plugins/lasso` | Lasso selection and freehand annotations | A gesture that replaces the marquee | WP-412 |
+| `plugins/context-menu` | Accessible context menus | Events, commands | WP-413 |
+| `elements` | The flow as a custom element for non-Angular hosts | The kit | WP-414 |
+| `plugins/editable-edges` | Edges with draggable control points | A gesture, an edge path function | WP-415 |
+| `plugins/shapes` | Shape, annotation and note nodes | Node types | WP-416 |
+| `plugins/animation` | Animated layout transitions and edge animations | The clock, transactions | WP-417 |
+| `plugins/ag-ui` | The flow for an AG-UI agent: its tools, the diagram as shared state, a running agent shown on a diagram | `FlowTools`, transactions, the event hub | WP-418 |
+| `plugins/a2ui` | A flow as an A2UI catalog component, so an agent can answer with an interactive diagram | The kit, `FlowTools` | WP-419 |
+
+Most of these correspond to features xyflow sells as Pro examples or that top its discussion board ([prior-art.md](../research/prior-art.md#what-xyflow-users-ask-for)). They are implemented from the described behaviour, not from that code: the Pro examples are not MIT and are neither read nor ported.
+
+## Agents
+
+A node editor is hard for an AI agent to use through the screen and easy to use through functions. The library treats an agent as a user: it calls the same commands a key or a button runs, through one catalogue that validates, confirms and records what it does ([ADR-0017](../adr/0017-agent-tools.md), [agent-interfaces.md](../research/agent-interfaces.md)).
+
+| Protocol | What it is | What the library does with it | Where |
+|---|---|---|---|
+| **WebMCP** | A draft web standard: a page registers tools for the agent of the browser | Registers the tools of a flow while the flow exists. Nothing on the server, nothing where the browser lacks it | `@angular-flow/primitives/webmcp`, part of 1.0 (WP-196) |
+| **AG-UI** | An event protocol between an application and its own agent | Gives the agent the tools of the flow, shares the diagram as state (snapshots and JSON Patch deltas become transactions), and turns run and step events into signals so a workflow diagram can show a running agent | `plugins/ag-ui` (WP-418) |
+| **A2UI** | A format in which an agent describes interface from a catalog of components | Adds a `Flow` component to the catalog: an agent answers with an interactive diagram, built from node types the application registered, whose nodes may hold other catalog components | `plugins/a2ui` (WP-419) |
+
+What is deliberately not planned: a chat panel, a model client or a transport (the application or its agent framework has those); tools that are on without the application asking; a way for an agent to do what the application locked for people; and the declarative, form-based half of WebMCP, which is about HTML forms and already works for a form inside a node.
 
 ## Rendering backends
 
@@ -60,19 +82,22 @@ Each has a different remedy. None of them is "render everything with WebGL".
 
 ### The seam
 
-Core defines three contracts, frozen by WP-001 after the WP-014 spike:
+Two seams, frozen by WP-001 after the WP-014 spike:
 
-| Contract | Default | Optional implementations |
+| Seam | Default | Optional implementations |
 |---|---|---|
-| `EdgeLayer`: draws the edges the store says are visible, and answers hit tests | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
-| `NodeLayer` level of detail: decides per node between full DOM and a cheap proxy | Always DOM | Sprites below a zoom threshold (WP-421, WP-422) |
-| `SpatialIndex`: answers rectangle and point queries | Linear scan | Uniform grid, packed R-tree (WP-420) |
+| `EdgeLayer` (a runtime contract): draws the edges the state says are visible, and answers hit tests | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
+| `SpatialIndex` (a kernel interface): answers rectangle, point and nearest queries | A uniform grid; a linear scan is the reference | Packed R-tree, dynamic R-tree, hierarchical grid (WP-420) |
+
+The Canvas and WebGL packages add an optional level of detail for nodes on top: below a zoom threshold a node is drawn as a cheap proxy and its DOM is released.
 
 Enabling a backend is one provider and no template change:
 
 ```ts
-providers: [provideSpatialIndex(), provideWebglEdgeLayer({ fallback: 'canvas' })]
+providers: [provideAngularFlow(withSpatialIndex(packedRTree)), provideWebglEdgeLayer()]
 ```
+
+Both renderers draw from the kernel's path functions, so an edge has the same geometry in SVG, on a canvas and on the GPU.
 
 ### What each backend is for
 
@@ -97,6 +122,8 @@ The thresholds are placeholders until the WP-014 spike and the WP-302 benchmark 
 
 WASM does not make drawing faster: the browser's DOM, SVG, Canvas and WebGL are already native code, and calling them from WASM goes through JavaScript anyway. WASM helps where JavaScript itself is the bottleneck: tight numeric loops over large arrays, off the main thread.
 
+The kernel makes this possible. Its functions take plain data and return plain data, with no Angular and no DOM, so the same function can run on the main thread, in a worker or be replaced by a WASM kernel with identical results.
+
 `@angular-flow/compute` (WP-423) ships such kernels, loaded on demand in a worker:
 
 | Kernel | Used by |
@@ -109,7 +136,7 @@ Rules: every kernel has a JavaScript fallback with identical results; a kernel s
 
 ### The far end
 
-WP-424 is a research spike into graphs of a hundred thousand nodes and more: GPU-drawn nodes, DOM only for what is being edited, and the store in a worker. It produces a decision, not a feature.
+WP-424 is a research spike into graphs of a hundred thousand nodes and more: GPU-drawn nodes, DOM only for what is being edited, and the kernel and entity state in a worker. It produces a decision, not a feature.
 
 ## Candidates for core after 1.0
 
@@ -119,4 +146,3 @@ Requests from the xyflow issue tracker that are small and belong in core rather 
 - Trackpad-friendly panning presets.
 - A configurable, predictable focus order for keyboard navigation.
 - Absolute positioning for child nodes of a sub-flow.
-- The middle-button pan from inside a selection rectangle that React Flow has and the others do not.

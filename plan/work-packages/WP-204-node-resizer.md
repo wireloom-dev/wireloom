@@ -5,38 +5,117 @@
 | | |
 |---|---|
 | Branch | `wp/204-node-resizer` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | component |
-| Depends on | [WP-110](WP-110-node-rendering.md) node-rendering |
-| Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-332](WP-332-examples-nodes.md), [WP-310](WP-310-stabilise-parity.md) |
+| Depends on | [WP-110](WP-110-node-rendering.md) node-rendering, [WP-104](WP-104-input-pipeline.md) input-pipeline, [WP-029](WP-029-kernel-resize-session.md) kernel-resize-session |
+| Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-304](WP-304-conformance-suite.md), [WP-320](WP-320-docs-site.md), [WP-332](WP-332-examples-nodes.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
-The `<af-node-resizer>` and `<af-node-resize-control>` components built on XYResizer.
+Resizing nodes: the resize gesture and the headless `afResizeControl` directive in the primitives, and the `<af-node-resizer>` and `<af-node-resize-control>` components with the xyflow look in the kit.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-204-01"></a>
+
+### US-204-01 · Resize a node by its sides and corners
+
+*parity* · As an end user, I want to drag a side or a corner of a node to change its size, so that I can make room for content and tidy the layout.
+
+- `<af-node-resizer>` renders four line controls on the sides and four handle controls on the corners, as upstream; with `isVisible` off (it is on by default) none is rendered.
+- Dragging a control changes the width, the height or both; a control on the top or the left also moves the node, so the opposite side stays where it is.
+- With `snapToGrid` the pointer position is snapped to the grid, so the size changes in grid steps, as upstream.
+- While the resize runs the dimension changes carry `resizing: true`; the last change of the resize carries `resizing: false`.
+- Inside a custom node the resizer needs no `nodeId`: it takes the node from the node context.
+
+<a id="US-204-02"></a>
+
+### US-204-02 · Limits, aspect ratio and a veto for every step
+
+*parity* · As an application developer, I want to set a minimum and a maximum size, to keep the aspect ratio and to refuse single steps of a resize, so that a node cannot be resized into a state my application does not support.
+
+- `minWidth` and `minHeight` default to 10, `maxWidth` and `maxHeight` to `Number.MAX_VALUE`; a resize never leaves these limits.
+- `keepAspectRatio` (default off) keeps the ratio the node had when the resize started.
+- `shouldResize` receives the next size and position with the resize direction; when it returns `false` that step is skipped and the node keeps its last valid size.
+- The outputs `(resizeStart)`, `(resize)` and `(resizeEnd)` carry the size and position of the node; `(resize)` also carries the direction.
+- Component tests cover every handle and line, the aspect ratio, minimum and maximum, and the `shouldResize` veto.
+
+<a id="US-204-03"></a>
+
+### US-204-03 · Resizing works in nested diagrams
+
+*parity* · As an end user, I want children to stay where they are when I resize their parent, and a parent to make room when I resize a child that expands it, so that groups stay intact while I adjust them.
+
+- Resizing a parent from its top or its left keeps every child where it is on screen: the children receive compensating position changes in the same transaction.
+- A parent cannot be made smaller than the children that are bound to it with `extent: "parent"` or `expandParent`.
+- A child with `extent: "parent"` cannot be resized beyond its parent, a node with a coordinate `extent` not beyond that extent, and a child with `expandParent` grows the parent instead.
+- Component tests cover resizing a parent with children.
+
+<a id="US-204-04"></a>
+
+### US-204-04 · A single resize control with my own content
+
+*parity* · As an application developer, I want `<af-node-resize-control>` for one side or one corner, with my own icon inside, so that I can offer exactly the resize grips my node design calls for.
+
+- `<af-node-resize-control>` takes `position`, `variant` (handle, the default, or line) and `resizeDirection` (horizontal or vertical, which limits the change to that dimension), and renders the content projected into it.
+- Without `position` a handle sits at the bottom right and a line at the right, as upstream.
+- With `autoScale` (default on) a handle control keeps its size on screen when the viewport is zoomed out.
+- `color` colours handles and lines; on the resizer, `handleClass`, `handleStyle`, `lineClass` and `lineStyle` style them.
+- Each control carries the upstream classes: `angular-flow__resize-control`, `nodrag`, the parts of its position and its variant.
+
+<a id="US-204-05"></a>
+
+### US-204-05 · Any element can be a resize control
+
+*angular* · As an application developer, I want to put `afResizeControl` on an element of my own inside a node, so that the resize grips are my markup and my design, not the xyflow look.
+
+- `afResizeControl` on a plain element inside a node, with only `primitives.css` loaded, resizes the node in its direction; the constraints are its inputs.
+- Its element is registered with the `ElementRegistry` as a resize control; nothing finds it by a class name.
+- `<af-node-resizer>` and `<af-node-resize-control>` are built from it through the public API of the primitives and add only the upstream classes and styles.
+
+Note: The stylesheet rules for the resizer belong to the stylesheet fork of WP-002.
+
+<a id="US-204-06"></a>
+
+### US-204-06 · A resize is one gesture and one transaction
+
+*system* · As an extension author, I want a whole resize to be one live transaction, produced by one gesture on the kernel resize session, so that undo takes it back in one step and no plugin needs to know how resizing works.
+
+- A resize commits exactly one transaction with the origin `user`; its inverse restores the start size and position of the node and of every child that was moved.
+- Cancelling the gesture restores the start size and position and commits nothing.
+- The gesture contains no geometry: it passes samples to the kernel resize session of WP-029 and applies the effects it returns.
+- One gesture serves every resize control of a flow; no listener is created per control, and on the server nothing is attached or scheduled.
+
+Note: Upstream creates one resizer instance with its own drag listeners for every control.
 
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/core/node-resizer/**`
+- `packages/primitives/src/lib/resize/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-204*`, `plan/icr/WP-204*`, `docs/adr/proposed/WP-204*`, `.changeset/WP-204*`, `e2e/parity/passing/WP-204*`.
 
 ## Deliverables
 
+- The resize gesture on the kernel session of WP-029, as one live transaction per resize.
+- `afResizeControl`: turns any element into a resize control for a direction, with the constraints as inputs.
 - `<af-node-resizer>` with inputs `nodeId`, `color`, `handleClass`, `handleStyle`, `lineClass`, `lineStyle`, `isVisible`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `keepAspectRatio`, `autoScale`, `shouldResize` and outputs `(resizeStart)`, `(resize)`, `(resizeEnd)`.
 - `<af-node-resize-control>` with `position`, `variant`, `resizeDirection`.
-- Dimension and position changes go through the dispatcher; child nodes and parent extents behave like upstream.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Component tests cover every handle and line, aspect ratio, min and max, `shouldResize` veto, and resizing a parent with children.
+- Component tests cover every handle and line, aspect ratio, minimum and maximum, the `shouldResize` veto, and resizing a parent with children.
 - Works inside a custom node without passing `nodeId` (taken from the node context).
+- A resize is one transaction and one undo step; cancelling restores the start size and position.
 
 ## Upstream reference
 
@@ -49,7 +128,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- The stylesheet for the resizer is produced by WP-002.
+- The stylesheet rules for the resizer are part of the fork owned by WP-002.
 
 ## Start and finish
 

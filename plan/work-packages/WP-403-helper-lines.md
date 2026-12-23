@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/403-helper-lines` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -15,7 +15,44 @@
 
 ## Goal
 
-Alignment guides and snapping to other nodes while dragging and resizing.
+Alignment guides and snapping to other nodes while dragging and resizing: a drag modifier for the drag, a change interceptor on the live transaction for the resize.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-403-01"></a>
+
+### US-403-01 · Guides appear and nodes snap into line while I drag
+
+*beyond* · As an end user, I want alignment guides and snapping to the edges and centres of nearby nodes while I drag or resize a node, so that I can line nodes up without a grid and without zooming in.
+
+- While a node is dragged, a guide is shown when one of its edges or its centre comes within the tolerance of an edge or the centre of a nearby node, and the node snaps to that line.
+- Equal spacing between neighbouring nodes is hinted in the same way.
+- The tolerance is configurable.
+- Guides and snapping also apply while a node is resized.
+
+Note: Two seams: a drag modifier for the drag, and a change interceptor on the live transaction for the resize, because the resize session has no modifier chain. The gap review of WP-400 confirms that the interceptor sees every frame of a resize.
+
+<a id="US-403-02"></a>
+
+### US-403-02 · Snapping is a drag modifier and the guides are a portal
+
+*system* · As an extension author, I want helper lines to be an ordinary `DragModifier` plus guides rendered in a viewport portal, so that it proves that snapping can be added from outside, and it combines with grid snapping and extents.
+
+- `afHelperLines` on a flow registers a drag modifier; without the directive no modifier runs and no guide is rendered.
+- The modifier runs in the modifier chain of the drag, so node extents and parent extents still limit the snapped position.
+- The guides are rendered in a viewport portal and move with the viewport.
+- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+
+<a id="US-403-03"></a>
+
+### US-403-03 · Helper lines stay fast in a large diagram
+
+*system* · As an end user, I want snapping to cost nothing I can feel in a diagram with thousands of nodes, so that dragging stays smooth with helper lines switched on.
+
+- At 5k nodes the snapping step takes less than one millisecond per drag frame.
+- The neighbours come from the `SpatialService`; a drag frame visits no node outside the search area (asserted with a counter).
 
 ## Paths you own
 
@@ -27,14 +64,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afHelperLines` directive: edge and centre alignment, equal-spacing hints, configurable tolerance, rendered in a viewport portal.
+- `afHelperLines` directive: a drag modifier that snaps to the edges and centres of nearby nodes, equal-spacing hints, a configurable tolerance, guides rendered in a viewport portal.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Snapping stays under one millisecond per drag frame at 5k nodes (uses the spatial index when one is provided).
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Snapping stays under one millisecond per drag frame at 5k nodes, using the spatial service for the neighbours.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

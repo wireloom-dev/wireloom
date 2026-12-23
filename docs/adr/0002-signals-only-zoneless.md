@@ -22,5 +22,5 @@ The project targets Angular 22 and later only, zoneless, with signals. In Angula
 
 ## Alternatives considered
 
-- **Support zone-based applications explicitly** (`NgZone.runOutsideAngular` around the engine). Unnecessary with signals and contrary to the requirement.
+- **Support zone-based applications explicitly** (`NgZone.runOutsideAngular` around input handling). Unnecessary with signals and contrary to the requirement.
 - **Observables for state.** Extra dependency surface and no benefit over signals for synchronous UI state.

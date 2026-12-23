@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/313-stabilise-a11y` |
-| Wave | 5 · Hardening and release |
+| Wave | 6 · Hardening and release |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
@@ -17,10 +17,60 @@
 
 Close the accessibility gap list and make the suite a blocking gate.
 
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E15 · Deletion, keyboard and accessibility](../stories/E15-keyboard-and-accessibility.md).
+
+<a id="US-313-01"></a>
+
+### US-313-01 · Every accessibility gap is closed or explained
+
+*system* · As a keyboard user, I want every item of the gap list fixed, or documented as out of scope with a reason, so that what the library renders meets WCAG 2.2 AA, and what it cannot guarantee is stated openly.
+
+- Each item of the WP-303 gap list is marked as fixed, with the change and the test that proves it, or as out of scope, with the reason.
+- No item is left open.
+- An item that is out of scope appears in the accessibility guide as something the application has to do.
+
+<a id="US-313-02"></a>
+
+### US-313-02 · The accessibility job blocks a merge
+
+*system* · As a maintainer, I want the accessibility suite green and a blocking gate, so that an accessibility regression cannot reach `main`.
+
+- The accessibility job passes with no failing, skipped or pending test.
+- The job is required for a merge: a change that makes it fail cannot reach `main`.
+- A trial change that removes the accessible name of one control makes the job fail, which proves the gate fails when it must.
+
+<a id="US-313-03"></a>
+
+### US-313-03 · A guide to accessible custom nodes, edges and headless flows
+
+*angular* · As an application developer, I want an accessibility guide that says what the library does for me and what I must do in my own nodes, edges and headless flows, so that my editor stays accessible when I replace the built-in parts.
+
+- The guide lists what the library provides (focus, roles, descriptions, announcements, translated messages) and what a custom node or edge must add, such as names for its own controls and a visible focus indicator.
+- It has a section for flows written with the headless directives: what the primitives provide by themselves, what the kit adds (the description elements and the live region) and how a headless flow provides the same.
+- Every requirement in the guide refers to the WCAG criterion or to the test of the suite behind it.
+
+<a id="US-313-04"></a>
+
+### US-313-04 · The default theme works in every colour mode and with reduced motion
+
+*system* · As an end user, I want the default theme to be readable in light, dark and forced-colours mode, with a visible focus indicator, and to respect my reduced-motion setting, so that I can use the editor with low vision or with sensitivity to motion.
+
+- axe-core reports no violation on the generic test pages in light, dark and forced-colours mode.
+- The focus indicator of every focusable element of the library is visible in the three modes.
+- With reduced motion requested, the motion assertions of the suite pass.
+- What a library cannot decide, such as the contrast of colours an application sets, is named in the accessibility guide as the responsibility of the application.
+
 ## Paths you own
 
 Integrator work package: besides the paths below it may change shared paths and root files.
 
+- `packages/kernel/src/**`
+- `packages/primitives/src/**`
+- `packages/primitives/testing/**`
+- `packages/primitives/styles/**`
+- `packages/primitives/webmcp/**`
 - `packages/core/src/**`
 - `packages/core/background/**`
 - `packages/core/controls/**`
@@ -34,13 +84,14 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `apps/examples/src/app/generic-tests/**`
 - `apps/examples/src/app/examples/parity/**`
 - `e2e/a11y/**`
+- `docs/guides/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-313*`, `plan/icr/WP-313*`, `docs/adr/proposed/WP-313*`, `.changeset/WP-313*`, `e2e/parity/passing/WP-313*`.
 
 ## Deliverables
 
 - Every item of the WP-303 gap list fixed or documented as out of scope with a reason.
-- Accessibility guide finalised, including what consumers must do in custom nodes and edges.
+- Accessibility guide finalised, including what consumers must do in custom nodes and edges and in flows written with the headless directives.
 
 ## Acceptance
 

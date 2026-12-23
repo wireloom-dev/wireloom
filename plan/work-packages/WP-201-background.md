@@ -5,17 +5,60 @@
 | | |
 |---|---|
 | Branch | `wp/201-background` |
-| Wave | 3 · Additional components |
+| Wave | 4 · Additional components |
 | Milestone | M3 · Feature-complete API |
 | Size | S (small: one focused sitting, a few hundred lines including tests) |
 | Who | any agent |
 | Kind | component |
-| Depends on | [WP-103](WP-103-viewport-panzoom.md) viewport-panzoom |
+| Depends on | [WP-003](WP-003-parity-harness.md) parity-harness, [WP-103](WP-103-viewport.md) viewport |
 | Unblocks | [WP-301](WP-301-ssr-suite.md), [WP-320](WP-320-docs-site.md), [WP-331](WP-331-examples-basics.md), [WP-310](WP-310-stabilise-parity.md) |
 
 ## Goal
 
 The `<af-background>` component: dots, lines and cross patterns that follow the viewport.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E20 · Additional components](../stories/E20-additional-components.md).
+
+<a id="US-201-01"></a>
+
+### US-201-01 · A background pattern that follows the viewport
+
+*parity* · As an application developer, I want to put `<af-background>` in a flow and get a pattern of dots, lines or crosses that pans and zooms with the canvas, so that users can see position and scale on an otherwise empty canvas.
+
+- `variant` accepts dots (the default), lines and cross. `gap` (default 20) and `offset` (default 0) accept one number or a pair. `size` defaults to 1 for dots and lines and to 6 for cross, and `lineWidth` to 1.
+- The pattern is shifted by the offset plus half a cell, as upstream: `translate(-10,-10)` with the defaults at zoom 1, and `translate(-52,-52)` with `gap` 100 and `offset` 2.
+- `color` and `bgColor` set the custom properties `--xy-background-pattern-color-props` and `--xy-background-color-props`; `patternClass` is added to the pattern shape; `class` and `style` on the host apply to the background.
+- The SVG, the pattern and the classes are those of React Flow: `angular-flow__background`, and `angular-flow__background-pattern` with the variant name.
+
+Upstream tests that prove it: `background.spec.ts › Background › centers the dot pattern with default gap and no offset (zoom 1, pan 0,0)`, `background.spec.ts › Background › applies both the offset and the half-cell centering for a non-zero offset`.
+
+<a id="US-201-02"></a>
+
+### US-201-02 · Several backgrounds and several flows on one page
+
+*parity* · As an application developer, I want to stack backgrounds in one flow, and to have several flows on a page that each paint their own pattern, so that I can lay a fine grid over a coarse one, and no flow ever paints with the pattern of another.
+
+- The pattern id is `pattern-` followed by the id of the flow and the `id` of the background, as upstream; the upstream spec finds `pattern-flow-a0` and `pattern-flow-d1` this way.
+- Two backgrounds with different `id` values in one flow render two patterns, and both are visible.
+- Two flows on one page never share a pattern id, in the server HTML and after hydration.
+- The upstream background spec passes on Chromium, Firefox and WebKit and is recorded in `e2e/parity/passing/WP-201.txt`.
+
+Upstream test that proves it: `background.spec.ts › Background`.
+
+Note: Upstream skips this spec for Svelte Flow, whose background has no offset yet; the Angular component follows React Flow. React Flow gives every flow without an `id` the id `1`, so two such flows share one pattern id.
+
+<a id="US-201-03"></a>
+
+### US-201-03 · The background is in the server HTML and costs one update per frame
+
+*system* · As an application developer, I want the pattern to be part of the HTML the server sends, and to update nothing but its own attributes when the viewport moves, so that the first paint already has the grid and panning stays smooth.
+
+- The pattern is in the server HTML with the values of the initial viewport and does not change on hydration.
+- Panning re-evaluates the pattern attributes and nothing else in the component (render counters).
+- The pattern geometry (scaled gap, scaled offset, half-cell centring) is a set of pure functions next to the component, with unit tests that need no DOM.
+- The component reads the viewport through the public API of the primitives and imports them by package name only.
 
 ## Paths you own
 
@@ -27,15 +70,17 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-background>` with inputs `id`, `variant`, `gap`, `size`, `offset`, `lineWidth`, `color`, `bgColor`, `patternClass`, plus host `class` and `style`.
-- Pattern ids unique per flow and per background so several flows and several backgrounds can coexist.
+- `<af-background>` with inputs `id`, `variant`, `gap`, `size`, `offset`, `lineWidth`, `color`, `bgColor`, `patternClass`, plus host `class` and `style`, and the test id `af__background`.
+- Pattern ids unique per flow and per background, so several flows and several backgrounds can coexist on one page.
+- The pattern geometry (scaled gap, offset, half-cell centring) as pure functions next to the component, with unit tests.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- The upstream background spec passes on all three browsers.
+- The upstream background spec passes on all three browsers and is recorded in the passing file.
 - The pattern is in the server HTML and does not change on hydration.
+- Panning re-evaluates the pattern attributes and nothing else in the component.
 
 ## Upstream tests to turn green
 
@@ -51,6 +96,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/svelte/src/lib/plugins/Background`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/svelte/src/lib/plugins/Background)
 - [`packages/vue/src/components/Background`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/components/Background)
 - [`tests/playwright/e2e/background.spec.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/tests/playwright/e2e/background.spec.ts)
+
+## Notes and pitfalls
+
+- Upstream skips this spec for Svelte because its background has no offset yet; the Angular component follows React.
 
 ## Start and finish
 

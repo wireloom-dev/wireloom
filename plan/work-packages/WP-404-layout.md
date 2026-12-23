@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/404-layout` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | L (large: several collaborating parts, roughly 1500-4000 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,51 @@
 ## Goal
 
 A common layout contract with adapters for layered, tree and force layouts, running off the main thread where it helps.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E28 · Automatic layout and edge routing](../stories/E28-layout-and-routing.md).
+
+<a id="US-404-01"></a>
+
+### US-404-01 · Lay out a graph with one call
+
+*beyond* · As an application developer, I want `injectAutoLayout()` to arrange the nodes of a flow with the layout engine I choose, so that users get a readable diagram without placing every node by hand.
+
+- `injectAutoLayout()` runs a `LayoutEngine` on the nodes and edges of the flow and applies the positions it returns.
+- The new positions are applied as one transaction.
+- The nodes travel to their new positions in an animated transition that runs on the `FlowClock`; with a `ManualClock` the transition is deterministic.
+
+<a id="US-404-02"></a>
+
+### US-404-02 · Layered, tree and force layouts behind one contract
+
+*beyond* · As an application developer, I want adapters for dagre, ELK, d3-hierarchy and d3-force that all implement `LayoutEngine`, so that I can change the algorithm without changing my code, and install only the library I use.
+
+- Each adapter is a separate entry point, and the library behind it is an optional peer.
+- Each adapter lays out the graph of the upstream Layouting example.
+- An engine of my own that implements `LayoutEngine` is used in the same way as a shipped adapter.
+
+Note: The upstream Layouting example calls dagre directly from application code.
+
+<a id="US-404-03"></a>
+
+### US-404-03 · Layout understands sub-flows and keeps up with changes
+
+*beyond* · As an end user, I want a layout that arranges children inside their parents and updates when the graph changes, so that a diagram with groups stays tidy while I edit it.
+
+- In a graph with sub-flows the children are laid out inside their parent.
+- After a change to the graph a re-layout runs incrementally instead of starting again from nothing.
+
+<a id="US-404-04"></a>
+
+### US-404-04 · A large layout does not freeze the page
+
+*system* · As an end user, I want a large layout to run off the main thread, so that the page stays responsive while the layout computes.
+
+- A layered layout of 5k nodes does not block the main thread for more than one frame.
+- The ELK adapter runs in a worker.
+- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.
 
 ## Paths you own
 
@@ -28,14 +73,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `LayoutEngine` contract and `injectAutoLayout()`; adapters for dagre, ELK (worker), d3-hierarchy and d3-force as separate entry points with optional peers.
-- Sub-flow aware layout, incremental re-layout on change, animated transition to the new positions.
+- Sub-flow aware layout, incremental re-layout on change, an animated transition to the new positions on the clock, applied as one transaction.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Each adapter lays out the upstream Layouting example graph; a 5k-node layered layout does not block the main thread for more than one frame.
-- Uses only the public API of `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

@@ -1,6 +1,6 @@
 # Code quality standard
 
-The bar for every line that reaches `main`. Wherever possible a rule is enforced by a tool rather than by review, so that forty work packages written by different agents read as if one person wrote them. WP-000 turns this document into configuration; if a rule here cannot be automated, WP-000 says so in its report.
+The bar for every line that reaches `main`. Wherever possible a rule is enforced by a tool rather than by review, so that work packages written by many different agents read as if one person wrote them. WP-000 turns this document into configuration; if a rule here cannot be automated, WP-000 says so in its report.
 
 ## Language and compiler
 
@@ -14,9 +14,21 @@ The bar for every line that reaches `main`. Wherever possible a rule is enforced
 
 No `any`. No `@ts-ignore`; `@ts-expect-error` only with a comment explaining why, and only in tests. No non-null assertion on a value that was not checked on the line above. `unknown` plus a type guard at boundaries.
 
+## Kernel rules
+
+For everything in `@angular-flow/kernel`. All mechanical, all linted.
+
+- **No imports** except other kernel files: no Angular, no package, no DOM library type at run time.
+- **No globals.** `window`, `document`, `Date`, `performance`, `Math.random`, `setTimeout`, `requestAnimationFrame` and `console` are banned. Time and randomness are parameters.
+- **Plain data in, plain data out.** Values survive `structuredClone`; no class instances cross the API except the spatial index, which is an interface.
+- **No mutation of arguments.** A function returns new values; the spatial index is the one mutable structure, and it says so in its interface.
+- **Upstream names and shapes** for everything upstream exports (`getBezierPath`, `applyNodeChanges`, `Node`, `Edge`, ...), so application code and saved documents port unchanged.
+- **Ported code names its source.** A file adapted from upstream starts with a comment naming the upstream file and the pinned commit; the package ships the upstream notice in `NOTICE` ([ADR-0011](../adr/0011-angular-native-engine.md)).
+- **Every ported function has a differential test** (`*.oracle.spec.ts`) against the pinned upstream function, or a written reason why it cannot.
+
 ## Angular rules
 
-All mechanical, all linted.
+For the primitives, the kit and the extensions. All mechanical, all linted.
 
 - **Standalone only.** No NgModules.
 - **Signals only.** `input()`, `input.required()`, `output()`, `model()`, `viewChild()`, `contentChildren()`, `computed`, `linkedSignal`, `effect`. Decorator inputs, outputs and queries are banned.
@@ -24,20 +36,27 @@ All mechanical, all linted.
 - **`inject()`**, never constructor parameters.
 - **Change detection is never stated.** `OnPush` is the default in Angular 22; `Eager` is banned.
 - **Zoneless.** `NgZone`, `ChangeDetectorRef.detectChanges`, `ApplicationRef.tick` and anything from `zone.js` are banned. `markForCheck` is banned too: if you need it, something is not a signal.
-- **Effects are for the outside world.** An effect may touch the DOM, the engine or the application's callbacks. It may not copy one signal into another; use `computed` or `linkedSignal`. Never write a signal inside `computed`.
+- **Effects are for the outside world.** An effect may touch the DOM or the application's callbacks. It may not copy one signal into another; use `computed` or `linkedSignal`. Never write a signal inside `computed` or while a template executes.
 - **Browser code is fenced.** `window`, `document`, `navigator`, `localStorage`, `ResizeObserver`, `IntersectionObserver`, `requestAnimationFrame`, `getComputedStyle`, `matchMedia` may only appear inside `afterNextRender`, `afterRenderEffect`, an event handler, or code reached only from those. The lint rule allows them nowhere else; a server-platform test backs it up.
+- **Time goes through the clock.** `requestAnimationFrame`, `setTimeout` and `performance.now` are called only by the `FlowClock` implementations. Everything else asks the clock, so tests are deterministic and the server schedules nothing.
 - **No DOM surgery.** No `appendChild`, `insertBefore`, `innerHTML`, `Renderer2` node creation or moving nodes. Structure comes from templates; this is a hydration requirement.
-- **Encapsulation is `None` and components have no `styles`.** All CSS lives in `packages/core/styles`, generated from upstream.
+- **Encapsulation is `None` and components have no `styles`.** The kit's CSS lives in `packages/core/styles`, derived from upstream; the primitives ship only `primitives.css`.
 - **Members:** `readonly` on every input, output, model, query and injected dependency; `protected` for members used only by the template; `private` otherwise (TypeScript `private`, not `#fields`, so one style is used throughout).
-- **Clean-up** through `DestroyRef` or the automatic clean-up of `effect` and `afterRenderEffect`. Every engine instance (`XYPanZoom`, `XYDrag`, ...) is destroyed with its owner.
+- **Clean-up** through `DestroyRef` or the automatic clean-up of `effect` and `afterRenderEffect`. Registry entries, gesture sessions, pointer captures and clock subscriptions are released with their owner.
 
 ## Architecture rules
 
-- **Layers** ([overview](../architecture/overview.md#layers)) are enforced by lint. Features reach each other through `contracts/` and `tokens/` only.
-- **The engine is wrapped once.** Each `@xyflow/system` class has exactly one integration point. d3 is never imported.
+- **Layers** ([overview](../architecture/overview.md#layers)) are enforced by lint. The kernel imports nothing. Features reach each other through `contracts/` and `tokens/` only. The kit and the extensions import the primitives by package name and use only their public API.
+- **No upstream at run time.** Nothing shipped imports `@xyflow/*` or d3. Only `tools/oracle` and the reference applications may.
+- **One listener set.** Native pointer, wheel and key listeners are attached by the `InputPipeline` and nowhere else. No `host` listener on a per-node or per-edge element; an interaction is a gesture.
+- **One writer.** Entity state changes only through `FlowTransactions`. A feature never writes a state signal of another feature.
+- **No behaviour from the DOM.** Library code never decides anything from a class name, a data attribute or a selector query. Parts are found through the `ElementRegistry` and the `HandleRegistry`. Only the kit writes `angular-flow__*` classes, and nothing reads them.
+- **Geometry lives in the kernel.** A gesture or a directive that contains position, path or transform arithmetic belongs in a kernel function with a test.
+- **A command is a tool.** Every built-in command carries tool metadata: a description a model can act on, an input schema, and the statements `readOnly`, `consequential` and `untrustedContent`. A command that changes state without being a transaction, or that returns something other than plain data, is a defect. Nothing reaches an agent except through `FlowTools` ([ADR-0017](../adr/0017-agent-tools.md)).
+- **Extensible by the same door.** A built-in gesture, command, guard or path function is registered through the provider an application would use. If the library needs a private hook, the seam is wrong.
 - **No barrel imports inside the library** other than the directory's own `index.ts`; no circular imports (linted).
 - **Public API is intentional.** A symbol is public only if it is exported from an entry point and has TSDoc. Everything else is unexported or marked `@internal`.
-- **Behaviour matches upstream** unless an ADR documents the deviation.
+- **Behaviour matches upstream** unless an ADR documents the deviation. Where React Flow, Svelte Flow and Vue Flow differ, React Flow is the reference.
 
 ## Naming
 
@@ -45,11 +64,13 @@ All mechanical, all linted.
 |---|---|---|
 | Files | kebab-case, no type suffix | `node-wrapper.ts`, `node-wrapper.spec.ts` |
 | Classes | PascalCase, no `Component`/`Directive`/`Service` suffix | `NodeWrapper`, `Handle` |
+| Headless directive classes | `Af` + PascalCase, because the bare words are data types | `AfNode`, `AfEdge`, `AfHandle` |
 | Contracts and defaults | abstract `Thing`, implementation `DefaultThing` | `NodesState`, `DefaultNodesState` |
 | Element selectors | `af-` prefix | `af-handle` |
-| Attribute selectors | `af` + PascalCase | `afNoDrag`, `afNodeType` |
+| Attribute selectors | `af` + PascalCase; `exportAs` equals the selector | `afNoDrag`, `afNodeType`, `#edge="afEdge"` |
 | Inject functions | `inject` + noun | `injectNodesData` |
-| Providers | `provide` + noun | `provideAngularFlowDefaults` |
+| Providers and features | `provide` + noun; `with` + noun inside `provideAngularFlow()` | `provideFlowGesture`, `withKeymap` |
+| Commands | `area.verb` | `viewport.zoomIn`, `selection.delete` |
 | Tokens | SCREAMING_SNAKE_CASE | `NODE_CONTEXT` |
 | Signals | nouns, no `$` suffix, no `Signal` suffix | `selected`, `nodeIds` |
 | Outputs | lowerCamel event names, never a native DOM event name | `nodeDragStop`, `flowError` |
@@ -68,11 +89,13 @@ Measured by the benchmark harness (WP-302) against a React Flow 13 build of the 
 | Scenario | Budget |
 |---|---|
 | Drag one node, 1k and 5k nodes | Frame time no worse than the reference; views re-executed: the node and its connected edges only |
-| Pan and zoom, 5k nodes | No worse than the reference |
+| Pan and zoom, 5k nodes | No worse than the reference; no node view and no edge view re-executed |
 | First render, 1k nodes | Within 20 percent of the reference |
 | Update the data of one node among 10k | One node view re-executed |
+| Native listeners of one flow | The same number for 10 nodes and for 10k nodes |
+| Closest handle, marquee and visible-element queries at 10k nodes | No node outside the query area is visited |
 | Mount and destroy a flow 100 times | No retained heap growth |
-| Core entry point, minified and compressed | Set by WP-000 from the first build, then ratcheted; additional components cost nothing unless imported |
+| Kernel, primitives and kit entry points, minified and compressed | Set by WP-000 from the first build, then ratcheted, and reported next to the React Flow reference build; additional components cost nothing unless imported |
 
 ## Accessibility
 
@@ -82,7 +105,11 @@ Parity with upstream is the floor: focusable nodes and edges, keyboard selection
 
 - No `innerHTML`, no `bypassSecurityTrust*`, no dynamic code evaluation.
 - User-supplied `style` and `domAttributes` go through Angular bindings so sanitisation applies.
-- Vendored upstream material is read-only and never executed in the build.
+- Vendored upstream material is read-only. Upstream test specs run only inside the test runner; nothing from upstream is executed in the build or shipped.
+- Guards, interceptors and commands supplied by an application run with the application's privileges; the library never evaluates strings as code.
+- **What an agent sends is untrusted input.** It is validated against the schema of the tool before a command sees it, with limits on depth and size; neither the browser nor Angular does this. A string from an agent is never used as HTML, as a selector, as a class name or as a property path.
+- **What an agent receives is decided by the application.** Results pass the projection, are plain data, are paged and limited in size, and are marked as untrusted content when they contain labels or `data`: text in a diagram can carry instructions for the agent that reads it.
+- **An agent gets no more than a person.** Tools are off until the application provides them; element flags, extents, guards and the state mode apply to an agent's edit; a consequential command waits for the application's confirmation, whatever the protocol offers.
 - Dependencies change only through the integrator; lockfile is frozen in CI.
 
 ## Review checklist
@@ -90,9 +117,11 @@ Parity with upstream is the floor: focusable nodes and edges, keyboard selection
 What a reviewer (human or agent) confirms beyond the automated gates:
 
 1. The change is inside the work package's paths and scope.
-2. Tests would fail if the behaviour broke, and they test behaviour rather than implementation.
-3. Every signal read in a template or `computed` is one the code means to depend on; no accidental dependency on a whole array where an id-keyed signal exists.
-4. Nothing that must appear in the server HTML depends on a render hook.
-5. Engine instances and listeners are released.
-6. Public names follow the mapping rules in [public-api.md](../architecture/public-api.md).
-7. Behaviour was compared with the upstream files the brief links.
+2. Every story of the work package is met, and the report names the test that shows it.
+3. Tests would fail if the behaviour broke, and they test behaviour rather than implementation.
+4. Every signal read in a template or `computed` is one the code means to depend on; no accidental dependency on a whole collection where a per-entity signal exists.
+5. Nothing that must appear in the server HTML depends on a render hook.
+6. Listeners, registry entries, pointer captures and clock subscriptions are released.
+7. A new or changed command has tool metadata, and its description says what it does, what its input means and what comes back.
+8. Public names come from the [glossary](../architecture/glossary.md) and follow the mapping rules in [public-api.md](../architecture/public-api.md).
+9. Behaviour was compared with the upstream files the brief links, and anything ported says where it came from.

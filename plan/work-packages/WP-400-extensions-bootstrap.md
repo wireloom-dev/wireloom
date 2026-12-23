@@ -5,17 +5,62 @@
 | | |
 |---|---|
 | Branch | `wp/400-extensions-bootstrap` |
-| Wave | 6 · Beyond parity |
+| Wave | 7 · Beyond parity |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
 | Kind | infra |
 | Depends on | [WP-170](WP-170-composition-api.md) composition-api |
-| Unblocks | [WP-401](WP-401-history.md), [WP-402](WP-402-clipboard.md), [WP-403](WP-403-helper-lines.md), [WP-404](WP-404-layout.md), [WP-405](WP-405-edge-routing.md), [WP-406](WP-406-dnd-palette.md), [WP-407](WP-407-export-persistence.md), [WP-408](WP-408-collab.md), [WP-409](WP-409-devtools.md), [WP-410](WP-410-forms-typed-ports.md), [WP-411](WP-411-grouping.md), [WP-412](WP-412-lasso-freehand.md), [WP-413](WP-413-context-menu.md), [WP-414](WP-414-elements.md), [WP-415](WP-415-editable-edges.md), [WP-416](WP-416-shapes-annotations.md), [WP-417](WP-417-animation.md), [WP-420](WP-420-spatial-index.md), [WP-421](WP-421-renderer-canvas.md), [WP-423](WP-423-wasm-compute.md) |
+| Unblocks | [WP-401](WP-401-history.md), [WP-402](WP-402-clipboard.md), [WP-403](WP-403-helper-lines.md), [WP-404](WP-404-layout.md), [WP-405](WP-405-edge-routing.md), [WP-406](WP-406-dnd-palette.md), [WP-407](WP-407-export-persistence.md), [WP-408](WP-408-collab.md), [WP-409](WP-409-devtools.md), [WP-410](WP-410-forms-typed-ports.md), [WP-411](WP-411-grouping.md), [WP-412](WP-412-lasso-freehand.md), [WP-413](WP-413-context-menu.md), [WP-414](WP-414-elements.md), [WP-415](WP-415-editable-edges.md), [WP-416](WP-416-shapes-annotations.md), [WP-417](WP-417-animation.md), [WP-420](WP-420-spatial-index.md), [WP-421](WP-421-renderer-canvas.md), [WP-423](WP-423-wasm-compute.md), [WP-418](WP-418-ag-ui.md), [WP-419](WP-419-a2ui.md) |
 
 ## Goal
 
-One serial step before the extension work fans out: register the extension packages in the workspace, and make sure the public API of core is enough to build them, so that fifteen plugin authors do not each ask for a core change.
+One serial step before the extension work fans out: register the extension packages in the workspace, and make sure the public seams of the runtime are enough to build them, so that twenty plugin authors do not each ask for a change in the libraries.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E27 · Editing plugins](../stories/E27-editing-plugins.md).
+
+<a id="US-400-01"></a>
+
+### US-400-01 · Every extension has a place that builds before the work fans out
+
+*system* · As a maintainer, I want every extension package registered in the workspace, with a stub that builds, so that the extension work packages can start in parallel without touching shared configuration.
+
+- `@angular-flow/plugins` has one secondary entry point per plugin, and `layout`, `routing`, `renderers` (with `canvas` and `webgl`), `compute`, `collab`, `devtools` and `elements` are registered as packages.
+- Every wave 7 work package has a stub directory that builds.
+- A plugin author creates and changes files only inside the directory of that plugin; no shared workspace file needs an edit.
+
+Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is open decision D6; by default the release comes first.
+
+<a id="US-400-02"></a>
+
+### US-400-02 · A plugin guide with one section per seam
+
+*system* · As an extension author, I want a plugin authoring guide that shows, seam by seam, how an extension plugs in, so that I can build an extension from the documentation without reading the source of the libraries.
+
+- The guide has a section for a flow-level plugin, written as a directive on `afFlow` or as a feature for `provideAngularFlow()`.
+- It has a section for each further seam: a gesture, a command with a key binding, a guard, a change interceptor, a drag modifier, an edge path function, a layer through the portal registry, an edge layer, a spatial index, and reacting to committed transactions.
+- The undo proof of WP-170 is rewritten by following the published guide, without a change in the libraries, and its test passes.
+
+<a id="US-400-03"></a>
+
+### US-400-03 · The seams are proven sufficient before the plugin work starts
+
+*system* · As a maintainer, I want a gap review that names the seam each wave 7 work package needs and confirms that it exists, so that no plugin author has to ask for a change in the libraries in the middle of the work.
+
+- The gap review has one line per wave 7 work package, which says "no library change needed" or points to the change that landed.
+- A seam that is missing is added in this work package or in the open stabilisation step, before the agents start.
+
+<a id="US-400-04"></a>
+
+### US-400-04 · A lint preset keeps extensions on the public API
+
+*system* · As a maintainer, I want a lint preset for extension packages, so that an extension cannot reach into a library, or pull in xyflow or d3, unnoticed.
+
+- A deep import into `@angular-flow/kernel`, `@angular-flow/primitives` or `@angular-flow/core` from an extension package fails the lint.
+- An import of an xyflow package fails the lint in every extension package.
+- An import of d3 fails the lint in a package that does not declare it as an optional peer.
 
 ## Paths you own
 
@@ -35,16 +80,16 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Workspace registration and stubs for `@angular-flow/plugins` (one secondary entry point per plugin), `layout`, `routing`, `renderers` (`canvas`, `webgl`), `compute`, `collab`, `devtools`, `elements`.
-- A plugin authoring guide: flow-level plugin as a directive on `<angular-flow>`, behaviours through `provideNodeBehavior`/`provideEdgeBehavior`/`provideFlowBehavior`, change interception through changesets and middlewares, layers through the portal registry, rendering through `EdgeLayer`, queries through `SpatialIndex`.
-- Gap review: for each wave 6 work package list the core capability it needs and confirm it exists; missing ones are added here (or in the open stabilisation step) before agents start.
-- A shortcut registry so plugins can declare key bindings without colliding with each other or with core.
+- A plugin authoring guide, one section per seam: a flow-level plugin as a directive on `afFlow` or as a feature for `provideAngularFlow()`; a gesture; a command with a key binding; a guard; a change interceptor; a drag modifier; an edge path function; a layer through the portal registry; an edge layer; a spatial index; reacting to committed transactions; a command with tool metadata, so agents can call what the plugin adds.
+- Gap review: for each wave 7 work package list the seam it needs and confirm it exists; missing ones are added here (or in the open stabilisation step) before agents start.
+- A lint preset for extension packages: public API of the three libraries only, no deep import, no xyflow, no d3 in a package that does not declare it as an optional peer.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Every wave 6 work package has a stub directory that builds, and a line in the gap review saying "no core change needed" or pointing to the change that landed.
-- The history proof from WP-170 is rewritten against the published plugin guide without touching core.
+- Every wave 7 work package has a stub directory that builds, and a line in the gap review saying "no library change needed" or pointing to the change that landed.
+- The undo proof from WP-170 is rewritten against the published plugin guide without touching the libraries.
 
 ## Upstream reference
 
@@ -55,7 +100,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
-- Priority between wave 6 and the release work of waves 4-5 is decision D6; by default the release comes first.
+- Priority between wave 7 and the release work of waves 5 and 6 is decision D6; by default the release comes first.
 
 ## Start and finish
 

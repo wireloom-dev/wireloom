@@ -5,17 +5,68 @@
 | | |
 |---|---|
 | Branch | `wp/321-schematics` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
 | Kind | feature |
-| Depends on | [WP-170](WP-170-composition-api.md) composition-api |
+| Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-190](WP-190-declarative-mode.md) declarative-mode |
 | Unblocks | [WP-322](WP-322-release.md) |
 
 ## Goal
 
-Installation and generation schematics shipped inside the core package.
+Installation and generation schematics shipped with the core package.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-321-01"></a>
+
+### US-321-01 · Install with one command
+
+*angular* · As an application developer, I want `ng add @angular-flow/core` to set the library up in my workspace, so that I get from an Angular application to a rendered flow without following a setup page by hand.
+
+- `ng add @angular-flow/core` adds the dependency and registers the stylesheet.
+- It optionally generates a starter flow, in the data-driven or in the declarative style.
+- The schematics ship with the core package.
+
+<a id="US-321-02"></a>
+
+### US-321-02 · Generate a flow, a custom node and a custom edge
+
+*angular* · As an application developer, I want generators for a flow component, a custom node and a custom edge, so that new parts of my diagram start from code that already follows the conventions of the library.
+
+- Generators exist for a flow component, a custom node and a custom edge.
+- Generated code follows the Angular style guide: no type suffix, signals and `inject`.
+- Generated code passes the workspace lint rules unchanged.
+
+<a id="US-321-03"></a>
+
+### US-321-03 · Generate a gesture
+
+*angular* · As an extension author, I want a generator for a gesture, so that I start a new interaction from a working skeleton instead of from a blank file.
+
+- A generator creates a gesture that follows the Angular style guide: no type suffix, signals and `inject`.
+- The generated gesture passes the workspace lint rules unchanged.
+
+<a id="US-321-04"></a>
+
+### US-321-04 · Breaking changes will arrive with a migration
+
+*system* · As an application developer, I want the `ng update` infrastructure in place from the first release, so that a later breaking change can ship with an automatic migration instead of a manual checklist.
+
+- The migration infrastructure for `ng update` exists.
+- Its collection is empty and ready for the first breaking change.
+
+<a id="US-321-05"></a>
+
+### US-321-05 · Schematics are proven on a fresh workspace
+
+*system* · As a maintainer, I want every schematic tested in CI against a freshly generated Angular workspace, so that a schematic that works in our repository is known to work in a new application as well.
+
+- The schematics are tested against a freshly generated Angular workspace in CI.
+- The code they generate in that workspace passes the workspace lint rules unchanged.
 
 ## Paths you own
 
@@ -27,8 +78,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `ng add @angular-flow/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow.
-- Generators for a flow component, a custom node and a custom edge that follow the Angular style guide (no type suffix, signals, `inject`).
+- `ng add @angular-flow/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow in the data-driven or the declarative style.
+- Generators for a flow component, a custom node, a custom edge and a gesture, following the Angular style guide (no type suffix, signals, `inject`).
 - Migration infrastructure (`ng update`) with an empty collection ready for the first breaking change.
 
 ## Acceptance

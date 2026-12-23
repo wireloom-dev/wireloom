@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Branch | `wp/335-examples-composition` |
-| Wave | 4 · Proof |
+| Wave | 5 · Proof |
 | Milestone | M4 · Parity proven, 1.0 |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | any agent |
@@ -16,6 +16,60 @@
 ## Goal
 
 Port the "composition" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.
+
+## Stories
+
+What somebody can do when this work package is done. Every story must be met, and your report says for each one where the evidence is (a test, a page, a measurement). Epic: [E25 · Documentation, examples and schematics](../stories/E25-docs-examples-schematics.md).
+
+<a id="US-335-01"></a>
+
+### US-335-01 · The read hooks of React Flow as inject functions
+
+*parity* · As an application developer, I want Angular counterparts of UseConnection, UseKeyPress, UseNodeConnections, UseNodesData, UseNodesInit and UseOnSelectionChange, so that I can look up a hook I know from React Flow and see its Angular form at work.
+
+- UseConnection, UseKeyPress, UseNodeConnections, UseNodesData, UseNodesInit and UseOnSelectionChange each have an Angular counterpart in the `composition` group, or a written reason in the report why it does not apply.
+- The counterparts use `injectConnection()`, `injectKeyPress()`, `injectNodeConnections()`, `injectNodesData()`, `injectNodesInitialized()` and `injectOnSelectionChange()`.
+- Each example has its own directory `examples/composition/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
+
+<a id="US-335-02"></a>
+
+### US-335-02 · The flow instance and node internals from a child
+
+*parity* · As an application developer, I want Angular counterparts of UseReactFlow and UseUpdateNodeInternals, so that I can see how a component inside or beside the flow reads and changes it.
+
+- UseReactFlow and UseUpdateNodeInternals each have an Angular counterpart, or a written reason in the report.
+- The UseReactFlow counterpart calls the instance methods through `injectFlow()`.
+- The UseUpdateNodeInternals counterpart uses `injectUpdateNodeInternals()`.
+
+<a id="US-335-03"></a>
+
+### US-335-03 · Interceptors and transactions instead of middlewares and batching
+
+*angular* · As an application developer, I want the Middlewares example written with `injectChangeInterceptor()`, and the two batching examples written with `transact()`, so that I can see how the one write path replaces the experimental middlewares and the update queue of React Flow.
+
+- Middlewares, MultiSetNodes and SetNodesBatching each have an Angular counterpart, or a written reason in the report.
+- The Middlewares counterpart is written with `injectChangeInterceptor()`.
+- The two batching counterparts show `transact()` and explain why there is no implicit batching.
+
+<a id="US-335-04"></a>
+
+### US-335-04 · Examples that compose behaviour with directives
+
+*angular* · As an extension author, I want one example that composes library behaviours through `hostDirectives`, and one that writes a flow-level plugin directive, so that I can see how to package behaviour for reuse in the way Angular intends.
+
+- One example composes library behaviours through `hostDirectives`.
+- One example writes a flow-level plugin directive.
+- Both use public API only.
+
+<a id="US-335-05"></a>
+
+### US-335-05 · Every composition example is a regression page
+
+*system* · As a maintainer, I want a smoke test for each example of the group, so that an example that breaks is found by a test and not by a reader of the documentation.
+
+- Each example renders without console output, and without hydration errors when served through the SSR fixture.
+- No example imports from a path inside `packages/`; every import goes through a package name, and only public API is used.
+- Missing or awkward public API found while porting is filed as an interface change request, not worked around.
 
 ## Paths you own
 
@@ -28,9 +82,10 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - One directory per example under `examples/composition/<kebab-name>/`; the route registry is generated, so no shared file is edited.
-- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture.
+- Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
+- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
 - An extra example that composes library behaviours through `hostDirectives` and one that writes a flow-level plugin directive.
+- The Middlewares example is written with `injectChangeInterceptor()`; the two batching examples show `transact()` and explain why there is no implicit batching.
 
 ## Acceptance
 
@@ -61,6 +116,10 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`examples/react/src/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples)
 - [`examples/vue/src`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src)
 - [`examples/svelte/src/routes/examples`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples)
+
+## Notes and pitfalls
+
+- An example that needs a library the workspace does not have (a layout engine, an image exporter, a state library) asks for it in an interface change request. Until it is answered the example ships with a local stand-in and says so in its description.
 
 ## Start and finish
 

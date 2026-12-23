@@ -1,4 +1,4 @@
-import { CORE, EX } from './paths.mjs';
+import { EX, KERNEL, KIT, PRIM } from './paths.mjs';
 
 /**
  * Project-level facts. Names are WORKING names until decision D1 in plan/OPEN-DECISIONS.md is
@@ -7,7 +7,13 @@ import { CORE, EX } from './paths.mjs';
 export const project = {
   workingName: 'Angular Flow',
   npmScope: '@angular-flow',
-  /** Passed to @xyflow/system as `lib`; produces the CSS class prefix `angular-flow__*`. */
+  /** One package per layer (docs/adr/0012-three-layers.md). Applications install `core`. */
+  packages: {
+    kernel: '@angular-flow/kernel',
+    primitives: '@angular-flow/primitives',
+    core: '@angular-flow/core',
+  },
+  /** CSS class prefix of the xyflow-compatible kit: `angular-flow__*`, as upstream writes `react-flow__*`. */
   lib: 'angular',
   selectorPrefix: 'af',
   rootSelector: 'angular-flow',
@@ -19,15 +25,21 @@ export const project = {
     typescript: '~6.0 (Angular 22 requires >=6.0 <6.1; npm "latest" is 7.x and is NOT supported)',
     node: '^22.22.3 || ^24.15.0 || >=26.0.0',
     packageManager: 'pnpm 12',
-    unitTests: 'Vitest 5 through @angular/build:unit-test (jsdom + browser mode)',
+    unitTests: 'Vitest 5 through @angular/build:unit-test (Node for the kernel, jsdom + browser mode for Angular code)',
     e2e: 'Playwright 1.65',
     verifiedOn: '2026-12-05',
   },
+  /**
+   * xyflow is the REFERENCE, not a dependency (docs/adr/0011-angular-native-engine.md): we port its
+   * behaviour and data shapes, run its test suite against our code, and compare our pure functions
+   * with its published packages inside tools/oracle. Nothing we ship imports it.
+   */
   upstream: {
     repo: 'https://github.com/xyflow/xyflow',
     commit: '510a0c407862637b4ee4e8c43ef17174e770fce0',
     committed: '2026-12-02',
     license: 'MIT, Copyright (c) 2019-2025 webkid GmbH',
+    role: 'reference only: behaviour, data shapes, test suite and test oracle; no runtime dependency',
     versions: {
       '@xyflow/system': '1.0.1',
       '@xyflow/react': '13.0.3',
@@ -45,43 +57,62 @@ export const project = {
       repo: '',
     },
   },
+  /** The work package that runs the vendored upstream suite. Whoever claims an upstream test depends on it. */
+  parityHarness: 'WP-003',
 };
 
 export const waves = [
-  { id: 0, title: 'Foundation', goal: 'Workspace, risk spikes and frozen contracts. Nothing else starts before WP-001 merges.' },
-  { id: 1, title: 'Kernel', goal: 'The signal store: options, events, change dispatch, nodes, edges, viewport.' },
-  { id: 2, title: 'Core features', goal: 'Rendering, dragging, connecting, selection, keyboard, fit view, composition API.' },
-  { id: 3, title: 'Additional components', goal: 'Background, Controls, MiniMap, resizer, toolbars, test harnesses.' },
-  { id: 4, title: 'Proof', goal: 'SSR, performance and accessibility suites, docs, schematics, the example gallery.' },
-  { id: 5, title: 'Hardening and release', goal: 'Serial stabilisation lane that turns every suite green, then 1.0.' },
-  { id: 6, title: 'Beyond parity', goal: 'Plugins, layout, routing, collaboration, Canvas/WebGL renderers, WASM compute.' },
+  {
+    id: 0,
+    title: 'Foundation',
+    goal: 'Workspace, the kernel data model, the test oracle, risk spikes and frozen contracts. Kernel work starts as soon as WP-005 and WP-006 merge; nothing in Angular starts before WP-001 merges.',
+  },
+  {
+    id: 1,
+    title: 'Engine kernel',
+    goal: 'Pure TypeScript with no Angular, no DOM and no dependency: geometry, graph, changes, edge paths, spatial index, viewport math, then the interaction sessions.',
+  },
+  {
+    id: 2,
+    title: 'Runtime',
+    goal: 'The per-flow Angular services: scope, options, events, transactions and commands, entity signal stores, input pipeline, clock, measurement, viewport, spatial service.',
+  },
+  {
+    id: 3,
+    title: 'Primitives and core features',
+    goal: 'One vertical slice per feature: the headless directive, the gesture, and the part of the xyflow-compatible kit that makes the upstream tests pass. Ends with the composition API, the declarative authoring mode, and the agent tools with their WebMCP adapter.',
+  },
+  { id: 4, title: 'Additional components', goal: 'Background, Controls, MiniMap, resizer, toolbars, test harnesses.' },
+  { id: 5, title: 'Proof', goal: 'SSR, performance, accessibility and conformance suites, docs, schematics, the example gallery.' },
+  { id: 6, title: 'Hardening and release', goal: 'Serial stabilisation lane that turns every suite green, then 1.0.' },
+  { id: 7, title: 'Beyond parity', goal: 'Plugins, layout, routing, collaboration, agent protocol adapters (AG-UI, A2UI), Canvas/WebGL renderers, WASM compute.' },
 ];
 
 export const milestones = [
   {
     id: 'M0',
     title: 'Foundation',
-    exit: 'An empty <angular-flow> renders in the examples app, on the server and after hydration; every contract, token and public type is frozen; every later work package has its directory and barrel.',
+    exit: 'An empty <angular-flow> and an empty afFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel.',
   },
   {
     id: 'M1',
     title: 'Walking skeleton',
-    exit: 'Static graph: nodes and edges render from signals, the viewport pans and zooms, custom node and edge types work.',
+    exit: 'The kernel computes geometry, hierarchy, edge paths and viewport math and agrees with the pinned upstream in differential tests; a static graph renders from entity signals; the viewport pans and zooms through the input pipeline; custom node and edge types work.',
   },
   {
     id: 'M2',
     title: 'Interactive core',
-    exit: 'Drag, connect, reconnect, select, delete, keyboard and fit view work; the matching upstream e2e groups pass.',
+    exit: 'Drag, connect, reconnect, select, delete, keyboard and fit view work as gestures and commands on one transaction path; the matching upstream e2e groups pass.',
   },
   {
     id: 'M3',
     title: 'Feature-complete API',
-    exit: 'Composition API and all additional components are implemented; every row of plan/PARITY.md has an implementation.',
+    exit: 'Composition API, declarative authoring mode, agent tools with the WebMCP adapter and all additional components are implemented; every row of plan/PARITY.md has an implementation and every story of waves 1 to 4 is met.',
   },
   {
     id: 'M4',
     title: 'Parity proven, 1.0',
-    exit: 'Whole upstream e2e suite green on Chromium, Firefox and WebKit; SSR, performance and accessibility budgets met; docs, schematics and examples published; 1.0.0 released.',
+    exit: 'Whole upstream e2e suite green on Chromium, Firefox and WebKit; the conformance suite agrees with the React Flow reference; SSR, performance and accessibility budgets met; docs, schematics and examples published; 1.0.0 released.',
   },
   {
     id: 'M5',
@@ -108,16 +139,24 @@ export const sharedPaths = [
   'docs/standards/**',
   'docs/research/**',
   'docs/adr/**',
+  // Kernel vocabulary frozen by WP-006
+  'packages/kernel/package.json',
+  'packages/kernel/src/public-api.ts',
+  `${KERNEL}/model/**`,
+  `${KERNEL}/interaction/session/**`,
   // Contracts frozen by WP-001
+  'packages/primitives/package.json',
+  'packages/primitives/src/public-api.ts',
+  `${PRIM}/types/**`,
+  `${PRIM}/tokens/**`,
+  `${PRIM}/contracts/**`,
+  `${PRIM}/flow/**`,
+  `${PRIM}/utils/**`,
+  `${PRIM}/testing-internal/**`,
   'packages/core/package.json',
   'packages/core/src/public-api.ts',
-  `${CORE}/types/**`,
-  `${CORE}/tokens/**`,
-  `${CORE}/contracts/**`,
-  `${CORE}/container/flow/**`,
-  `${CORE}/utils/**`,
-  `${CORE}/testing-internal/**`,
-  `${CORE}/store/flow-store.ts`,
+  `${KIT}/flow/**`,
+  `${KIT}/types/**`,
   // Application shells
   'apps/examples/src/main.ts',
   'apps/examples/src/index.html',
