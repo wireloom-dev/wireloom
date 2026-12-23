@@ -1,6 +1,6 @@
 # WP-017: a tokenizer to count what an agent reads
 
-Status: open
+Status: declined
 Requested by: agent-017 on 2026-12-23
 Blocks: US-017-04, the token figures (they are lower bounds now)
 
@@ -15,3 +15,4 @@ Keep the lower bound: the decisions (paging is required, compact text beats JSON
 
 ## Meanwhile
 The measurement reports characters and the number of pre-tokenizer pieces, labelled as a lower bound.
+Declined 2026-12-23: no decision depends on the exact count, and no tokenizer would match every model. The character figures and the labelled lower bound stand; US-017-04 is accepted on them.
