@@ -36,6 +36,8 @@ export const errorMessages = {
   error101: (kind: 'node' | 'edge', id: string): string => `Duplicate ${kind} id "${id}".`,
   error102: (kind: 'node' | 'edge', id: string): string => `The ${kind} "${id}" is defined by two sources.`,
   error103: (ids: readonly string[]): string => `Cycle in the parent chain: ${ids.join(' -> ')}.`,
+  error104: (id: string, parentId: string): string => `The parent "${parentId}" of node "${id}" does not exist.`,
+  error105: (id: string, parentId: string): string => `Node "${id}" is listed before its parent "${parentId}".`,
 };
 
 /** The number of an error, as `OnError` receives it. */

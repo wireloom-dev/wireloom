@@ -1,6 +1,6 @@
 # WP-023: put the names of the edge helpers in the glossary
 
-Status: open
+Status: accepted
 Requested by: agent-023 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -24,3 +24,5 @@ Keep them internal: the brief asks for exports, and the edge layer and the rende
 Everything is implemented under these names. Most of them were in the stubs of WP-006 already.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

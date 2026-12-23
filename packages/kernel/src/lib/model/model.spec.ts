@@ -4,9 +4,16 @@ import { defaultAriaLabelConfig, defaults, errorMessages, oppositePosition } fro
 import { notImplemented } from './stub.js';
 
 describe('kernel model', () => {
-  it('has a message for the upstream codes 001 to 016 and for the three new conditions', () => {
+  it('has a message for the upstream codes 001 to 016 and for the five new conditions', () => {
     const upstream = Array.from({ length: 16 }, (_, i) => `error${String(i + 1).padStart(3, '0')}`);
-    expect(Object.keys(errorMessages).sort()).toEqual([...upstream, 'error101', 'error102', 'error103']);
+    expect(Object.keys(errorMessages).sort()).toEqual([
+      ...upstream,
+      'error101',
+      'error102',
+      'error103',
+      'error104',
+      'error105',
+    ]);
     expect([
       errorMessages.error001(),
       errorMessages.error002(),
@@ -29,6 +36,8 @@ describe('kernel model', () => {
     expect(errorMessages.error101('node', 'a')).toBe('Duplicate node id "a".');
     expect(errorMessages.error102('edge', 'e')).toBe('The edge "e" is defined by two sources.');
     expect(errorMessages.error103(['a', 'b', 'a'])).toBe('Cycle in the parent chain: a -> b -> a.');
+    expect(errorMessages.error104('a', 'p')).toBe('The parent "p" of node "a" does not exist.');
+    expect(errorMessages.error105('a', 'p')).toBe('Node "a" is listed before its parent "p".');
   });
 
   it('holds the defaults that have a shape', () => {

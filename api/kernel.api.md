@@ -582,6 +582,8 @@ export const errorMessages: {
     error101: (kind: "node" | "edge", id: string) => string;
     error102: (kind: "node" | "edge", id: string) => string;
     error103: (ids: readonly string[]) => string;
+    error104: (id: string, parentId: string) => string;
+    error105: (id: string, parentId: string) => string;
 };
 
 // @public
