@@ -1,97 +1,48 @@
-import type { ConnectionMode, HandleBounds, InternalNode, Rect, Transform, XYPosition } from '../model/index.js';
-import { notImplemented } from '../model/stub.js';
+/* The interface behind "what is here?". It names no property of one kind of index. */
+import type { Rect, XYPosition } from '../model/index.js';
 
-const todo = (): never => notImplemented('WP-024');
+/** One entry of a spatial index. An index keeps the object: replace it with `update`, never write into it. */
+export type SpatialEntry<T> = Readonly<{
+  id: string;
+  /** Where it is, in flow coordinates. */
+  rect: Readonly<Rect>;
+  value: T;
+  /** Every `search` returns the entry, wherever it is: its place is not known yet, or it must stay rendered. */
+  always?: boolean | undefined;
+}>;
 
-/** One entry of a spatial index. */
-export type SpatialEntry<T> = Readonly<{ id: string; rect: Readonly<Rect>; value: T }>;
-
-/** Answers "what is here?". */
+/**
+ * Answers "what is here?". A mutable structure, unlike the rest of the kernel.
+ *
+ * Entries have an order: that of a `Map`. Replacing an entry keeps its place, removing it and
+ * adding it again moves it to the end. Every query answers in that order, so the same entries and
+ * the same query give the same answer in every implementation.
+ */
 export type SpatialIndex<T> = {
-  /** Adds an entry. */
+  /** Adds an entry. An entry with the same id is replaced. */
   insert: (entry: SpatialEntry<T>) => void;
-  /** Replaces the entry with the same id. */
+  /** Replaces the entry with the same id. An unknown entry is added. */
   update: (entry: SpatialEntry<T>) => void;
-  /** Removes an entry. */
+  /** Removes an entry. An unknown id is ignored. */
   remove: (id: string) => void;
   /** Removes every entry. */
   clear: () => void;
-  /** Adds many entries. */
+  /** Adds many entries to those that are there, as `insert` does. */
   load: (entries: Iterable<SpatialEntry<T>>) => void;
-  /** The entries in a rectangle: touching it when `partially`, otherwise inside it. */
-  search: (rect: Rect, partially?: boolean) => SpatialEntry<T>[];
-  /** The entries under a point. */
-  at: (point: XYPosition) => SpatialEntry<T>[];
-  /** The nearest entry within a radius. */
-  nearest: (point: XYPosition, radius: number) => SpatialEntry<T> | undefined;
+  /** The entry with an id. */
+  get: (id: string) => SpatialEntry<T> | undefined;
+  /** Every entry. */
+  entries: () => Iterable<SpatialEntry<T>>;
+  /**
+   * The entries in a rectangle: overlapping it when `partially`, otherwise completely inside it,
+   * which is the default. As in xyflow, areas are compared after rounding up, a shared edge is no
+   * overlap, and an entry without an area is in every rectangle.
+   *
+   * With `target` the answer replaces the content of that array instead of allocating one.
+   */
+  search: (rect: Readonly<Rect>, partially?: boolean, target?: SpatialEntry<T>[]) => SpatialEntry<T>[];
+  /** The entries under a point, their edges included. */
+  at: (point: Readonly<XYPosition>) => SpatialEntry<T>[];
+  /** The entry nearest to a point, at most `radius` away. Of equally near entries the first one. */
+  nearest: (point: Readonly<XYPosition>, radius: number) => SpatialEntry<T> | undefined;
 };
-
-/** The reference index: a linear scan. */
-export class LinearIndex<T> implements SpatialIndex<T> {
-  /** {@inheritDoc SpatialIndex.insert} */
-  readonly insert: SpatialIndex<T>['insert'] = todo;
-  /** {@inheritDoc SpatialIndex.update} */
-  readonly update: SpatialIndex<T>['update'] = todo;
-  /** {@inheritDoc SpatialIndex.remove} */
-  readonly remove: SpatialIndex<T>['remove'] = todo;
-  /** {@inheritDoc SpatialIndex.clear} */
-  readonly clear: SpatialIndex<T>['clear'] = todo;
-  /** {@inheritDoc SpatialIndex.load} */
-  readonly load: SpatialIndex<T>['load'] = todo;
-  /** {@inheritDoc SpatialIndex.search} */
-  readonly search: SpatialIndex<T>['search'] = todo;
-  /** {@inheritDoc SpatialIndex.at} */
-  readonly at: SpatialIndex<T>['at'] = todo;
-  /** {@inheritDoc SpatialIndex.nearest} */
-  readonly nearest: SpatialIndex<T>['nearest'] = todo;
-}
-
-/** The default index: a uniform grid. */
-export class GridIndex<T> implements SpatialIndex<T> {
-  /** {@inheritDoc SpatialIndex.insert} */
-  readonly insert: SpatialIndex<T>['insert'] = todo;
-  /** {@inheritDoc SpatialIndex.update} */
-  readonly update: SpatialIndex<T>['update'] = todo;
-  /** {@inheritDoc SpatialIndex.remove} */
-  readonly remove: SpatialIndex<T>['remove'] = todo;
-  /** {@inheritDoc SpatialIndex.clear} */
-  readonly clear: SpatialIndex<T>['clear'] = todo;
-  /** {@inheritDoc SpatialIndex.load} */
-  readonly load: SpatialIndex<T>['load'] = todo;
-  /** {@inheritDoc SpatialIndex.search} */
-  readonly search: SpatialIndex<T>['search'] = todo;
-  /** {@inheritDoc SpatialIndex.at} */
-  readonly at: SpatialIndex<T>['at'] = todo;
-  /** {@inheritDoc SpatialIndex.nearest} */
-  readonly nearest: SpatialIndex<T>['nearest'] = todo;
-}
-
-/** The nodes visible in a viewport. */
-export const getNodesInViewport: (
-  index: SpatialIndex<InternalNode>,
-  pane: Rect,
-  transform: Transform,
-) => InternalNode[] = todo;
-/** The nodes overlapping a node or a rectangle. */
-export const getIntersectingNodes: (
-  index: SpatialIndex<InternalNode>,
-  target: { id: string } | Rect,
-  partially?: boolean,
-) => InternalNode[] = todo;
-/** Whether a node or rectangle overlaps an area. */
-export const isNodeIntersecting: (
-  index: SpatialIndex<InternalNode>,
-  target: { id: string } | Rect,
-  area: Rect,
-  partially?: boolean,
-) => boolean = todo;
-/** The ids of the edges whose bounds touch a rectangle. */
-export const getEdgesInRect: (index: SpatialIndex<unknown>, rect: Rect) => string[] = todo;
-/** The handle closest to a point. */
-export const getClosestHandle: (
-  index: SpatialIndex<InternalNode>,
-  point: XYPosition,
-  radius: number,
-  from: Readonly<{ nodeId: string; type: 'source' | 'target'; id?: string | null }>,
-  connectionMode: ConnectionMode,
-) => HandleBounds | null = todo;

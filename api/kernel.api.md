@@ -675,11 +675,11 @@ export function getBoundsOfRectsInto<Target extends Rect>(target: Target, a: Rea
 export function getChildIds(parentId: string, index: ChildIndex): string[];
 
 // @public
-export const getClosestHandle: (index: SpatialIndex<InternalNode>, point: XYPosition, radius: number, from: Readonly<{
+export function getClosestHandle<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, point: Readonly<XYPosition>, radius: number, from: Readonly<{
     nodeId: string;
-    type: 'source' | 'target';
+    type: HandleType;
     id?: string | null;
-}>, connectionMode: ConnectionMode) => HandleBounds | null;
+}>): HandleBounds | null;
 
 // @public
 export function getConnectedEdges<EdgeType extends EdgeBase>(nodes: readonly NodeBase[], edges: readonly EdgeType[]): EdgeType[];
@@ -709,7 +709,7 @@ export type GetEdgeId = (edge: Connection | EdgeBase) => string;
 export const getEdgeId: GetEdgeId;
 
 // @public
-export const getEdgesInRect: (index: SpatialIndex<unknown>, rect: Rect) => string[];
+export function getEdgesInRect<T>(index: SpatialIndex<T>, rect: Readonly<Rect>): string[];
 
 // @public
 export function getElementsToRemove<NodeType extends NodeBase, EdgeType extends EdgeBase>(input: {
@@ -750,9 +750,9 @@ export function getInternalNodesBounds<Internal extends InternalNode<NodeBase>>(
 }): Rect;
 
 // @public
-export const getIntersectingNodes: (index: SpatialIndex<InternalNode>, target: {
+export function getIntersectingNodes<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, target: Readonly<{
     id: string;
-} | Rect, partially?: boolean) => InternalNode[];
+}> | Readonly<Rect>, partially?: boolean): Item[];
 
 // @public
 export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | null): string;
@@ -768,6 +768,9 @@ export function getNodeDimensions(node: SizedNode): Dimensions;
 
 // @public
 export function getNodeDimensionsInto<Target extends Dimensions>(target: Target, node: SizedNode): Target;
+
+// @public
+export function getNodeEntry<Item extends InternalNode<NodeBase>>(node: Item): SpatialEntry<Item>;
 
 // @public
 export function getNodeExtent(node: InternalNode<NodeBase>, lookup: Lookup, nodeExtent: CoordinateExtent, onError?: OnError): CoordinateExtent;
@@ -788,7 +791,7 @@ export function getNodesBounds<NodeType extends NodeBase>(nodes: readonly (NodeT
 export function getNodesInside<Internal extends InternalNode<NodeBase>>(nodes: ReadonlyMap<string, Internal>, rect: Readonly<Rect>, transform?: Readonly<Transform>, partially?: boolean, excludeNonSelectableNodes?: boolean): Internal[];
 
 // @public
-export const getNodesInViewport: (index: SpatialIndex<InternalNode>, pane: Rect, transform: Transform) => InternalNode[];
+export function getNodesInViewport<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, pane: Readonly<Rect>, transform: Readonly<Transform>, partially?: boolean, excludeNonSelectableNodes?: boolean): Item[];
 
 // @public
 export function getOutgoers<NodeType extends NodeBase>(node: NodeType | {
@@ -860,14 +863,16 @@ export type GraphIssue = Readonly<{
 
 // @public
 export class GridIndex<T> implements SpatialIndex<T> {
-    readonly at: SpatialIndex<T>['at'];
-    readonly clear: SpatialIndex<T>['clear'];
-    readonly insert: SpatialIndex<T>['insert'];
-    readonly load: SpatialIndex<T>['load'];
-    readonly nearest: SpatialIndex<T>['nearest'];
-    readonly remove: SpatialIndex<T>['remove'];
-    readonly search: SpatialIndex<T>['search'];
-    readonly update: SpatialIndex<T>['update'];
+    at(point: Readonly<XYPosition>): SpatialEntry<T>[];
+    clear(): void;
+    entries(): Iterable<SpatialEntry<T>>;
+    get(id: string): SpatialEntry<T> | undefined;
+    insert(entry: SpatialEntry<T>): void;
+    load(entries: Iterable<SpatialEntry<T>>): void;
+    nearest(point: Readonly<XYPosition>, radius: number): SpatialEntry<T> | undefined;
+    remove(id: string): void;
+    search(rect: Readonly<Rect>, partially?: boolean, target?: SpatialEntry<T>[]): SpatialEntry<T>[];
+    update(entry: SpatialEntry<T>): void;
 }
 
 // @public
@@ -998,9 +1003,9 @@ export const isNode: typeof isNodeBase;
 export function isNodeBase<NodeType extends NodeBase = Node_2>(value: unknown): value is NodeType;
 
 // @public
-export const isNodeIntersecting: (index: SpatialIndex<InternalNode>, target: {
+export function isNodeIntersecting<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, target: Readonly<{
     id: string;
-} | Rect, area: Rect, partially?: boolean) => boolean;
+}> | Readonly<Rect>, area: Readonly<Rect>, partially?: boolean): boolean;
 
 // @public
 export function isNumeric(value: unknown): value is number;
@@ -1027,14 +1032,16 @@ export type KeySample = Readonly<{
 
 // @public
 export class LinearIndex<T> implements SpatialIndex<T> {
-    readonly at: SpatialIndex<T>['at'];
-    readonly clear: SpatialIndex<T>['clear'];
-    readonly insert: SpatialIndex<T>['insert'];
-    readonly load: SpatialIndex<T>['load'];
-    readonly nearest: SpatialIndex<T>['nearest'];
-    readonly remove: SpatialIndex<T>['remove'];
-    readonly search: SpatialIndex<T>['search'];
-    readonly update: SpatialIndex<T>['update'];
+    at(point: Readonly<XYPosition>): SpatialEntry<T>[];
+    clear(): void;
+    entries(): Iterable<SpatialEntry<T>>;
+    get(id: string): SpatialEntry<T> | undefined;
+    insert(entry: SpatialEntry<T>): void;
+    load(entries: Iterable<SpatialEntry<T>>): void;
+    nearest(point: Readonly<XYPosition>, radius: number): SpatialEntry<T> | undefined;
+    remove(id: string): void;
+    search(rect: Readonly<Rect>, partially?: boolean, target?: SpatialEntry<T>[]): SpatialEntry<T>[];
+    update(entry: SpatialEntry<T>): void;
 }
 
 // @public
@@ -1559,6 +1566,7 @@ export type SpatialEntry<T> = Readonly<{
     id: string;
     rect: Readonly<Rect>;
     value: T;
+    always?: boolean | undefined;
 }>;
 
 // @public
@@ -1568,9 +1576,11 @@ export type SpatialIndex<T> = {
     remove: (id: string) => void;
     clear: () => void;
     load: (entries: Iterable<SpatialEntry<T>>) => void;
-    search: (rect: Rect, partially?: boolean) => SpatialEntry<T>[];
-    at: (point: XYPosition) => SpatialEntry<T>[];
-    nearest: (point: XYPosition, radius: number) => SpatialEntry<T> | undefined;
+    get: (id: string) => SpatialEntry<T> | undefined;
+    entries: () => Iterable<SpatialEntry<T>>;
+    search: (rect: Readonly<Rect>, partially?: boolean, target?: SpatialEntry<T>[]) => SpatialEntry<T>[];
+    at: (point: Readonly<XYPosition>) => SpatialEntry<T>[];
+    nearest: (point: Readonly<XYPosition>, radius: number) => SpatialEntry<T> | undefined;
 };
 
 // @public
