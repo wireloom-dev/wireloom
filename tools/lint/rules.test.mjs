@@ -38,6 +38,12 @@ const bad = [
     "export * from '../src/lib/nodes';",
     'wl/layers',
   ],
+  [
+    'a component with emulated encapsulation',
+    KIT,
+    "import { Component } from '@angular/core';\n@Component({ selector: 'wl-x', template: '' })\nexport class X {}",
+    'no-restricted-syntax',
+  ],
   ['an upward import', PRIM, "export * from '@wireloom/core';", 'wl/layers'],
   ['@xyflow/system in library code', PRIM, "export * from '@xyflow/system';", 'wl/layers'],
   ['d3 in an application', 'apps/examples/src/app/fixture.ts', "export * from 'd3-zoom';", 'wl/layers'],

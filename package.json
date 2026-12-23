@@ -25,6 +25,8 @@
     "format:check": "prettier --check .",
     "lint": "eslint --max-warnings 0 . && node tools/lint/cycles.mjs",
     "lint:fixtures": "node --test \"tools/lint/*.test.mjs\"",
+    "lint:styles": "stylelint -c tools/styles/stylelint.config.mjs \"packages/*/styles/**/*.css\"",
+    "test:styles": "node --test \"tools/styles/*.test.mjs\"",
     "typecheck": "tsc -p packages/kernel/tsconfig.lib.json --noEmit && tsc -p tsconfig.check.json && tsc -p apps/reference/tsconfig.json",
     "build": "pnpm build:libs && pnpm build:apps",
     "build:libs": "node tools/build/build-libs.mjs",

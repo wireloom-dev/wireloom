@@ -60,6 +60,12 @@ const library = [
   },
   {
     selector:
+      'Decorator[expression.callee.name="Component"] > CallExpression > ObjectExpression:not(:has(> Property[key.name="encapsulation"][value.property.name="None"]))',
+    message:
+      'Library components use `encapsulation: ViewEncapsulation.None`, so the stylesheet of the package applies.',
+  },
+  {
+    selector:
       'CallExpression[callee.property.name=/^(appendChild|insertBefore|replaceChild|removeChild|insertAdjacentHTML|insertAdjacentElement|createElement|createElementNS|createText)$/]',
     message: 'No DOM surgery: it breaks hydration. Structure comes from templates.',
   },
