@@ -40,7 +40,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - Where WebGL2 is unavailable the layer falls back to the canvas layer or to SVG by itself, without an error.
 - After a lost context the layer recovers and draws the edges again.
-- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the edges are rendered as SVG.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server the edges are rendered as SVG.
 
 Note: The canvas layer it falls back to is WP-421.
 
@@ -81,7 +81,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

@@ -25,7 +25,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-196-01 · Register the tools of a flow with the browser in one line
 
-*beyond* · As an application developer, I want to add `withWebMcp()` from `@angular-flow/primitives/webmcp` next to `withAgentTools()`, so that the agent of the browser can use my diagram without my writing a tool.
+*beyond* · As an application developer, I want to add `withWebMcp()` from `@wireloom/primitives/webmcp` next to `withAgentTools()`, so that the agent of the browser can use my diagram without my writing a tool.
 
 - With both features provided, every tool of the catalogue is registered with the browser after the first render.
 - The tools are visible to the origin of the page only; `exposedTo` names other origins and is empty by default.
@@ -105,7 +105,7 @@ Note: Which binding is used is decided by the WP-017 ADR. See ADR-0017 and risk 
 
 - With `provideWebMcpTesting()` nothing is registered with the browser; the controller lists the registered tools with their annotations.
 - Calling a tool through the controller takes the same path as a call from the browser, including confirmation and cancellation.
-- The testing entry point is `@angular-flow/primitives/webmcp/testing` and is never part of an application bundle.
+- The testing entry point is `@wireloom/primitives/webmcp/testing` and is never part of an application bundle.
 
 ## Paths you own
 
@@ -119,12 +119,12 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `withWebMcp(options)` in `@angular-flow/primitives/webmcp`: registers each tool of the catalogue after the first render in the browser, follows the catalogue when it changes, and unregisters everything when the flow is destroyed.
+- `withWebMcp(options)` in `@wireloom/primitives/webmcp`: registers each tool of the catalogue after the first render in the browser, follows the catalogue when it changes, and unregisters everything when the flow is destroyed.
 - The binding decided by the WP-017 ADR, isolated in one file: register a tool until a signal aborts, and report whether WebMCP is available. `execute` runs in the injection context of the flow.
 - Mapping: the tool name from the command id with the configured prefix, the description, the input and result schema, `readOnly` to `readOnlyHint`, `consequential` to `consequentialHint`, `untrustedContent` to `untrustedContentHint`. The abort signal of a call cancels a pending confirmation; a refusal is returned as a value, never thrown.
 - Options: `exposedTo` for other origins, empty by default, and the prefix for pages with several flows.
 - Name checks before registration: the characters and the length the draft allows, a development warning above the length Chrome recommends, and a diagnostic that names both owners when two tools on the page would share a name.
-- `provideWebMcpTesting()` and `WebMcpTestingController` in `@angular-flow/primitives/webmcp/testing`: a fake model context that lists what a flow registered and calls a tool as an agent would. An end-to-end suite (`e2e/agents`) that calls the tools through the browser API in Chromium with the WebMCP flag.
+- `provideWebMcpTesting()` and `WebMcpTestingController` in `@wireloom/primitives/webmcp/testing`: a fake model context that lists what a flow registered and calls a tool as an agent would. An end-to-end suite (`e2e/agents`) that calls the tools through the browser API in Chromium with the WebMCP flag.
 - Example pages in the `agents` group: an editor whose tools are listed and can be run from a panel, a scripted assistant that builds a small diagram tool by tool, a consequential action that asks the user first, and a page with two flows.
 
 ## Acceptance

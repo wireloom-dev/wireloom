@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *system* · As a maintainer, I want every extension package registered in the workspace, with a stub that builds, so that the extension work packages can start in parallel without touching shared configuration.
 
-- `@angular-flow/plugins` has one secondary entry point per plugin, and `layout`, `routing`, `renderers` (with `canvas` and `webgl`), `compute`, `collab`, `devtools` and `elements` are registered as packages.
+- `@wireloom/plugins` has one secondary entry point per plugin, and `layout`, `routing`, `renderers` (with `canvas` and `webgl`), `compute`, `collab`, `devtools` and `elements` are registered as packages.
 - Every wave 7 work package has a stub directory that builds.
 - A plugin author creates and changes files only inside the directory of that plugin; no shared workspace file needs an edit.
 
@@ -39,7 +39,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 *system* · As an extension author, I want a plugin authoring guide that shows, seam by seam, how an extension plugs in, so that I can build an extension from the documentation without reading the source of the libraries.
 
-- The guide has a section for a flow-level plugin, written as a directive on `afFlow` or as a feature for `provideAngularFlow()`.
+- The guide has a section for a flow-level plugin, written as a directive on `wlFlow` or as a feature for `provideWireloom()`.
 - It has a section for each further seam: a gesture, a command with a key binding, a guard, a change interceptor, a drag modifier, an edge path function, a layer through the portal registry, an edge layer, a spatial index, and reacting to committed transactions.
 - The undo proof of WP-170 is rewritten by following the published guide, without a change in the libraries, and its test passes.
 
@@ -58,7 +58,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 *system* · As a maintainer, I want a lint preset for extension packages, so that an extension cannot reach into a library, or pull in xyflow or d3, unnoticed.
 
-- A deep import into `@angular-flow/kernel`, `@angular-flow/primitives` or `@angular-flow/core` from an extension package fails the lint.
+- A deep import into `@wireloom/kernel`, `@wireloom/primitives` or `@wireloom/core` from an extension package fails the lint.
 - An import of an xyflow package fails the lint in every extension package.
 - An import of d3 fails the lint in a package that does not declare it as an optional peer.
 
@@ -79,8 +79,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Workspace registration and stubs for `@angular-flow/plugins` (one secondary entry point per plugin), `layout`, `routing`, `renderers` (`canvas`, `webgl`), `compute`, `collab`, `devtools`, `elements`.
-- A plugin authoring guide, one section per seam: a flow-level plugin as a directive on `afFlow` or as a feature for `provideAngularFlow()`; a gesture; a command with a key binding; a guard; a change interceptor; a drag modifier; an edge path function; a layer through the portal registry; an edge layer; a spatial index; reacting to committed transactions; a command with tool metadata, so agents can call what the plugin adds.
+- Workspace registration and stubs for `@wireloom/plugins` (one secondary entry point per plugin), `layout`, `routing`, `renderers` (`canvas`, `webgl`), `compute`, `collab`, `devtools`, `elements`.
+- A plugin authoring guide, one section per seam: a flow-level plugin as a directive on `wlFlow` or as a feature for `provideWireloom()`; a gesture; a command with a key binding; a guard; a change interceptor; a drag modifier; an edge path function; a layer through the portal registry; an edge layer; a spatial index; reacting to committed transactions; a command with tool metadata, so agents can call what the plugin adds.
 - Gap review: for each wave 7 work package list the seam it needs and confirm it exists; missing ones are added here (or in the open stabilisation step) before agents start.
 - A lint preset for extension packages: public API of the three libraries only, no deep import, no xyflow, no d3 in a package that does not declare it as an optional peer.
 

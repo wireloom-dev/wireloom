@@ -46,7 +46,7 @@ Note: The upstream SaveRestore example stores the result of `toObject()` in brow
 
 - The same snapshot can be stored and loaded through the localStorage adapter, the IndexedDB adapter and a custom adapter.
 - Autosave follows committed transactions and is debounced: a drag of many frames is one committed transaction and leads to one save.
-- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.
+- The plugins use only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.
 
 ## WP-408 · Real-time collaboration
 
@@ -88,7 +88,7 @@ Note: Depends on the history plugin of WP-401; the two cooperate through transac
 - A local committed transaction is published to the Yjs document; a remote change is applied as a transaction with the origin `remote` and is not published again.
 - A remote change enters through the public write path like any other transaction, so change interceptors and the transaction log see it, marked with the origin `remote`.
 - The binding is provider-agnostic: it names no network provider.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.
 
 ## WP-409 · Developer tools
 
@@ -98,7 +98,7 @@ Note: Depends on the history plugin of WP-401; the two cooperate through transac
 
 *beyond* · As an application developer, I want a panel that shows the nodes, the edges and the viewport of a flow, so that I can see what the library sees while I debug.
 
-- `<af-devtools>` has an inspector for nodes and edges and a read-out of the viewport.
+- `<wl-devtools>` has an inspector for nodes and edges and a read-out of the viewport.
 - The values follow the flow while it is edited.
 
 Note: The upstream DevTools example has a node inspector and a change logger.
@@ -121,7 +121,7 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 
 - The panel shows render counters and a frame-time overlay.
 - A production build contains no devtools code unless the application enables it explicitly.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## WP-414 · Custom element distribution
 
@@ -129,7 +129,7 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 
 ### US-414-01 · The flow as a custom element
 
-*beyond* · As an application developer, I want to use the flow as `<angular-flow-element>` in a page that is not an Angular application, so that a team without Angular can use the same editor.
+*beyond* · As an application developer, I want to use the flow as `<wire-loom-element>` in a page that is not an Angular application, so that a team without Angular can use the same editor.
 
 - The element works in a plain HTML page, inside a React host page and inside a Vue host page.
 - The element is built with Angular elements and runs zoneless.
@@ -150,4 +150,4 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 *beyond* · As an application developer, I want a documented way to register node templates from the host page, so that a host that is not written in Angular can still have its own nodes.
 
 - A node template registered in the documented way is rendered for the nodes of its type.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.

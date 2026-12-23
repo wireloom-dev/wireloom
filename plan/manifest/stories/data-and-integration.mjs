@@ -43,7 +43,7 @@ export const epic = {
       acceptance: [
         'The same snapshot can be stored and loaded through the localStorage adapter, the IndexedDB adapter and a custom adapter.',
         'Autosave follows committed transactions and is debounced: a drag of many frames is one committed transaction and leads to one save.',
-        'The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.',
+        'The plugins use only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.',
       ],
     },
     {
@@ -94,7 +94,7 @@ export const epic = {
         'A local committed transaction is published to the Yjs document; a remote change is applied as a transaction with the origin `remote` and is not published again.',
         'A remote change enters through the public write path like any other transaction, so change interceptors and the transaction log see it, marked with the origin `remote`.',
         'The binding is provider-agnostic: it names no network provider.',
-        'The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.',
+        'The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.',
       ],
     },
     {
@@ -105,7 +105,7 @@ export const epic = {
       want: 'a panel that shows the nodes, the edges and the viewport of a flow',
       so: 'I can see what the library sees while I debug',
       acceptance: [
-        '`<af-devtools>` has an inspector for nodes and edges and a read-out of the viewport.',
+        '`<wl-devtools>` has an inspector for nodes and edges and a read-out of the viewport.',
         'The values follow the flow while it is edited.',
       ],
       notes: 'The upstream DevTools example has a node inspector and a change logger.',
@@ -133,7 +133,7 @@ export const epic = {
       acceptance: [
         'The panel shows render counters and a frame-time overlay.',
         'A production build contains no devtools code unless the application enables it explicitly.',
-        'The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.',
+        'The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.',
       ],
     },
     {
@@ -141,7 +141,7 @@ export const epic = {
       kind: 'beyond',
       as: 'app-developer',
       title: 'The flow as a custom element',
-      want: 'to use the flow as `<angular-flow-element>` in a page that is not an Angular application',
+      want: 'to use the flow as `<wire-loom-element>` in a page that is not an Angular application',
       so: 'a team without Angular can use the same editor',
       acceptance: [
         'The element works in a plain HTML page, inside a React host page and inside a Vue host page.',
@@ -169,7 +169,7 @@ export const epic = {
       so: 'a host that is not written in Angular can still have its own nodes',
       acceptance: [
         'A node template registered in the documented way is rendered for the nodes of its type.',
-        'The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.',
+        'The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.',
       ],
     },
   ],

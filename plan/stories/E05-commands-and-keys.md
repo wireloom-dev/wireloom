@@ -64,7 +64,7 @@ Note: The upstream test for the pan activation key needs the pan gesture and is 
 *parity* · As an end user, I want to type in an input, a text area or an editable element inside a node without deleting nodes or moving the canvas, so that forms inside nodes are safe to use.
 
 - A key typed in an input, a text area or an editable element runs no command, except a chord with a modifier when the binding allows it (`actInsideInputWithModifier`, as upstream).
-- Keys pressed inside an `afNoKey` boundary, or inside an element with the `nokey` class, run no command.
+- Keys pressed inside an `wlNoKey` boundary, or inside an element with the `nokey` class, run no command.
 - Backspace in a text field inside a selected node never deletes the node.
 
 <a id="US-107-06"></a>

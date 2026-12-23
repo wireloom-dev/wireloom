@@ -12,29 +12,29 @@ Angular applications are usually written the other way round. The template is th
 
 Both, on the same runtime, differing only in where entities come from ([ADR-0013](0013-entity-signal-store.md)).
 
-**Data-driven: the compatible component** (`@angular-flow/core`). The xyflow API, name for name.
+**Data-driven: the compatible component** (`@wireloom/core`). The xyflow API, name for name.
 
 ```html
-<angular-flow [(nodes)]="nodes" [(edges)]="edges" fitView>
-  <ng-template afNodeType="task" let-node>{{ node.data.title }}</ng-template>
-</angular-flow>
+<wire-loom [(nodes)]="nodes" [(edges)]="edges" fitView>
+  <ng-template wlNodeType="task" let-node>{{ node.data.title }}</ng-template>
+</wire-loom>
 ```
 
-**Declarative: the primitives** (`@angular-flow/primitives`). The application owns the markup, the loop and the state.
+**Declarative: the primitives** (`@wireloom/primitives`). The application owns the markup, the loop and the state.
 
 ```html
-<div afFlow [(viewport)]="viewport" class="board">
-  <div afPane></div>
-  <div afViewport>
-    <svg afEdgeLayer>
+<div wlFlow [(viewport)]="viewport" class="board">
+  <div wlPane></div>
+  <div wlViewport>
+    <svg wlEdgeLayer>
       @for (link of links(); track link.id) {
-        <svg:g afEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="afEdge">
+        <svg:g wlEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="wlEdge">
           <svg:path [attr.d]="edge.path()" class="link" />
         </svg:g>
       }
     </svg>
     @for (task of tasks(); track task.id) {
-      <app-task-card afNode [id]="task.id" [(position)]="task.position" [(selected)]="task.selected" [task]="task" />
+      <app-task-card wlNode [id]="task.id" [(position)]="task.position" [(selected)]="task.selected" [task]="task" />
     }
   </div>
 </div>
@@ -43,14 +43,14 @@ Both, on the same runtime, differing only in where entities come from ([ADR-0013
 Rules that keep the two from becoming two libraries:
 
 1. **One runtime.** Stores, transactions, gestures, commands, measurement, the spatial index, the composition API and every plugin are the same in both modes. A plugin written against the primitives works in the compatible component and the reverse.
-2. **The compatible component is built from the primitives**, through their public API ([ADR-0012](0012-three-layers.md)). Its node wrapper is an element with the `afNode` directive; its handle is `afHandle` with the xyflow class names.
+2. **The compatible component is built from the primitives**, through their public API ([ADR-0012](0012-three-layers.md)). Its node wrapper is an element with the `wlNode` directive; its handle is `wlHandle` with the xyflow class names.
 3. **An entity has one source.** In data-driven mode the array is the source and directives bind to an entity by id. In declarative mode the directive's inputs are the source, and the flow applies a change by setting that directive's model (`position`, `selected`, `width`, `height`), which is an ordinary two-way binding for the application. Mixing is allowed per entity, never for the same id; a duplicate id is reported as an error.
 4. **Everything composes with Angular's own tools.** Every primitive is a standalone directive usable in `hostDirectives`, so `<app-task-card>` can *be* a node. Behaviour is configured through dependency injection at any level. Content is projected, not passed as render props.
 5. **Server rendering is identical.** Both modes compute geometry from the same signals.
 
 Declarative mode ships in 1.0 as public, documented API, with its own examples and tests (WP-190). It is not a by-product.
 
-**Who creates and removes an entity.** A declared entity exists exactly as long as its directive, and the library never creates or destroys a directive. So in the declarative mode a completed connection emits `(connect)` and the application adds the edge to whatever its template iterates; a delete request runs the `beforeDelete` guard, emits the delete outputs with the declared entities, and the application removes them. An edge is added automatically only into an array source whose state mode lets the flow write ([ADR-0006](0006-state-modes.md)). A handle declared with `afHandle` and a `position` is placed at the middle of that side of the node until it is measured, so a declared node with an explicit size has edge paths in the server HTML.
+**Who creates and removes an entity.** A declared entity exists exactly as long as its directive, and the library never creates or destroys a directive. So in the declarative mode a completed connection emits `(connect)` and the application adds the edge to whatever its template iterates; a delete request runs the `beforeDelete` guard, emits the delete outputs with the declared entities, and the application removes them. An edge is added automatically only into an array source whose state mode lets the flow write ([ADR-0006](0006-state-modes.md)). A handle declared with `wlHandle` and a `position` is placed at the middle of that side of the node until it is measured, so a declared node with an explicit size has edge paths in the server HTML.
 
 ## Consequences
 

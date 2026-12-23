@@ -35,7 +35,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-401-02 · History as a directive, an inject function and two commands
 
-*beyond* · As an application developer, I want to switch history on with `afHistory` and to drive it with `injectHistory()` or the commands `history.undo` and `history.redo`, so that my buttons, menu entries and shortcuts all run the same code.
+*beyond* · As an application developer, I want to switch history on with `wlHistory` and to drive it with `injectHistory()` or the commands `history.undo` and `history.redo`, so that my buttons, menu entries and shortcuts all run the same code.
 
 - `injectHistory()` offers `undo`, `redo`, `canUndo`, `canRedo` and `clear`.
 - The commands `history.undo` and `history.redo` are registered through the keymap with the key bindings of the platform, and an application can rebind them with `withKeymap()`.
@@ -60,7 +60,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - The plugin stores the inverse that each committed transaction carries; it never compares node or edge arrays.
 - A transaction applied by undo or redo carries the origin `history` and is not recorded again.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -72,7 +72,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afHistory` directive and `injectHistory()` with `undo`, `redo`, `canUndo`, `canRedo`, `clear`, a size limit, a filter for what is recorded (by origin and label) and grouping of adjacent transactions.
+- `wlHistory` directive and `injectHistory()` with `undo`, `redo`, `canUndo`, `canRedo`, `clear`, a size limit, a filter for what is recorded (by origin and label) and grouping of adjacent transactions.
 - Commands `history.undo` and `history.redo` with the platform key bindings, registered through the keymap.
 - Transactions applied by undo and redo carry the origin `history`, so they are not recorded again and collaborators can tell them apart.
 
@@ -81,7 +81,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Undo restores nodes, edges and selection exactly, including after drag, resize, connect, reconnect and delete with cascading edges; one gesture is one step.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

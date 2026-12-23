@@ -47,10 +47,10 @@ Note: The vendored specs are executed only by the Playwright runner of WP-003. U
 
 ### US-004-03 · Import shims point upstream specs at the kernel
 
-*system* · As a maintainer, I want a generated shim for every import in a vendored spec that leaves the test directory, so that an unmodified upstream spec that imports engine source ends up testing `@angular-flow/kernel`.
+*system* · As a maintainer, I want a generated shim for every import in a vendored spec that leaves the test directory, so that an unmodified upstream spec that imports engine source ends up testing `@wireloom/kernel`.
 
-- For the import of `../../../packages/system/src/utils/edges/general` in `reconnect-edge.spec.ts` the sync generates `upstream/packages/system/src/utils/edges/general.ts`, which re-exports the same names from `@angular-flow/kernel`.
-- A shim contains only `export { name } from "@angular-flow/kernel"` lines and never a copy of upstream source.
+- For the import of `../../../packages/system/src/utils/edges/general` in `reconnect-edge.spec.ts` the sync generates `upstream/packages/system/src/utils/edges/general.ts`, which re-exports the same names from `@wireloom/kernel`.
+- A shim contains only `export { name } from "@wireloom/kernel"` lines and never a copy of upstream source.
 - The table of shims is `tools/upstream/shims.json`, and the sync fails when a spec imports a path the table does not cover.
 - The generated shims are the only files under `upstream/packages`.
 
@@ -88,7 +88,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - `upstream/UPSTREAM.json` (repo, commit, versions) kept identical to plan/manifest/project.mjs by a check.
 - `tools/upstream/sync.mjs`: fetch the pinned commit into a cache outside the repo and copy `tests/playwright/e2e/**` to `upstream/tests/playwright/e2e/` unchanged, with the upstream LICENSE next to it. The directory depth is the same as upstream on purpose: one spec imports engine source by a relative path.
-- Import shims: for every import in a vendored spec that leaves the test directory (at the pin `reconnect-edge.spec.ts` imports `../../../packages/system/src/utils/edges/general`), generate a module at the path the import resolves to (`upstream/packages/system/src/utils/edges/general.ts`) that re-exports the same names from `@angular-flow/kernel`. The table of shims lives in `tools/upstream/shims.json`; the sync fails when a spec imports a path the table does not cover. This is how an unmodified upstream spec ends up testing our kernel.
+- Import shims: for every import in a vendored spec that leaves the test directory (at the pin `reconnect-edge.spec.ts` imports `../../../packages/system/src/utils/edges/general`), generate a module at the path the import resolves to (`upstream/packages/system/src/utils/edges/general.ts`) that re-exports the same names from `@wireloom/kernel`. The table of shims lives in `tools/upstream/shims.json`; the sync fails when a spec imports a path the table does not cover. This is how an unmodified upstream spec ends up testing our kernel.
 - `upstream/api.json`: the public surface of each upstream package at the pin (exports, flow props, component props, instance methods), extracted with the TypeScript compiler API.
 - `tools/upstream/diff.mjs <ref>`: compare a newer upstream ref with the pin and print changed files grouped by the work packages whose `upstream` field references them, each with its stories, plus API additions and removals. Changes under `packages/system` are marked "port by hand" and changes to stylesheets are passed to the style drift check of WP-002.
 - A parity check that fails when `upstream/api.json` contains a flow prop, component prop or instance method that plan/manifest/features.mjs does not list.
@@ -115,7 +115,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 ## Notes and pitfalls
 
 - The sync cache must live outside the repository and outside any directory an interpreter loads modules from.
-- A shim contains only `export { name } from "@angular-flow/kernel"` lines. It never copies upstream source.
+- A shim contains only `export { name } from "@wireloom/kernel"` lines. It never copies upstream source.
 
 ## Start and finish
 

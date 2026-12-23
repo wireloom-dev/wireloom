@@ -100,9 +100,9 @@ A developer can install the library with one command, learn it from guides whose
 
 ### US-321-01 · Install with one command
 
-*angular* · As an application developer, I want `ng add @angular-flow/core` to set the library up in my workspace, so that I get from an Angular application to a rendered flow without following a setup page by hand.
+*angular* · As an application developer, I want `ng add @wireloom/core` to set the library up in my workspace, so that I get from an Angular application to a rendered flow without following a setup page by hand.
 
-- `ng add @angular-flow/core` adds the dependency and registers the stylesheet.
+- `ng add @wireloom/core` adds the dependency and registers the stylesheet.
 - It optionally generates a starter flow, in the data-driven or in the declarative style.
 - The schematics ship with the core package.
 
@@ -174,7 +174,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 *angular* · As an application developer, I want Angular counterparts of Provider, MultiFlows, Switch and Remount, so that I can see how a flow shares its state with a sidebar, lives beside other flows, swaps its data and is destroyed and created again.
 
 - Provider, MultiFlows, Switch and Remount each have an Angular counterpart, or a written reason in the report.
-- The Provider counterpart drives a flow from a component beside it, through `<af-flow-provider>` and `injectFlow()`.
+- The Provider counterpart drives a flow from a component beside it, through `<wl-flow-provider>` and `injectFlow()`.
 - The MultiFlows counterpart shows several flows on one page, each with its own state.
 
 <a id="US-331-04"></a>
@@ -196,7 +196,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 *parity* · As an application developer, I want Angular counterparts of CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode, so that I can see how to define my own node types and how to change a node after it was created.
 
 - CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode each have an Angular counterpart in the `nodes` group, or a written reason in the report why it does not apply.
-- The examples define node types the Angular way: as components and as `<ng-template afNodeType>` templates.
+- The examples define node types the Angular way: as components and as `<ng-template wlNodeType>` templates.
 - Each example has its own directory `examples/nodes/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
 
 <a id="US-332-02"></a>
@@ -206,7 +206,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 *parity* · As an application developer, I want Angular counterparts of DragHandle, DragThreshold and Hidden, so that I can see how to limit where a node is grabbed, when a press becomes a drag, and how to hide nodes.
 
 - DragHandle, DragThreshold and Hidden each have an Angular counterpart, or a written reason in the report.
-- The DragHandle counterpart restricts the grab area with `afDragHandle`.
+- The DragHandle counterpart restricts the grab area with `wlDragHandle`.
 - The DragThreshold counterpart changes `nodeDragThreshold` and `paneDragThreshold` while the flow is running.
 
 <a id="US-332-03"></a>
@@ -226,7 +226,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 
 - MovingHandles, DetachedHandle, NodeResizer and NodeToolbar each have an Angular counterpart, or a written reason in the report.
 - The MovingHandles counterpart changes its handles in the template without calling `injectUpdateNodeInternals()`.
-- The NodeResizer and NodeToolbar counterparts import `<af-node-resizer>` and `<af-node-toolbar>` from their secondary entry points.
+- The NodeResizer and NodeToolbar counterparts import `<wl-node-resizer>` and `<wl-node-toolbar>` from their secondary entry points.
 
 Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the Angular counterpart turns out to need the call, that is a finding against WP-125 and is filed as an interface change request.
 
@@ -250,7 +250,7 @@ Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the 
 *parity* · As an application developer, I want Angular counterparts of Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges, so that I can see every built-in edge type and how to draw, label and decorate an edge of my own.
 
 - Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges each have an Angular counterpart in the `edges` group, or a written reason in the report why it does not apply.
-- Custom edges are written the Angular way: as components or `<ng-template afEdgeType>` templates that use `<svg:g afBaseEdge>`, `<af-edge-label-renderer>` and `<af-edge-toolbar>`.
+- Custom edges are written the Angular way: as components or `<ng-template wlEdgeType>` templates that use `<svg:g wlBaseEdge>`, `<wl-edge-label-renderer>` and `<wl-edge-toolbar>`.
 - The FloatingEdges counterpart computes its end points from `injectInternalNode(id)`.
 - Each example has its own directory `examples/edges/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
 
@@ -261,7 +261,7 @@ Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the 
 *parity* · As an application developer, I want Angular counterparts of CustomConnectionLine, EasyConnect, Undirectional and the Vue example SnapHandle, so that I can see how to draw my own connection line and how to make connecting more forgiving.
 
 - CustomConnectionLine, EasyConnect and Undirectional from the React examples and SnapHandle from the Vue examples each have an Angular counterpart, or a written reason in the report.
-- A custom connection line is given as `<ng-template afConnectionLine let-connection>` or as a component; the EasyConnect counterpart reads the connection in progress with `injectConnection()`.
+- A custom connection line is given as `<ng-template wlConnectionLine let-connection>` or as a component; the EasyConnect counterpart reads the connection in progress with `injectConnection()`.
 - The Undirectional counterpart sets `connectionMode` to the loose mode.
 
 <a id="US-333-03"></a>
@@ -326,7 +326,7 @@ Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the 
 
 - A11y, InteractiveMinimap and CustomMiniMapNode each have an Angular counterpart, or a written reason in the report.
 - The A11y counterpart sets its own labels and announcements with `ariaLabelConfig` and switches `autoPanOnNodeFocus`.
-- The CustomMiniMapNode counterpart draws its nodes with `<ng-template afMiniMapNode let-node>`.
+- The CustomMiniMapNode counterpart draws its nodes with `<ng-template wlMiniMapNode let-node>`.
 
 <a id="US-334-04"></a>
 

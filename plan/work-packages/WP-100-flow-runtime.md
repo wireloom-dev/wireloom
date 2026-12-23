@@ -25,10 +25,10 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-100-01 · Every flow has its own scope, shared only when I ask
 
-*angular* · As an application developer, I want each flow to own its state, and a component next to the canvas to share that state when I wrap both in `<af-flow-provider>`, so that a toolbar or a side panel can read and drive the flow, and two flows on one page never interfere.
+*angular* · As an application developer, I want each flow to own its state, and a component next to the canvas to share that state when I wrap both in `<wl-flow-provider>`, so that a toolbar or a side panel can read and drive the flow, and two flows on one page never interfere.
 
 - Two flows on one page never share nodes, edges, viewport, selection, connection state or key bindings.
-- A component placed beside the flow inside one `<af-flow-provider>` gets the same flow from `injectFlow()` as a component inside the flow.
+- A component placed beside the flow inside one `<wl-flow-provider>` gets the same flow from `injectFlow()` as a component inside the flow.
 - A flow rendered inside a custom node of another flow has its own scope and cannot see the outer flow through any inject function.
 - Destroying a flow releases its scope: the provider is adopted by the next flow created under it, with empty state.
 
@@ -36,12 +36,12 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-100-02 · Defaults at application, route and component level
 
-*angular* · As an application developer, I want to set option defaults with `provideAngularFlow(withDefaults({ … }))` wherever Angular accepts providers, so that I configure the house style of my flows once instead of repeating inputs on every flow.
+*angular* · As an application developer, I want to set option defaults with `provideWireloom(withDefaults({ … }))` wherever Angular accepts providers, so that I configure the house style of my flows once instead of repeating inputs on every flow.
 
 - Defaults given at application, route and component level merge key by key; the nearest level wins for a key it sets.
 - An input bound on the flow wins over every provider level, and an option nobody set has the upstream default from the defaults table of the kernel.
 - Changing an option at run time takes effect on the next input sample; no gesture, listener or service is created again (asserted by identity).
-- Every feature of `provideAngularFlow()` composes the same way: a child level adds gestures, commands, key bindings, guards and interceptors to those of its parent.
+- Every feature of `provideWireloom()` composes the same way: a child level adds gestures, commands, key bindings, guards and interceptors to those of its parent.
 
 <a id="US-100-03"></a>
 
@@ -119,7 +119,7 @@ Note: Replaces the experimental middlewares of React Flow (`experimental_useOnNo
 
 *angular* · As an application developer, I want to subscribe to any output of the flow from a custom node, a panel or a service with `injectFlowEvent(name, handler)`, so that a child can react to flow events without its parent passing outputs down.
 
-- Every output of `afFlow` has a channel with the same name and the same payload type; the name is checked at compile time.
+- Every output of `wlFlow` has a channel with the same name and the same payload type; the name is checked at compile time.
 - The subscription ends when the injection context that created it is destroyed.
 - Outputs and `injectFlowEvent` handlers are fed from one place, so both see the same events in the same order.
 - An event payload is one object; the mapping from the positional arguments of upstream callbacks is documented per output.
@@ -160,10 +160,10 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- Scope: `<af-flow-provider>` and the adoption rule. A flow adopts the nearest unclaimed provider scope, otherwise it creates its own; a flow nested inside a custom node is always isolated; destroying the flow releases the scope.
-- `DefaultFlowOptions`: one signal per option, resolved from the input on `afFlow`, then the nearest `withDefaults()` in the injector tree, then the defaults table of the kernel. Consumers read options lazily, so changing an option never re-creates a gesture or a service. Above the inputs sits one runtime layer, the interactivity override that `setInteractive()` and the lock button of the controls write for `nodesDraggable`, `nodesConnectable` and `elementsSelectable`: the last writer wins per option, so a bound input that changes afterwards replaces the override, as a changed prop replaces the store value in React Flow.
-- `provideAngularFlow(...features)` for the application, a route or a component, with the features `withDefaults`, `withGestures`, `withKeymap`, `withCommands`, `withGuards`, `withChangeInterceptors`, `withDragModifiers`, `withEdgePaths`, `withIdFactory`, `withMessages`, `withSpatialIndex` and `withClock`. A child level adds to its parent level or overrides it key by key.
-- `DefaultFlowEvents`: one typed channel per output, plus two that have no output: `transaction`, every committed transaction with its inverse, and `transactionFrame`, the frames of a live one. The outputs of `afFlow` are bound to it, and `injectFlowEvent(name, handler)` subscribes from any child with automatic clean-up. This is how a plugin follows what happened: `injectFlowEvent("transaction", handler)`.
+- Scope: `<wl-flow-provider>` and the adoption rule. A flow adopts the nearest unclaimed provider scope, otherwise it creates its own; a flow nested inside a custom node is always isolated; destroying the flow releases the scope.
+- `DefaultFlowOptions`: one signal per option, resolved from the input on `wlFlow`, then the nearest `withDefaults()` in the injector tree, then the defaults table of the kernel. Consumers read options lazily, so changing an option never re-creates a gesture or a service. Above the inputs sits one runtime layer, the interactivity override that `setInteractive()` and the lock button of the controls write for `nodesDraggable`, `nodesConnectable` and `elementsSelectable`: the last writer wins per option, so a bound input that changes afterwards replaces the override, as a changed prop replaces the store value in React Flow.
+- `provideWireloom(...features)` for the application, a route or a component, with the features `withDefaults`, `withGestures`, `withKeymap`, `withCommands`, `withGuards`, `withChangeInterceptors`, `withDragModifiers`, `withEdgePaths`, `withIdFactory`, `withMessages`, `withSpatialIndex` and `withClock`. A child level adds to its parent level or overrides it key by key.
+- `DefaultFlowEvents`: one typed channel per output, plus two that have no output: `transaction`, every committed transaction with its inverse, and `transactionFrame`, the frames of a live one. The outputs of `wlFlow` are bound to it, and `injectFlowEvent(name, handler)` subscribes from any child with automatic clean-up. This is how a plugin follows what happened: `injectFlowEvent("transaction", handler)`.
 - `DefaultFlowTransactions`: `transact(fn, meta)`, live transactions with begin, update, commit and roll back, and the pipeline of ADR-0015: guards, then interceptors in registration order, then `(nodeChanges)` and `(edgeChanges)` with the changeset, then apply through the `NodesState` and `EdgesState` contracts, then the inverse from the kernel, then the committed transaction to subscribers.
 - Guards and interceptors run in the injection context of the flow, may be asynchronous where ADR-0015 allows it, and are registered through inputs, `withGuards()`, `withChangeInterceptors()` or `injectChangeInterceptor()`.
 - Transaction metadata on everything the library writes: origin (user, api, remote, history, agent), a label, the gesture and whether it is live. A live transaction commits as one transaction with one inverse.

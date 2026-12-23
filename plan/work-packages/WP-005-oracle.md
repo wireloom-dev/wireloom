@@ -38,7 +38,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *system* · As a maintainer, I want typed re-exports of the pure upstream functions, grouped by kernel area, so that a kernel work package finds its reference function without learning the layout of the upstream packages.
 
-- `@angular-flow/oracle` re-exports the upstream functions for geometry, graph and store helpers, changes, edge paths and markers, viewport helpers, and drag, handle and resizer helpers, plus the zoom interpolation and constraint of d3 that upstream uses.
+- `@wireloom/oracle` re-exports the upstream functions for geometry, graph and store helpers, changes, edge paths and markers, viewport helpers, and drag, handle and resizer helpers, plus the zoom interpolation and constraint of d3 that upstream uses.
 - The package lives in `tools/oracle`, is private and never published, and has exact development dependencies on `@xyflow/system` and `@xyflow/react` at the versions pinned in `plan/manifest/project.mjs`.
 - Functions that need a DOM are not exposed.
 
@@ -75,7 +75,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `tools/oracle`: private package `@angular-flow/oracle` (never published) with exact development dependencies on `@xyflow/system` and `@xyflow/react` at the versions pinned in plan/manifest/project.mjs.
+- `tools/oracle`: private package `@wireloom/oracle` (never published) with exact development dependencies on `@xyflow/system` and `@xyflow/react` at the versions pinned in plan/manifest/project.mjs.
 - Typed re-exports of the upstream pure functions, grouped by kernel area: geometry, graph and store helpers, changes, edge paths and markers, viewport helpers, drag, handle and resizer helpers, plus the d3 zoom interpolation and constraint that upstream uses.
 - `differential(name, arbitrary, ours, theirs, options)`: a property-test helper that feeds the same generated input to both, compares with a per-test numeric tolerance, shrinks a failure and prints the failing input as a reproducible fixture.
 - Shared generators: nodes with and without sizes, hierarchies of any depth and order, edges, handles, viewports, extents, change lists.

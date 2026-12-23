@@ -50,7 +50,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - A11y, InteractiveMinimap and CustomMiniMapNode each have an Angular counterpart, or a written reason in the report.
 - The A11y counterpart sets its own labels and announcements with `ariaLabelConfig` and switches `autoPanOnNodeFocus`.
-- The CustomMiniMapNode counterpart draws its nodes with `<ng-template afMiniMapNode let-node>`.
+- The CustomMiniMapNode counterpart draws its nodes with `<ng-template wlMiniMapNode let-node>`.
 
 <a id="US-334-04"></a>
 

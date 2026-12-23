@@ -45,11 +45,11 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-411-03 · Grouping is commands on the public write path
 
-*system* · As an application developer, I want grouping as `afGrouping`, `injectGrouping()` and the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`, so that menus and shortcuts can trigger it, and undo takes each action back.
+*system* · As an application developer, I want grouping as `wlGrouping`, `injectGrouping()` and the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`, so that menus and shortcuts can trigger it, and undo takes each action back.
 
 - Each command gives the same result as the matching operation of `injectGrouping()`.
 - With the history plugin, creating, dissolving, collapsing and expanding a group can each be undone.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## Paths you own
 
@@ -61,14 +61,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable.
+- `wlGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Collapse then expand restores positions and edges exactly; works with undo.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

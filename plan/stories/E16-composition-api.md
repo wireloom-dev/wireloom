@@ -30,9 +30,9 @@ Note: The methods are implemented by the feature work packages (WP-101, WP-102, 
 
 *angular* · As an application developer, I want to reach the flow instance with `injectFlow()`, with a template reference and from the `(init)` output, so that I can call the flow from wherever my code happens to be.
 
-- `injectFlow()`, `#flow="angularFlow"` on `<angular-flow>`, `#flow="afFlow"` on an element with `afFlow`, and the payload of `(init)` are the same object (asserted by identity).
+- `injectFlow()`, `#flow="wireloom"` on `<wire-loom>`, `#flow="wlFlow"` on an element with `wlFlow`, and the payload of `(init)` are the same object (asserted by identity).
 - `(init)` fires once per flow, when the viewport is initialised, with the flow instance as payload, as upstream `onInit`.
-- A sibling of the flow under `<af-flow-provider>` gets the instance of that flow, and 10k custom nodes that call `injectFlow()` share one object.
+- A sibling of the flow under `<wl-flow-provider>` gets the instance of that flow, and 10k custom nodes that call `injectFlow()` share one object.
 
 <a id="US-170-03"></a>
 
@@ -51,9 +51,9 @@ Note: The methods are implemented by the feature work packages (WP-101, WP-102, 
 
 *angular* · As an application developer, I want every inject function of the library to work in any place inside a flow that has an injection context, so that I never have to learn where a function may be called.
 
-- A conformance suite calls every inject function from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<af-flow-provider>`, and each returns the value of that flow.
+- A conformance suite calls every inject function from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<wl-flow-provider>`, and each returns the value of that flow.
 - A directive or a host directive on the element that hosts the flow can inject the flow it sits on.
-- Called outside a flow and outside `<af-flow-provider>`, each function fails with the same clear error.
+- Called outside a flow and outside `<wl-flow-provider>`, each function fails with the same clear error.
 
 Note: Vue Flow has to pass its store to composables called in the setup of the flow component itself, because `inject` cannot see what the same component provides. What each function returns and when it notifies is tested by the work package that owns it; the Angular mirrors of the React-only specs `nodes-data-hooks.spec.ts` and `connection-hooks.spec.ts` are in WP-101 and WP-102.
 
@@ -110,7 +110,7 @@ Note: The transaction pipeline is WP-100 and the command registry is WP-107; thi
 
 *system* · As an extension author, I want to write a flow-level plugin, and undo and redo, with the public API only, so that an extension never reaches into the library and keeps working across releases.
 
-- A test plugin that uses only `provideAngularFlow()` features and inject functions adds a command, a key binding, a change interceptor and an event handler to a flow; a lint rule proves it imports nothing but the package entry points.
+- A test plugin that uses only `provideWireloom()` features and inject functions adds a command, a key binding, a change interceptor and an event handler to a flow; a lint rule proves it imports nothing but the package entry points.
 - Undo and redo written on committed transactions and their inverses, with public API only, pass their test: a drag, a connection and a delete are each undone and redone as one step.
 - A behaviour attached to a component through `hostDirectives` calls the inject functions of the flow it is placed in.
 

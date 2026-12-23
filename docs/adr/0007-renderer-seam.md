@@ -33,7 +33,7 @@ Rules:
 - **Nodes stay DOM** whenever they are large enough to interact with. Proxies are drawn only below a zoom threshold.
 - **The server always renders SVG.** Another layer takes over after hydration.
 - **Accessibility does not regress.** Edges drawn on a canvas keep a focusable, labelled mirror.
-- **WASM is for compute**, in `@angular-flow/compute` (WP-423): layout steps, orthogonal routing, bulk spatial queries. Each kernel runs in a worker, has a JavaScript fallback with identical results, and ships only if it measures at least twice as fast as the fallback including the boundary cost.
+- **WASM is for compute**, in `@wireloom/compute` (WP-423): layout steps, orthogonal routing, bulk spatial queries. Each kernel runs in a worker, has a JavaScript fallback with identical results, and ships only if it measures at least twice as fast as the fallback including the boundary cost.
 - Every optional backend is a separate package. Core gains no dependency and no bytes from them.
 
 ## Consequences

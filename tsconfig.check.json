@@ -1,0 +1,11 @@
+/* One program over every source, spec and type test, for `pnpm typecheck` and typed lint. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"]
+  },
+  "files": [],
+  "include": ["packages/**/*.ts", "apps/*/src/**/*.ts", "e2e/**/*.ts", "tools/oracle/**/*.ts", "tools/build/**/*.ts"]
+}

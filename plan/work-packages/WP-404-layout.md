@@ -60,7 +60,7 @@ Note: The upstream Layouting example calls dagre directly from application code.
 
 - A layered layout of 5k nodes does not block the main thread for more than one frame.
 - The ELK adapter runs in a worker.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.
 
 ## Paths you own
 
@@ -80,7 +80,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Each adapter lays out the upstream Layouting example graph; a 5k-node layered layout does not block the main thread for more than one frame.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

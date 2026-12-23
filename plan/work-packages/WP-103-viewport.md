@@ -81,7 +81,7 @@ Upstream test that proves it: `pane.spec.ts › Pane non-default › pan & zoom 
 
 - Two pointers on the pane zoom around their midpoint and pan with it; `zoomOnPinch` switches this off.
 - A double click on the pane zooms in around the pointer with a transition, and zooms out with the shift key held; `zoomOnDoubleClick` switches it off.
-- A double click on a draggable node, on an edge or inside an `afNoPan` boundary does not zoom.
+- A double click on a draggable node, on an edge or inside an `wlNoPan` boundary does not zoom.
 - A pinch that starts while a connection is in progress does not move the viewport.
 
 Note: Double-click zoom is the default behaviour of d3-zoom, which upstream keeps. The factor and the duration are measured by the WP-015 spike and recorded in the defaults table, not copied from memory.
@@ -182,11 +182,11 @@ Note: The upstream transition tests (`viewport.spec.ts`) also exercise fit view 
 
 ### US-103-14 · A viewport on my own markup
 
-*angular* · As an application developer, I want to put `afViewport` on any element of my own template, so that I get pan and zoom on a canvas that has my structure and my styles.
+*angular* · As an application developer, I want to put `wlViewport` on any element of my own template, so that I get pan and zoom on a canvas that has my structure and my styles.
 
-- `afViewport` on a plain element inside `afFlow`, with only `primitives.css` loaded, pans and zooms with every gesture and option of this epic.
-- `afViewport` is the only writer of the transform, and writes it synchronously when the state changes inside an input handler.
-- The kit builds its viewport and renderer elements from `afViewport` through the public API, adding only the upstream class names.
+- `wlViewport` on a plain element inside `wlFlow`, with only `primitives.css` loaded, pans and zooms with every gesture and option of this epic.
+- `wlViewport` is the only writer of the transform, and writes it synchronously when the state changes inside an input handler.
+- The kit builds its viewport and renderer elements from `wlViewport` through the public API, adding only the upstream class names.
 
 ## Paths you own
 
@@ -201,7 +201,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `DefaultViewportState`: the viewport signal with `[(viewport)]`, `defaultViewport` and controlled mode, the container size from the measurer, and `viewportInitialized`.
-- The `afViewport` directive: the only writer of the viewport transform, with a synchronous style write when the state changes inside an input handler.
+- The `wlViewport` directive: the only writer of the viewport transform, with a synchronous style write when the state changes inside an input handler.
 - Kit: the renderer and viewport elements with the upstream class lists and the inline `translate(...) scale(...)` format the upstream suite parses.
 - Gestures registered with the pipeline: pane pan, wheel zoom, wheel pan, pinch and double-click zoom, each a thin adapter from samples to the kernel sessions of WP-030.
 - Options: `minZoom`, `maxZoom`, `translateExtent`, `panOnDrag`, `panOnScroll`, `panOnScrollSpeed`, `panOnScrollMode`, `zoomOnScroll`, `zoomOnPinch`, `zoomOnDoubleClick`, `preventScrolling`, `paneDragThreshold`; the pan and zoom activation keys through the `Keymap` contract.

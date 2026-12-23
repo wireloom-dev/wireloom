@@ -15,7 +15,7 @@
 
 ## Goal
 
-Resizing nodes: the resize gesture and the headless `afResizeControl` directive in the primitives, and the `<af-node-resizer>` and `<af-node-resize-control>` components with the xyflow look in the kit.
+Resizing nodes: the resize gesture and the headless `wlResizeControl` directive in the primitives, and the `<wl-node-resizer>` and `<wl-node-resize-control>` components with the xyflow look in the kit.
 
 ## Stories
 
@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *parity* · As an end user, I want to drag a side or a corner of a node to change its size, so that I can make room for content and tidy the layout.
 
-- `<af-node-resizer>` renders four line controls on the sides and four handle controls on the corners, as upstream; with `isVisible` off (it is on by default) none is rendered.
+- `<wl-node-resizer>` renders four line controls on the sides and four handle controls on the corners, as upstream; with `isVisible` off (it is on by default) none is rendered.
 - Dragging a control changes the width, the height or both; a control on the top or the left also moves the node, so the opposite side stays where it is.
 - With `snapToGrid` the pointer position is snapped to the grid, so the size changes in grid steps, as upstream.
 - While the resize runs the dimension changes carry `resizing: true`; the last change of the resize carries `resizing: false`.
@@ -60,9 +60,9 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-204-04 · A single resize control with my own content
 
-*parity* · As an application developer, I want `<af-node-resize-control>` for one side or one corner, with my own icon inside, so that I can offer exactly the resize grips my node design calls for.
+*parity* · As an application developer, I want `<wl-node-resize-control>` for one side or one corner, with my own icon inside, so that I can offer exactly the resize grips my node design calls for.
 
-- `<af-node-resize-control>` takes `position`, `variant` (handle, the default, or line) and `resizeDirection` (horizontal or vertical, which limits the change to that dimension), and renders the content projected into it.
+- `<wl-node-resize-control>` takes `position`, `variant` (handle, the default, or line) and `resizeDirection` (horizontal or vertical, which limits the change to that dimension), and renders the content projected into it.
 - Without `position` a handle sits at the bottom right and a line at the right, as upstream.
 - With `autoScale` (default on) a handle control keeps its size on screen when the viewport is zoomed out.
 - `color` colours handles and lines; on the resizer, `handleClass`, `handleStyle`, `lineClass` and `lineStyle` style them.
@@ -72,11 +72,11 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-204-05 · Any element can be a resize control
 
-*angular* · As an application developer, I want to put `afResizeControl` on an element of my own inside a node, so that the resize grips are my markup and my design, not the xyflow look.
+*angular* · As an application developer, I want to put `wlResizeControl` on an element of my own inside a node, so that the resize grips are my markup and my design, not the xyflow look.
 
-- `afResizeControl` on a plain element inside a node, with only `primitives.css` loaded, resizes the node in its direction; the constraints are its inputs.
+- `wlResizeControl` on a plain element inside a node, with only `primitives.css` loaded, resizes the node in its direction; the constraints are its inputs.
 - Its element is registered with the `ElementRegistry` as a resize control; nothing finds it by a class name.
-- `<af-node-resizer>` and `<af-node-resize-control>` are built from it through the public API of the primitives and add only the upstream classes and styles.
+- `<wl-node-resizer>` and `<wl-node-resize-control>` are built from it through the public API of the primitives and add only the upstream classes and styles.
 
 Note: The stylesheet rules for the resizer belong to the stylesheet fork of WP-002.
 
@@ -105,9 +105,9 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - The resize gesture on the kernel session of WP-029, as one live transaction per resize.
-- `afResizeControl`: turns any element into a resize control for a direction, with the constraints as inputs.
-- `<af-node-resizer>` with inputs `nodeId`, `color`, `handleClass`, `handleStyle`, `lineClass`, `lineStyle`, `isVisible`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `keepAspectRatio`, `autoScale`, `shouldResize` and outputs `(resizeStart)`, `(resize)`, `(resizeEnd)`.
-- `<af-node-resize-control>` with `position`, `variant`, `resizeDirection`.
+- `wlResizeControl`: turns any element into a resize control for a direction, with the constraints as inputs.
+- `<wl-node-resizer>` with inputs `nodeId`, `color`, `handleClass`, `handleStyle`, `lineClass`, `lineStyle`, `isVisible`, `minWidth`, `minHeight`, `maxWidth`, `maxHeight`, `keepAspectRatio`, `autoScale`, `shouldResize` and outputs `(resizeStart)`, `(resize)`, `(resizeEnd)`.
+- `<wl-node-resize-control>` with `position`, `variant`, `resizeDirection`.
 
 ## Acceptance
 

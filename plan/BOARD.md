@@ -9,7 +9,7 @@ This is the static plan. For live status (done, claimed, ready, blocked) run `no
 
 | | Milestone | Exit criterion |
 |---|---|---|
-| M0 | Foundation | An empty <angular-flow> and an empty afFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel. |
+| M0 | Foundation | An empty <wire-loom> and an empty wlFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel. |
 | M1 | Walking skeleton | The kernel computes geometry, hierarchy, edge paths and viewport math and agrees with the pinned upstream in differential tests; a static graph renders from entity signals; the viewport pans and zooms through the input pipeline; custom node and edge types work. |
 | M2 | Interactive core | Drag, connect, reconnect, select, delete, keyboard and fit view work as gestures and commands on one transaction path; the matching upstream e2e groups pass. |
 | M3 | Feature-complete API | Composition API, declarative authoring mode, agent tools with the WebMCP adapter and all additional components are implemented; every row of plan/PARITY.md has an implementation and every story of waves 1 to 4 is met. |
@@ -24,7 +24,7 @@ Workspace, the kernel data model, the test oracle, risk spikes and frozen contra
 
 | Work package | Title | Size | Who | Stories | Depends on | Owns |
 |---|---|---|---|---|---|---|
-| [WP-000](work-packages/WP-000-workspace.md) | Workspace bootstrap | L | integrator | 10 | — | `packages/**`<br>`apps/**`<br>`e2e/**`<br>… 4 more |
+| [WP-000](work-packages/WP-000-workspace.md) | Workspace bootstrap | L | integrator | 10 | — | `packages/**`<br>`apps/**`<br>`e2e/**`<br>… 6 more |
 | [WP-006](work-packages/WP-006-kernel-model.md) | Kernel data model and session protocol | M | integrator | 6 | WP-000 | `packages/kernel/src/**` |
 | [WP-005](work-packages/WP-005-oracle.md) | Differential test oracle | S | agent | 4 | WP-000 | `tools/oracle/**` |
 | [WP-010](work-packages/WP-010-spike-dynamic-hosting.md) | Spike: hosting custom node and edge types | M | agent | 3 | WP-000 | `spikes/010-dynamic-hosting/**` |

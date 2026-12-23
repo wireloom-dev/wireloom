@@ -49,7 +49,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - The plugin registers its rules as a `canConnect` guard; dragging a connection, click-connect and reconnect all ask it.
 - When the application provides a `canConnect` guard too, a connection needs the agreement of both.
-- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; server rendering is a no-op or a correct static render.
+- The plugins use only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing them adds nothing to applications that do not use them; server rendering is a no-op or a correct static render.
 
 ## Paths you own
 
@@ -70,7 +70,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection with a reason.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

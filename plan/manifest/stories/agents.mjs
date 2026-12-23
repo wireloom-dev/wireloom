@@ -146,7 +146,7 @@ export const epic = {
         'Without `withAgentTools()` the catalogue of a flow is empty and no adapter registers anything.',
         '`expose` limits the catalogue to the named commands; without it, every command that has tool metadata is offered.',
         '`prefix` is put before every tool name, so two flows on a page have distinct tools.',
-        'The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideAngularFlow()`.',
+        'The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideWireloom()`.',
       ],
     },
     {
@@ -306,7 +306,7 @@ export const epic = {
       kind: 'beyond',
       as: 'app-developer',
       title: 'Register the tools of a flow with the browser in one line',
-      want: 'to add `withWebMcp()` from `@angular-flow/primitives/webmcp` next to `withAgentTools()`',
+      want: 'to add `withWebMcp()` from `@wireloom/primitives/webmcp` next to `withAgentTools()`',
       so: 'the agent of the browser can use my diagram without my writing a tool',
       acceptance: [
         'With both features provided, every tool of the catalogue is registered with the browser after the first render.',
@@ -407,7 +407,7 @@ export const epic = {
       acceptance: [
         'With `provideWebMcpTesting()` nothing is registered with the browser; the controller lists the registered tools with their annotations.',
         'Calling a tool through the controller takes the same path as a call from the browser, including confirmation and cancellation.',
-        'The testing entry point is `@angular-flow/primitives/webmcp/testing` and is never part of an application bundle.',
+        'The testing entry point is `@wireloom/primitives/webmcp/testing` and is never part of an application bundle.',
       ],
     },
 

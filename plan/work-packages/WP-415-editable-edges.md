@@ -49,7 +49,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - Adding, moving and removing a control point is a gesture registered with the input pipeline.
 - The three interpolations are path functions of the type `EdgePathFn`.
 - The control points are stored in the data of the edge, so they are saved and loaded with the flow.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## Paths you own
 
@@ -68,7 +68,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - When a node moves, the control points of its edges move by one documented rule (each point keeps its offset from the nearer end), covered by a table test; moving a point is one undoable transaction; reconnecting an edge keeps its points and anchors them to the new end.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

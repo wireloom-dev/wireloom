@@ -54,7 +54,7 @@ export const epic = {
       acceptance: [
         'A layered layout of 5k nodes does not block the main thread for more than one frame.',
         'The ELK adapter runs in a worker.',
-        'The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.',
+        'The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.',
       ],
     },
     {
@@ -93,7 +93,7 @@ export const epic = {
         'Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.',
         'A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.',
         'The obstacles come from the `SpatialService`.',
-        'The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.',
+        'The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.',
       ],
     },
     {

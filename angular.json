@@ -1,0 +1,370 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "packageManager": "pnpm",
+    "analytics": false
+  },
+  "projects": {
+    "examples": {
+      "projectType": "application",
+      "root": "apps/examples",
+      "sourceRoot": "apps/examples/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/examples/src/main.ts",
+            "tsConfig": "apps/examples/tsconfig.app.json",
+            "outputPath": "dist/examples",
+            "index": "apps/examples/src/index.html",
+            "styles": ["apps/examples/src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4200
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "examples:build:production"
+            },
+            "development": {
+              "buildTarget": "examples:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "ssr-fixture": {
+      "projectType": "application",
+      "root": "apps/ssr-fixture",
+      "sourceRoot": "apps/ssr-fixture/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/ssr-fixture/src/main.ts",
+            "tsConfig": "apps/ssr-fixture/tsconfig.app.json",
+            "outputPath": "dist/ssr-fixture",
+            "index": "apps/ssr-fixture/src/index.html",
+            "styles": ["apps/ssr-fixture/src/styles.css"],
+            "server": "apps/ssr-fixture/src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": ["localhost", "127.0.0.1"]
+            },
+            "ssr": {
+              "entry": "apps/ssr-fixture/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4201
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "ssr-fixture:build:production"
+            },
+            "development": {
+              "buildTarget": "ssr-fixture:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "bench": {
+      "projectType": "application",
+      "root": "apps/bench",
+      "sourceRoot": "apps/bench/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/bench/src/main.ts",
+            "tsConfig": "apps/bench/tsconfig.app.json",
+            "outputPath": "dist/bench",
+            "index": "apps/bench/src/index.html",
+            "styles": ["apps/bench/src/styles.css"]
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4202
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "bench:build:production"
+            },
+            "development": {
+              "buildTarget": "bench:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "docs": {
+      "projectType": "application",
+      "root": "apps/docs",
+      "sourceRoot": "apps/docs/src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "apps/docs/src/main.ts",
+            "tsConfig": "apps/docs/tsconfig.app.json",
+            "outputPath": "dist/docs",
+            "index": "apps/docs/src/index.html",
+            "styles": ["apps/docs/src/styles.css"],
+            "server": "apps/docs/src/main.server.ts",
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": ["localhost", "127.0.0.1"]
+            },
+            "ssr": {
+              "entry": "apps/docs/src/server.ts"
+            }
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "port": 4203
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "docs:build:production"
+            },
+            "development": {
+              "buildTarget": "docs:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "primitives": {
+      "projectType": "library",
+      "root": "packages/primitives",
+      "sourceRoot": "packages/primitives",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/primitives/tsconfig.lib.json",
+            "outputPath": "dist/primitives",
+            "assets": [
+              {
+                "glob": "styles/**/*.css",
+                "input": "packages/primitives",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ],
+            "allowedNonPeerDependencies": ["^@wireloom/"]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "primitives:build:development",
+            "tsConfig": "packages/primitives/tsconfig.spec.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/primitives/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["**/*.spec.ts"],
+            "exclude": ["**/*.browser.spec.ts"]
+          }
+        },
+        "test-browser": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "primitives:build:development",
+            "tsConfig": "packages/primitives/tsconfig.spec.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/primitives/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
+            "headless": true
+          }
+        }
+      }
+    },
+    "core": {
+      "projectType": "library",
+      "root": "packages/core",
+      "sourceRoot": "packages/core",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/core/tsconfig.lib.json",
+            "outputPath": "dist/core",
+            "assets": [
+              {
+                "glob": "styles/**/*.css",
+                "input": "packages/core",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ],
+            "allowedNonPeerDependencies": ["^@wireloom/"]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "core:build:development",
+            "tsConfig": "packages/core/tsconfig.spec.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/core/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["**/*.spec.ts"],
+            "exclude": ["**/*.browser.spec.ts"]
+          }
+        },
+        "test-browser": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "core:build:development",
+            "tsConfig": "packages/core/tsconfig.spec.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/core/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
+            "headless": true
+          }
+        }
+      }
+    },
+    "spike": {
+      "projectType": "application",
+      "root": "spikes",
+      "sourceRoot": "spikes",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "tsConfig": "tsconfig.spike.json",
+            "outputPath": "dist/spike"
+          },
+          "configurations": {
+            "production": {},
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "development"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "options": {
+            "buildTarget": "spike:build:development",
+            "port": 4210
+          }
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "spike:build:development",
+            "tsConfig": "tsconfig.spike.json",
+            "watch": false
+          }
+        }
+      }
+    }
+  }
+}

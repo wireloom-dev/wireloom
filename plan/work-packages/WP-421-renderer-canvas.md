@@ -68,7 +68,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - The server HTML contains SVG edges when `provideCanvasEdgeLayer()` is provided.
 - After hydration the canvas takes over without a visible jump.
-- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it.
 
 ## Paths you own
 
@@ -90,7 +90,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Benchmarks from WP-302 run with this layer and show the size from which it wins; pixel comparison against the SVG layer for the built-in edge types; edges remain reachable by keyboard and assistive technology.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

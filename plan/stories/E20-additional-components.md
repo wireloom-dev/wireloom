@@ -20,7 +20,7 @@ Background, controls, minimap, resizer and toolbars: the components xyflow ships
 
 ### US-201-01 · A background pattern that follows the viewport
 
-*parity* · As an application developer, I want to put `<af-background>` in a flow and get a pattern of dots, lines or crosses that pans and zooms with the canvas, so that users can see position and scale on an otherwise empty canvas.
+*parity* · As an application developer, I want to put `<wl-background>` in a flow and get a pattern of dots, lines or crosses that pans and zooms with the canvas, so that users can see position and scale on an otherwise empty canvas.
 
 - `variant` accepts dots (the default), lines and cross. `gap` (default 20) and `offset` (default 0) accept one number or a pair. `size` defaults to 1 for dots and lines and to 6 for cross, and `lineWidth` to 1.
 - The pattern is shifted by the offset plus half a cell, as upstream: `translate(-10,-10)` with the defaults at zoom 1, and `translate(-52,-52)` with `gap` 100 and `offset` 2.
@@ -63,7 +63,7 @@ Note: Upstream skips this spec for Svelte Flow, whose background has no offset y
 
 *parity* · As an end user, I want a small panel with buttons to zoom in, zoom out, fit the whole diagram into view and lock it against changes, so that I can navigate without knowing a single gesture.
 
-- `<af-controls>` shows zoom in, zoom out, fit view and the interactivity toggle; `showZoom`, `showFitView` and `showInteractive` (all on by default) hide them.
+- `<wl-controls>` shows zoom in, zoom out, fit view and the interactivity toggle; `showZoom`, `showFitView` and `showInteractive` (all on by default) hide them.
 - `position` (default bottom-left) places the panel, and `orientation` (default vertical) stacks the buttons vertically or horizontally.
 - The interactivity toggle sets `nodesDraggable`, `nodesConnectable` and `elementsSelectable` together, and shows the lock icon when all three are off, as upstream.
 - The outputs `(zoomIn)`, `(zoomOut)`, `(fitView)` and `(interactiveChange)` fire with the action; `(interactiveChange)` carries the new state, and `fitViewOptions` is passed to the fit.
@@ -73,11 +73,11 @@ Note: Upstream skips this spec for Svelte Flow, whose background has no offset y
 
 ### US-202-02 · Every control button runs a command, and so can mine
 
-*angular* · As an application developer, I want the built-in buttons and my own `<af-control-button>` to run commands, so that a button, a shortcut and a menu entry share one implementation and one disabled state.
+*angular* · As an application developer, I want the built-in buttons and my own `<wl-control-button>` to run commands, so that a button, a shortcut and a menu entry share one implementation and one disabled state.
 
 - Zoom in, zoom out and fit view run `viewport.zoomIn`, `viewport.zoomOut` and `viewport.fitView`; the lock button runs `flow.setInteractive`.
-- An `<af-control-button>` bound to a command id runs the command on click and is disabled while `canExecute` is false. So the zoom-in button is disabled at `maxZoom` and the zoom-out button at `minZoom`, as upstream.
-- Buttons projected into `<af-controls>` appear after the built-in ones; an `<af-control-button>` without a command id is a plain button with the upstream class.
+- An `<wl-control-button>` bound to a command id runs the command on click and is disabled while `canExecute` is false. So the zoom-in button is disabled at `maxZoom` and the zoom-out button at `minZoom`, as upstream.
+- Buttons projected into `<wl-controls>` appear after the built-in ones; an `<wl-control-button>` without a command id is a plain button with the upstream class.
 - The panel is in the server HTML with the disabled states of the initial viewport, and hydration changes nothing.
 
 Note: `flow.setInteractive` is registered by WP-107 and writes the interactivity override of `FlowOptions`; it never writes an input.
@@ -101,7 +101,7 @@ Note: `flow.setInteractive` is registered by WP-107 and writes the interactivity
 
 *parity* · As an end user, I want a small map that shows every node and the part of the diagram I am looking at, so that I keep my bearings in a large diagram.
 
-- `<af-minimap>` draws one shape per node at its absolute position and size, skips hidden nodes and nodes without a size, and draws a mask whose opening is the current viewport.
+- `<wl-minimap>` draws one shape per node at its absolute position and size, skips hidden nodes and nodes without a size, and draws a mask whose opening is the current viewport.
 - The view box covers the bounds of the visible nodes joined with the viewport, padded by `offsetScale` (default 5) times the view scale, as upstream.
 - `position` (default bottom-right) places the minimap; its default size is 200 by 150 pixels, as upstream.
 - The elements carry the upstream classes: `angular-flow__minimap`, `angular-flow__minimap-svg`, `angular-flow__minimap-node` and `angular-flow__minimap-mask`.
@@ -137,7 +137,7 @@ Note: Svelte Flow makes the minimap pannable and zoomable by default; React Flow
 
 *angular* · As an application developer, I want to replace the shape of a minimap node with a component or a template, so that the overview can show the shapes, icons or status colours of my domain.
 
-- `nodeComponent` takes a component and `<ng-template afMiniMapNode let-node>` takes a template; both receive what upstream passes to a minimap node: id, position, size, colours, border radius and the selected state.
+- `nodeComponent` takes a component and `<ng-template wlMiniMapNode let-node>` takes a template; both receive what upstream passes to a minimap node: id, position, size, colours, border radius and the selected state.
 - A custom shape is created in the SVG namespace by the rules of WP-120, so SVG elements declared in the component or the template render.
 - Component tests cover both mechanisms.
 
@@ -172,7 +172,7 @@ Note: Upstream chooses the `shape-rendering` of the minimap nodes by detecting C
 
 *parity* · As an end user, I want to drag a side or a corner of a node to change its size, so that I can make room for content and tidy the layout.
 
-- `<af-node-resizer>` renders four line controls on the sides and four handle controls on the corners, as upstream; with `isVisible` off (it is on by default) none is rendered.
+- `<wl-node-resizer>` renders four line controls on the sides and four handle controls on the corners, as upstream; with `isVisible` off (it is on by default) none is rendered.
 - Dragging a control changes the width, the height or both; a control on the top or the left also moves the node, so the opposite side stays where it is.
 - With `snapToGrid` the pointer position is snapped to the grid, so the size changes in grid steps, as upstream.
 - While the resize runs the dimension changes carry `resizing: true`; the last change of the resize carries `resizing: false`.
@@ -205,9 +205,9 @@ Note: Upstream chooses the `shape-rendering` of the minimap nodes by detecting C
 
 ### US-204-04 · A single resize control with my own content
 
-*parity* · As an application developer, I want `<af-node-resize-control>` for one side or one corner, with my own icon inside, so that I can offer exactly the resize grips my node design calls for.
+*parity* · As an application developer, I want `<wl-node-resize-control>` for one side or one corner, with my own icon inside, so that I can offer exactly the resize grips my node design calls for.
 
-- `<af-node-resize-control>` takes `position`, `variant` (handle, the default, or line) and `resizeDirection` (horizontal or vertical, which limits the change to that dimension), and renders the content projected into it.
+- `<wl-node-resize-control>` takes `position`, `variant` (handle, the default, or line) and `resizeDirection` (horizontal or vertical, which limits the change to that dimension), and renders the content projected into it.
 - Without `position` a handle sits at the bottom right and a line at the right, as upstream.
 - With `autoScale` (default on) a handle control keeps its size on screen when the viewport is zoomed out.
 - `color` colours handles and lines; on the resizer, `handleClass`, `handleStyle`, `lineClass` and `lineStyle` style them.
@@ -217,11 +217,11 @@ Note: Upstream chooses the `shape-rendering` of the minimap nodes by detecting C
 
 ### US-204-05 · Any element can be a resize control
 
-*angular* · As an application developer, I want to put `afResizeControl` on an element of my own inside a node, so that the resize grips are my markup and my design, not the xyflow look.
+*angular* · As an application developer, I want to put `wlResizeControl` on an element of my own inside a node, so that the resize grips are my markup and my design, not the xyflow look.
 
-- `afResizeControl` on a plain element inside a node, with only `primitives.css` loaded, resizes the node in its direction; the constraints are its inputs.
+- `wlResizeControl` on a plain element inside a node, with only `primitives.css` loaded, resizes the node in its direction; the constraints are its inputs.
 - Its element is registered with the `ElementRegistry` as a resize control; nothing finds it by a class name.
-- `<af-node-resizer>` and `<af-node-resize-control>` are built from it through the public API of the primitives and add only the upstream classes and styles.
+- `<wl-node-resizer>` and `<wl-node-resize-control>` are built from it through the public API of the primitives and add only the upstream classes and styles.
 
 Note: The stylesheet rules for the resizer belong to the stylesheet fork of WP-002.
 
@@ -246,7 +246,7 @@ Note: Upstream creates one resizer instance with its own drag listeners for ever
 
 *parity* · As an application developer, I want to show buttons or a tooltip beside a node, outside the node and not scaled with the viewport, so that the toolbar stays readable and clickable at every zoom level.
 
-- `<af-node-toolbar>` places its content on the side given by `position` (default top), `offset` pixels (default 10) away from the node, aligned with `align`: start, center (the default) or end.
+- `<wl-node-toolbar>` places its content on the side given by `position` (default top), `offset` pixels (default 10) away from the node, aligned with `align`: start, center (the default) or end.
 - The content keeps its size at every zoom level and follows the node when the node or the viewport moves.
 - The toolbar element carries the class `angular-flow__node-toolbar` and a `data-id` attribute with the ids of its nodes, as upstream.
 
@@ -290,7 +290,7 @@ Note: React Flow portals the toolbar into an element that it finds with a class-
 
 *parity* · As an application developer, I want to show buttons at a point of an edge, such as its centre, without them scaling with the viewport, so that users can act on an edge where they are looking.
 
-- `<af-edge-toolbar>` places its content at the flow position `x`, `y`, aligned with `alignX` (left, center or right) and `alignY` (top, center or bottom); both default to center.
+- `<wl-edge-toolbar>` places its content at the flow position `x`, `y`, aligned with `alignX` (left, center or right) and `alignY` (top, center or bottom); both default to center.
 - The content keeps its size at every zoom level.
 - It is drawn with the z-index of its edge, including the elevation of a selected edge, as upstream.
 - The toolbar element carries the class `angular-flow__edge-toolbar` and a `data-id` attribute with the edge id, and it receives pointer events.

@@ -61,7 +61,7 @@ Runtime dependencies: `d3-zoom`, `d3-drag`, `d3-selection`, `d3-interpolate`.
 - `XYResizer` is a d3-drag per control. It computes the new size and position from the control's direction, `minWidth`/`maxWidth`/`minHeight`/`maxHeight`, `keepAspectRatio`, snapping, the parent extent and the extent of children, and corrects child positions when the origin moves.
 - `XYMinimap` is a d3-zoom on the minimap: dragging pans the main viewport scaled by the minimap's view scale; the wheel zooms by `2^(delta * zoomStep)`.
 
-**Here:** a pure resize session (WP-029) and the `afResizeControl` primitive (WP-204); minimap pan and zoom are gestures, and the minimap's geometry is kernel code (WP-203).
+**Here:** a pure resize session (WP-029) and the `wlResizeControl` primitive (WP-204); minimap pan and zoom are gestures, and the minimap's geometry is kernel code (WP-203).
 
 ### Store helpers
 

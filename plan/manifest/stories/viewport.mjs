@@ -75,7 +75,7 @@ export const epic = {
       acceptance: [
         'Two pointers on the pane zoom around their midpoint and pan with it; `zoomOnPinch` switches this off.',
         'A double click on the pane zooms in around the pointer with a transition, and zooms out with the shift key held; `zoomOnDoubleClick` switches it off.',
-        'A double click on a draggable node, on an edge or inside an `afNoPan` boundary does not zoom.',
+        'A double click on a draggable node, on an edge or inside an `wlNoPan` boundary does not zoom.',
         'A pinch that starts while a connection is in progress does not move the viewport.',
       ],
       notes: 'Double-click zoom is the default behaviour of d3-zoom, which upstream keeps. The factor and the duration are measured by the WP-015 spike and recorded in the defaults table, not copied from memory.',
@@ -196,12 +196,12 @@ export const epic = {
       kind: 'angular',
       as: 'app-developer',
       title: 'A viewport on my own markup',
-      want: 'to put `afViewport` on any element of my own template',
+      want: 'to put `wlViewport` on any element of my own template',
       so: 'I get pan and zoom on a canvas that has my structure and my styles',
       acceptance: [
-        '`afViewport` on a plain element inside `afFlow`, with only `primitives.css` loaded, pans and zooms with every gesture and option of this epic.',
-        '`afViewport` is the only writer of the transform, and writes it synchronously when the state changes inside an input handler.',
-        'The kit builds its viewport and renderer elements from `afViewport` through the public API, adding only the upstream class names.',
+        '`wlViewport` on a plain element inside `wlFlow`, with only `primitives.css` loaded, pans and zooms with every gesture and option of this epic.',
+        '`wlViewport` is the only writer of the transform, and writes it synchronously when the state changes inside an input handler.',
+        'The kit builds its viewport and renderer elements from `wlViewport` through the public API, adding only the upstream class names.',
       ],
     },
     {

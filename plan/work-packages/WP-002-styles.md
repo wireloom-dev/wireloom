@@ -32,7 +32,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - At the pin the drift check is empty: every upstream selector, custom property and layer statement of the three files has a counterpart in the fork.
 - Every selector in the kit stylesheet starts with `.angular-flow` or is a documented exception (stylelint rule).
 - Each file carries the upstream licence notice.
-- The package `exports` let a consumer import `@angular-flow/core/styles/style.css`, `@angular-flow/core/styles/base.css`, `@angular-flow/core/styles/xy-theme.css` and `@angular-flow/primitives/styles/primitives.css`.
+- The package `exports` let a consumer import `@wireloom/core/styles/style.css`, `@wireloom/core/styles/base.css`, `@wireloom/core/styles/xy-theme.css` and `@wireloom/primitives/styles/primitives.css`.
 
 <a id="US-002-02"></a>
 
@@ -64,7 +64,7 @@ Note: The input that writes the class, `forceColorMode`, and the upstream tests 
 
 *angular* · As an application developer, I want a stylesheet that holds nothing but the structural rules the headless directives need, so that I can build my own look from nothing instead of undoing a theme.
 
-- `primitives.css` has structural rules only (positioning, transform origin, pointer events, touch action, user select), keyed on the output classes of the headless directives (`af-flow`, `af-viewport`, `af-pane`, `af-node`, `af-edge-layer`, `af-handle`) and their state classes.
+- `primitives.css` has structural rules only (positioning, transform origin, pointer events, touch action, user select), keyed on the output classes of the headless directives (`wl-flow`, `wl-viewport`, `wl-pane`, `wl-node`, `wl-edge-layer`, `wl-handle`) and their state classes.
 - It contains no colour, font or spacing declaration (stylelint rule).
 - It is a file of its own with its own `exports` entry, so an application that builds its own look loads no theme.
 
@@ -103,8 +103,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `packages/core/styles`: `base.css` (structural plus minimal theme), `style.css` (default theme) and `xy-theme.css` (the upstream brand theme on top of the base, with its `--xy-theme-*` properties), forked from the pinned upstream styles with the class prefix `xy-flow` renamed to `angular-flow`. The `--xy-*` custom properties keep their names, and every rule sits in the cascade layer `xyflow` as upstream writes it, so application styles win without a specificity fight and a layer order written for xyflow still applies. The resizer rules are included. Each file carries the upstream licence notice.
-- `packages/primitives/styles/primitives.css`: structural rules only (positioning, transform origin, pointer events, touch action, user select) keyed on the output classes of the headless directives (`af-flow`, `af-viewport`, `af-pane`, `af-node`, `af-edge-layer`, `af-handle`) and their state classes.
-- Package `exports` entries so consumers import `@angular-flow/core/styles/style.css`, `base.css`, `xy-theme.css` or `@angular-flow/primitives/styles/primitives.css`.
+- `packages/primitives/styles/primitives.css`: structural rules only (positioning, transform origin, pointer events, touch action, user select) keyed on the output classes of the headless directives (`wl-flow`, `wl-viewport`, `wl-pane`, `wl-node`, `wl-edge-layer`, `wl-handle`) and their state classes.
+- Package `exports` entries so consumers import `@wireloom/core/styles/style.css`, `base.css`, `xy-theme.css` or `@wireloom/primitives/styles/primitives.css`.
 - Colour mode handled in CSS exactly like upstream 13 (`color-scheme`, `light-dark()`, page-level `data-theme`, `light` or `dark` class forced on the flow element).
 - A check that Angular `provideCssVarNamespacing()` (22.1) does not break the `--xy-*` variables; document the `--global--` prefix rule if consumers enable it.
 - `tools/styles/check-drift.mjs`: compares the selectors and custom properties of the fork with the pinned upstream stylesheet and lists differences; WP-004 uses it in the drift report.

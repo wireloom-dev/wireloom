@@ -4,7 +4,7 @@ Decisions only the repository owner can make. Each open one has a recommended de
 
 | # | Decision | State | Decide before |
 |---|---|---|---|
-| D1 | Product name, npm scope, selector prefix | Open. Default: keep the working names for development; choose the public name before contracts freeze | WP-001 |
+| D1 | Product name, npm scope, selector prefix | **Decided 2026-12-23: Wireloom** (`@wireloom/*`, `<wire-loom>`, prefix `wl`) | done |
 | D2 | Licence and xyflow attribution | Open. Default: MIT; ship the upstream notice; keep an attribution link to xyflow with the same opt-out upstream offers | WP-000 |
 | D3 | Engine strategy | **Decided 2026-12-23: an Angular-native engine. xyflow is the reference, not a dependency** ([ADR-0011](../docs/adr/0011-angular-native-engine.md)) | done |
 | D4 | Workspace tooling | Open. Default: Angular CLI + pnpm workspaces, no Nx | WP-000 |
@@ -20,17 +20,11 @@ Decisions only the repository owner can make. Each open one has a recommended de
 
 ## D1 · Names
 
-Working names: product **Angular Flow**, scope `@angular-flow/*` with the packages `kernel`, `primitives` and `core`, root element `<angular-flow>`, prefix `af` (`<af-handle>`, `afNode`, `afNodeType`, `injectFlow()`).
+Decided 2026-12-23 by the owner: product **Wireloom**, scope `@wireloom/*` with the packages `kernel`, `primitives` and `core`, root element `<wire-loom>`, selector prefix `wl` (`<wl-handle>`, `wlNode`, `wlNodeType`). `injectFlow()` keeps its name, and so does the repository folder.
 
-Things to weigh before publishing under these names:
+The **CSS class prefix of the kit stays `angular-flow__*`** and the upstream suite runs with `FRAMEWORK=angular`: that is what lets the suite run unchanged, and what lets stylesheets written for xyflow be ported by a search and replace. The primitives write no such classes.
 
-- "Angular" is a Google trademark and "React Flow" / "Svelte Flow" are xyflow's product names. "Angular Flow" reads like an official xyflow product, which this is not, and after decision D3 it does not even contain their engine. A distinct name avoids both problems (the community convention is an `ngx-` prefix or an unrelated brand).
-- npm availability of the scope and name has **not** been checked on purpose, so that the project name was never sent to an outside service. Check it yourself or tell an agent to.
-- Existing packages in the same space: `ngx-vflow`, `ngx-xyflow`, `@foblex/flow`, `ng-diagram`, `@angflow/angular`, `@devdao01/ngflow`. See [docs/research/prior-art.md](../docs/research/prior-art.md).
-
-The **CSS class prefix of the kit stays `angular-flow__*`** whatever the product is called: it is what lets the upstream test suite run unchanged with `FRAMEWORK=angular`, and what lets stylesheets written for xyflow be ported by a search and replace. The primitives write no such classes.
-
-A rename is cheap until WP-001 (one line in `plan/manifest/project.mjs`, then re-render) and expensive after it.
+npm availability of the scope has **not** been checked, on purpose, so that the name was never sent to an outside service. Check it before the first publish, or tell an agent to.
 
 ## D2 · Licence and attribution
 
@@ -50,7 +44,7 @@ The owner decided on 2026-12-23: read the xyflow source and build the equivalent
 
 What that means in the plan:
 
-- No runtime dependency on `@xyflow/*` or d3. The engine is `@angular-flow/kernel` (pure TypeScript) plus the runtime of `@angular-flow/primitives` ([ADR-0011](../docs/adr/0011-angular-native-engine.md) to [ADR-0016](../docs/adr/0016-two-authoring-modes.md)).
+- No runtime dependency on `@xyflow/*` or d3. The engine is `@wireloom/kernel` (pure TypeScript) plus the runtime of `@wireloom/primitives` ([ADR-0011](../docs/adr/0011-angular-native-engine.md) to [ADR-0016](../docs/adr/0016-two-authoring-modes.md)).
 - xyflow stays the reference for behaviour, data shapes and tests. Three referees keep the port honest: the vendored upstream Playwright suite, differential tests against the published upstream functions, and a conformance suite against a live React Flow page ([testing.md](../docs/standards/testing.md#the-three-referees)).
 - The cost is real: wave 1 (eleven kernel work packages) and most of wave 2 exist only because of this decision, and upstream fixes no longer arrive by upgrading a dependency; `tools/upstream/diff` (WP-004) lists what has to be ported by hand for a newer upstream commit.
 - The gain is what the wrapper could not give: per-entity signals instead of a mutated lookup, one listener set, gestures, commands and transactions as extension seams, a declarative authoring mode, the same code on the server, and no d3 in the bundle.
@@ -104,8 +98,8 @@ WP-005 builds the switch for both, so this can be changed later without touching
 
 [ADR-0012](../docs/adr/0012-three-layers.md) puts the three layers in three npm packages. The layering itself is decided; how it is published is still open:
 
-- **Three packages (recommended):** `@angular-flow/kernel`, `@angular-flow/primitives`, `@angular-flow/core`. The kernel is usable without Angular (a server, a worker, another framework); the layer rule "the kit imports the primitives only by package name" is enforced by the module system; applications still install one package, `core`, which depends on the other two.
-- **One package with three entry points:** `@angular-flow/core`, `/primitives`, `/kernel`. One version, one changelog, one install; the layer rule is enforced by lint only, and the kernel carries an Angular peer dependency it does not need.
+- **Three packages (recommended):** `@wireloom/kernel`, `@wireloom/primitives`, `@wireloom/core`. The kernel is usable without Angular (a server, a worker, another framework); the layer rule "the kit imports the primitives only by package name" is enforced by the module system; applications still install one package, `core`, which depends on the other two.
+- **One package with three entry points:** `@wireloom/core`, `/primitives`, `/kernel`. One version, one changelog, one install; the layer rule is enforced by lint only, and the kernel carries an Angular peer dependency it does not need.
 
 Changing this after WP-000 means moving directories that many work packages own. Decide before WP-000.
 

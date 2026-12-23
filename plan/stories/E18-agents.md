@@ -129,7 +129,7 @@ Note: The subset is what the library uses in its own schemas. A command that nee
 - Without `withAgentTools()` the catalogue of a flow is empty and no adapter registers anything.
 - `expose` limits the catalogue to the named commands; without it, every command that has tool metadata is offered.
 - `prefix` is put before every tool name, so two flows on a page have distinct tools.
-- The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideAngularFlow()`.
+- The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideWireloom()`.
 
 <a id="US-195-02"></a>
 
@@ -255,7 +255,7 @@ Note: WebMCP has a hint that asks the agent to confirm with the user. It is a hi
 
 ### US-196-01 · Register the tools of a flow with the browser in one line
 
-*beyond* · As an application developer, I want to add `withWebMcp()` from `@angular-flow/primitives/webmcp` next to `withAgentTools()`, so that the agent of the browser can use my diagram without my writing a tool.
+*beyond* · As an application developer, I want to add `withWebMcp()` from `@wireloom/primitives/webmcp` next to `withAgentTools()`, so that the agent of the browser can use my diagram without my writing a tool.
 
 - With both features provided, every tool of the catalogue is registered with the browser after the first render.
 - The tools are visible to the origin of the page only; `exposedTo` names other origins and is empty by default.
@@ -335,7 +335,7 @@ Note: Which binding is used is decided by the WP-017 ADR. See ADR-0017 and risk 
 
 - With `provideWebMcpTesting()` nothing is registered with the browser; the controller lists the registered tools with their annotations.
 - Calling a tool through the controller takes the same path as a call from the browser, including confirmation and cancellation.
-- The testing entry point is `@angular-flow/primitives/webmcp/testing` and is never part of an application bundle.
+- The testing entry point is `@wireloom/primitives/webmcp/testing` and is never part of an application bundle.
 
 ## WP-418 · AG-UI adapter
 

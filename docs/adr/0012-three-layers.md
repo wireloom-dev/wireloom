@@ -16,9 +16,9 @@ Two facts about Angular decide it.
 ```mermaid
 flowchart TB
   X["Extensions<br/>plugins · layout · routing · renderers · compute · collab · devtools"]
-  K["@angular-flow/core — the kit<br/>&lt;angular-flow&gt;, built-in node and edge types, Background, Controls, MiniMap,<br/>resizer, toolbars, stylesheet; the xyflow-compatible API and DOM contract"]
-  P["@angular-flow/primitives — runtime and headless directives<br/>entity stores, commands, input pipeline, clock, measurement, spatial service;<br/>afFlow, afViewport, afPane, afNode, afHandle, afEdge, ...; inject functions"]
-  N["@angular-flow/kernel — pure TypeScript<br/>geometry, graph, changes, edge paths, viewport math, spatial index, interaction sessions"]
+  K["@wireloom/core — the kit<br/>&lt;wire-loom&gt;, built-in node and edge types, Background, Controls, MiniMap,<br/>resizer, toolbars, stylesheet; the xyflow-compatible API and DOM contract"]
+  P["@wireloom/primitives — runtime and headless directives<br/>entity stores, commands, input pipeline, clock, measurement, spatial service;<br/>wlFlow, wlViewport, wlPane, wlNode, wlHandle, wlEdge, ...; inject functions"]
+  N["@wireloom/kernel — pure TypeScript<br/>geometry, graph, changes, edge paths, viewport math, spatial index, interaction sessions"]
   A["@angular/core"]
   X --> K
   X --> P
@@ -28,20 +28,20 @@ flowchart TB
 
 | Layer | Package | May depend on | Contains | Never contains |
 |---|---|---|---|---|
-| Kernel | `@angular-flow/kernel` | nothing | Data types, math, graph algorithms, change application, interaction sessions as pure state machines, a spatial index | Angular, DOM types, timers, globals, class names |
-| Primitives | `@angular-flow/primitives` | kernel, `@angular/core`, `@angular/common` | The per-flow runtime (signals, services, DI tokens) and one headless directive per concept; the composition API | Styles, the xyflow class names, built-in node or edge looks |
-| Kit | `@angular-flow/core` | primitives, kernel | The xyflow-compatible component and its additional components as secondary entry points; the stylesheet | Logic that the primitives do not expose |
-| Extensions | `@angular-flow/plugins/*` and others | primitives (preferred), kit when they need its components | Everything beyond parity | Changes to the three layers below |
+| Kernel | `@wireloom/kernel` | nothing | Data types, math, graph algorithms, change application, interaction sessions as pure state machines, a spatial index | Angular, DOM types, timers, globals, class names |
+| Primitives | `@wireloom/primitives` | kernel, `@angular/core`, `@angular/common` | The per-flow runtime (signals, services, DI tokens) and one headless directive per concept; the composition API | Styles, the xyflow class names, built-in node or edge looks |
+| Kit | `@wireloom/core` | primitives, kernel | The xyflow-compatible component and its additional components as secondary entry points; the stylesheet | Logic that the primitives do not expose |
+| Extensions | `@wireloom/plugins/*` and others | primitives (preferred), kit when they need its components | Everything beyond parity | Changes to the three layers below |
 
 Rules, enforced by lint and by package boundaries:
 
 1. **Imports point down only.** The kernel has an empty dependency list and a lint rule that bans `@angular/*`, DOM lib types and browser globals inside it.
-2. **The kit is a customer.** `@angular-flow/core` imports primitives through the package name and uses only their public API. If the kit needs something, it becomes public API of the primitives. A lint rule fails any deep import.
+2. **The kit is a customer.** `@wireloom/core` imports primitives through the package name and uses only their public API. If the kit needs something, it becomes public API of the primitives. A lint rule fails any deep import.
 3. **Time and randomness are inputs to the kernel.** A kernel function that needs "now" or an id takes it as a parameter, so results are reproducible on the server, in tests and in a worker.
 4. **Class names are output.** Only the kit writes `angular-flow__*` classes. Primitives find things through a typed registry, never through a selector.
 5. **Each layer is useful alone.** The kernel runs in Node; the primitives build an editor with the application's own markup and styles; the kit is the drop-in.
 
-Applications install `@angular-flow/core`; it re-exports what a typical application needs from the two layers below, so one import path serves the common case.
+Applications install `@wireloom/core`; it re-exports what a typical application needs from the two layers below, so one import path serves the common case.
 
 ## Consequences
 

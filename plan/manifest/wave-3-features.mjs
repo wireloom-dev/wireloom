@@ -1,8 +1,8 @@
 import { examples, kit, prim, primEntry } from './paths.mjs';
 
 // Features as vertical slices. Each work package owns one directory of headless primitives
-// (@angular-flow/primitives) and, where the xyflow-compatible component needs it, one directory of
-// the kit (@angular-flow/core). The kit part is built only from public primitives API, so whatever
+// (@wireloom/primitives) and, where the xyflow-compatible component needs it, one directory of
+// the kit (@wireloom/core). The kit part is built only from public primitives API, so whatever
 // the kit can do an application can do too.
 
 const TOOL_METADATA =
@@ -27,7 +27,7 @@ export const wave3 = [
     deps: ['WP-003', 'WP-101', 'WP-104', 'WP-105', 'WP-002'],
     owns: [...prim('node'), ...kit('nodes')],
     summary:
-      'The node as a headless directive and as the xyflow-compatible component. `afNode` places its host from the geometry signal, registers the element for input and measurement, provides the node context, and is the unit of reactivity: one directive per node, so one moving node re-executes one view. The kit adds the renderer, the wrapper with the upstream DOM contract, the built-in types and the hosting of user components and templates.',
+      'The node as a headless directive and as the xyflow-compatible component. `wlNode` places its host from the geometry signal, registers the element for input and measurement, provides the node context, and is the unit of reactivity: one directive per node, so one moving node re-executes one view. The kit adds the renderer, the wrapper with the upstream DOM contract, the built-in types and the hosting of user components and templates.',
     upstream: [
       'react:container/NodeRenderer',
       'react:components/NodeWrapper',
@@ -44,12 +44,12 @@ export const wave3 = [
     ],
     parity: ['nodes.spec.ts › Nodes › hidden=true hides the node', 'nodes.spec.ts › Nodes › classes get applied', 'nodes.spec.ts › Nodes › styles get applied'],
     deliverables: [
-      '`afNode` (class `AfNode`, `exportAs: "afNode"`): position transform and z-index from `geometry(id)`, the state classes `selected`, `dragging`, `draggable`, `selectable`, `connectable` and `parent` on the host (the same words upstream uses, for styling only), registration with the element registry and the measurer, hidden until its size is known, and the node context for everything inside it.',
+      '`wlNode` (class `WlNode`, `exportAs: "wlNode"`): position transform and z-index from `geometry(id)`, the state classes `selected`, `dragging`, `draggable`, `selectable`, `connectable` and `parent` on the host (the same words upstream uses, for styling only), registration with the element registry and the measurer, hidden until its size is known, and the node context for everything inside it.',
       'Node context: `injectNodeId()` and `injectNodeContext()` with signals for id, type, data, selected, dragging, draggable, selectable, deletable, connectable, absolute position, size, z-index, parent id, source and target position.',
       'Kit `NodeRenderer`: `@for` over a value-stable id list, one `NodeWrapper` per node.',
-      'Kit `NodeWrapper` owning the `.angular-flow__node` element: the upstream class list, style, `data-id`, the test id `af__node-<id>` (React writes `rf__node-<id>`), focus and ARIA attributes, `domAttributes`, the `hidden` field and inline dimensions.',
+      'Kit `NodeWrapper` owning the `.angular-flow__node` element: the upstream class list, style, `data-id`, the test id `wl__node-<id>` (React writes `rf__node-<id>`), focus and ARIA attributes, `domAttributes`, the `hidden` field and inline dimensions.',
       'Built-in node types `default`, `input`, `output` and `group`.',
-      'Custom types as decided by the WP-010 ADR: a `[nodeTypes]` map of component classes (only declared inputs are bound) and `<ng-template afNodeType="name" let-node>` with a typed context. An unknown type falls back to `default` and reports the upstream error.',
+      'Custom types as decided by the WP-010 ADR: a `[nodeTypes]` map of component classes (only declared inputs are bound) and `<ng-template wlNodeType="name" let-node>` with a typed context. An unknown type falls back to `default` and reports the upstream error.',
       'Outputs derived from pipeline notifications: `(nodeClick)`, `(nodeDoubleClick)`, `(nodeMouseEnter)`, `(nodeMouseMove)`, `(nodeMouseLeave)`, `(nodeContextMenu)`.',
       'Runs the behaviours registered with `provideNodeBehavior()` in the injection context of each node.',
     ],
@@ -92,7 +92,7 @@ export const wave3 = [
     parity: ['nodes.spec.ts › Nodes › dragging', 'parent-extent-autopan.spec.ts', 'pane.spec.ts › Pane default › autoPan › autoPanOnNodeDrag'],
     deliverables: [
       'The node drag gesture and the selection drag gesture (pressing the box around a multi-selection), both on the kernel session of WP-026.',
-      'Drag handles: the `afDragHandle` directive and the node field `dragHandle` (a selector, as upstream).',
+      'Drag handles: the `wlDragHandle` directive and the node field `dragHandle` (a selector, as upstream).',
       'Options: `nodesDraggable`, node `draggable`, `nodeDragThreshold`, `snapToGrid`, `snapGrid`, `autoPanOnNodeDrag`, `autoPanSpeed`, `selectNodesOnDrag`, `nodeExtent`, parent extent and `expandParent`; the no-drag boundary of the pipeline.',
       'Drag modifiers registered with `withDragModifiers()`; snap to grid is the built-in one.',
       'Auto-pan driven by the clock, stopped when the gesture ends for any reason, including removal of the dragged node.',
@@ -120,7 +120,7 @@ export const wave3 = [
     deps: ['WP-003', 'WP-101', 'WP-102', 'WP-104', 'WP-002', 'WP-023'],
     owns: [...prim('edge'), ...kit('edges')],
     summary:
-      'The edge as a headless directive and as the xyflow-compatible component. `afEdge` exposes end points and a path as signals, so an application can draw its own edge with one line of template. The kit adds the SVG layer behind the `EdgeLayer` seam, the wrapper with the upstream DOM contract, the built-in types, markers and the hosting of custom edges inside the SVG namespace.',
+      'The edge as a headless directive and as the xyflow-compatible component. `wlEdge` exposes end points and a path as signals, so an application can draw its own edge with one line of template. The kit adds the SVG layer behind the `EdgeLayer` seam, the wrapper with the upstream DOM contract, the built-in types, markers and the hosting of custom edges inside the SVG namespace.',
     upstream: [
       'react:container/EdgeRenderer',
       'react:components/EdgeWrapper',
@@ -147,11 +147,11 @@ export const wave3 = [
       'edges.spec.ts › Edges › properties › sub flow: child node to child node, z-index',
     ],
     deliverables: [
-      '`afEdgeLayer`, the host of the active `EdgeLayer`, and `afEdge` (class `AfEdge`, `exportAs: "afEdge"`) with `endpoints()`, `path()` from the path function registered for the edge type, `labelPosition()`, the interaction target for the pipeline and the edge context.',
+      '`wlEdgeLayer`, the host of the active `EdgeLayer`, and `wlEdge` (class `WlEdge`, `exportAs: "wlEdge"`) with `endpoints()`, `path()` from the path function registered for the edge type, `labelPosition()`, the interaction target for the pipeline and the edge context.',
       'Kit `EdgeRenderer` and the default SVG layer: one `<svg>` per edge with its z-index, as upstream, plus shared marker definitions.',
-      'Kit `EdgeWrapper` owning the `.angular-flow__edge` element: the upstream class list (`selected`, `animated`, `updating`, `selectable`), style, the test id `af__edge-<id>`, ARIA, `domAttributes`, and the wider invisible interaction path.',
-      'Built-in edges `default` (bezier), `straight`, `step`, `smoothstep` and `simplebezier`; `BaseEdge` (`g[afBaseEdge]`) and `EdgeText` (`g[afEdgeText]`).',
-      'Custom types as decided by the WP-010 ADR: a `[edgeTypes]` map of `g[...]` components and `<ng-template afEdgeType="name" let-edge>`; development diagnostics for an HTML-namespaced element inside an edge and for a selector that is not a `g`. An unknown type falls back to `default` and reports the upstream error.',
+      'Kit `EdgeWrapper` owning the `.angular-flow__edge` element: the upstream class list (`selected`, `animated`, `updating`, `selectable`), style, the test id `wl__edge-<id>`, ARIA, `domAttributes`, and the wider invisible interaction path.',
+      'Built-in edges `default` (bezier), `straight`, `step`, `smoothstep` and `simplebezier`; `BaseEdge` (`g[wlBaseEdge]`) and `EdgeText` (`g[wlEdgeText]`).',
+      'Custom types as decided by the WP-010 ADR: a `[edgeTypes]` map of `g[...]` components and `<ng-template wlEdgeType="name" let-edge>`; development diagnostics for an HTML-namespaced element inside an edge and for a selector that is not a `g`. An unknown type falls back to `default` and reports the upstream error.',
       'Edge context: `injectEdgeContext()` with signals for id, source and target coordinates and positions, data, selected, animated, label options, marker references, style and interaction width.',
       'Outputs derived from pipeline notifications: `(edgeClick)`, `(edgeDoubleClick)`, `(edgeContextMenu)`, `(edgeMouseEnter)`, `(edgeMouseMove)`, `(edgeMouseLeave)`.',
       'Additional path functions registered with `withEdgePaths()` become edge types without writing a component.',
@@ -190,8 +190,8 @@ export const wave3 = [
     ],
     deliverables: [
       '`DefaultPortalRegistry` and the outlets for the targets `viewport-back`, `viewport-front`, `edge-labels` and `root`, as decided by the WP-011 ADR.',
-      'The structural directive `*afPortal="target"`; the stamped view keeps the injector of the place where it was declared.',
-      'Kit: `<af-edge-label-renderer>` (the React model), `<af-edge-label x y width height selectEdgeOnClick transparent>` (the Svelte model) and `<af-viewport-portal target>`.',
+      'The structural directive `*wlPortal="target"`; the stamped view keeps the injector of the place where it was declared.',
+      'Kit: `<wl-edge-label-renderer>` (the React model), `<wl-edge-label x y width height selectEdgeOnClick transparent>` (the Svelte model) and `<wl-viewport-portal target>`.',
     ],
     acceptance: [
       'Portal content can inject the node or edge context of the place where it was declared.',
@@ -210,7 +210,7 @@ export const wave3 = [
     deps: ['WP-110', 'WP-104', 'WP-105'],
     owns: [...prim('handle'), ...kit('handle')],
     summary:
-      'Where an edge can attach. `afHandle` turns any element into a handle by registering a typed descriptor; nothing in the library finds handles by class name or reads their flags from data attributes, as the upstream engine does. The kit component writes the upstream classes and attributes for styling and for the upstream test suite.',
+      'Where an edge can attach. `wlHandle` turns any element into a handle by registering a typed descriptor; nothing in the library finds handles by class name or reads their flags from data attributes, as the upstream engine does. The kit component writes the upstream classes and attributes for styling and for the upstream test suite.',
     upstream: [
       'react:components/Handle',
       'react:contexts/HandleConfigContext.tsx',
@@ -224,12 +224,12 @@ export const wave3 = [
       'tests:measurement-race.spec.ts',
     ],
     deliverables: [
-      '`afHandle` (class `AfHandle`): inputs `type`, `position`, `id`, `connectable`, `connectableStart`, `connectableEnd` and `isValidConnection`; registers a descriptor with the `HandleRegistry` and its element with the element registry and the measurer.',
+      '`wlHandle` (class `WlHandle`): inputs `type`, `position`, `id`, `connectable`, `connectableStart`, `connectableEnd` and `isValidConnection`; registers a descriptor with the `HandleRegistry` and its element with the element registry and the measurer.',
       '`DefaultHandleRegistry`: handle descriptors by node, type and id, as signals.',
       'Handle bounds follow the handle: adding, removing or moving a handle, or changing its id or position, triggers a re-measure of that node only.',
       'Handles declared in data (`node.handles`) are used on the server and until the first measurement.',
       'Per-handle state for rendering, derived from the `ConnectionState` contract: connecting from, connecting to, valid, click-connecting, connection indicator.',
-      'Kit `Handle` (`af-handle`): `afHandle` as a host directive plus the upstream class list and data attributes, and the outputs `(connect)` and `(disconnect)`.',
+      'Kit `Handle` (`wl-handle`): `wlHandle` as a host directive plus the upstream class list and data attributes, and the outputs `(connect)` and `(disconnect)`.',
       'A handle outside a node reports the upstream error instead of throwing.',
     ],
     acceptance: [
@@ -273,7 +273,7 @@ export const wave3 = [
       'The connect gesture (drag from a handle) and the click-connect gesture (`connectOnClick`), both on the kernel session of WP-027.',
       'Guards: `canConnect` (the `isValidConnection` input of the flow and of a handle) and `beforeConnect`, which may rewrite or veto the edge and may be asynchronous. In two-way and flow-local mode the edge is added in a transaction; in `controlled` mode the flow only emits.',
       'Options: `nodesConnectable`, node `connectable`, `connectionMode`, `connectionRadius`, `connectionDragThreshold`, `autoPanOnConnect`, `connectOnClick`.',
-      'The `afConnectionLine` primitive and the kit `ConnectionLine`: `connectionLineType`, `connectionLineStyle`, `connectionLineContainerStyle`, `connectionLineClass`, marker start and end, a custom component (`connectionLineComponent`) and `<ng-template afConnectionLine let-connection>`.',
+      'The `wlConnectionLine` primitive and the kit `ConnectionLine`: `connectionLineType`, `connectionLineStyle`, `connectionLineContainerStyle`, `connectionLineClass`, marker start and end, a custom component (`connectionLineComponent`) and `<ng-template wlConnectionLine let-connection>`.',
       'Outputs: `(connect)`, `(connectStart)`, `(connectEnd)`, `(clickConnectStart)`, `(clickConnectEnd)`.',
       'The command `connection.cancel` and `injectConnection()` with an optional selector.',
       TOOL_METADATA,
@@ -311,7 +311,7 @@ export const wave3 = [
     parity: ['edges.spec.ts › elevate edges on select for overlapping reconnect anchors', 'reconnect-edge.spec.ts'],
     deliverables: [
       'The reconnect gesture, claimed on reconnect-anchor targets.',
-      'The `afReconnectAnchor` primitive, the built-in anchors of the kit edge wrapper, and `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.',
+      'The `wlReconnectAnchor` primitive, the built-in anchors of the kit edge wrapper, and `<wl-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.',
       'Options: `edgesReconnectable`, edge `reconnectable` (`boolean`, `"source"` or `"target"`), `reconnectRadius`.',
       'The guard `beforeReconnect`, which may rewrite or veto and may be asynchronous. In two-way and flow-local mode `reconnectEdge` is applied in a transaction; in `controlled` mode the flow only emits.',
       'Outputs: `(reconnect)`, `(reconnectStart)`, `(reconnectEnd)`.',
@@ -365,10 +365,10 @@ export const wave3 = [
     ],
     deliverables: [
       '`DefaultSelectionState`: selected node and edge ids as signals, select, deselect, replace and clear through transactions, and one `(selectionChange)` per logical change.',
-      'The `afPane` primitive and the kit `Pane` with the upstream class list; outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.',
+      'The `wlPane` primitive and the kit `Pane` with the upstream class list; outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.',
       'Click selection for nodes and edges from pipeline notifications, with the kernel rules for the multi-selection key and for `selectNodesOnDrag`.',
-      'The marquee gesture on the kernel session of WP-028, with rectangle queries from the spatial service and auto-pan on the clock; the `afSelectionBox` primitive and the kit rectangle.',
-      'The box around a multi-selection: the `afNodesSelection` primitive and the kit element, with `(selectionContextMenu)` and `(selectionClick)`.',
+      'The marquee gesture on the kernel session of WP-028, with rectangle queries from the spatial service and auto-pan on the clock; the `wlSelectionBox` primitive and the kit rectangle.',
+      'The box around a multi-selection: the `wlNodesSelection` primitive and the kit element, with `(selectionContextMenu)` and `(selectionClick)`.',
       'Options: `elementsSelectable`, node and edge `selectable`, `selectionOnDrag`, `selectionMode`, `autoPanOnSelection`; the selection and multi-selection keys through the `Keymap` contract.',
       'Outputs: `(selectionChange)`, `(selectionStart)`, `(selectionEnd)`.',
       'Commands `selection.selectAll` and `selection.clear`; `injectOnSelectionChange(handler)`; instance helpers `getSelectedNodes` and `getSelectedEdges`.',
@@ -499,11 +499,11 @@ export const wave3 = [
       'vue:store/getters.ts',
     ],
     deliverables: [
-      '`DefaultAngularFlowInstance`: the node, edge, viewport, selection, delete and fit-view methods of the feature work packages behind one object, plus `toObject()`, `setInteractive()`, `transact()` and `commands`.',
-      '`injectFlow()`, the template references `#flow="angularFlow"` and `#flow="afFlow"`, and the `(init)` output.',
+      '`DefaultWireloomInstance`: the node, edge, viewport, selection, delete and fit-view methods of the feature work packages behind one object, plus `toObject()`, `setInteractive()`, `transact()` and `commands`.',
+      '`injectFlow()`, the template references `#flow="wireloom"` and `#flow="wlFlow"`, and the `(init)` output.',
       '`injectViewportInitialized()`. The inject functions owned by a feature are implemented there and only proven here: `injectFlowEvent()` and `injectChangeInterceptor()` by WP-100, `injectFlowCommands()` by WP-107, `injectInteraction()` by WP-104.',
       'State helpers for application code outside a flow: `nodesState(initial)` and `edgesState(initial)`, each a writable signal with an `apply(changeset)` function.',
-      'A conformance suite: every inject function called from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<af-flow-provider>`. Outside a flow each fails with one clear error.',
+      'A conformance suite: every inject function called from a component, a directive, a host directive, a service provided in the flow, a custom node, a custom edge, a panel, a portal and a sibling under `<wl-flow-provider>`. Outside a flow each fails with one clear error.',
       'Composition recipes proven by tests: a behaviour attached through `hostDirectives`, and a flow-level plugin written with public API only.',
     ],
     acceptance: [
@@ -541,7 +541,7 @@ export const wave3 = [
     ],
     parity: ['props.spec.ts'],
     deliverables: [
-      '`<af-panel position>` with the upstream positions and classes.',
+      '`<wl-panel position>` with the upstream positions and classes.',
       'Attribution with `attributionPosition` and `proOptions`. Its text and link are decided with D1 and D2.',
       'Colour mode: `forceColorMode` as a class on the flow element; no script is needed on the server.',
     ],
@@ -561,12 +561,12 @@ export const wave3 = [
       'The second way to write a flow (ADR-0016), and the one no React-shaped library offers: nodes and edges are elements in the application template, each a directive with signal inputs and models, and the same runtime drives them. No node array, no type map, no wrapper component; an application component can itself be a node.',
     upstream: ['examples:react/src/examples/Basic', 'examples:react/src/examples/CustomNode', 'examples:react/src/examples/Subflow', 'examples:react/src/generic-tests'],
     deliverables: [
-      'The directive source: an `afNode` or `afEdge` written in an application template defines an entity from its inputs and models (`id`, `[(position)]`, `[(selected)]`, `data`, `parentId`, and for edges `source`, `target`, the handle ids and `type`) and removes it when the directive is destroyed.',
+      'The directive source: an `wlNode` or `wlEdge` written in an application template defines an entity from its inputs and models (`id`, `[(position)]`, `[(selected)]`, `data`, `parentId`, and for edges `source`, `target`, the handle ids and `type`) and removes it when the directive is destroyed.',
       'Changes flow back through the models: a drag sets `position` on the directive, so the application signal is written directly and no array is rebuilt.',
       'An application component as a node through `hostDirectives`, with the node inputs forwarded.',
       'The rules, enforced with diagnostics: one source per entity id; a flow may mix entities from an array and declared ones; render order follows template order.',
       'Adding and removing: a declared entity exists exactly as long as its directive, and the library never creates or destroys a directive. A completed connection emits `(connect)` and the application adds the edge to whatever its template iterates; a delete request runs the `beforeDelete` guard, emits the delete outputs with the declared entities, and the application removes them. An edge is added automatically only into an array source whose state mode lets the flow write.',
-      'Declared handles on the server: a handle declared with `afHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it, so a declared node with an explicit size has edge paths in the server HTML. A handle that CSS moves elsewhere is corrected by the first measurement in the browser.',
+      'Declared handles on the server: a handle declared with `wlHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it, so a declared node with an explicit size has edge paths in the server HTML. A handle that CSS moves elsewhere is corrected by the first measurement in the browser.',
       'Example pages in the `declarative` group: a basic flow, custom elements as nodes, a custom edge drawn from `edge.path()`, sub-flows, a list rendered with `@for`, mixing both modes, and nodes that contain forms.',
       'An end-to-end suite of its own (`e2e/declarative`): drag, connect, reconnect, select, delete, keyboard and fit view on pages written with the directives only.',
       'Server rendering and hydration of a declarative flow.',
@@ -630,12 +630,12 @@ export const wave3 = [
       'First-class WebMCP: every exposed tool of a flow is registered with the browser while the flow exists, so the agent of the browser can read and edit the diagram through the same commands, guards and undo as a person. A thin adapter over `FlowTools`, in its own entry point because the standard is still moving.',
     upstream: [],
     deliverables: [
-      '`withWebMcp(options)` in `@angular-flow/primitives/webmcp`: registers each tool of the catalogue after the first render in the browser, follows the catalogue when it changes, and unregisters everything when the flow is destroyed.',
+      '`withWebMcp(options)` in `@wireloom/primitives/webmcp`: registers each tool of the catalogue after the first render in the browser, follows the catalogue when it changes, and unregisters everything when the flow is destroyed.',
       'The binding decided by the WP-017 ADR, isolated in one file: register a tool until a signal aborts, and report whether WebMCP is available. `execute` runs in the injection context of the flow.',
       'Mapping: the tool name from the command id with the configured prefix, the description, the input and result schema, `readOnly` to `readOnlyHint`, `consequential` to `consequentialHint`, `untrustedContent` to `untrustedContentHint`. The abort signal of a call cancels a pending confirmation; a refusal is returned as a value, never thrown.',
       'Options: `exposedTo` for other origins, empty by default, and the prefix for pages with several flows.',
       'Name checks before registration: the characters and the length the draft allows, a development warning above the length Chrome recommends, and a diagnostic that names both owners when two tools on the page would share a name.',
-      '`provideWebMcpTesting()` and `WebMcpTestingController` in `@angular-flow/primitives/webmcp/testing`: a fake model context that lists what a flow registered and calls a tool as an agent would. An end-to-end suite (`e2e/agents`) that calls the tools through the browser API in Chromium with the WebMCP flag.',
+      '`provideWebMcpTesting()` and `WebMcpTestingController` in `@wireloom/primitives/webmcp/testing`: a fake model context that lists what a flow registered and calls a tool as an agent would. An end-to-end suite (`e2e/agents`) that calls the tools through the browser API in Chromium with the WebMCP flag.',
       'Example pages in the `agents` group: an editor whose tools are listed and can be run from a panel, a scripted assistant that builds a small diagram tool by tool, a consequential action that asks the user first, and a page with two flows.',
     ],
     acceptance: [

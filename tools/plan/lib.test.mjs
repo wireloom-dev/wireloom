@@ -9,6 +9,7 @@ import {
   checkStories,
   depthOf,
   findCollisions,
+  isGolden,
   isOwnDropFile,
   loadManifest,
   matchesPattern,
@@ -206,5 +207,12 @@ test('the real manifest is collision-free, acyclic and every agent work package 
   for (const item of workPackages) {
     assert.match(branchName(item), /^wp\/\d{3}-[a-z0-9-]+$/);
     if (item.id !== 'WP-000') assert.ok(ancestorsOf(item.id, byId).has('WP-000'), `${item.id} must descend from WP-000`);
+  }
+});
+
+test('only the generated API goldens are exempt from path ownership', () => {
+  assert.equal(isGolden('api/core-minimap.api.md'), true);
+  for (const file of ['api/notes.md', 'api/sub/core.api.md', 'packages/core/api/core.api.md']) {
+    assert.equal(isGolden(file), false, file);
   }
 });

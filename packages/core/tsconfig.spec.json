@@ -1,0 +1,8 @@
+/* Tests resolve the three packages from source, so no build is needed between an edit and a test. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"]
+  },
+  "include": ["**/*.d.ts", "**/*.spec.ts", "**/*.test-d.ts"]
+}

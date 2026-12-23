@@ -19,7 +19,7 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0007](0007-renderer-seam.md) | A renderer seam; GPU for drawing, WASM for compute | Provisional (WP-014) |
 | [0008](0008-server-rendering.md) | Server rendering from signals; input and measurement attach after hydration | Accepted |
 | [0009](0009-contract-first-parallel-work.md) | Contract-first development with exclusive path ownership | Accepted |
-| [0010](0010-naming.md) | Naming and API mapping conventions | Awaiting owner (D1) |
+| [0010](0010-naming.md) | Naming and API mapping conventions | Accepted |
 | [0011](0011-angular-native-engine.md) | An Angular-native engine; xyflow is the reference, not a dependency | Accepted (owner, D3) |
 | [0012](0012-three-layers.md) | Three layers in three packages: kernel, primitives, kit | Accepted; the package split awaits the owner (D12) |
 | [0013](0013-entity-signal-store.md) | A signal per entity; derived geometry and end points | Provisional (WP-012) |
@@ -27,6 +27,7 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0015](0015-commands-transactions-interceptors.md) | One write path: commands, transactions, interceptors and guards | Accepted; types frozen by WP-001 |
 | [0016](0016-two-authoring-modes.md) | Two authoring modes on one runtime: data-driven and declarative | Accepted |
 | [0017](0017-agent-tools.md) | Agents are first-class users: one tool catalogue, a thin adapter per protocol (WebMCP, AG-UI, A2UI) | Accepted for the model; the WebMCP binding is Provisional (WP-017) |
+| [0018](0018-library-builds.md) | How the packages are built and tested | Accepted |
 
 Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 

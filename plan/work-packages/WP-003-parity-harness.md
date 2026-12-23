@@ -30,7 +30,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - The Playwright project in `e2e/parity` runs every spec under `upstream/tests/playwright/e2e` on Chromium, Firefox and WebKit with `FRAMEWORK=angular`.
 - No vendored spec is edited or copied: the project runs the files in the vendored directory.
 - The selectors the specs build from the framework name match the `angular-flow__*` classes that the kit writes.
-- Module resolution is set up so that the import shims of WP-004 resolve to the built `@angular-flow/kernel`.
+- Module resolution is set up so that the import shims of WP-004 resolve to the built `@wireloom/kernel`.
 
 <a id="US-003-02"></a>
 
@@ -41,7 +41,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - Generic test pages exist under `/tests/generic/<area>/<name>` for nodes (general, auto-pan, connection-updates, data-updates, intersection-origin, parent-extent-autopan), edges (general, reconnect), node-toolbar (general), pane (general, non-defaults, activation-keys, click-connect, click-connect-selection) and viewport (transitions).
 - The three example pages the suite opens exist as `/examples/backgrounds`, `/examples/color-mode` and `/examples/measurement-race`, in the `parity` example group.
 - Every route visited by the vendored specs renders without console errors against the stubs of WP-001.
-- The pages use the data-driven component `<angular-flow>` only.
+- The pages use the data-driven component `<wire-loom>` only.
 
 Note: Pages written with the headless directives belong to WP-190.
 
@@ -126,7 +126,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - `tools/examples/generate-routes.mjs`: scans `generic-tests/<area>/<name>/` and `examples/<group>/<name>/` and writes the git-ignored `examples.generated.ts`. Routes are `/tests/generic/<area>/<name>` and `/examples/<name>`; duplicate names across groups fail the generator. No hand-edited route file exists.
 - Generic test pages for every route the upstream suite visits: nodes (general, auto-pan, connection-updates, data-updates, intersection-origin, parent-extent-autopan), edges (general, reconnect), node-toolbar (general), pane (general, non-defaults, activation-keys, click-connect, click-connect-selection), viewport (transitions).
 - The three example pages the suite visits (`/examples/backgrounds`, `/examples/color-mode`, `/examples/measurement-race`) in the `parity` example group.
-- Playwright project running `upstream/tests/playwright/e2e/**` unmodified with `FRAMEWORK=angular` on Chromium, Firefox and WebKit, with module resolution set up so the import shims of WP-004 resolve to the built `@angular-flow/kernel`.
+- Playwright project running `upstream/tests/playwright/e2e/**` unmodified with `FRAMEWORK=angular` on Chromium, Firefox and WebKit, with module resolution set up so the import shims of WP-004 resolve to the built `@wireloom/kernel`.
 - Ratchet: the union of `e2e/parity/passing/*.txt` is the set of tests that must pass (blocking); all other tests run and are reported but do not fail the build. A test listed as passing may never be removed except by the integrator.
 - A status report (`pnpm e2e:parity --report`) that prints passing, pending and skipped tests per spec file.
 

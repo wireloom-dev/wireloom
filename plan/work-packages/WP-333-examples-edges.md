@@ -28,7 +28,7 @@ What somebody can do when this work package is done. Every story must be met, an
 *parity* · As an application developer, I want Angular counterparts of Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges, so that I can see every built-in edge type and how to draw, label and decorate an edge of my own.
 
 - Edges, EdgeTypes, EdgeRenderer, EdgeRouting, DefaultEdgeOverwrite, EdgeToolbar and FloatingEdges each have an Angular counterpart in the `edges` group, or a written reason in the report why it does not apply.
-- Custom edges are written the Angular way: as components or `<ng-template afEdgeType>` templates that use `<svg:g afBaseEdge>`, `<af-edge-label-renderer>` and `<af-edge-toolbar>`.
+- Custom edges are written the Angular way: as components or `<ng-template wlEdgeType>` templates that use `<svg:g wlBaseEdge>`, `<wl-edge-label-renderer>` and `<wl-edge-toolbar>`.
 - The FloatingEdges counterpart computes its end points from `injectInternalNode(id)`.
 - Each example has its own directory `examples/edges/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
 
@@ -39,7 +39,7 @@ What somebody can do when this work package is done. Every story must be met, an
 *parity* · As an application developer, I want Angular counterparts of CustomConnectionLine, EasyConnect, Undirectional and the Vue example SnapHandle, so that I can see how to draw my own connection line and how to make connecting more forgiving.
 
 - CustomConnectionLine, EasyConnect and Undirectional from the React examples and SnapHandle from the Vue examples each have an Angular counterpart, or a written reason in the report.
-- A custom connection line is given as `<ng-template afConnectionLine let-connection>` or as a component; the EasyConnect counterpart reads the connection in progress with `injectConnection()`.
+- A custom connection line is given as `<ng-template wlConnectionLine let-connection>` or as a component; the EasyConnect counterpart reads the connection in progress with `injectConnection()`.
 - The Undirectional counterpart sets `connectionMode` to the loose mode.
 
 <a id="US-333-03"></a>

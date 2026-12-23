@@ -15,7 +15,7 @@
 
 ## Goal
 
-The `<af-minimap>` component. The view box and the pan and zoom arithmetic of upstream `XYMinimap` become pure kernel functions; panning and zooming through the minimap are two gestures on the input pipeline.
+The `<wl-minimap>` component. The view box and the pan and zoom arithmetic of upstream `XYMinimap` become pure kernel functions; panning and zooming through the minimap are two gestures on the input pipeline.
 
 ## Stories
 
@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *parity* · As an end user, I want a small map that shows every node and the part of the diagram I am looking at, so that I keep my bearings in a large diagram.
 
-- `<af-minimap>` draws one shape per node at its absolute position and size, skips hidden nodes and nodes without a size, and draws a mask whose opening is the current viewport.
+- `<wl-minimap>` draws one shape per node at its absolute position and size, skips hidden nodes and nodes without a size, and draws a mask whose opening is the current viewport.
 - The view box covers the bounds of the visible nodes joined with the viewport, padded by `offsetScale` (default 5) times the view scale, as upstream.
 - `position` (default bottom-right) places the minimap; its default size is 200 by 150 pixels, as upstream.
 - The elements carry the upstream classes: `angular-flow__minimap`, `angular-flow__minimap-svg`, `angular-flow__minimap-node` and `angular-flow__minimap-mask`.
@@ -63,7 +63,7 @@ Note: Svelte Flow makes the minimap pannable and zoomable by default; React Flow
 
 *angular* · As an application developer, I want to replace the shape of a minimap node with a component or a template, so that the overview can show the shapes, icons or status colours of my domain.
 
-- `nodeComponent` takes a component and `<ng-template afMiniMapNode let-node>` takes a template; both receive what upstream passes to a minimap node: id, position, size, colours, border radius and the selected state.
+- `nodeComponent` takes a component and `<ng-template wlMiniMapNode let-node>` takes a template; both receive what upstream passes to a minimap node: id, position, size, colours, border radius and the selected state.
 - A custom shape is created in the SVG namespace by the rules of WP-120, so SVG elements declared in the component or the template render.
 - Component tests cover both mechanisms.
 
@@ -102,8 +102,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Kernel `minimap`: the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap (`inversePan`, `zoomStep`, the upstream pan scale).
-- `<af-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`. React reads the size of the minimap from its `style` prop, Svelte and Vue have `width` and `height`; here they are inputs with the upstream defaults of 200 and 150. The test id is `af__minimap`.
-- Custom node rendering with `nodeComponent` and `<ng-template afMiniMapNode let-node>`; the SVG namespace rules of WP-120 apply.
+- `<wl-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`. React reads the size of the minimap from its `style` prop, Svelte and Vue have `width` and `height`; here they are inputs with the upstream defaults of 200 and 150. The test id is `wl__minimap`.
+- Custom node rendering with `nodeComponent` and `<ng-template wlMiniMapNode let-node>`; the SVG namespace rules of WP-120 apply.
 - The minimap pan and zoom gestures, registered with the pipeline while a pannable or zoomable minimap exists.
 
 ## Acceptance

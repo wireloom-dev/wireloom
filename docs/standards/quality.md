@@ -16,7 +16,7 @@ No `any`. No `@ts-ignore`; `@ts-expect-error` only with a comment explaining why
 
 ## Kernel rules
 
-For everything in `@angular-flow/kernel`. All mechanical, all linted.
+For everything in `@wireloom/kernel`. All mechanical, all linted.
 
 - **No imports** except other kernel files: no Angular, no package, no DOM library type at run time.
 - **No globals.** `window`, `document`, `Date`, `performance`, `Math.random`, `setTimeout`, `requestAnimationFrame` and `console` are banned. Time and randomness are parameters.
@@ -64,12 +64,12 @@ For the primitives, the kit and the extensions. All mechanical, all linted.
 |---|---|---|
 | Files | kebab-case, no type suffix | `node-wrapper.ts`, `node-wrapper.spec.ts` |
 | Classes | PascalCase, no `Component`/`Directive`/`Service` suffix | `NodeWrapper`, `Handle` |
-| Headless directive classes | `Af` + PascalCase, because the bare words are data types | `AfNode`, `AfEdge`, `AfHandle` |
+| Headless directive classes | `Wl` + PascalCase, because the bare words are data types | `WlNode`, `WlEdge`, `WlHandle` |
 | Contracts and defaults | abstract `Thing`, implementation `DefaultThing` | `NodesState`, `DefaultNodesState` |
-| Element selectors | `af-` prefix | `af-handle` |
-| Attribute selectors | `af` + PascalCase; `exportAs` equals the selector | `afNoDrag`, `afNodeType`, `#edge="afEdge"` |
+| Element selectors | `wl-` prefix | `wl-handle` |
+| Attribute selectors | `wl` + PascalCase; `exportAs` equals the selector | `wlNoDrag`, `wlNodeType`, `#edge="wlEdge"` |
 | Inject functions | `inject` + noun | `injectNodesData` |
-| Providers and features | `provide` + noun; `with` + noun inside `provideAngularFlow()` | `provideFlowGesture`, `withKeymap` |
+| Providers and features | `provide` + noun; `with` + noun inside `provideWireloom()` | `provideFlowGesture`, `withKeymap` |
 | Commands | `area.verb` | `viewport.zoomIn`, `selection.delete` |
 | Tokens | SCREAMING_SNAKE_CASE | `NODE_CONTEXT` |
 | Signals | nouns, no `$` suffix, no `Signal` suffix | `selected`, `nodeIds` |

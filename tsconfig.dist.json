@@ -1,0 +1,13 @@
+/* Package names resolve to the built packages, as an application sees them. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@wireloom/kernel": ["./dist/kernel"],
+      "@wireloom/primitives": ["./dist/primitives"],
+      "@wireloom/primitives/*": ["./dist/primitives/*"],
+      "@wireloom/core": ["./dist/core"],
+      "@wireloom/core/*": ["./dist/core/*"]
+    }
+  }
+}

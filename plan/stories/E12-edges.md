@@ -15,24 +15,24 @@ An edge is a directive whose path is a signal. The xyflow-compatible component r
 
 ### US-120-01 · Draw my own edge with one line of template
 
-*angular* · As an application developer, I want to put `afEdge` on an SVG group of my own and bind its path, so that my edges are my markup, and the library only tells me where they run.
+*angular* · As an application developer, I want to put `wlEdge` on an SVG group of my own and bind its path, so that my edges are my markup, and the library only tells me where they run.
 
-- `afEdge` exposes `endpoints()`, `path()` and `labelPosition()` as signals; with `#edge="afEdge"` a template draws the edge with `<svg:path [attr.d]="edge.path()">`.
+- `wlEdge` exposes `endpoints()`, `path()` and `labelPosition()` as signals; with `#edge="wlEdge"` a template draws the edge with `<svg:path [attr.d]="edge.path()">`.
 - `path()` comes from the path function registered for the type of the edge.
-- `afEdge` registers its interaction target with the input pipeline and provides the edge context to everything inside it.
-- `afEdgeLayer` hosts the active `EdgeLayer`; the SVG layer of the kit sits behind the same contract that a Canvas or a WebGL layer implements.
+- `wlEdge` registers its interaction target with the input pipeline and provides the edge context to everything inside it.
+- `wlEdgeLayer` hosts the active `EdgeLayer`; the SVG layer of the kit sits behind the same contract that a Canvas or a WebGL layer implements.
 - Both directives work with only `primitives.css` loaded.
 
 <a id="US-120-02"></a>
 
 ### US-120-02 · The edge element carries the classes and attributes of upstream
 
-*parity* · As an application developer, I want the edge element of `<angular-flow>` to have the class list and the attributes of the React Flow edge, so that stylesheets, test selectors and accessibility tooling written for xyflow work unchanged.
+*parity* · As an application developer, I want the edge element of `<wire-loom>` to have the class list and the attributes of the React Flow edge, so that stylesheets, test selectors and accessibility tooling written for xyflow work unchanged.
 
 - The wrapper owns the `.angular-flow__edge` element and writes the type class, the class of the edge, the no-pan class, and the state classes `selected`, `animated`, `inactive`, `updating` and `selectable`, as upstream.
 - It writes `data-id`, a test id, `role`, `aria-roledescription` and every entry of `domAttributes`.
 - `aria-label` is the `ariaLabel` of the edge; without one it reads "Edge from <source> to <target>", and `null` removes the attribute, as upstream.
-- The wrapper is `afEdge` plus classes and attributes: the kit directory imports the primitives through the package name only (lint).
+- The wrapper is `wlEdge` plus classes and attributes: the kit directory imports the primitives through the package name only (lint).
 
 Upstream tests that prove it: `edges.spec.ts › Edges › properties › classes get applied`, `edges.spec.ts › Edges › properties › animated=true add "animated" class`, `edges.spec.ts › Edges › properties › aria-lable is working`.
 
@@ -99,7 +99,7 @@ Note: The value is `zIndex(id)` of the edges state (WP-102).
 
 - The built-in types are `default` (bezier), `straight`, `step`, `smoothstep` and `simplebezier`; an edge without `type` uses `default`.
 - The `pathOptions` of an edge reach the path function of its type, as upstream.
-- `g[afBaseEdge]` draws a path with its interaction path and label, and `EdgeText` draws a label; custom edges reuse both.
+- `g[wlBaseEdge]` draws a path with its interaction path and label, and `EdgeText` draws a label; custom edges reuse both.
 - The label fields `label`, `labelStyle`, `labelShowBg`, `labelBgStyle`, `labelBgPadding` and `labelBgBorderRadius` behave as upstream, with the upstream classes on the text, its background and its wrapper.
 
 Note: The path functions themselves are WP-023.
@@ -108,7 +108,7 @@ Note: The path functions themselves are WP-023.
 
 ### US-120-08 · A custom edge is a component or a template
 
-*angular* · As an application developer, I want to draw an edge type myself, as a component in `[edgeTypes]` or as `<ng-template afEdgeType="name" let-edge>`, so that an edge can have any shape or decoration my diagram needs.
+*angular* · As an application developer, I want to draw an edge type myself, as a component in `[edgeTypes]` or as `<ng-template wlEdgeType="name" let-edge>`, so that an edge can have any shape or decoration my diagram needs.
 
 - A component with a `g[...]` selector, or a template with a typed context, renders every edge of its type.
 - Every element inside an edge has the SVG namespace (component test for built-in and custom edges).
@@ -124,7 +124,7 @@ Note: Root elements of a custom edge template need the `svg:` prefix, because th
 *angular* · As an extension author, I want to register a path function under a type name with `withEdgePaths()`, so that a new edge shape needs no component.
 
 - An `EdgePathFn` registered under a name is an edge type: an edge with that `type` is drawn with the registered path and label position, without a component.
-- `path()` of `afEdge` reads the same registration, so the declarative mode gets the type too.
+- `path()` of `wlEdge` reads the same registration, so the declarative mode gets the type too.
 - The built-in types are registered through the same mechanism, under `default`, `straight`, `step`, `smoothstep` and `simplebezier`.
 - The registration can be made at application, route, component or flow level.
 
@@ -136,7 +136,7 @@ Note: Root elements of a custom edge template need the `svg:` prefix, because th
 
 - The context has one signal per field: id, source and target coordinates and positions, data, selected, animated, the label options, the marker references, style and interaction width.
 - A view that reads only `data` does not re-execute when a node of the edge moves (render counters).
-- The function works in a custom edge component, in an edge template, and in any directive inside `afEdge`.
+- The function works in a custom edge component, in an edge template, and in any directive inside `wlEdge`.
 
 <a id="US-120-11"></a>
 

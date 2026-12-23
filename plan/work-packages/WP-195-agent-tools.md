@@ -30,7 +30,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - Without `withAgentTools()` the catalogue of a flow is empty and no adapter registers anything.
 - `expose` limits the catalogue to the named commands; without it, every command that has tool metadata is offered.
 - `prefix` is put before every tool name, so two flows on a page have distinct tools.
-- The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideAngularFlow()`.
+- The feature can be provided for the application, a route, a component or one flow, like every other feature of `provideWireloom()`.
 
 <a id="US-195-02"></a>
 

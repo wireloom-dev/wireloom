@@ -1,0 +1,8 @@
+{
+  "name": "@wireloom/schematics",
+  "version": "0.0.0",
+  "private": true,
+  "description": "`ng add` and generators. Filled by WP-321.",
+  "license": "MIT",
+  "schematics": "./collection.json"
+}

@@ -107,7 +107,7 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 - Only node types the application registered and components of advertised catalogs are ever rendered; no string from the agent is used as HTML, as a selector or as a class name.
 - Updating one node through the data model re-renders that node and its edges only.
 - The A2UI packages are optional peers of this package only.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Notes and pitfalls
 

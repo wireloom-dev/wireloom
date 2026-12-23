@@ -71,7 +71,7 @@ export const epic = {
       so: 'forms inside nodes are safe to use',
       acceptance: [
         'A key typed in an input, a text area or an editable element runs no command, except a chord with a modifier when the binding allows it (`actInsideInputWithModifier`, as upstream).',
-        'Keys pressed inside an `afNoKey` boundary, or inside an element with the `nokey` class, run no command.',
+        'Keys pressed inside an `wlNoKey` boundary, or inside an element with the `nokey` class, run no command.',
         'Backspace in a text field inside a selected node never deletes the node.',
       ],
     },

@@ -16,7 +16,7 @@ export const epic = {
         'Harnesses exist for the flow, nodes, edges and handles; each is looked up by id and reports the state a test asks for, such as whether it is selected and where it is.',
         'Harnesses are available for flows built with the kit and for flows written with the headless directives.',
         'No harness depends on an internal class name: the harnesses for headless flows work on markup that carries none of the `angular-flow__*` classes.',
-        'A test imports them from `@angular-flow/core/testing` or `@angular-flow/primitives/testing` and needs no other import from the library to find an element.',
+        'A test imports them from `@wireloom/core/testing` or `@wireloom/primitives/testing` and needs no other import from the library to find an element.',
       ],
     },
     {
@@ -66,7 +66,7 @@ export const epic = {
       kind: 'angular',
       as: 'app-developer',
       title: 'One provider makes a flow deterministic',
-      want: '`provideAngularFlowTesting()` in the providers of my test',
+      want: '`provideWireloomTesting()` in the providers of my test',
       so: 'ids, animation and measurement are the same on every run, also under jsdom',
       acceptance: [
         'Generated ids are deterministic: the same test produces the same ids on every run.',
@@ -84,7 +84,7 @@ export const epic = {
       acceptance: [
         'Neither entry point depends on Playwright or Vitest; `@angular/cdk` is an optional peer, used only for the harness base classes.',
         'The examples app has at least one consumer-style test per harness that uses only the public testing API.',
-        '`@angular-flow/primitives/testing` works without `@angular-flow/core`, as the layer rule demands.',
+        '`@wireloom/primitives/testing` works without `@wireloom/core`, as the layer rule demands.',
       ],
     },
   ],

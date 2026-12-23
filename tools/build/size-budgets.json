@@ -1,0 +1,15 @@
+{
+  "kernel": 30000,
+  "primitives": 45000,
+  "primitives-testing": 8000,
+  "primitives-webmcp": 6000,
+  "primitives-webmcp-testing": 4000,
+  "core": 25000,
+  "core-background": 4000,
+  "core-controls": 4000,
+  "core-minimap": 8000,
+  "core-node-resizer": 6000,
+  "core-node-toolbar": 4000,
+  "core-edge-toolbar": 4000,
+  "core-testing": 8000
+}

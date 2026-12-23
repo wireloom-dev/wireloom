@@ -19,9 +19,9 @@ Because these do not know of each other, their conflicts are settled by special 
 
 **Typed samples.** Native events become `PointerSample`, `WheelSample` and `KeySample` values: pointer id and kind, buttons, modifiers, time stamp, the position in client, container and flow coordinates, and the resolved **target**.
 
-**Targets come from a registry, not from selectors.** Directives register their element with the flow's `ElementRegistry` (`afNode`, `afHandle`, `afEdge`, `afPane`, `afDragHandle`, resize controls). Resolving an event walks from its target up to the flow root and yields the innermost part, the node or edge it belongs to, and the **interaction boundaries** crossed on the way: `afNoDrag`, `afNoPan`, `afNoWheel`, `afNoKey`. The class names xyflow uses for the same purpose (`nodrag`, `nopan`, `nowheel`, `nokey`, configurable) are honoured as boundaries too, so markup written for xyflow keeps working.
+**Targets come from a registry, not from selectors.** Directives register their element with the flow's `ElementRegistry` (`wlNode`, `wlHandle`, `wlEdge`, `wlPane`, `wlDragHandle`, resize controls). Resolving an event walks from its target up to the flow root and yields the innermost part, the node or edge it belongs to, and the **interaction boundaries** crossed on the way: `wlNoDrag`, `wlNoPan`, `wlNoWheel`, `wlNoKey`. The class names xyflow uses for the same purpose (`nodrag`, `nopan`, `nowheel`, `nokey`, configurable) are honoured as boundaries too, so markup written for xyflow keeps working.
 
-**Gestures are plugins.** A gesture implements `FlowGesture` and is registered through dependency injection (`provideFlowGesture()`, or `withGestures()` in `provideAngularFlow()`), at application, route, component or flow level:
+**Gestures are plugins.** A gesture implements `FlowGesture` and is registered through dependency injection (`provideFlowGesture()`, or `withGestures()` in `provideWireloom()`), at application, route, component or flow level:
 
 - `recognize(sample, context)` returns nothing, an immediate claim, or a pending claim with a threshold (a distance in client pixels or a duration);
 - the **arbiter** gives each pointer to at most one gesture, by priority; pending claims compete until one crosses its threshold; a pointer released before any threshold is a click;

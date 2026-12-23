@@ -1,0 +1,28 @@
+{
+  "name": "@wireloom/core",
+  "version": "0.0.0",
+  "description": "Node-based editor for Angular, compatible with the xyflow data model.",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@angular/common": ">=22.2.0 <23.0.0",
+    "@angular/core": ">=22.2.0 <23.0.0"
+  },
+  "dependencies": {
+    "@wireloom/kernel": "0.0.0",
+    "@wireloom/primitives": "0.0.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./background": "./background/public-api.ts",
+    "./controls": "./controls/public-api.ts",
+    "./minimap": "./minimap/public-api.ts",
+    "./node-resizer": "./node-resizer/public-api.ts",
+    "./node-toolbar": "./node-toolbar/public-api.ts",
+    "./edge-toolbar": "./edge-toolbar/public-api.ts",
+    "./testing": "./testing/public-api.ts",
+    "./styles/*": "./styles/*"
+  }
+}

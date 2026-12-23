@@ -13,6 +13,12 @@ export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '
  */
 export const DROP_DIRS = ['plan/reports', 'plan/icr', 'docs/adr/proposed', '.changeset', 'e2e/parity/passing'];
 
+/**
+ * API goldens are generated from the build (`pnpm api:update`), so whoever changes an export commits
+ * them: the exception to path ownership. A merge conflict in one is solved by generating it again.
+ */
+export const isGolden = (file) => /^api\/[^/]+\.api\.md$/.test(normalize(file));
+
 export async function loadManifest() {
   return import(pathToFileURL(resolve(repoRoot, 'plan', 'manifest.mjs')).href);
 }

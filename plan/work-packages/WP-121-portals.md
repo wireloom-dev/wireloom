@@ -25,9 +25,9 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-121-01 · Declare content in one place, render it in another layer
 
-*angular* · As an application developer, I want to write content inside a node or an edge and have `*afPortal` render it in another layer of the flow, so that a label or a badge is declared next to its data and drawn where it has to be.
+*angular* · As an application developer, I want to write content inside a node or an edge and have `*wlPortal` render it in another layer of the flow, so that a label or a badge is declared next to its data and drawn where it has to be.
 
-- `*afPortal="target"` renders its template in the outlet of the target `viewport-back`, `viewport-front`, `edge-labels` or `root`, and not in place.
+- `*wlPortal="target"` renders its template in the outlet of the target `viewport-back`, `viewport-front`, `edge-labels` or `root`, and not in place.
 - The stamped view keeps the injector of the place where it was declared, so `injectNodeContext()` and `injectEdgeContext()` work inside it.
 - Destroying the declaring view removes the portal content in the same change detection pass.
 - The order of the content inside a target follows the rule of the WP-011 ADR and is the same on the server and in the browser.
@@ -36,22 +36,22 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-121-02 · HTML labels on edges, the React way and the Svelte way
 
-*parity* · As an application developer, I want `<af-edge-label-renderer>` and `<af-edge-label>` for custom edges, so that edge labels written for React Flow or Svelte Flow port without a redesign.
+*parity* · As an application developer, I want `<wl-edge-label-renderer>` and `<wl-edge-label>` for custom edges, so that edge labels written for React Flow or Svelte Flow port without a redesign.
 
-- Content inside `<af-edge-label-renderer>` in a custom edge is rendered as HTML in the edge label layer of the viewport, as `EdgeLabelRenderer` does in React Flow.
-- `<af-edge-label>` centres its content on `x` and `y`, accepts `width` and `height`, selects its edge on click when `selectEdgeOnClick` is set and has a transparent background when `transparent` is set, as `EdgeLabel` does in Svelte Flow.
-- Both register their content with the `PortalRegistry` for the target `edge-labels`, as `*afPortal` does, and import the primitives by package name only.
+- Content inside `<wl-edge-label-renderer>` in a custom edge is rendered as HTML in the edge label layer of the viewport, as `EdgeLabelRenderer` does in React Flow.
+- `<wl-edge-label>` centres its content on `x` and `y`, accepts `width` and `height`, selects its edge on click when `selectEdgeOnClick` is set and has a transparent background when `transparent` is set, as `EdgeLabel` does in Svelte Flow.
+- Both register their content with the `PortalRegistry` for the target `edge-labels`, as `*wlPortal` does, and import the primitives by package name only.
 - The label layer carries the class `angular-flow__edgelabel-renderer`, the name React Flow gives it, so selectors written for xyflow match.
 
 <a id="US-121-03"></a>
 
 ### US-121-03 · Add my own content to the viewport
 
-*parity* · As an application developer, I want `<af-viewport-portal>` to place content in the coordinate system of the flow, so that annotations and overlays pan and zoom with the diagram without being nodes.
+*parity* · As an application developer, I want `<wl-viewport-portal>` to place content in the coordinate system of the flow, so that annotations and overlays pan and zoom with the diagram without being nodes.
 
-- Content inside `<af-viewport-portal>` is rendered in the transformed viewport and moves and scales with it, as `ViewportPortal` does upstream.
+- Content inside `<wl-viewport-portal>` is rendered in the transformed viewport and moves and scales with it, as `ViewportPortal` does upstream.
 - `target` chooses the layer in front of the nodes and edges, which is the default, or the layer behind them, as in Svelte Flow.
-- It works from every place that can inject the flow: a custom node, a panel or a sibling under `<af-flow-provider>`.
+- It works from every place that can inject the flow: a custom node, a panel or a sibling under `<wl-flow-provider>`.
 
 <a id="US-121-04"></a>
 
@@ -90,8 +90,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `DefaultPortalRegistry` and the outlets for the targets `viewport-back`, `viewport-front`, `edge-labels` and `root`, as decided by the WP-011 ADR.
-- The structural directive `*afPortal="target"`; the stamped view keeps the injector of the place where it was declared.
-- Kit: `<af-edge-label-renderer>` (the React model), `<af-edge-label x y width height selectEdgeOnClick transparent>` (the Svelte model) and `<af-viewport-portal target>`.
+- The structural directive `*wlPortal="target"`; the stamped view keeps the injector of the place where it was declared.
+- Kit: `<wl-edge-label-renderer>` (the React model), `<wl-edge-label x y width height selectEdgeOnClick transparent>` (the Svelte model) and `<wl-viewport-portal target>`.
 
 ## Acceptance
 

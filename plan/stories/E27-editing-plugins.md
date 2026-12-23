@@ -28,7 +28,7 @@ What a diagram editor needs beyond xyflow, each built only on the public seams: 
 
 *system* · As a maintainer, I want every extension package registered in the workspace, with a stub that builds, so that the extension work packages can start in parallel without touching shared configuration.
 
-- `@angular-flow/plugins` has one secondary entry point per plugin, and `layout`, `routing`, `renderers` (with `canvas` and `webgl`), `compute`, `collab`, `devtools` and `elements` are registered as packages.
+- `@wireloom/plugins` has one secondary entry point per plugin, and `layout`, `routing`, `renderers` (with `canvas` and `webgl`), `compute`, `collab`, `devtools` and `elements` are registered as packages.
 - Every wave 7 work package has a stub directory that builds.
 - A plugin author creates and changes files only inside the directory of that plugin; no shared workspace file needs an edit.
 
@@ -40,7 +40,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 *system* · As an extension author, I want a plugin authoring guide that shows, seam by seam, how an extension plugs in, so that I can build an extension from the documentation without reading the source of the libraries.
 
-- The guide has a section for a flow-level plugin, written as a directive on `afFlow` or as a feature for `provideAngularFlow()`.
+- The guide has a section for a flow-level plugin, written as a directive on `wlFlow` or as a feature for `provideWireloom()`.
 - It has a section for each further seam: a gesture, a command with a key binding, a guard, a change interceptor, a drag modifier, an edge path function, a layer through the portal registry, an edge layer, a spatial index, and reacting to committed transactions.
 - The undo proof of WP-170 is rewritten by following the published guide, without a change in the libraries, and its test passes.
 
@@ -59,7 +59,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 *system* · As a maintainer, I want a lint preset for extension packages, so that an extension cannot reach into a library, or pull in xyflow or d3, unnoticed.
 
-- A deep import into `@angular-flow/kernel`, `@angular-flow/primitives` or `@angular-flow/core` from an extension package fails the lint.
+- A deep import into `@wireloom/kernel`, `@wireloom/primitives` or `@wireloom/core` from an extension package fails the lint.
 - An import of an xyflow package fails the lint in every extension package.
 - An import of d3 fails the lint in a package that does not declare it as an optional peer.
 
@@ -79,7 +79,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 ### US-401-02 · History as a directive, an inject function and two commands
 
-*beyond* · As an application developer, I want to switch history on with `afHistory` and to drive it with `injectHistory()` or the commands `history.undo` and `history.redo`, so that my buttons, menu entries and shortcuts all run the same code.
+*beyond* · As an application developer, I want to switch history on with `wlHistory` and to drive it with `injectHistory()` or the commands `history.undo` and `history.redo`, so that my buttons, menu entries and shortcuts all run the same code.
 
 - `injectHistory()` offers `undo`, `redo`, `canUndo`, `canRedo` and `clear`.
 - The commands `history.undo` and `history.redo` are registered through the keymap with the key bindings of the platform, and an application can rebind them with `withKeymap()`.
@@ -104,7 +104,7 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 - The plugin stores the inverse that each committed transaction carries; it never compares node or edge arrays.
 - A transaction applied by undo or redo carries the origin `history` and is not recorded again.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## WP-402 · Copy, cut, paste, duplicate
 
@@ -132,12 +132,12 @@ Note: Whether wave 7 runs before or after the release work of waves 5 and 6 is o
 
 ### US-402-03 · Clipboard actions are commands, and a paste is one transaction
 
-*system* · As an application developer, I want the clipboard as `afClipboard`, `injectClipboard()` and the commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`, so that keys, buttons and menus run the same code, and a paste is one step for undo.
+*system* · As an application developer, I want the clipboard as `wlClipboard`, `injectClipboard()` and the commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`, so that keys, buttons and menus run the same code, and a paste is one step for undo.
 
 - Each command gives the same result as the matching operation of `injectClipboard()`.
 - A paste commits exactly one transaction.
 - New ids come from the configured id factory (`withIdFactory()`), and the pasted edges point to the new ids of the pasted nodes.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## WP-403 · Helper lines and smart snapping
 
@@ -160,10 +160,10 @@ Note: Two seams: a drag modifier for the drag, and a change interceptor on the l
 
 *system* · As an extension author, I want helper lines to be an ordinary `DragModifier` plus guides rendered in a viewport portal, so that it proves that snapping can be added from outside, and it combines with grid snapping and extents.
 
-- `afHelperLines` on a flow registers a drag modifier; without the directive no modifier runs and no guide is rendered.
+- `wlHelperLines` on a flow registers a drag modifier; without the directive no modifier runs and no guide is rendered.
 - The modifier runs in the modifier chain of the drag, so node extents and parent extents still limit the snapped position.
 - The guides are rendered in a viewport portal and move with the viewport.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 <a id="US-403-03"></a>
 
@@ -182,7 +182,7 @@ Note: Two seams: a drag modifier for the drag, and a change interceptor on the l
 
 *beyond* · As an end user, I want to drag an item from a palette and drop it on the flow, with a mouse, a finger or a pen, so that I can add a node exactly where I want it.
 
-- An element with `afNodeSource` can be dragged onto an element with `afDropZone`, and a preview follows the pointer.
+- An element with `wlNodeSource` can be dragged onto an element with `wlDropZone`, and a preview follows the pointer.
 - The new node appears at the flow position under the pointer, at any zoom and any viewport position.
 - The drag works on a touch device, because it runs on Pointer Events and not on HTML5 drag and drop.
 
@@ -196,7 +196,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 - Activating a palette item with the keyboard runs the command `dnd.insert`, which inserts the node at the centre of the viewport.
 - The command is registered like any other command, with tool metadata, so an application can bind it to a key or a button and an agent can call it.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## WP-410 · Forms integration and typed ports
 
@@ -228,7 +228,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 - The plugin registers its rules as a `canConnect` guard; dragging a connection, click-connect and reconnect all ask it.
 - When the application provides a `canConnect` guard too, a connection needs the agreement of both.
-- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; server rendering is a no-op or a correct static render.
+- The plugins use only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing them adds nothing to applications that do not use them; server rendering is a no-op or a correct static render.
 
 ## WP-411 · Grouping, expand and collapse
 
@@ -256,11 +256,11 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 ### US-411-03 · Grouping is commands on the public write path
 
-*system* · As an application developer, I want grouping as `afGrouping`, `injectGrouping()` and the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`, so that menus and shortcuts can trigger it, and undo takes each action back.
+*system* · As an application developer, I want grouping as `wlGrouping`, `injectGrouping()` and the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`, so that menus and shortcuts can trigger it, and undo takes each action back.
 
 - Each command gives the same result as the matching operation of `injectGrouping()`.
 - With the history plugin, creating, dissolving, collapsing and expanding a group can each be undone.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## WP-412 · Lasso selection and freehand drawing
 
@@ -277,11 +277,11 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 ### US-412-02 · The lasso is a gesture that replaces or complements the marquee
 
-*system* · As an extension author, I want `afLasso` to register a `FlowGesture` and to declare whether it replaces the marquee or runs beside it, so that it proves that a selection tool can be added without a change in the pane.
+*system* · As an extension author, I want `wlLasso` to register a `FlowGesture` and to declare whether it replaces the marquee or runs beside it, so that it proves that a selection tool can be added without a change in the pane.
 
 - Declared as a replacement, the lasso receives the pointers the marquee would have claimed, and the marquee is never asked.
 - Declared as a complement, the lasso and the marquee are both registered, and the arbiter gives a pointer to one of them only.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the gestures are a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server the gestures are a no-op.
 
 <a id="US-412-03"></a>
 
@@ -324,7 +324,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 - An entry bound to a command shows the key binding of that command.
 - The entry is disabled while `canExecute` of its command is false, and activating it executes the command.
 - The menu primitives are rendered through the portal registry.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## WP-415 · Editable edges
 
@@ -356,7 +356,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 - Adding, moving and removing a control point is a gesture registered with the input pipeline.
 - The three interpolations are path functions of the type `EdgePathFn`.
 - The control points are stored in the data of the edge, so they are saved and loaded with the flow.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## WP-416 · Shape and annotation nodes
 
@@ -386,7 +386,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 *system* · As an extension author, I want every shape to be a node type built with the public API, so that the library doubles as a set of worked examples for my own node types.
 
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it.
 - On the server it gives a correct static render: the outline of every shape is in the HTML.
 
 ## WP-417 · Animation helpers
@@ -419,4 +419,4 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 - With a `ManualClock` an animation is deterministic: when the clock has advanced by the duration, every node is at its target.
 - No animation runs on the server.
 - With `prefers-reduced-motion` set, no animation plays and the end state is applied at once.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it.

@@ -117,7 +117,7 @@ Note: Upstream writes measured values into the user node through `onNodesChange`
 - `injectNodesData` yields `{ id, type, data }` for one id, a list for a list of ids, and `null` when there is no id or no node with that id.
 - It does not notify when the node moves or is selected, and does notify when its data changes (Angular mirror of the React-only upstream spec `nodes-data-hooks.spec.ts`).
 - `injectNode(id)` notifies only when that node changes, and `injectInternalNode(id)` also when its geometry or its measurement does; `injectNodes()` and `injectInternalNodes()` serve consumers that need all nodes.
-- Every function works in any injection context of the flow scope, also in a component beside the flow under `<af-flow-provider>`.
+- Every function works in any injection context of the flow scope, also in a component beside the flow under `<wl-flow-provider>`.
 
 Note: The upstream spec is skipped for every framework but React, so it cannot be claimed in the parity ratchet; the mirror lives in this work package.
 

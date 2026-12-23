@@ -104,9 +104,9 @@ Upstream test that proves it: `pane.spec.ts › Pane default › autoPan › aut
 *parity* · As an application developer, I want to choose the type and style of the line shown while connecting, or to draw it myself, so that the line matches my edges.
 
 - `connectionLineType` (default bezier), `connectionLineStyle`, `connectionLineContainerStyle` and `connectionLineClass` behave as upstream.
-- A custom line is given as a component (`connectionLineComponent`) or as `<ng-template afConnectionLine let-connection>`, and receives the connection state.
+- A custom line is given as a component (`connectionLineComponent`) or as `<ng-template wlConnectionLine let-connection>`, and receives the connection state.
 - The line is drawn only while a connection is in progress, in the upstream element with the upstream classes.
-- The `afConnectionLine` primitive draws a line on markup of my own, without the kit.
+- The `wlConnectionLine` primitive draws a line on markup of my own, without the kit.
 
 <a id="US-130-08"></a>
 
@@ -127,7 +127,7 @@ Upstream test that proves it: `pane.spec.ts › Pane default › autoPan › aut
 
 - In two-way, one-way and default mode a valid connection adds one edge in one transaction with the origin `user`, after `beforeConnect`, and then emits `(connect)`.
 - In `controlled` mode the flow emits `(connect)` and adds nothing.
-- Where edges are declared in the template with `afEdge`, the flow emits `(connect)` and adds nothing: the application adds the edge to what its template iterates.
+- Where edges are declared in the template with `wlEdge`, the flow emits `(connect)` and adds nothing: the application adds the edge to what its template iterates.
 - The id of the new edge comes from the id factory (`withIdFactory()`), which by default produces the upstream edge id format.
 - Undoing the transaction removes exactly that edge.
 
@@ -190,7 +190,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - The connect gesture (drag from a handle) and the click-connect gesture (`connectOnClick`), both on the kernel session of WP-027.
 - Guards: `canConnect` (the `isValidConnection` input of the flow and of a handle) and `beforeConnect`, which may rewrite or veto the edge and may be asynchronous. In two-way and flow-local mode the edge is added in a transaction; in `controlled` mode the flow only emits.
 - Options: `nodesConnectable`, node `connectable`, `connectionMode`, `connectionRadius`, `connectionDragThreshold`, `autoPanOnConnect`, `connectOnClick`.
-- The `afConnectionLine` primitive and the kit `ConnectionLine`: `connectionLineType`, `connectionLineStyle`, `connectionLineContainerStyle`, `connectionLineClass`, marker start and end, a custom component (`connectionLineComponent`) and `<ng-template afConnectionLine let-connection>`.
+- The `wlConnectionLine` primitive and the kit `ConnectionLine`: `connectionLineType`, `connectionLineStyle`, `connectionLineContainerStyle`, `connectionLineClass`, marker start and end, a custom component (`connectionLineComponent`) and `<ng-template wlConnectionLine let-connection>`.
 - Outputs: `(connect)`, `(connectStart)`, `(connectEnd)`, `(clickConnectStart)`, `(clickConnectEnd)`.
 - The command `connection.cancel` and `injectConnection()` with an optional selector.
 - Every command registered here carries tool metadata (ADR-0017): a description written for a model, an input schema, and the statements `readOnly`, `consequential` and `untrustedContent`.

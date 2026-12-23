@@ -35,18 +35,18 @@ So the decision of the project owner (2026-12-23, [ADR-0011](../adr/0011-angular
 
 | Package | Layer | Contents | Milestone |
 |---|---|---|---|
-| `@angular-flow/kernel` | kernel | Data types, geometry, graph, changes and transactions, edge paths, viewport math, spatial index, interaction sessions. No Angular, no DOM, no dependency | M1-M2 |
-| `@angular-flow/primitives` | primitives | The runtime (one scope of services per flow), the headless directives, the composition API, `primitives.css` | M1-M3 |
-| `@angular-flow/primitives/testing` | primitives | Sample driver, manual clock, harnesses for headless flows | M3 |
-| `@angular-flow/primitives/webmcp` | primitives | `withWebMcp()`: the tool catalogue of a flow registered with the browser; `/testing` has a fake model context | M3 |
-| `@angular-flow/core` | kit | `<angular-flow>`, built-in node and edge types, handle, panel, the upstream class names and `--xy-*` custom properties. **This is what applications install** | M0-M3 |
-| `@angular-flow/core/background`, `/controls`, `/minimap`, `/node-resizer`, `/node-toolbar`, `/edge-toolbar` | kit | Additional components as secondary entry points, so unused ones cost nothing | M3 |
-| `@angular-flow/core/testing` | kit | Component harnesses for application tests | M3 |
-| `@angular-flow/core/styles/*.css` | kit | `base.css` (required) and `style.css` (default theme) | M0 |
-| `@angular-flow/schematics` | tooling | `ng add`, generators | M4 |
-| `@angular-flow/plugins/*` | extension | History, clipboard, helper lines, drag-and-drop, export, persistence, forms, ports, grouping, lasso, context menu, editable edges, shapes, animation, spatial index, and the agent protocol adapters `ag-ui` and `a2ui` | M5 |
-| `@angular-flow/layout`, `/routing`, `/collab`, `/devtools`, `/elements` | extension | Larger extensions | M5 |
-| `@angular-flow/renderers/canvas`, `/webgl`, `@angular-flow/compute` | extension | Optional rendering backends and WASM compute | M5 |
+| `@wireloom/kernel` | kernel | Data types, geometry, graph, changes and transactions, edge paths, viewport math, spatial index, interaction sessions. No Angular, no DOM, no dependency | M1-M2 |
+| `@wireloom/primitives` | primitives | The runtime (one scope of services per flow), the headless directives, the composition API, `primitives.css` | M1-M3 |
+| `@wireloom/primitives/testing` | primitives | Sample driver, manual clock, harnesses for headless flows | M3 |
+| `@wireloom/primitives/webmcp` | primitives | `withWebMcp()`: the tool catalogue of a flow registered with the browser; `/testing` has a fake model context | M3 |
+| `@wireloom/core` | kit | `<wire-loom>`, built-in node and edge types, handle, panel, the upstream class names and `--xy-*` custom properties. **This is what applications install** | M0-M3 |
+| `@wireloom/core/background`, `/controls`, `/minimap`, `/node-resizer`, `/node-toolbar`, `/edge-toolbar` | kit | Additional components as secondary entry points, so unused ones cost nothing | M3 |
+| `@wireloom/core/testing` | kit | Component harnesses for application tests | M3 |
+| `@wireloom/core/styles/*.css` | kit | `base.css` (required) and `style.css` (default theme) | M0 |
+| `@wireloom/schematics` | tooling | `ng add`, generators | M4 |
+| `@wireloom/plugins/*` | extension | History, clipboard, helper lines, drag-and-drop, export, persistence, forms, ports, grouping, lasso, context menu, editable edges, shapes, animation, spatial index, and the agent protocol adapters `ag-ui` and `a2ui` | M5 |
+| `@wireloom/layout`, `/routing`, `/collab`, `/devtools`, `/elements` | extension | Larger extensions | M5 |
+| `@wireloom/renderers/canvas`, `/webgl`, `@wireloom/compute` | extension | Optional rendering backends and WASM compute | M5 |
 
 ## Layers
 
@@ -55,10 +55,10 @@ Imports point downwards only. Siblings in one layer do not import each other; th
 ```mermaid
 flowchart TB
   EXT["Extensions<br/>plugins · layout · routing · renderers · compute · collab · devtools · elements"]
-  KIT["@angular-flow/core (kit)<br/>&lt;angular-flow&gt; · built-in nodes and edges · additional components · upstream classes"]
-  PRIM["@angular-flow/primitives<br/>headless directives · composition API<br/>runtime: state · input · commands · clock · measurement · spatial"]
+  KIT["@wireloom/core (kit)<br/>&lt;wire-loom&gt; · built-in nodes and edges · additional components · upstream classes"]
+  PRIM["@wireloom/primitives<br/>headless directives · composition API<br/>runtime: state · input · commands · clock · measurement · spatial"]
   CON["primitives: contracts/ · tokens/ · types/"]
-  KER["@angular-flow/kernel<br/>model · geometry · graph · changes · edges · viewport · spatial · interaction sessions"]
+  KER["@wireloom/kernel<br/>model · geometry · graph · changes · edges · viewport · spatial · interaction sessions"]
   NG["@angular/core"]
   EXT --> KIT --> PRIM --> CON --> KER
   EXT --> PRIM
@@ -213,7 +213,7 @@ The sample is applied synchronously inside the event handler. On pointer up the 
 
 - **One listener set per flow**, on the flow's root element, attached after the first render in the browser: Pointer Events, a non-passive wheel listener, click, double click, context menu. The number of listeners does not depend on the number of nodes. A running gesture uses pointer capture, not document listeners. Keys come from a shared, reference-counted source.
 - **Samples.** Native events become `PointerSample`, `WheelSample` and `KeySample`: positions in client, container and flow coordinates, buttons, modifiers, pointer kind, time from the clock, and the target.
-- **Targets come from the `ElementRegistry`.** Every part registers its element with a typed target (node, handle, edge, pane, resize control, ...). Boundaries (`afNoDrag`, `afNoPan`, `afNoWheel`, `afNoKey`, and the xyflow class names for compatibility) are found by walking the composed path once.
+- **Targets come from the `ElementRegistry`.** Every part registers its element with a typed target (node, handle, edge, pane, resize control, ...). Boundaries (`wlNoDrag`, `wlNoPan`, `wlNoWheel`, `wlNoKey`, and the xyflow class names for compatibility) are found by walking the composed path once.
 - **Gestures compete.** A `FlowGesture` answers `recognize(sample, context)` with nothing, a claim, or a pending claim with a threshold. The arbiter gives each pointer to at most one gesture, by priority and declared coexistence. Every conflict rule is written down once and tested once *(spike WP-016)*.
 - **Built in:** pane pan, wheel zoom, wheel pan, pinch, double-click zoom, node drag, selection drag, marquee, connect, click-connect, reconnect, resize, minimap pan and zoom. Each is registered through the same provider an application uses, and can be replaced or removed with `withGestures()`.
 
@@ -249,7 +249,7 @@ flowchart LR
 - **A command describes itself.** With a description, an input schema and three statements (`readOnly`, `consequential`, `untrustedContent`) a command is a **tool**. Every built-in command is one, and `graph.*` commands read and edit nodes and edges. A plugin or application command becomes a tool the same way.
 - **`FlowTools` is the only way in.** A call is validated against the schema by the kernel, checked with `canExecute`, confirmed by the application when it is consequential, run as one transaction with the origin `agent`, and answered with plain data. Guards, interceptors, state modes and undo need no special case.
 - **Nothing is exposed by default.** `withAgentTools({ expose, project, confirm, prefix })` switches the catalogue on and decides which commands are in it and which fields of a node an agent may see.
-- **Adapters are thin.** `withWebMcp()` from `@angular-flow/primitives/webmcp` registers the catalogue with the browser and is part of 1.0. `@angular-flow/plugins/ag-ui` serves it to an AG-UI agent, shares the diagram as state and shows a running agent on a diagram. `@angular-flow/plugins/a2ui` is a catalog with a `Flow` component, so an agent can answer with a diagram. None of them contains flow logic.
+- **Adapters are thin.** `withWebMcp()` from `@wireloom/primitives/webmcp` registers the catalogue with the browser and is part of 1.0. `@wireloom/plugins/ag-ui` serves it to an AG-UI agent, shares the diagram as state and shows a running agent on a diagram. `@wireloom/plugins/a2ui` is a catalog with a `Flow` component, so an agent can answer with a diagram. None of them contains flow logic.
 - **The pure half is in the kernel**: the data model as JSON Schema, the validator and `describeFlow`, the compact description an agent reads. It runs on a server and in a worker.
 
 WebMCP is a draft that still changes, and Angular's own WebMCP functions are experimental. Everything that names either is one file, and the adapter does nothing on the server and in a browser without WebMCP. The facts are in [agent-interfaces.md](../research/agent-interfaces.md).
@@ -270,69 +270,69 @@ Angular offers no way to detect whether an output has a listener, so the mode is
 Data-driven, the xyflow way. Custom types are components or templates:
 
 ```html
-<angular-flow [(nodes)]="nodes" [(edges)]="edges" fitView (connect)="onConnect($event)">
-  <ng-template afNodeType="task" let-node>
+<wire-loom [(nodes)]="nodes" [(edges)]="edges" fitView (connect)="onConnect($event)">
+  <ng-template wlNodeType="task" let-node>
     <app-task-card [task]="node.data" />
-    <af-handle type="source" position="right" />
+    <wl-handle type="source" position="right" />
   </ng-template>
-  <af-background /> <af-controls /> <af-minimap />
-</angular-flow>
+  <wl-background /> <wl-controls /> <wl-minimap />
+</wire-loom>
 ```
 
 Declarative, the Angular way. The template is the diagram; there is no node array and no type map:
 
 ```html
-<div afFlow (connect)="link($event)">
-  <div afPane></div>
-  <div afViewport>
-    <svg afEdgeLayer>
+<div wlFlow (connect)="link($event)">
+  <div wlPane></div>
+  <div wlViewport>
+    <svg wlEdgeLayer>
       @for (link of links(); track link.id) {
-        <svg:g afEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="afEdge">
+        <svg:g wlEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="wlEdge">
           <svg:path [attr.d]="edge.path()" class="link" />
         </svg:g>
       }
     </svg>
     @for (task of tasks(); track task.id) {
-      <app-task-card afNode [id]="task.id" [(position)]="task.position" [task]="task">
-        <span afHandle type="source" position="right"></span>
+      <app-task-card wlNode [id]="task.id" [(position)]="task.position" [task]="task">
+        <span wlHandle type="source" position="right"></span>
       </app-task-card>
     }
   </div>
 </div>
 ```
 
-Both feed the same entity stores through **sources**: the array source reconciles an array; a directive source defines one entity from the inputs and models of `afNode` or `afEdge`. One id has exactly one source. The two modes can be mixed in one flow. `afNode` works as a host directive, so a component can be a node by declaration.
+Both feed the same entity stores through **sources**: the array source reconciles an array; a directive source defines one entity from the inputs and models of `wlNode` or `wlEdge`. One id has exactly one source. The two modes can be mixed in one flow. `wlNode` works as a host directive, so a component can be a node by declaration.
 
 ## Rendering
 
 ### The kit shell
 
-The template of `<angular-flow>` is fixed by WP-001 and composes primitives; each part belongs to one work package. The kit adds the upstream class names, nothing else.
+The template of `<wire-loom>` is fixed by WP-001 and composes primitives; each part belongs to one work package. The kit adds the upstream class names, nothing else.
 
 ```
-<angular-flow>                         afFlow as host directive · class "angular-flow" · colour mode
+<wire-loom>                         wlFlow as host directive · class "angular-flow" · colour mode
   renderer            (WP-103)         class angular-flow__renderer
-    pane              (WP-140)         afPane · class angular-flow__pane
-      viewport        (WP-103)         afViewport · class angular-flow__viewport xyflow__viewport
+    pane              (WP-140)         wlPane · class angular-flow__pane
+      viewport        (WP-103)         wlViewport · class angular-flow__viewport xyflow__viewport
         portal outlet: viewport-back   (WP-121)
-        edge renderer                  (WP-120)   afEdgeLayer · one <svg> per edge + marker definitions
+        edge renderer                  (WP-120)   wlEdgeLayer · one <svg> per edge + marker definitions
         portal outlet: edge-labels     (WP-121)
-        connection line                (WP-130)   afConnectionLine
-        node renderer                  (WP-110)   one afNode host per node
+        connection line                (WP-130)   wlConnectionLine
+        node renderer                  (WP-110)   one wlNode host per node
         portal outlet: viewport-front  (WP-121)
-      marquee rectangle                (WP-140)   afSelectionBox
-    nodes-selection box                (WP-140)   afNodesSelection
+      marquee rectangle                (WP-140)   wlSelectionBox
+    nodes-selection box                (WP-140)   wlNodesSelection
   attribution (WP-180) · accessibility descriptions (WP-150) · portal outlet: root (WP-121)
   projected content: background, controls, minimap, panels, node and edge templates
 ```
 
-Internal structural components use attribute selectors on native elements so the DOM matches upstream class for class; public components use `af-` element selectors.
+Internal structural components use attribute selectors on native elements so the DOM matches upstream class for class; public components use `wl-` element selectors.
 
 ### Custom node types *(spike WP-010)*
 
 - **Component:** `[nodeTypes]="{ task: TaskNode }"`. The node renderer creates it through a `ViewContainerRef` and binds only the inputs the component declares.
-- **Template:** `<ng-template afNodeType="task" let-node>` inside the flow.
-- **Declarative mode:** no type map at all; any element or component with `afNode` is a node.
+- **Template:** `<ng-template wlNodeType="task" let-node>` inside the flow.
+- **Declarative mode:** no type map at all; any element or component with `wlNode` is a node.
 
 In all three the node's reactive state is available from `injectNodeContext()`, so a node component needs no inputs.
 
@@ -341,13 +341,13 @@ In all three the node's reactive state is available from `injectNodeContext()`, 
 Edges live in SVG, and Angular creates dynamic hosts in the HTML namespace unless told otherwise. The rules:
 
 - A custom edge component has a `g[...]` selector and is created through a container anchored on an `<ng-container>` directly inside the edge's `<svg>`.
-- Root elements of an edge template carry the `svg:` prefix (`<svg:path>`, `<svg:g afBaseEdge>`); descendants inherit it.
+- Root elements of an edge template carry the `svg:` prefix (`<svg:path>`, `<svg:g wlBaseEdge>`); descendants inherit it.
 - In development mode the edge renderer checks namespaces after render and explains the fix.
 - An edge type can also be just a function: `withEdgePaths({ orthogonal: fn })` registers an `EdgePathFn` and the built-in edge draws it.
 
 ### Portals *(spike WP-011)*
 
-Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*afPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)).
+Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*wlPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)).
 
 ### The renderer seam *(spike WP-014)*
 
@@ -391,7 +391,7 @@ Everything below is public API, and the kit and the built-in behaviour use the s
 
 | Seam | For |
 |---|---|
-| `provideAngularFlow(...features)` at application, route or component level | Composing everything below; a child level adds to or overrides its parent |
+| `provideWireloom(...features)` at application, route or component level | Composing everything below; a child level adds to or overrides its parent |
 | `withDefaults()` | House defaults for options |
 | `withGestures()`, `provideFlowGesture()` | New interactions; replacing or removing built-in ones |
 | `withCommands()`, `provideFlowCommand()`, `withKeymap()` | Actions and shortcuts |
@@ -400,10 +400,10 @@ Everything below is public API, and the kit and the built-in behaviour use the s
 | `withDragModifiers()` | Snapping, guides, constraints while dragging |
 | `withEdgePaths()` | Edge types as path functions; routing |
 | `withIdFactory()`, `withMessages()`, `withClock()`, `withSpatialIndex()` | Ids, labels and announcements, time, query acceleration |
-| `[nodeTypes]`, `[edgeTypes]`, `afNodeType`, `afEdgeType`, `afConnectionLine`, `afMiniMapNode` | Custom rendering in the data-driven mode |
+| `[nodeTypes]`, `[edgeTypes]`, `wlNodeType`, `wlEdgeType`, `wlConnectionLine`, `wlMiniMapNode` | Custom rendering in the data-driven mode |
 | The headless directives, `hostDirectives` | Custom rendering in the declarative mode; a design-system flavour of the kit |
 | `provideNodeBehavior()`, `provideEdgeBehavior()`, `provideFlowBehavior()` | Code that runs in the injection context of every node, edge or flow |
-| `*afPortal`, the `PortalRegistry` | Extra layers |
+| `*wlPortal`, the `PortalRegistry` | Extra layers |
 | `EdgeLayer` | Rendering backends |
 | `injectFlowEvent()`, the `transaction` channel | Observing what happened |
 | Tool metadata on a command, `withAgentTools()`, `injectFlowTools()` | Letting agents call an action; serving the catalogue to another protocol |

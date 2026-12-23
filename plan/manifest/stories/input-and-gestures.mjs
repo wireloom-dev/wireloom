@@ -39,10 +39,10 @@ export const epic = {
       kind: 'angular',
       as: 'app-developer',
       title: 'Mark areas that must not drag, pan, zoom or take keys',
-      want: 'to put `afNoDrag`, `afNoPan`, `afNoWheel` or `afNoKey` on an element inside a node or a panel',
+      want: 'to put `wlNoDrag`, `wlNoPan`, `wlNoWheel` or `wlNoKey` on an element inside a node or a panel',
       so: 'a slider, a scrollable list or a text field inside a node works normally',
       acceptance: [
-        'A pointer that goes down inside `afNoDrag` does not start a node drag; inside `afNoPan` it does not pan; a wheel inside `afNoWheel` neither zooms nor pans the flow; keys inside `afNoKey` run no command.',
+        'A pointer that goes down inside `wlNoDrag` does not start a node drag; inside `wlNoPan` it does not pan; a wheel inside `wlNoWheel` neither zooms nor pans the flow; keys inside `wlNoKey` run no command.',
         'The xyflow class names `nodrag`, `nopan`, `nowheel` and `nokey` are honoured as boundaries, and so are the names set with `noDragClass`, `noPanClass` and `noWheelClass`, so markup written for xyflow keeps working.',
         'Inputs, text areas and editable elements are boundaries for drag and for keys without any markup, as upstream.',
         'A boundary is found by walking the composed path once per sample; no selector query runs.',

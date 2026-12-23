@@ -34,11 +34,11 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-412-02 · The lasso is a gesture that replaces or complements the marquee
 
-*system* · As an extension author, I want `afLasso` to register a `FlowGesture` and to declare whether it replaces the marquee or runs beside it, so that it proves that a selection tool can be added without a change in the pane.
+*system* · As an extension author, I want `wlLasso` to register a `FlowGesture` and to declare whether it replaces the marquee or runs beside it, so that it proves that a selection tool can be added without a change in the pane.
 
 - Declared as a replacement, the lasso receives the pointers the marquee would have claimed, and the marquee is never asked.
 - Declared as a complement, the lasso and the marquee are both registered, and the arbiter gives a pointer to one of them only.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the gestures are a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server the gestures are a no-op.
 
 <a id="US-412-03"></a>
 
@@ -60,14 +60,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afLasso`: a gesture that replaces or complements the marquee by declaration; a freehand gesture whose strokes are stored as nodes so they persist and undo.
+- `wlLasso`: a gesture that replaces or complements the marquee by declaration; a freehand gesture whose strokes are stored as nodes so they persist and undo.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Lasso selection of 5k nodes completes within one frame after release; the marquee and the lasso never both claim one pointer.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

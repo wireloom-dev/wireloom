@@ -2,32 +2,32 @@
 
 What using the library looks like, and the rules that map the xyflow API onto Angular. The complete, row-by-row mapping is generated in [plan/PARITY.md](../../plan/PARITY.md); this document explains the rules behind it. Names are defined in the [glossary](glossary.md).
 
-This is the design that WP-001 freezes. Until then it can change through the wave 0 spikes; after that only through an interface change request. Names use the working prefix `af` (decision D1). Code in this document shows the intended shape; exact signatures are the ones WP-001 commits to the API goldens.
+This is the design that WP-001 freezes. Until then it can change through the wave 0 spikes; after that only through an interface change request. Names use the prefix `wl` (decision D1). Code in this document shows the intended shape; exact signatures are the ones WP-001 commits to the API goldens.
 
 There are three ways in, and they share one runtime:
 
-1. **The kit** (`@angular-flow/core`): `<angular-flow>` with arrays, as in React Flow. Start here.
-2. **The primitives** (`@angular-flow/primitives`): headless directives on your own markup. Use them when the diagram is your design, not ours.
-3. **The providers**: `provideAngularFlow(...)` to change behaviour for an application, a route or one component, without touching a template.
+1. **The kit** (`@wireloom/core`): `<wire-loom>` with arrays, as in React Flow. Start here.
+2. **The primitives** (`@wireloom/primitives`): headless directives on your own markup. Use them when the diagram is your design, not ours.
+3. **The providers**: `provideWireloom(...)` to change behaviour for an application, a route or one component, without touching a template.
 
 ## A flow in thirty lines
 
 ```ts
 import { Component, signal } from '@angular/core';
-import { AngularFlow, type Connection, type Edge, type Node } from '@angular-flow/core';
-import { Background } from '@angular-flow/core/background';
-import { Controls } from '@angular-flow/core/controls';
-import { MiniMap } from '@angular-flow/core/minimap';
+import { Wireloom, type Connection, type Edge, type Node } from '@wireloom/core';
+import { Background } from '@wireloom/core/background';
+import { Controls } from '@wireloom/core/controls';
+import { MiniMap } from '@wireloom/core/minimap';
 
 @Component({
   selector: 'app-editor',
-  imports: [AngularFlow, Background, Controls, MiniMap],
+  imports: [Wireloom, Background, Controls, MiniMap],
   template: `
-    <angular-flow [(nodes)]="nodes" [(edges)]="edges" fitView (connect)="log($event)">
-      <af-background variant="dots" />
-      <af-controls />
-      <af-minimap pannable zoomable />
-    </angular-flow>
+    <wire-loom [(nodes)]="nodes" [(edges)]="edges" fitView (connect)="log($event)">
+      <wl-background variant="dots" />
+      <wl-controls />
+      <wl-minimap pannable zoomable />
+    </wire-loom>
   `,
 })
 export class Editor {
@@ -43,7 +43,7 @@ export class Editor {
 }
 ```
 
-With `[(nodes)]` and `[(edges)]` the flow writes changes back, and a new connection becomes an edge without any handler. Styles are imported once: `@angular-flow/core/styles/style.css`.
+With `[(nodes)]` and `[(edges)]` the flow writes changes back, and a new connection becomes an edge without any handler. Styles are imported once: `@wireloom/core/styles/style.css`.
 
 ## Mapping rules
 
@@ -55,10 +55,10 @@ With `[(nodes)]` and `[(edges)]` the flow writes changes back, and a new connect
 | `nodes`, `edges`, `viewport` | `model()`: two-way capable | `[(nodes)]="nodes"` |
 | `onNodesChange` / `onEdgesChange` | `(nodeChanges)` / `(edgeChanges)`, emitting a changeset before it is applied | `(nodeChanges)="audit($event)"` |
 | `className` props | `…Class` | `[noDragClass]="'nodrag'"` |
-| Component `<Foo>` | `<af-foo>` | `<af-handle>`, `<af-panel>` |
+| Component `<Foo>` | `<wl-foo>` | `<wl-handle>`, `<wl-panel>` |
 | Hook `useFoo()` | `injectFoo()` | `injectFlow()`, `injectNodesData()` |
-| Render prop / slot / component prop | `<ng-template afFoo>` or a component class | `<ng-template afNodeType="task" let-node>` |
-| `ReactFlowProvider` | `<af-flow-provider>` | share one flow with sibling components |
+| Render prop / slot / component prop | `<ng-template wlFoo>` or a component class | `<ng-template wlNodeType="task" let-node>` |
+| `ReactFlowProvider` | `<wl-flow-provider>` | share one flow with sibling components |
 | Key code props | The same inputs, implemented as bindings in the `Keymap` | `[deleteKeyCode]="['Backspace', 'Delete']"` |
 | Utility functions | The same functions, exported from the kernel and re-exported by the kit | `getBezierPath`, `applyNodeChanges`, `addEdge` |
 
@@ -88,16 +88,16 @@ Deliberate differences. Each has a reason that comes from Angular or from the de
 
 ```html
 <!-- 1. Two-way: the usual choice. The flow applies changes and writes the array back. -->
-<angular-flow [(nodes)]="nodes" [(edges)]="edges" />
+<wire-loom [(nodes)]="nodes" [(edges)]="edges" />
 
 <!-- 2. One-way: the flow owns its copy; a new array from the parent replaces it. -->
-<angular-flow [nodes]="nodesFromServer()" [edges]="edgesFromServer()" />
+<wire-loom [nodes]="nodesFromServer()" [edges]="edgesFromServer()" />
 
 <!-- 3. Default: an initial value, never re-seeded. -->
-<angular-flow [defaultNodes]="initialNodes" [defaultEdges]="initialEdges" />
+<wire-loom [defaultNodes]="initialNodes" [defaultEdges]="initialEdges" />
 
 <!-- 4. Controlled: the flow never changes state. You apply every changeset. -->
-<angular-flow
+<wire-loom
   controlled
   [nodes]="store.nodes()"
   [edges]="store.edges()"
@@ -115,14 +115,14 @@ type TaskNode = Node<{ title: string; done: boolean }, 'task'>;
 
 @Component({
   selector: 'app-task-node',
-  imports: [Handle, AfNoDrag],
+  imports: [Handle, WlNoDrag],
   template: `
-    <af-handle type="target" position="left" />
+    <wl-handle type="target" position="left" />
     <label>
-      <input type="checkbox" afNoDrag [checked]="data().done" (change)="toggle()" />
+      <input type="checkbox" wlNoDrag [checked]="data().done" (change)="toggle()" />
       {{ data().title }}
     </label>
-    <af-handle type="source" position="right" />
+    <wl-handle type="source" position="right" />
   `,
 })
 export class TaskNodeView {
@@ -140,19 +140,19 @@ export class TaskNodeView {
 ```
 
 ```html
-<angular-flow [(nodes)]="nodes" [(edges)]="edges" [nodeTypes]="{ task: TaskNodeView }" />
+<wire-loom [(nodes)]="nodes" [(edges)]="edges" [nodeTypes]="{ task: TaskNodeView }" />
 ```
 
 Or inline, without a component:
 
 ```html
-<angular-flow [(nodes)]="nodes" [(edges)]="edges">
-  <ng-template afNodeType="task" let-node>
-    <af-handle type="target" position="left" />
+<wire-loom [(nodes)]="nodes" [(edges)]="edges">
+  <ng-template wlNodeType="task" let-node>
+    <wl-handle type="target" position="left" />
     {{ node.data.title }}
-    <af-handle type="source" position="right" />
+    <wl-handle type="source" position="right" />
   </ng-template>
-</angular-flow>
+</wire-loom>
 ```
 
 Inside a node, `injectNodeContext()` returns the same props as signals (`id`, `data`, `selected`, `dragging`, `isConnectable`, `positionAbsoluteX`, ...), so deeply nested children do not need inputs passed down.
@@ -164,12 +164,12 @@ Edges render inside SVG, which adds two rules: the component selector is a `g` e
 ```ts
 @Component({
   selector: 'g[appButtonEdge]',
-  imports: [BaseEdge, EdgeLabel, AfNoDrag, AfNoPan],
+  imports: [BaseEdge, EdgeLabel, WlNoDrag, WlNoPan],
   template: `
-    <svg:g afBaseEdge [path]="path().path" [markerEnd]="edge.markerEnd()" />
-    <af-edge-label [x]="path().labelX" [y]="path().labelY">
-      <button afNoDrag afNoPan (click)="remove()">x</button>
-    </af-edge-label>
+    <svg:g wlBaseEdge [path]="path().path" [markerEnd]="edge.markerEnd()" />
+    <wl-edge-label [x]="path().labelX" [y]="path().labelY">
+      <button wlNoDrag wlNoPan (click)="remove()">x</button>
+    </wl-edge-label>
   `,
 })
 export class ButtonEdge {
@@ -199,31 +199,31 @@ The label is HTML, declared inside the SVG edge and rendered in the label layer 
 When an edge type differs only in its path, no component is needed: register an `EdgePathFn` and name it in `edge.type`.
 
 ```ts
-provideAngularFlow(withEdgePaths({ orthogonal: orthogonalPath }));
+provideWireloom(withEdgePaths({ orthogonal: orthogonalPath }));
 ```
 
 ## The declarative mode
 
-The same runtime without `<angular-flow>`, without a node array and without a type map. Your template is the diagram ([ADR-0016](../adr/0016-two-authoring-modes.md)).
+The same runtime without `<wire-loom>`, without a node array and without a type map. Your template is the diagram ([ADR-0016](../adr/0016-two-authoring-modes.md)).
 
 ```ts
 @Component({
   selector: 'app-board',
-  imports: [AfFlow, AfPane, AfViewport, AfEdgeLayer, AfEdge, AfNode, AfHandle, TaskCard],
+  imports: [WlFlow, WlPane, WlViewport, WlEdgeLayer, WlEdge, WlNode, WlHandle, TaskCard],
   template: `
-    <div afFlow [(viewport)]="viewport" (connect)="link($event)" class="board">
-      <div afPane></div>
-      <div afViewport>
-        <svg afEdgeLayer>
+    <div wlFlow [(viewport)]="viewport" (connect)="link($event)" class="board">
+      <div wlPane></div>
+      <div wlViewport>
+        <svg wlEdgeLayer>
           @for (link of links(); track link.id) {
-            <svg:g afEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="afEdge">
+            <svg:g wlEdge [id]="link.id" [source]="link.from" [target]="link.to" #edge="wlEdge">
               <svg:path [attr.d]="edge.path()" class="link" />
             </svg:g>
           }
         </svg>
         @for (task of tasks(); track task.id) {
-          <app-task-card afNode [id]="task.id" [(position)]="task.position" [(selected)]="task.selected" [task]="task">
-            <span afHandle type="source" position="right"></span>
+          <app-task-card wlNode [id]="task.id" [(position)]="task.position" [(selected)]="task.selected" [task]="task">
+            <span wlHandle type="source" position="right"></span>
           </app-task-card>
         }
       </div>
@@ -233,8 +233,8 @@ The same runtime without `<angular-flow>`, without a node array and without a ty
 export class Board { /* tasks, links and viewport are the application's own signals */ }
 ```
 
-- `afNode` takes its state from inputs and models: `[id]`, `[(position)]`, `[(selected)]`, and the node fields as inputs. Dragging writes `position` back through the model, in a transaction like any other change.
-- `afEdge` exposes `endpoints()`, `path()` and `labelPosition()` through `exportAs`. You draw the path.
+- `wlNode` takes its state from inputs and models: `[id]`, `[(position)]`, `[(selected)]`, and the node fields as inputs. Dragging writes `position` back through the model, in a transaction like any other change.
+- `wlEdge` exposes `endpoints()`, `path()` and `labelPosition()` through `exportAs`. You draw the path.
 - Every option, output, gesture, command and inject function works exactly as in the kit, because the kit is built from these directives.
 - The two modes can be mixed in one flow. One id has exactly one source; a duplicate is reported.
 - Only `primitives.css` is needed (layout and pointer rules). There are no `angular-flow__*` classes unless you add them.
@@ -245,7 +245,7 @@ export class Board { /* tasks, links and viewport are the application's own sign
 
 ### 1. Inject functions (the hooks)
 
-Every xyflow hook has an `inject…()` counterpart that returns signals. They work anywhere Angular allows `inject()`: components, directives, host directives, services provided in the flow, custom nodes and edges, panels, portals, and siblings under `<af-flow-provider>`.
+Every xyflow hook has an `inject…()` counterpart that returns signals. They work anywhere Angular allows `inject()`: components, directives, host directives, services provided in the flow, custom nodes and edges, panels, portals, and siblings under `<wl-flow-provider>`.
 
 | Function | Returns |
 |---|---|
@@ -287,14 +287,14 @@ Every behaviour of the library is a standalone directive, usable in a template o
 ```ts
 @Component({
   selector: 'app-toolbar-button',
-  hostDirectives: [AfNoDrag, AfNoPan],
+  hostDirectives: [WlNoDrag, WlNoPan],
   template: `<ng-content />`,
 })
 export class ToolbarButton {}
 
 @Component({
   selector: 'app-task-card',
-  hostDirectives: [{ directive: AfNode, inputs: ['id', 'position'], outputs: ['positionChange'] }],
+  hostDirectives: [{ directive: WlNode, inputs: ['id', 'position'], outputs: ['positionChange'] }],
   template: `…`,
 })
 export class TaskCard {}   // a component that is a node by declaration
@@ -303,7 +303,7 @@ export class TaskCard {}   // a component that is a node by declaration
 Flow-level features are directives on the flow element. They inject the flow and need no change to the library:
 
 ```ts
-@Directive({ selector: '[afFlow][appAutosave], angular-flow[appAutosave]' })
+@Directive({ selector: '[wlFlow][appAutosave], wire-loom[appAutosave]' })
 export class Autosave {
   constructor() {
     const flow = injectFlow();
@@ -320,7 +320,7 @@ Behaviour is configured where Angular configures everything else: in providers. 
 
 ```ts
 // app.config.ts
-provideAngularFlow(
+provideWireloom(
   withDefaults({ minZoom: 0.2, snapToGrid: true }),
   withKeymap({ 'Mod+a': 'selection.selectAll', 'Mod+z': 'history.undo', Escape: 'connection.cancel' }),
   withGuards({ canConnect: portTypesMatch, beforeDelete: confirmDelete }),
@@ -342,7 +342,7 @@ const confirmDelete: OnBeforeDelete = async ({ nodes, edges }) => {
 A gesture is a class that implements `FlowGesture`; a command is a named action with `execute` and `canExecute`. Both are registered the same way as the built-in ones, which is why the built-in ones can be replaced or removed:
 
 ```ts
-provideAngularFlow(
+provideWireloom(
   withGestures(LassoGesture),          // the same feature replaces or removes a built-in gesture
   withCommands(completeTasksCommand),  // then bind it: withKeymap({ 'Mod+Enter': 'tasks.complete' })
 );
@@ -356,9 +356,9 @@ An AI agent uses a flow through **tools**: commands that describe themselves. No
 
 ```ts
 // app.config.ts, a route, or the providers of one editor
-import { withWebMcp } from '@angular-flow/primitives/webmcp';
+import { withWebMcp } from '@wireloom/primitives/webmcp';
 
-provideAngularFlow(
+provideWireloom(
   withAgentTools({
     // Which commands an agent may call. Without `expose`: every command that describes itself.
     expose: ['graph.describe', 'graph.addNodes', 'graph.addEdges', 'graph.moveNodes', 'graph.remove', 'viewport.fitView'],
@@ -373,10 +373,10 @@ provideAngularFlow(
 
 | Protocol | The agent is | Use | Package |
 |---|---|---|---|
-| WebMCP | the agent of the browser | `withWebMcp()` | `@angular-flow/primitives/webmcp` (1.0) |
-| AG-UI | an agent the application runs: a copilot | `injectAgUi()`: tools, context and shared state for the run input, `handle(event)`, `run` | `@angular-flow/plugins/ag-ui` |
-| A2UI | an agent that answers with interface | `flowCatalog()`: a catalog with a `Flow` component for the A2UI renderer | `@angular-flow/plugins/a2ui` |
-| anything else, and tests | your code | `injectFlowTools()` | `@angular-flow/primitives` |
+| WebMCP | the agent of the browser | `withWebMcp()` | `@wireloom/primitives/webmcp` (1.0) |
+| AG-UI | an agent the application runs: a copilot | `injectAgUi()`: tools, context and shared state for the run input, `handle(event)`, `run` | `@wireloom/plugins/ag-ui` |
+| A2UI | an agent that answers with interface | `flowCatalog()`: a catalog with a `Flow` component for the A2UI renderer | `@wireloom/plugins/a2ui` |
+| anything else, and tests | your code | `injectFlowTools()` | `@wireloom/primitives` |
 
 The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `selection.get`, `selection.set`, `viewport.get`.
 
@@ -427,27 +427,27 @@ const flow = injectFlow<AppNode>();
 flow.getNode('1'); // AppNode | undefined, narrowed by `type`
 ```
 
-Template contexts are typed with `ngTemplateContextGuard`, so `let-node` in `<ng-template afNodeType="task">` is a `TaskNode` when the flow's node type is known. Event names in `injectFlowEvent` and command ids in `injectFlowCommands` are checked at compile time. Type tests are part of WP-001 and WP-170.
+Template contexts are typed with `ngTemplateContextGuard`, so `let-node` in `<ng-template wlNodeType="task">` is a `TaskNode` when the flow's node type is known. Event names in `injectFlowEvent` and command ids in `injectFlowCommands` are checked at compile time. Type tests are part of WP-001 and WP-170.
 
 ## Server rendering
 
 No extra API is required. To get a complete first paint, give the flow what it cannot measure on the server:
 
 ```html
-<angular-flow [nodes]="nodes" [edges]="edges" fitView [width]="1200" [height]="700" />
+<wire-loom [nodes]="nodes" [edges]="edges" fitView [width]="1200" [height]="700" />
 ```
 
 with `width`/`height` (or `initialWidth`/`initialHeight`) on the nodes, and `handles` on nodes whose edges should be in the server HTML. Without them the flow still renders and hydrates correctly; it just completes after measuring in the browser. The declarative mode renders on the server in the same way.
 
 ## Testing an application
 
-`@angular-flow/core/testing` and `@angular-flow/primitives/testing` provide component harnesses, a sample driver that performs drags, connections and wheel input without a browser, and a manual clock for transitions and auto-pan:
+`@wireloom/core/testing` and `@wireloom/primitives/testing` provide component harnesses, a sample driver that performs drags, connections and wheel input without a browser, and a manual clock for transitions and auto-pan:
 
 ```ts
-TestBed.configureTestingModule({ providers: [provideAngularFlowTesting()] });
+TestBed.configureTestingModule({ providers: [provideWireloomTesting()] });
 ```
 
-`@angular-flow/primitives/webmcp/testing` adds `provideWebMcpTesting()` and a `WebMcpTestingController` that lists the tools a flow registered and calls one as an agent would, without a browser flag.
+`@wireloom/primitives/webmcp/testing` adds `provideWebMcpTesting()` and a `WebMcpTestingController` that lists the tools a flow registered and calls one as an agent would, without a browser flag.
 
 ## Stability
 

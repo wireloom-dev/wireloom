@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *beyond* · As an application developer, I want a panel that shows the nodes, the edges and the viewport of a flow, so that I can see what the library sees while I debug.
 
-- `<af-devtools>` has an inspector for nodes and edges and a read-out of the viewport.
+- `<wl-devtools>` has an inspector for nodes and edges and a read-out of the viewport.
 - The values follow the flow while it is edited.
 
 Note: The upstream DevTools example has a node inspector and a change logger.
@@ -50,7 +50,7 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 
 - The panel shows render counters and a frame-time overlay.
 - A production build contains no devtools code unless the application enables it explicitly.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -62,14 +62,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, render counters and a frame-time overlay.
+- `<wl-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, render counters and a frame-time overlay.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Removed entirely from production builds unless explicitly enabled.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

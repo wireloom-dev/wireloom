@@ -1,6 +1,6 @@
 import { kernel, kit, prim } from './paths.mjs';
 
-// The runtime: the per-flow services of @angular-flow/primitives. Each one implements a contract
+// The runtime: the per-flow services of @wireloom/primitives. Each one implements a contract
 // frozen by WP-001 and replaces the stub that WP-001 bound to it. Services talk to each other
 // through the contracts only, so they can be built and tested in parallel with fakes.
 
@@ -43,10 +43,10 @@ export const wave2 = [
       'system:utils/constants.ts',
     ],
     deliverables: [
-      'Scope: `<af-flow-provider>` and the adoption rule. A flow adopts the nearest unclaimed provider scope, otherwise it creates its own; a flow nested inside a custom node is always isolated; destroying the flow releases the scope.',
-      '`DefaultFlowOptions`: one signal per option, resolved from the input on `afFlow`, then the nearest `withDefaults()` in the injector tree, then the defaults table of the kernel. Consumers read options lazily, so changing an option never re-creates a gesture or a service. Above the inputs sits one runtime layer, the interactivity override that `setInteractive()` and the lock button of the controls write for `nodesDraggable`, `nodesConnectable` and `elementsSelectable`: the last writer wins per option, so a bound input that changes afterwards replaces the override, as a changed prop replaces the store value in React Flow.',
-      '`provideAngularFlow(...features)` for the application, a route or a component, with the features `withDefaults`, `withGestures`, `withKeymap`, `withCommands`, `withGuards`, `withChangeInterceptors`, `withDragModifiers`, `withEdgePaths`, `withIdFactory`, `withMessages`, `withSpatialIndex` and `withClock`. A child level adds to its parent level or overrides it key by key.',
-      '`DefaultFlowEvents`: one typed channel per output, plus two that have no output: `transaction`, every committed transaction with its inverse, and `transactionFrame`, the frames of a live one. The outputs of `afFlow` are bound to it, and `injectFlowEvent(name, handler)` subscribes from any child with automatic clean-up. This is how a plugin follows what happened: `injectFlowEvent("transaction", handler)`.',
+      'Scope: `<wl-flow-provider>` and the adoption rule. A flow adopts the nearest unclaimed provider scope, otherwise it creates its own; a flow nested inside a custom node is always isolated; destroying the flow releases the scope.',
+      '`DefaultFlowOptions`: one signal per option, resolved from the input on `wlFlow`, then the nearest `withDefaults()` in the injector tree, then the defaults table of the kernel. Consumers read options lazily, so changing an option never re-creates a gesture or a service. Above the inputs sits one runtime layer, the interactivity override that `setInteractive()` and the lock button of the controls write for `nodesDraggable`, `nodesConnectable` and `elementsSelectable`: the last writer wins per option, so a bound input that changes afterwards replaces the override, as a changed prop replaces the store value in React Flow.',
+      '`provideWireloom(...features)` for the application, a route or a component, with the features `withDefaults`, `withGestures`, `withKeymap`, `withCommands`, `withGuards`, `withChangeInterceptors`, `withDragModifiers`, `withEdgePaths`, `withIdFactory`, `withMessages`, `withSpatialIndex` and `withClock`. A child level adds to its parent level or overrides it key by key.',
+      '`DefaultFlowEvents`: one typed channel per output, plus two that have no output: `transaction`, every committed transaction with its inverse, and `transactionFrame`, the frames of a live one. The outputs of `wlFlow` are bound to it, and `injectFlowEvent(name, handler)` subscribes from any child with automatic clean-up. This is how a plugin follows what happened: `injectFlowEvent("transaction", handler)`.',
       '`DefaultFlowTransactions`: `transact(fn, meta)`, live transactions with begin, update, commit and roll back, and the pipeline of ADR-0015: guards, then interceptors in registration order, then `(nodeChanges)` and `(edgeChanges)` with the changeset, then apply through the `NodesState` and `EdgesState` contracts, then the inverse from the kernel, then the committed transaction to subscribers.',
       'Guards and interceptors run in the injection context of the flow, may be asynchronous where ADR-0015 allows it, and are registered through inputs, `withGuards()`, `withChangeInterceptors()` or `injectChangeInterceptor()`.',
       'Transaction metadata on everything the library writes: origin (user, api, remote, history, agent), a label, the gesture and whether it is live. A live transaction commits as one transaction with one inverse.',
@@ -186,7 +186,7 @@ export const wave2 = [
     deliverables: [
       '`DefaultInputPipeline`: listeners attached to the flow root after the first render in the browser (pointer down, move, up and cancel, lost capture, wheel, click, double click, context menu, and keys in the scope decided by the WP-016 ADR), pointer capture while a gesture runs, and typed `PointerSample`, `WheelSample` and `KeySample` values with client and flow-root coordinates, buttons, modifiers, pointer type and a time stamp from the clock.',
       '`DefaultElementRegistry`: directives register an element with a typed target (node, handle, edge, reconnect anchor, pane, selection box, resize control, minimap, panel, or a custom kind). A sample resolves to the nearest registered ancestor along the composed path, in time proportional to DOM depth.',
-      'Interaction boundaries: the directives `afNoDrag`, `afNoPan`, `afNoWheel` and `afNoKey`, the xyflow class names `nodrag`, `nopan`, `nowheel` and `nokey`, the class names configured through `noDragClass`, `noPanClass` and `noWheelClass`, and the rule for inputs, text areas and editable content.',
+      'Interaction boundaries: the directives `wlNoDrag`, `wlNoPan`, `wlNoWheel` and `wlNoKey`, the xyflow class names `nodrag`, `nopan`, `nowheel` and `nokey`, the class names configured through `noDragClass`, `noPanClass` and `noWheelClass`, and the rule for inputs, text areas and editable content.',
       'The arbiter: gestures registered with `provideFlowGesture()` or `withGestures()`; `recognize` returns a claim, a pending claim with a threshold, or nothing; priority and declared coexistence decide; the winner gets `move`, `end` and `cancel`. A gesture is cancelled on pointer cancel, lost capture, removal of its element and destruction of the flow.',
       '`DefaultInteractionState`: the active gesture, whether a pointer is down, and the flags the views need, as signals.',
       'Semantic pointer notifications per target kind (tap, double tap, context menu, enter, move, leave), from which the features derive `(nodeClick)`, `(edgeMouseEnter)`, `(paneClick)` and the rest; the click that follows a drag is suppressed.',
@@ -274,7 +274,7 @@ export const wave2 = [
       '`injectKeyPress(keyCode, options)` with `actInsideInputWithModifier` and a target.',
       'The one built-in command that belongs to no feature: `flow.setInteractive`, which writes the interactivity override of `FlowOptions` and is what the lock button of the controls runs.',
       TOOL_METADATA,
-      'Honours the `afNoKey` boundary and the rule for inputs, text areas and editable content.',
+      'Honours the `wlNoKey` boundary and the rule for inputs, text areas and editable content.',
       'Development diagnostics: an unknown command, and two commands bound to the same key in the same scope.',
     ],
     acceptance: [
@@ -325,7 +325,7 @@ export const wave2 = [
     ],
     deliverables: [
       '`DefaultViewportState`: the viewport signal with `[(viewport)]`, `defaultViewport` and controlled mode, the container size from the measurer, and `viewportInitialized`.',
-      'The `afViewport` directive: the only writer of the viewport transform, with a synchronous style write when the state changes inside an input handler.',
+      'The `wlViewport` directive: the only writer of the viewport transform, with a synchronous style write when the state changes inside an input handler.',
       'Kit: the renderer and viewport elements with the upstream class lists and the inline `translate(...) scale(...)` format the upstream suite parses.',
       'Gestures registered with the pipeline: pane pan, wheel zoom, wheel pan, pinch and double-click zoom, each a thin adapter from samples to the kernel sessions of WP-030.',
       'Options: `minZoom`, `maxZoom`, `translateExtent`, `panOnDrag`, `panOnScroll`, `panOnScrollSpeed`, `panOnScrollMode`, `zoomOnScroll`, `zoomOnPinch`, `zoomOnDoubleClick`, `preventScrolling`, `paneDragThreshold`; the pan and zoom activation keys through the `Keymap` contract.',

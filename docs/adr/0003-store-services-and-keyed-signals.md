@@ -16,7 +16,7 @@ Angular specifics ([platform research](../research/angular-platform.md)): a comp
 - Node and edge states expose **per-id signals** fed by the changed-id sets from the engine, in addition to array-level signals.
 - One wrapper component per node and one per edge; each reads only its own per-id signals.
 - All mutations go through `ChangeDispatcher`, which batches, emits changesets, applies by mode and then triggers adoption. Adoption is an explicit step with a synchronous `ensureAdopted()` for read-after-write, never a side effect of a `computed`.
-- A flow adopts the nearest unclaimed `<af-flow-provider>` scope or creates its own store; nested flows are isolated.
+- A flow adopts the nearest unclaimed `<wl-flow-provider>` scope or creates its own store; nested flows are isolated.
 
 ## Consequences
 

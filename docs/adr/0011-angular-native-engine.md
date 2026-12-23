@@ -31,7 +31,7 @@ Build our own engine. Nothing this library ships depends on `@xyflow/system`, `@
 
 | xyflow | Here |
 |---|---|
-| Engine classes closed over DOM elements (`XYPanZoom`, `XYDrag`, `XYHandle`, `XYResizer`, `XYMinimap`) | A pure kernel (`@angular-flow/kernel`): geometry, graph, changes, edge paths, viewport math, spatial index and interaction sessions as functions of plain data. No DOM, no Angular, no dependency, time passed in as a value ([ADR-0012](0012-three-layers.md)) |
+| Engine classes closed over DOM elements (`XYPanZoom`, `XYDrag`, `XYHandle`, `XYResizer`, `XYMinimap`) | A pure kernel (`@wireloom/kernel`): geometry, graph, changes, edge paths, viewport math, spatial index and interaction sessions as functions of plain data. No DOM, no Angular, no dependency, time passed in as a value ([ADR-0012](0012-three-layers.md)) |
 | d3-zoom, d3-drag, d3-selection, d3-interpolate | One input pipeline per flow on Pointer Events, with pluggable gesture recognisers ([ADR-0014](0014-input-pipeline-and-gestures.md)); our own transform, constraint and interpolation math |
 | Internal node lookup rebuilt by `adoptUserNodes` | A signal per entity; absolute position, z-order and edge end points are `computed` values, so the signal graph is the dependency graph of the diagram ([ADR-0013](0013-entity-signal-store.md)) |
 | Class names and data attributes as behavioural flags | A typed registry: handles, nodes and opt-out areas register themselves through directives. Class names are output for styling and tests, never input for logic |

@@ -1,0 +1,15 @@
+dist
+coverage
+test-results
+.angular
+.worktrees
+.claude
+api
+pnpm-lock.yaml
+*.md
+docs
+plan
+tools/plan
+upstream
+spikes
+*.generated.ts

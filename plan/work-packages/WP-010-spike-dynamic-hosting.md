@@ -29,8 +29,8 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - A custom node component is created with `ViewContainerRef.createComponent`; its declared inputs are discovered with `reflectComponentType` and bound with `inputBinding`, and an undeclared input is never bound.
 - A custom edge component with a `g[...]` selector is created through a container whose anchor is an `<ng-container>` directly inside an SVG element; the `namespaceURI` of the host and of its children is the SVG namespace.
-- `<ng-template afNodeType="...">` and `<ng-template afEdgeType="...">` render with a typed context, including the generic inference of `Node<Data, Type>`.
-- An application component carries `afNode` through `hostDirectives`, so the component itself is the node element.
+- `<ng-template wlNodeType="...">` and `<ng-template wlEdgeType="...">` render with a typed context, including the generic inference of `Node<Data, Type>`.
+- An application component carries `wlNode` through `hostDirectives`, so the component itself is the node element.
 
 Note: Only `ViewContainerRef.createComponent` passes the namespace on, and only since Angular 22.1.4. The anchor used here is the only one Angular covers with tests (Angular issue 70465 lists the others).
 
@@ -69,8 +69,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - Prototype: custom node component whose declared inputs are discovered with `reflectComponentType(...).inputs` (`templateName` is the public name) and bound with `inputBinding`; undeclared props are never bound (dev mode throws NG0315, production ignores silently).
 - Prototype: custom edge component with selector `g[...]` created through a `ViewContainerRef` whose anchor is an `<ng-container>` directly inside an SVG element (the only test-covered anchor; see Angular issue 70465 for the others). Verify `namespaceURI` of host and children; document the `svg:` prefix rule for root elements of edge templates.
-- Prototype: `<ng-template afNodeType="...">` and `<ng-template afEdgeType="...">` with `ngTemplateContextGuard`, including generic inference of `Node<Data, Type>`.
-- Prototype: a user component that carries `afNode` through `hostDirectives`, so the application component itself is the node element (declarative mode).
+- Prototype: `<ng-template wlNodeType="...">` and `<ng-template wlEdgeType="...">` with `ngTemplateContextGuard`, including generic inference of `Node<Data, Type>`.
+- Prototype: a user component that carries `wlNode` through `hostDirectives`, so the application component itself is the node element (declarative mode).
 - Measurements at 1k and 10k nodes: creation cost per node for component vs template types, memory per node injector, and the cost of ancestor refresh caused by `inputBinding` updates (`markViewDirty`) compared with reading signals from a DI node context.
 - Hydration check for both paths: views created in server order through the container are reused; `createComponent` + `insert` is not.
 - Proposed ADR `docs/adr/proposed/WP-010-custom-type-hosting.md` with the chosen mechanism, the dev-mode diagnostics to add (wrong namespace, non-`g` edge selector, undeclared input) and the exact contract WP-001 must freeze.

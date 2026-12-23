@@ -1,8 +1,8 @@
 # Instructions for agents
 
-You are working on **Angular Flow** (working name): a node-based editor library for Angular with the same capabilities as React Flow and Svelte Flow, for **Angular 22+, zoneless, signals only, with server rendering and hydration**. It has **an engine of its own**: xyflow is the reference for behaviour, data shapes and tests, and it is not a dependency ([ADR-0011](docs/adr/0011-angular-native-engine.md)).
+You are working on **Wireloom**: a node-based editor library for Angular with the same capabilities as React Flow and Svelte Flow, for **Angular 22+, zoneless, signals only, with server rendering and hydration**. It has **an engine of its own**: xyflow is the reference for behaviour, data shapes and tests, and it is not a dependency ([ADR-0011](docs/adr/0011-angular-native-engine.md)).
 
-Three layers, three packages, imports point down only: `@angular-flow/kernel` (pure TypeScript), `@angular-flow/primitives` (the runtime and headless directives), `@angular-flow/core` (the xyflow-compatible kit).
+Three layers, three packages, imports point down only: `@wireloom/kernel` (pure TypeScript), `@wireloom/primitives` (the runtime and headless directives), `@wireloom/core` (the xyflow-compatible kit).
 
 Many agents work in this repository at the same time. The rules below are what keeps that safe. They are short, and each one is checked by a script.
 
@@ -38,7 +38,7 @@ The full standard is [docs/standards/quality.md](docs/standards/quality.md). The
 - **One listener set, one write path.** Native pointer, wheel and key listeners are attached by the input pipeline and nowhere else; an interaction is a gesture. State changes only through a transaction.
 - **No behaviour from the DOM.** Never decide anything from a class name, a data attribute or a selector query. Only the kit writes `angular-flow__*` classes, and nothing reads them.
 - **A command is a tool.** Every command carries a description and an input schema, so an AI agent can call it. What an agent sends is untrusted input; nothing reaches an agent except through `FlowTools` ([ADR-0017](docs/adr/0017-agent-tools.md)).
-- **Names.** Public names come from the [glossary](docs/architecture/glossary.md); do not invent one. Files `node-wrapper.ts`, classes `NodeWrapper`, no `Component`/`Directive`/`Service` suffix; selector prefix `af`; CSS classes `angular-flow__*` exactly as upstream writes `react-flow__*`.
+- **Names.** Public names come from the [glossary](docs/architecture/glossary.md); do not invent one. Files `node-wrapper.ts`, classes `NodeWrapper`, no `Component`/`Directive`/`Service` suffix; selector prefix `wl`; CSS classes `angular-flow__*` exactly as upstream writes `react-flow__*`.
 - **Parity first.** Behaviour must match xyflow at the pinned commit unless an ADR says otherwise. Where React Flow, Svelte Flow and Vue Flow differ, React Flow is the reference. Three referees decide: the upstream Playwright suite run against this library, differential tests of the kernel against the pinned upstream functions, and the conformance suite against a live React Flow page.
 
 ## When you are stuck

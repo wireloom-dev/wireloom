@@ -15,7 +15,7 @@
 
 ## Goal
 
-Ship `@angular-flow/core/testing` and `@angular-flow/primitives/testing` so applications can test their flows: harnesses that do not depend on internal class names, a driver that feeds samples to the input pipeline, and a manual clock.
+Ship `@wireloom/core/testing` and `@wireloom/primitives/testing` so applications can test their flows: harnesses that do not depend on internal class names, a driver that feeds samples to the input pipeline, and a manual clock.
 
 ## Stories
 
@@ -30,7 +30,7 @@ What somebody can do when this work package is done. Every story must be met, an
 - Harnesses exist for the flow, nodes, edges and handles; each is looked up by id and reports the state a test asks for, such as whether it is selected and where it is.
 - Harnesses are available for flows built with the kit and for flows written with the headless directives.
 - No harness depends on an internal class name: the harnesses for headless flows work on markup that carries none of the `angular-flow__*` classes.
-- A test imports them from `@angular-flow/core/testing` or `@angular-flow/primitives/testing` and needs no other import from the library to find an element.
+- A test imports them from `@wireloom/core/testing` or `@wireloom/primitives/testing` and needs no other import from the library to find an element.
 
 <a id="US-207-02"></a>
 
@@ -71,7 +71,7 @@ Note: The clock is the `ManualClock` of WP-105; this work package publishes it.
 
 ### US-207-05 · One provider makes a flow deterministic
 
-*angular* · As an application developer, I want `provideAngularFlowTesting()` in the providers of my test, so that ids, animation and measurement are the same on every run, also under jsdom.
+*angular* · As an application developer, I want `provideWireloomTesting()` in the providers of my test, so that ids, animation and measurement are the same on every run, also under jsdom.
 
 - Generated ids are deterministic: the same test produces the same ids on every run.
 - Viewport transitions jump to their end value.
@@ -85,7 +85,7 @@ Note: The clock is the `ManualClock` of WP-105; this work package publishes it.
 
 - Neither entry point depends on Playwright or Vitest; `@angular/cdk` is an optional peer, used only for the harness base classes.
 - The examples app has at least one consumer-style test per harness that uses only the public testing API.
-- `@angular-flow/primitives/testing` works without `@angular-flow/core`, as the layer rule demands.
+- `@wireloom/primitives/testing` works without `@wireloom/core`, as the layer rule demands.
 
 ## Paths you own
 
@@ -100,7 +100,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - Harnesses for the flow, nodes, edges and handles (lookup by id, selection state, position, connect, drag, delete), for the kit and for flows written with the headless directives.
 - The sample driver and the manual clock of the runtime as public testing API: drag, pan, zoom, marquee and keyboard without a real browser, deterministic in time.
-- `provideAngularFlowTesting()`: deterministic ids, transitions that jump, synchronous measurement with configurable node sizes and handle positions, so edges have end points without a layout engine.
+- `provideWireloomTesting()`: deterministic ids, transitions that jump, synchronous measurement with configurable node sizes and handle positions, so edges have end points without a layout engine.
 
 ## Acceptance
 

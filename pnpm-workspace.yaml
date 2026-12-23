@@ -1,0 +1,15 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+  - 'e2e/*'
+  - 'tools/oracle'
+
+engineStrict: true
+linkWorkspacePackages: true
+savePrefix: ''
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false

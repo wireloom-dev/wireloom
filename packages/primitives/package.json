@@ -1,0 +1,21 @@
+{
+  "name": "@wireloom/primitives",
+  "version": "0.0.0",
+  "description": "The runtime and the headless directives of Wireloom.",
+  "license": "MIT",
+  "sideEffects": false,
+  "peerDependencies": {
+    "@angular/common": ">=22.2.0 <23.0.0",
+    "@angular/core": ">=22.2.0 <23.0.0"
+  },
+  "dependencies": {
+    "@wireloom/kernel": "0.0.0"
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./testing": "./testing/public-api.ts",
+    "./webmcp": "./webmcp/public-api.ts",
+    "./webmcp/testing": "./webmcp/testing/public-api.ts",
+    "./styles/*": "./styles/*"
+  }
+}

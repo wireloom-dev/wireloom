@@ -15,10 +15,10 @@ Every flow has its own scope, options that resolve through the injector tree, on
 
 ### US-100-01 · Every flow has its own scope, shared only when I ask
 
-*angular* · As an application developer, I want each flow to own its state, and a component next to the canvas to share that state when I wrap both in `<af-flow-provider>`, so that a toolbar or a side panel can read and drive the flow, and two flows on one page never interfere.
+*angular* · As an application developer, I want each flow to own its state, and a component next to the canvas to share that state when I wrap both in `<wl-flow-provider>`, so that a toolbar or a side panel can read and drive the flow, and two flows on one page never interfere.
 
 - Two flows on one page never share nodes, edges, viewport, selection, connection state or key bindings.
-- A component placed beside the flow inside one `<af-flow-provider>` gets the same flow from `injectFlow()` as a component inside the flow.
+- A component placed beside the flow inside one `<wl-flow-provider>` gets the same flow from `injectFlow()` as a component inside the flow.
 - A flow rendered inside a custom node of another flow has its own scope and cannot see the outer flow through any inject function.
 - Destroying a flow releases its scope: the provider is adopted by the next flow created under it, with empty state.
 
@@ -26,12 +26,12 @@ Every flow has its own scope, options that resolve through the injector tree, on
 
 ### US-100-02 · Defaults at application, route and component level
 
-*angular* · As an application developer, I want to set option defaults with `provideAngularFlow(withDefaults({ … }))` wherever Angular accepts providers, so that I configure the house style of my flows once instead of repeating inputs on every flow.
+*angular* · As an application developer, I want to set option defaults with `provideWireloom(withDefaults({ … }))` wherever Angular accepts providers, so that I configure the house style of my flows once instead of repeating inputs on every flow.
 
 - Defaults given at application, route and component level merge key by key; the nearest level wins for a key it sets.
 - An input bound on the flow wins over every provider level, and an option nobody set has the upstream default from the defaults table of the kernel.
 - Changing an option at run time takes effect on the next input sample; no gesture, listener or service is created again (asserted by identity).
-- Every feature of `provideAngularFlow()` composes the same way: a child level adds gestures, commands, key bindings, guards and interceptors to those of its parent.
+- Every feature of `provideWireloom()` composes the same way: a child level adds gestures, commands, key bindings, guards and interceptors to those of its parent.
 
 <a id="US-100-03"></a>
 
@@ -109,7 +109,7 @@ Note: Replaces the experimental middlewares of React Flow (`experimental_useOnNo
 
 *angular* · As an application developer, I want to subscribe to any output of the flow from a custom node, a panel or a service with `injectFlowEvent(name, handler)`, so that a child can react to flow events without its parent passing outputs down.
 
-- Every output of `afFlow` has a channel with the same name and the same payload type; the name is checked at compile time.
+- Every output of `wlFlow` has a channel with the same name and the same payload type; the name is checked at compile time.
 - The subscription ends when the injection context that created it is destroyed.
 - Outputs and `injectFlowEvent` handlers are fed from one place, so both see the same events in the same order.
 - An event payload is one object; the mapping from the positional arguments of upstream callbacks is documented per output.

@@ -43,7 +43,7 @@ Runtime dependencies of the engine: `d3-drag`, `d3-zoom`, `d3-selection`, `d3-in
 
 ## The DOM contract
 
-The upstream engine finds elements by class name and data attribute. The kit (`@angular-flow/core`) writes exactly these classes and attributes, with `angular` as the `lib` part, because that is what lets the upstream tests run against it and what existing stylesheets target. Unlike upstream, no library code reads them: parts are found through registries ([ADR-0014](../adr/0014-input-pipeline-and-gestures.md)).
+The upstream engine finds elements by class name and data attribute. The kit (`@wireloom/core`) writes exactly these classes and attributes, with `angular` as the `lib` part, because that is what lets the upstream tests run against it and what existing stylesheets target. Unlike upstream, no library code reads them: parts are found through registries ([ADR-0014](../adr/0014-input-pipeline-and-gestures.md)).
 
 | Selector | Meaning |
 |---|---|

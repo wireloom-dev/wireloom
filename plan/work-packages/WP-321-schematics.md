@@ -25,9 +25,9 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-321-01 · Install with one command
 
-*angular* · As an application developer, I want `ng add @angular-flow/core` to set the library up in my workspace, so that I get from an Angular application to a rendered flow without following a setup page by hand.
+*angular* · As an application developer, I want `ng add @wireloom/core` to set the library up in my workspace, so that I get from an Angular application to a rendered flow without following a setup page by hand.
 
-- `ng add @angular-flow/core` adds the dependency and registers the stylesheet.
+- `ng add @wireloom/core` adds the dependency and registers the stylesheet.
 - It optionally generates a starter flow, in the data-driven or in the declarative style.
 - The schematics ship with the core package.
 
@@ -78,7 +78,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `ng add @angular-flow/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow in the data-driven or the declarative style.
+- `ng add @wireloom/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow in the data-driven or the declarative style.
 - Generators for a flow component, a custom node, a custom edge and a gesture, following the Angular style guide (no type suffix, signals, `inject`).
 - Migration infrastructure (`ng update`) with an empty collection ready for the first breaking change.
 

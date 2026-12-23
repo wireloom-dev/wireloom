@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *beyond* · As a maintainer, I want a prototype with GPU-drawn nodes, DOM only for what is being edited, and the kernel and entity state in a worker, so that we learn what a 100k-node editor takes before anyone promises one.
 
-- The prototype lives in the spike directory and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`.
+- The prototype lives in the spike directory and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`.
 - It records measurements at growing graph sizes, up to the size at which editing is no longer interactive.
 
 Note: This is research. It ends in a decision, not in a shipped feature.
@@ -59,7 +59,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - The ADR states the largest graph that stays interactive and what it costs in features.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

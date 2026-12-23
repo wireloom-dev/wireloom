@@ -1,22 +1,22 @@
 import { EX, KERNEL, KIT, PRIM } from './paths.mjs';
 
 /**
- * Project-level facts. Names are WORKING names until decision D1 in plan/OPEN-DECISIONS.md is
- * closed; they are referenced from here only, so a rename is a one-line change plus `plan:render`.
+ * Project-level facts. The names are decision D1 (decided 2026-12-23);
+ * they are referenced from here only, so a rename is a one-line change plus `plan:render`.
  */
 export const project = {
-  workingName: 'Angular Flow',
-  npmScope: '@angular-flow',
+  workingName: 'Wireloom',
+  npmScope: '@wireloom',
   /** One package per layer (docs/adr/0012-three-layers.md). Applications install `core`. */
   packages: {
-    kernel: '@angular-flow/kernel',
-    primitives: '@angular-flow/primitives',
-    core: '@angular-flow/core',
+    kernel: '@wireloom/kernel',
+    primitives: '@wireloom/primitives',
+    core: '@wireloom/core',
   },
   /** CSS class prefix of the xyflow-compatible kit: `angular-flow__*`, as upstream writes `react-flow__*`. */
   lib: 'angular',
-  selectorPrefix: 'af',
-  rootSelector: 'angular-flow',
+  selectorPrefix: 'wl',
+  rootSelector: 'wire-loom',
   /** Lowest Angular version in the peer range (decision D8). 22.2 is the first minor that
    *  contains the SVG-namespace fix for dynamically created component hosts (reported for 22.1.4). */
   minAngular: '22.2.0',
@@ -92,7 +92,7 @@ export const milestones = [
   {
     id: 'M0',
     title: 'Foundation',
-    exit: 'An empty <angular-flow> and an empty afFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel.',
+    exit: 'An empty <wire-loom> and an empty wlFlow canvas render in the examples app, on the server and after hydration; the kernel model and every contract, token and public type are frozen; every later work package has its directory and barrel.',
   },
   {
     id: 'M1',

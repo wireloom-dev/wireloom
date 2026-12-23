@@ -62,7 +62,7 @@ Note: Decision D1 (names) is closed before this work package starts: it is the l
 
 - The `tokens` directory of the primitives holds a token for the flow id, the node id, the node context, the edge context, defaults, gestures, commands, guards, interceptors, drag modifiers, edge paths, the id factory, messages, the clock, the spatial index factory, the edge layer, the agent tool options, and node, edge and flow behaviours.
 - The `types` directory holds what an extension is written against: `FlowGesture` with its claim and session types, `FlowCommand`, the guard and interceptor function types, `DragModifier`, `EdgePathFn` and the sample types `PointerSample`, `WheelSample` and `KeySample`.
-- It also holds the node and edge context types, one payload type per output, the option types, `AngularFlowInstance` and the template context types.
+- It also holds the node and edge context types, one payload type per output, the option types, `WireloomInstance` and the template context types.
 - `FlowCommand` carries optional tool metadata (a description, an input schema, a result schema and the statements `readOnly`, `consequential` and `untrustedContent`), and the kernel model holds the tool vocabulary: the supported JSON Schema subset as a type, the issue, result and refusal types, the error codes and the transaction origin `agent`.
 
 <a id="US-001-05"></a>
@@ -71,29 +71,29 @@ Note: Decision D1 (names) is closed before this work package starts: it is the l
 
 *angular* · As an application developer, I want every headless directive to exist with its final selector, class name, inputs, outputs, models and `exportAs`, so that a template written against the primitives keeps compiling while the behaviour arrives.
 
-- These directives exist as stubs with their final surface: `afFlow`, `afViewport`, `afPane`, `afNode`, `afDragHandle`, `afHandle`, `afEdgeLayer`, `afEdge`, `afConnectionLine`, `afSelectionBox`, `afNodesSelection`, `afResizeControl`, `afPortal` with the portal outlets, `afNoDrag`, `afNoPan`, `afNoWheel` and `afNoKey`.
-- Each stub is a real Angular declaration, and its class carries the `Af` prefix (`AfNode`, `AfEdge`, `AfHandle`) because the bare words are data types of the kernel.
-- `afFlow` declares every behavioural option and every output exactly once.
-- An empty `<div afFlow>` canvas renders in `apps/examples`, server-renders in `apps/ssr-fixture` and hydrates with zero console output.
+- These directives exist as stubs with their final surface: `wlFlow`, `wlViewport`, `wlPane`, `wlNode`, `wlDragHandle`, `wlHandle`, `wlEdgeLayer`, `wlEdge`, `wlConnectionLine`, `wlSelectionBox`, `wlNodesSelection`, `wlResizeControl`, `wlPortal` with the portal outlets, `wlNoDrag`, `wlNoPan`, `wlNoWheel` and `wlNoKey`.
+- Each stub is a real Angular declaration, and its class carries the `Wl` prefix (`WlNode`, `WlEdge`, `WlHandle`) because the bare words are data types of the kernel.
+- `wlFlow` declares every behavioural option and every output exactly once.
+- An empty `<div wlFlow>` canvas renders in `apps/examples`, server-renders in `apps/ssr-fixture` and hydrates with zero console output.
 
 <a id="US-001-06"></a>
 
-### US-001-06 · `<angular-flow>` has its complete surface from the first day
+### US-001-06 · `<wire-loom>` has its complete surface from the first day
 
-*parity* · As an application developer, I want `<angular-flow>` to declare every input, output and model it will have, documented, before the features behind them exist, so that I can read the whole API in one place, and it does not move while features land.
+*parity* · As an application developer, I want `<wire-loom>` to declare every input, output and model it will have, documented, before the features behind them exist, so that I can read the whole API in one place, and it does not move while features land.
 
-- `<angular-flow>` has its complete input, output and model surface with TSDoc on each member, its host bindings and `exportAs: "angularFlow"`.
-- It exposes the behavioural options and the outputs by forwarding the `afFlow` host directive, and adds only what is data-driven: `nodes`, `edges`, the type maps and the built-in looks.
+- `<wire-loom>` has its complete input, output and model surface with TSDoc on each member, its host bindings and `exportAs: "wireloom"`.
+- It exposes the behavioural options and the outputs by forwarding the `wlFlow` host directive, and adds only what is data-driven: `nodes`, `edges`, the type maps and the built-in looks.
 - Every upstream name in `plan/PARITY.md` resolves to an exported symbol, an input, an output or a method, stub or real, checked by a script.
-- An empty `<angular-flow>` renders in `apps/examples`, server-renders in `apps/ssr-fixture` and hydrates with zero console output.
+- An empty `<wire-loom>` renders in `apps/examples`, server-renders in `apps/ssr-fixture` and hydrates with zero console output.
 
 <a id="US-001-07"></a>
 
 ### US-001-07 · The kit is assembled from the public API of the primitives
 
-*system* · As a maintainer, I want the final template of `<angular-flow>` to compose the primitives through their package name, with a stub component for every part it references, so that the kit proves the primitives are enough to build an editor, and feature work never edits the shell.
+*system* · As a maintainer, I want the final template of `<wire-loom>` to compose the primitives through their package name, with a stub component for every part it references, so that the kit proves the primitives are enough to build an editor, and feature work never edits the shell.
 
-- The kit imports the primitives only through `@angular-flow/primitives` and uses nothing that is missing from their API golden, proven by a lint fixture.
+- The kit imports the primitives only through `@wireloom/primitives` and uses nothing that is missing from their API golden, proven by a lint fixture.
 - Stub components exist at their final paths for the node renderer, the edge renderer, the connection line, the selection layers, the portal outlets, the attribution and the accessibility descriptions.
 - The `types` directory of the kit holds the registries for node types and edge types.
 - The template of the shell is final: a later work package replaces a stub component and does not edit the template.
@@ -134,13 +134,13 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Accept or reject the eight proposed spike ADRs and move the accepted ones to `docs/adr/`; settle the status of ADR-0013 and ADR-0014; adjust the kernel session protocol if a spike requires it. Add the tool vocabulary of ADR-0017 to the kernel model: the supported JSON Schema subset as a type, the issue, result and refusal types, the error codes, and the origin `agent`.
-- Primitives `types/`: node and edge context types, one payload type per output, option types, `AngularFlowInstance`, template context types, the sample types (`PointerSample`, `WheelSample`, `KeySample`), `FlowGesture` and its claim and session types, `FlowCommand` with its optional tool metadata, `FlowTool` and the result and refusal types of a tool call, guard and interceptor function types, `DragModifier`, `EdgePathFn`.
+- Primitives `types/`: node and edge context types, one payload type per output, option types, `WireloomInstance`, template context types, the sample types (`PointerSample`, `WheelSample`, `KeySample`), `FlowGesture` and its claim and session types, `FlowCommand` with its optional tool metadata, `FlowTool` and the result and refusal types of a tool call, guard and interceptor function types, `DragModifier`, `EdgePathFn`.
 - Primitives `tokens/`: every injection token (flow id, node id, node context, edge context, defaults, gestures, commands, guards, interceptors, drag modifiers, edge paths, id factory, messages, clock, spatial index factory, edge layer, agent tool options, node, edge and flow behaviours).
 - Primitives `contracts/`: abstract classes `FlowOptions`, `FlowEvents`, `FlowTransactions`, `FlowCommands`, `Keymap`, `NodesState`, `EdgesState`, `ViewportState`, `ConnectionState`, `SelectionState`, `InteractionState`, `InputPipeline`, `ElementRegistry`, `HandleRegistry`, `FlowClock`, `FlowMeasurer`, `SpatialService`, `FitViewController`, `PortalRegistry`, `EdgeLayer`, `FlowAnnouncer`, `FlowDiagnostics`, `FlowTools`. Each has TSDoc stating invariants, update timing and server behaviour.
 - `provideFlowScope()` binding every contract to a default implementation class that already exists as a stub at its final path inside the owning work package directory.
-- Headless directives as stubs with their final selector, class name, inputs, outputs, models and `exportAs`: `afFlow`, `afViewport`, `afPane`, `afNode`, `afDragHandle`, `afHandle`, `afEdgeLayer`, `afEdge`, `afConnectionLine`, `afReconnectAnchor`, `afSelectionBox`, `afNodesSelection`, `afResizeControl`, `afPortal` and the portal outlets, `afNoDrag`, `afNoPan`, `afNoWheel`, `afNoKey`.
-- `afFlow` declares every behavioural option and every output exactly once. The component of the kit exposes them by forwarding the host directive and adds only what is data-driven: `nodes`, `edges`, the type maps, the built-in looks.
-- Kit `flow/`: the `<angular-flow>` component with its complete input, output and model surface (TSDoc on each), host bindings (among them the test id `af__wrapper`), `exportAs: "angularFlow"`, and the final template that composes the primitives through the public API of `@angular-flow/primitives`.
+- Headless directives as stubs with their final selector, class name, inputs, outputs, models and `exportAs`: `wlFlow`, `wlViewport`, `wlPane`, `wlNode`, `wlDragHandle`, `wlHandle`, `wlEdgeLayer`, `wlEdge`, `wlConnectionLine`, `wlReconnectAnchor`, `wlSelectionBox`, `wlNodesSelection`, `wlResizeControl`, `wlPortal` and the portal outlets, `wlNoDrag`, `wlNoPan`, `wlNoWheel`, `wlNoKey`.
+- `wlFlow` declares every behavioural option and every output exactly once. The component of the kit exposes them by forwarding the host directive and adds only what is data-driven: `nodes`, `edges`, the type maps, the built-in looks.
+- Kit `flow/`: the `<wire-loom>` component with its complete input, output and model surface (TSDoc on each), host bindings (among them the test id `wl__wrapper`), `exportAs: "wireloom"`, and the final template that composes the primitives through the public API of `@wireloom/primitives`.
 - Kit `types/` with the registries for node and edge types, and stub components at their final paths for every part the shell references: node renderer, edge renderer, connection line, selection layers, portal outlets, attribution, accessibility descriptions.
 - An `index.ts` barrel in every directory owned by a wave 2 to 4 work package; each `public-api.ts` re-exports those barrels, so adding a public symbol means editing a barrel the work package owns.
 - `utils/` (helpers shared by more than one work package) and `testing-internal/` (render helpers, the synthetic sample driver, graph fixtures, render counters).
@@ -152,7 +152,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- An empty `<angular-flow>` and an empty `<div afFlow>` canvas render in `apps/examples`, server-render in `apps/ssr-fixture` and hydrate with zero console output.
+- An empty `<wire-loom>` and an empty `<div wlFlow>` canvas render in `apps/examples`, server-render in `apps/ssr-fixture` and hydrate with zero console output.
 - Every upstream name in plan/PARITY.md resolves to an exported symbol, input, output or method (stub or real), checked by a script.
 - Each wave 2 to 4 work package can be implemented by editing only paths it owns: verified by listing, per work package, the stub files it will replace.
 - The layering holds and is proven by lint fixtures: `contracts/` imports only `types/` and the kernel; the kit imports the primitives only through the package name and uses nothing that is not in their API golden.
@@ -177,7 +177,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 - This is the last moment a cross-cutting rename is cheap. Close decision D1 (names) before starting.
 - The stubs must be real Angular declarations with the final selector and class name, otherwise the shell template is not frozen.
-- Headless directive classes carry the `Af` prefix (`AfNode`, `AfEdge`, `AfHandle`) because the bare words are data types of the kernel.
+- Headless directive classes carry the `Wl` prefix (`WlNode`, `WlEdge`, `WlHandle`) because the bare words are data types of the kernel.
 
 ## Start and finish
 

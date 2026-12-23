@@ -1,0 +1,7 @@
+@import '@wireloom/core/styles/style.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}

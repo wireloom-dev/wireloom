@@ -15,7 +15,7 @@
 
 ## Goal
 
-Where an edge can attach. `afHandle` turns any element into a handle by registering a typed descriptor; nothing in the library finds handles by class name or reads their flags from data attributes, as the upstream engine does. The kit component writes the upstream classes and attributes for styling and for the upstream test suite.
+Where an edge can attach. `wlHandle` turns any element into a handle by registering a typed descriptor; nothing in the library finds handles by class name or reads their flags from data attributes, as the upstream engine does. The kit component writes the upstream classes and attributes for styling and for the upstream test suite.
 
 ## Stories
 
@@ -25,9 +25,9 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-125-01 · Any element can be a handle
 
-*angular* · As an application developer, I want to put `afHandle` on any element inside a node, with a type, a position and an id, so that the connection points of my nodes are my own markup and my own design.
+*angular* · As an application developer, I want to put `wlHandle` on any element inside a node, with a type, a position and an id, so that the connection points of my nodes are my own markup and my own design.
 
-- `afHandle` on a plain element inside a node, with only `primitives.css` loaded, is a working connection point for every connect gesture.
+- `wlHandle` on a plain element inside a node, with only `primitives.css` loaded, is a working connection point for every connect gesture.
 - Its inputs are `type`, `position`, `id`, `connectable`, `connectableStart`, `connectableEnd` and `isValidConnection`; all are signals and may change at any time.
 - A node may have any number of handles; two handles of the same type are told apart by `id`.
 - A handle used outside a node reports the upstream error through `(flowError)` instead of throwing.
@@ -36,11 +36,11 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-125-02 · The handle component looks and reads like upstream
 
-*parity* · As an application developer, I want `<af-handle>` to render the element, the classes and the attributes of the React Flow handle, so that stylesheets and test selectors written for xyflow work unchanged.
+*parity* · As an application developer, I want `<wl-handle>` to render the element, the classes and the attributes of the React Flow handle, so that stylesheets and test selectors written for xyflow work unchanged.
 
-- `<af-handle>` writes `angular-flow__handle`, the position class, `source` or `target`, `nodrag`, the no-pan class and the state classes `connectable`, `connectablestart`, `connectableend`, `connectionindicator`, `connectingfrom`, `connectingto`, `clickconnecting` and `valid`, in the situations upstream writes them.
+- `<wl-handle>` writes `angular-flow__handle`, the position class, `source` or `target`, `nodrag`, the no-pan class and the state classes `connectable`, `connectablestart`, `connectableend`, `connectionindicator`, `connectingfrom`, `connectingto`, `clickconnecting` and `valid`, in the situations upstream writes them.
 - It writes the attributes `data-handleid`, `data-nodeid`, `data-handlepos` and `data-id` with the upstream values.
-- It is `afHandle` as a host directive plus classes and attributes: it contains no behaviour of its own and imports the primitives by package name only.
+- It is `wlHandle` as a host directive plus classes and attributes: it contains no behaviour of its own and imports the primitives by package name only.
 - Its outputs `(connect)` and `(disconnect)` fire when an edge is attached to or detached from this handle.
 
 <a id="US-125-03"></a>
@@ -77,7 +77,7 @@ Note: Upstream finds handles with `querySelectorAll` and `elementFromPoint`, and
 - Declared handles are used until the first measurement in the browser, then replaced by measured bounds without a visible jump when they agree.
 - A node without declared handles and without measurement has no edge in the server HTML, and nothing fails.
 
-Note: In the declarative mode a handle written with `afHandle` and a `position` counts as declared; the rule for where it is placed before measurement is in US-190-09.
+Note: In the declarative mode a handle written with `wlHandle` and a `position` counts as declared; the rule for where it is placed before measurement is in US-190-09.
 
 <a id="US-125-06"></a>
 
@@ -102,12 +102,12 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afHandle` (class `AfHandle`): inputs `type`, `position`, `id`, `connectable`, `connectableStart`, `connectableEnd` and `isValidConnection`; registers a descriptor with the `HandleRegistry` and its element with the element registry and the measurer.
+- `wlHandle` (class `WlHandle`): inputs `type`, `position`, `id`, `connectable`, `connectableStart`, `connectableEnd` and `isValidConnection`; registers a descriptor with the `HandleRegistry` and its element with the element registry and the measurer.
 - `DefaultHandleRegistry`: handle descriptors by node, type and id, as signals.
 - Handle bounds follow the handle: adding, removing or moving a handle, or changing its id or position, triggers a re-measure of that node only.
 - Handles declared in data (`node.handles`) are used on the server and until the first measurement.
 - Per-handle state for rendering, derived from the `ConnectionState` contract: connecting from, connecting to, valid, click-connecting, connection indicator.
-- Kit `Handle` (`af-handle`): `afHandle` as a host directive plus the upstream class list and data attributes, and the outputs `(connect)` and `(disconnect)`.
+- Kit `Handle` (`wl-handle`): `wlHandle` as a host directive plus the upstream class list and data attributes, and the outputs `(connect)` and `(disconnect)`.
 - A handle outside a node reports the upstream error instead of throwing.
 
 ## Acceptance

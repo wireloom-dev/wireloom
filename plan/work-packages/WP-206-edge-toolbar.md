@@ -15,7 +15,7 @@
 
 ## Goal
 
-The `<af-edge-toolbar>` component: unscaled content anchored to a point of an edge.
+The `<wl-edge-toolbar>` component: unscaled content anchored to a point of an edge.
 
 ## Stories
 
@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *parity* · As an application developer, I want to show buttons at a point of an edge, such as its centre, without them scaling with the viewport, so that users can act on an edge where they are looking.
 
-- `<af-edge-toolbar>` places its content at the flow position `x`, `y`, aligned with `alignX` (left, center or right) and `alignY` (top, center or bottom); both default to center.
+- `<wl-edge-toolbar>` places its content at the flow position `x`, `y`, aligned with `alignX` (left, center or right) and `alignY` (top, center or bottom); both default to center.
 - The content keeps its size at every zoom level.
 - It is drawn with the z-index of its edge, including the elevation of a selected edge, as upstream.
 - The toolbar element carries the class `angular-flow__edge-toolbar` and a `data-id` attribute with the edge id, and it receives pointer events.
@@ -67,7 +67,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Kernel `toolbars/edge`: `getEdgeToolbarTransform` as a pure function.
-- `<af-edge-toolbar>` with inputs `edgeId`, `x`, `y`, `isVisible`, `alignX`, `alignY`, `selectEdgeOnClick`.
+- `<wl-edge-toolbar>` with inputs `edgeId`, `x`, `y`, `isVisible`, `alignX`, `alignY`, `selectEdgeOnClick`.
 
 ## Acceptance
 

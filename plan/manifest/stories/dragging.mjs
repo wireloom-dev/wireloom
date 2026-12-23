@@ -60,8 +60,8 @@ export const epic = {
       so: 'read-only nodes stay put and nodes with controls inside are still easy to move',
       acceptance: [
         '`nodesDraggable` on the flow and `draggable` on a node decide whether a node can be dragged; the node field wins.',
-        'With `afDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.',
-        'A press inside an `afNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag.',
+        'With `wlDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.',
+        'A press inside an `wlNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag.',
       ],
       parity: ['nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging', 'nodes.spec.ts › Nodes › dragging › custom drag handle works'],
     },

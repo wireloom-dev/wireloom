@@ -15,7 +15,7 @@ export const epic = {
       acceptance: [
         '`BrowserClock` uses the frames and timers of the platform, `ServerClock` never schedules, and `ManualClock` advances only when a test says so.',
         'With a `ManualClock`, a 300 ms transition finishes when the clock has been advanced by 300 ms, and no real timer was created.',
-        'The clock is selected with `withClock()` at any provider level, like every feature of `provideAngularFlow()`.',
+        'The clock is selected with `withClock()` at any provider level, like every feature of `provideWireloom()`.',
       ],
     },
     {

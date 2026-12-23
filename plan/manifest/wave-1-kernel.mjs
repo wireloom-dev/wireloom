@@ -1,6 +1,6 @@
 import { kernel } from './paths.mjs';
 
-// The engine kernel: @angular-flow/kernel. Pure TypeScript, no Angular, no DOM, no dependency.
+// The engine kernel: @wireloom/kernel. Pure TypeScript, no Angular, no DOM, no dependency.
 // It replaces @xyflow/system (docs/adr/0011-angular-native-engine.md). Every function that has an
 // upstream counterpart is tested against it through tools/oracle (WP-005).
 

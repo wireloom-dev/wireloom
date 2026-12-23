@@ -1,0 +1,8 @@
+/* For the wave 0 spikes, built with the `spike` project of angular.json. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["spikes/**/*.ts"]
+}

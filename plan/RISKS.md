@@ -16,7 +16,7 @@ Risks R21 to R28 exist because of decision D3 (an engine of our own instead of a
 | R8 | Parity target moves: xyflow shipped React Flow 13, Svelte Flow 2 and Vue Flow 2 in November 2026 and will keep releasing. | The matrix goes stale | Pinned commit; validator fails when upstream adds a prop, method or hook; drift report at release | WP-004, WP-322 |
 | R9 | The new library builder (`@angular/build:library`, introduced in CLI 22.3) has defects. | Broken packages or blocked secondary entry points | Evaluate in WP-000; the ng-packagr builder is the fallback | WP-000 |
 | R10 | Tooling prerequisites: the system Node on the planning machine is older than Angular 22 allows (fnm there has supported versions); TypeScript 7 is npm's `latest` but unsupported. | WP-000 fails on day one | Listed as prerequisites; `.node-version` and an exact TypeScript pin | WP-000 |
-| R11 | Naming and trademark: "Angular Flow" suggests an official Angular or xyflow product. | A forced rename after publication | Decide before WP-001; names live in one manifest line | D1 |
+| R11 | Naming: "Wireloom" was chosen without an availability check of the npm scope. | A forced rename after publication | Check the scope before the first publish; names live in `plan/manifest/project.mjs` | D1 |
 | R12 | *Closed by D3.* `@xyflow/system` reads `process.env.NODE_ENV`. | n/a | It is no longer bundled. | D3 |
 | R13 | Angular's CSS custom-property namespacing (`provideCssVarNamespacing`, 22.1) rewrites or isolates the `--xy-*` theme variables. | Theming silently stops working for consumers who enable it | Global stylesheets rather than component styles; explicit test; document the `--global--` prefix if needed | WP-002 |
 | R14 | Server and client disagree on node sizes or view order. | Layout shift or hydration discarding the server render | Explicit dimensions and handles for server rendering; nodes without known size stay hidden until measured; identical view order; zero-shift assertion | WP-110, WP-301, WP-311 |
@@ -51,7 +51,7 @@ These come from reading the Angular 22.3.2 sources and changelogs, not from an A
 | Views created through a container in server order are claimed by hydration; `createComponent` + `insert` is not | WP-010, WP-011 |
 | A computed that re-evaluates to an equal value does not re-execute templates | WP-012 |
 | A signal and two computeds per entity stay within the memory and start-up budget at 10k nodes | WP-012 |
-| A model input on a host directive (`[(position)]` on `afNode`) can be written by the library during a drag without an extra change detection pass per frame | WP-012 |
+| A model input on a host directive (`[(position)]` on `wlNode`) can be written by the library during a drag without an extra change detection pass per frame | WP-012 |
 | `inputBinding` with an undeclared input throws NG0315 in development mode and is ignored in production | WP-010 |
 | `OnPush` is the default change detection strategy in Angular 22 | WP-000 |
 | Vitest browser mode works through `@angular/build:unit-test` with the Playwright provider | WP-013 |
@@ -65,7 +65,7 @@ The facts about WebMCP, AG-UI and A2UI in [agent-interfaces.md](../docs/research
 | The browser neither validates tool input against the schema nor applies defaults, and a thrown error reaches the agent without its message | WP-017 |
 | `declareExperimentalWebMcpTool` and direct registration can coexist on one page, and both are silent on the server and in a browser without WebMCP | WP-017 |
 | An AG-UI state delta is an RFC 6902 patch that can be converted to changes when the shared state is keyed by id | WP-017 |
-| The A2UI Angular renderer accepts a custom catalog whose component wraps `<angular-flow>`, within an Angular range this project supports | WP-017 |
+| The A2UI Angular renderer accepts a custom catalog whose component wraps `<wire-loom>`, within an Angular range this project supports | WP-017 |
 
 ## Facts about upstream that were verified in the pinned source
 

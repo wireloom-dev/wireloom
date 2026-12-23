@@ -25,9 +25,9 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-180-01 · Panels around the canvas
 
-*parity* · As an application developer, I want `<af-panel position>` to place my own controls over a corner or an edge of the flow, so that toolbars and legends sit on the canvas without my positioning them by hand.
+*parity* · As an application developer, I want `<wl-panel position>` to place my own controls over a corner or an edge of the flow, so that toolbars and legends sit on the canvas without my positioning them by hand.
 
-- `<af-panel>` accepts the upstream positions `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `center-left` and `center-right`, and defaults to `top-left`.
+- `<wl-panel>` accepts the upstream positions `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `center-left` and `center-right`, and defaults to `top-left`.
 - It writes the class `angular-flow__panel` and the two words of the position as classes, as upstream.
 - A panel does not start a pan, a marquee or a wheel zoom when the pointer is over it.
 
@@ -68,7 +68,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-panel position>` with the upstream positions and classes.
+- `<wl-panel position>` with the upstream positions and classes.
 - Attribution with `attributionPosition` and `proOptions`. Its text and link are decided with D1 and D2.
 - Colour mode: `forceColorMode` as a class on the flow element; no script is needed on the server.
 

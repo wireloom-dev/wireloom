@@ -50,7 +50,7 @@ Note: The upstream EdgeRouting example only varies the options of the built-in s
 - Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.
 - A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.
 - The obstacles come from the `SpatialService`.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
 
 <a id="US-405-04"></a>
 
@@ -78,7 +78,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Routed edges never cross a node rectangle in the test graphs; moving one node re-routes only edges near it.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

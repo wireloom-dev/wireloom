@@ -106,7 +106,7 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 - A scripted event stream drives every path without a network or a model: tool call round trip, snapshot, a delta that applies and one that does not, interrupt and resume, run error.
 - A delta that moves one node writes one entity signal; a snapshot of 5k nodes is one transaction.
 - The AG-UI packages are optional peers of this package only and are used for types and event names; the adapter works with any client that yields AG-UI events.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Notes and pitfalls
 

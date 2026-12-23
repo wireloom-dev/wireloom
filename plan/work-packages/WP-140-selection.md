@@ -71,7 +71,7 @@ Upstream tests that prove it: `nodes.spec.ts › Nodes › selection › selecta
 - When the marquee starts, the previous selection is cleared.
 - While it is drawn the nodes inside the rectangle are selected: with `selectionMode` full (the default) a node must lie completely inside, with partial an overlap is enough. Hidden nodes are never included.
 - Every selectable edge attached to a selected node is selected with it, as upstream.
-- Releasing the button ends the marquee and keeps the selection; a press inside an `afNoKey` boundary starts no marquee.
+- Releasing the button ends the marquee and keeps the selection; a press inside an `wlNoKey` boundary starts no marquee.
 
 Upstream test that proves it: `nodes.spec.ts › Nodes › selection › selecting multiple nodes with shift drag`.
 
@@ -158,9 +158,9 @@ Note: Dragging the box is the selection drag of WP-111. Moving the selection wit
 
 ### US-140-11 · A pane on my own markup, with pane events
 
-*angular* · As an application developer, I want `afPane` on any element of my template, and the pane events as outputs of the flow, so that I decide what the background of my canvas is and I can react to clicks and pointer movement on it.
+*angular* · As an application developer, I want `wlPane` on any element of my template, and the pane events as outputs of the flow, so that I decide what the background of my canvas is and I can react to clicks and pointer movement on it.
 
-- `afPane` on a plain element inside `afFlow`, with only `primitives.css` loaded, is the surface for pan, marquee and pane clicks.
+- `wlPane` on a plain element inside `wlFlow`, with only `primitives.css` loaded, is the surface for pan, marquee and pane clicks.
 - `(paneClick)` and `(paneContextMenu)` fire only when the pane itself is the target, not a node, an edge or a panel; `(paneClick)` does not fire at the end of a marquee.
 - `(paneMouseEnter)`, `(paneMouseMove)` and `(paneMouseLeave)` fire in the situations in which React Flow calls the callbacks of the same name.
 - The kit pane writes `angular-flow__pane` and the state classes `draggable`, `dragging` and `selection` in the situations upstream writes them.
@@ -191,7 +191,7 @@ Note: Upstream tests every node against the rectangle on every pointer move.
 - The marquee gesture and click selection contain no selection rules: they pass samples and tap notifications to the kernel selection session of WP-028 and apply the changes it returns.
 - While the marquee is active no other gesture runs, by declared coexistence, and `InteractionState` reports it as the active gesture.
 - With the marquee removed through `withGestures()`, click selection, the commands and the selection events still work, and another gesture can claim the pointers the marquee would have taken.
-- `afSelectionBox` and `afNodesSelection` draw the rectangle and the box on markup of my own; the kit elements are these primitives plus the upstream classes.
+- `wlSelectionBox` and `wlNodesSelection` draw the rectangle and the box on markup of my own; the kit elements are these primitives plus the upstream classes.
 
 ## Paths you own
 
@@ -207,10 +207,10 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - `DefaultSelectionState`: selected node and edge ids as signals, select, deselect, replace and clear through transactions, and one `(selectionChange)` per logical change.
-- The `afPane` primitive and the kit `Pane` with the upstream class list; outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.
+- The `wlPane` primitive and the kit `Pane` with the upstream class list; outputs `(paneClick)`, `(paneContextMenu)`, `(paneMouseEnter)`, `(paneMouseMove)`, `(paneMouseLeave)`.
 - Click selection for nodes and edges from pipeline notifications, with the kernel rules for the multi-selection key and for `selectNodesOnDrag`.
-- The marquee gesture on the kernel session of WP-028, with rectangle queries from the spatial service and auto-pan on the clock; the `afSelectionBox` primitive and the kit rectangle.
-- The box around a multi-selection: the `afNodesSelection` primitive and the kit element, with `(selectionContextMenu)` and `(selectionClick)`.
+- The marquee gesture on the kernel session of WP-028, with rectangle queries from the spatial service and auto-pan on the clock; the `wlSelectionBox` primitive and the kit rectangle.
+- The box around a multi-selection: the `wlNodesSelection` primitive and the kit element, with `(selectionContextMenu)` and `(selectionClick)`.
 - Options: `elementsSelectable`, node and edge `selectable`, `selectionOnDrag`, `selectionMode`, `autoPanOnSelection`; the selection and multi-selection keys through the `Keymap` contract.
 - Outputs: `(selectionChange)`, `(selectionStart)`, `(selectionEnd)`.
 - Commands `selection.selectAll` and `selection.clear`; `injectOnSelectionChange(handler)`; instance helpers `getSelectedNodes` and `getSelectedEdges`.

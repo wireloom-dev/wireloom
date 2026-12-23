@@ -16,3 +16,4 @@ plan/BOARD.md linguist-generated=true
 plan/PARITY.md linguist-generated=true
 plan/work-packages/*.md linguist-generated=true
 pnpm-lock.yaml linguist-generated=true
+api/*.api.md linguist-generated=true

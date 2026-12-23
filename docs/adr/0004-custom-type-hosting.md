@@ -16,7 +16,7 @@ Constraints read from the Angular 22.3.2 sources ([platform research](../researc
 
 ## Decision
 
-- Both mechanisms are supported for nodes, edges, the connection line and the minimap node: a map of component classes (`[nodeTypes]`, `[edgeTypes]`) and templates declared inside the flow (`afNodeType`, `afEdgeType`, `afConnectionLine`, `afMiniMapNode`) with typed contexts.
+- Both mechanisms are supported for nodes, edges, the connection line and the minimap node: a map of component classes (`[nodeTypes]`, `[edgeTypes]`) and templates declared inside the flow (`wlNodeType`, `wlEdgeType`, `wlConnectionLine`, `wlMiniMapNode`) with typed contexts.
 - Components are created through the wrapper's `ViewContainerRef`. Only inputs the component declares are bound.
 - The full set of props is always available as signals through `injectNodeContext()` and `injectEdgeContext()`; this is the preferred path for data that changes at pointer frequency.
 - Edge components use a `g[...]` selector and are anchored on an `<ng-container>` directly inside the edge's `<svg>`.

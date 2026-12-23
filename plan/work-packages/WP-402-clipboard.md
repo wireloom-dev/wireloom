@@ -45,12 +45,12 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-402-03 · Clipboard actions are commands, and a paste is one transaction
 
-*system* · As an application developer, I want the clipboard as `afClipboard`, `injectClipboard()` and the commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`, so that keys, buttons and menus run the same code, and a paste is one step for undo.
+*system* · As an application developer, I want the clipboard as `wlClipboard`, `injectClipboard()` and the commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`, so that keys, buttons and menus run the same code, and a paste is one step for undo.
 
 - Each command gives the same result as the matching operation of `injectClipboard()`.
 - A paste commits exactly one transaction.
 - New ids come from the configured id factory (`withIdFactory()`), and the pasted edges point to the new ids of the pasted nodes.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 ## Paths you own
 
@@ -62,14 +62,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afClipboard` directive and `injectClipboard()`; commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`; the system clipboard when permitted with an in-memory fallback; paste at the pointer or with an offset; ids from the configured id factory.
+- `wlClipboard` directive and `injectClipboard()`; commands `clipboard.copy`, `clipboard.cut`, `clipboard.paste` and `clipboard.duplicate`; the system clipboard when permitted with an in-memory fallback; paste at the pointer or with an offset; ids from the configured id factory.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Pasting a selection that contains a parent and its children keeps the hierarchy and the internal edges; ids never collide; a paste is one transaction.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

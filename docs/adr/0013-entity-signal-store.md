@@ -17,7 +17,7 @@ Constraints from Angular 22 ([platform research](../research/angular-platform.md
 
 ## Decision
 
-**State is a set of services per flow**, each behind an abstract contract in the primitives package: `FlowOptions`, `FlowEvents`, `FlowCommands`, `FlowTransactions`, `NodesState`, `EdgesState`, `ViewportState`, `ConnectionState`, `SelectionState`, `InteractionState`, `Keymap`. A flow adopts the nearest unclaimed `<af-flow-provider>` scope or creates its own; nested flows are isolated.
+**State is a set of services per flow**, each behind an abstract contract in the primitives package: `FlowOptions`, `FlowEvents`, `FlowCommands`, `FlowTransactions`, `NodesState`, `EdgesState`, `ViewportState`, `ConnectionState`, `SelectionState`, `InteractionState`, `Keymap`. A flow adopts the nearest unclaimed `<wl-flow-provider>` scope or creates its own; nested flows are isolated.
 
 **One signal per entity.** `NodesState` and `EdgesState` keep a map from id to an entity record. Reading a record is always by id and always through a signal:
 
@@ -39,7 +39,7 @@ Constraints from Angular 22 ([platform research](../research/angular-platform.md
 **Entities come from sources.** The store does not care where an entity is defined, only that a source provides a signal to read and a function to apply a change:
 
 - the **array source** of the compatible component reconciles `[(nodes)]` and `[(edges)]` into entity signals by id and reference, and rebuilds the array for the write-back;
-- a **directive source** defines one entity from the inputs of an `afNode` or `afEdge` in the application's own template, and applies changes by setting that directive's models ([ADR-0016](0016-two-authoring-modes.md)).
+- a **directive source** defines one entity from the inputs of an `wlNode` or `wlEdge` in the application's own template, and applies changes by setting that directive's models ([ADR-0016](0016-two-authoring-modes.md)).
 
 **What the application supplies is authoritative; what the browser measures is runtime state.** `position`, `data`, `selected`, `width`, `height` belong to the entity. Measured size and measured handle positions are kept by the runtime per id and survive the application replacing its array. They are mirrored into `node.measured` on the way out and reported as dimension changes for compatibility, but the flow never depends on the application echoing them back. This removes by construction the race upstream covers with `measurement-race.spec.ts`.
 

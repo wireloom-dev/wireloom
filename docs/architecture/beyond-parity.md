@@ -1,6 +1,6 @@
 # Beyond parity
 
-What this library offers that xyflow does not ship in its open-source packages. Everything in the package tables is optional: a separate package or entry point, built only with the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`, and free for applications that do not import it.
+What this library offers that xyflow does not ship in its open-source packages. Everything in the package tables is optional: a separate package or entry point, built only with the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`, and free for applications that do not import it.
 
 The packages are wave 7 of the plan. The work can start once the composition API (WP-170) is merged and WP-400 has registered the packages and confirmed the extension seams are sufficient.
 
@@ -10,13 +10,13 @@ These are not plugins. They come from building an Angular-native engine instead 
 
 | | Why it matters |
 |---|---|
-| A declarative authoring mode | The template is the diagram: `afNode`, `afEdge` and `afHandle` on your own components, with two-way bindings. No node array, no type map |
+| A declarative authoring mode | The template is the diagram: `wlNode`, `wlEdge` and `wlHandle` on your own components, with two-way bindings. No node array, no type map |
 | Headless primitives | The whole behaviour without the look. A design system can ship its own flavour of the kit |
 | Gestures as providers | A lasso, drag-to-create or a custom pan is a class registered with `provideFlowGesture()`; built-in gestures can be replaced or removed |
 | Commands and a keymap | Everything a user can do has a name; keys, buttons, menus and tests run the same code, with `canExecute` for disabled states |
 | Transactions with inverses | One drag is one step; undo, collaboration and audit need no diffing |
 | Guards and interceptors with dependency injection | Veto or rewrite connect, reconnect and delete, sync or async, from a service |
-| Options through the injector tree | House defaults for an application, a route or one component with `provideAngularFlow()` |
+| Options through the injector tree | House defaults for an application, a route or one component with `provideWireloom()` |
 | Signals end to end | Per-node and per-edge updates without selectors, memoisation or equality helpers in application code |
 | Server rendering with hydration | The same code path on the server: positioned nodes, edge paths and a fitted viewport in the first HTML |
 | A pure kernel | Geometry, paths, layout input and hit tests run in Node, in a worker or in WASM, and are testable without a DOM |
@@ -59,7 +59,7 @@ A node editor is hard for an AI agent to use through the screen and easy to use 
 
 | Protocol | What it is | What the library does with it | Where |
 |---|---|---|---|
-| **WebMCP** | A draft web standard: a page registers tools for the agent of the browser | Registers the tools of a flow while the flow exists. Nothing on the server, nothing where the browser lacks it | `@angular-flow/primitives/webmcp`, part of 1.0 (WP-196) |
+| **WebMCP** | A draft web standard: a page registers tools for the agent of the browser | Registers the tools of a flow while the flow exists. Nothing on the server, nothing where the browser lacks it | `@wireloom/primitives/webmcp`, part of 1.0 (WP-196) |
 | **AG-UI** | An event protocol between an application and its own agent | Gives the agent the tools of the flow, shares the diagram as state (snapshots and JSON Patch deltas become transactions), and turns run and step events into signals so a workflow diagram can show a running agent | `plugins/ag-ui` (WP-418) |
 | **A2UI** | A format in which an agent describes interface from a catalog of components | Adds a `Flow` component to the catalog: an agent answers with an interactive diagram, built from node types the application registered, whose nodes may hold other catalog components | `plugins/a2ui` (WP-419) |
 
@@ -94,7 +94,7 @@ The Canvas and WebGL packages add an optional level of detail for nodes on top: 
 Enabling a backend is one provider and no template change:
 
 ```ts
-providers: [provideAngularFlow(withSpatialIndex(packedRTree)), provideWebglEdgeLayer()]
+providers: [provideWireloom(withSpatialIndex(packedRTree)), provideWebglEdgeLayer()]
 ```
 
 Both renderers draw from the kernel's path functions, so an edge has the same geometry in SVG, on a canvas and on the GPU.
@@ -124,7 +124,7 @@ WASM does not make drawing faster: the browser's DOM, SVG, Canvas and WebGL are 
 
 The kernel makes this possible. Its functions take plain data and return plain data, with no Angular and no DOM, so the same function can run on the main thread, in a worker or be replaced by a WASM kernel with identical results.
 
-`@angular-flow/compute` (WP-423) ships such kernels, loaded on demand in a worker:
+`@wireloom/compute` (WP-423) ships such kernels, loaded on demand in a worker:
 
 | Kernel | Used by |
 |---|---|

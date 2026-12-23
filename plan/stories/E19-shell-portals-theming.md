@@ -24,7 +24,7 @@ The pieces around the graph: stylesheets and themes, content rendered in another
 - At the pin the drift check is empty: every upstream selector, custom property and layer statement of the three files has a counterpart in the fork.
 - Every selector in the kit stylesheet starts with `.angular-flow` or is a documented exception (stylelint rule).
 - Each file carries the upstream licence notice.
-- The package `exports` let a consumer import `@angular-flow/core/styles/style.css`, `@angular-flow/core/styles/base.css`, `@angular-flow/core/styles/xy-theme.css` and `@angular-flow/primitives/styles/primitives.css`.
+- The package `exports` let a consumer import `@wireloom/core/styles/style.css`, `@wireloom/core/styles/base.css`, `@wireloom/core/styles/xy-theme.css` and `@wireloom/primitives/styles/primitives.css`.
 
 <a id="US-002-02"></a>
 
@@ -56,7 +56,7 @@ Note: The input that writes the class, `forceColorMode`, and the upstream tests 
 
 *angular* · As an application developer, I want a stylesheet that holds nothing but the structural rules the headless directives need, so that I can build my own look from nothing instead of undoing a theme.
 
-- `primitives.css` has structural rules only (positioning, transform origin, pointer events, touch action, user select), keyed on the output classes of the headless directives (`af-flow`, `af-viewport`, `af-pane`, `af-node`, `af-edge-layer`, `af-handle`) and their state classes.
+- `primitives.css` has structural rules only (positioning, transform origin, pointer events, touch action, user select), keyed on the output classes of the headless directives (`wl-flow`, `wl-viewport`, `wl-pane`, `wl-node`, `wl-edge-layer`, `wl-handle`) and their state classes.
 - It contains no colour, font or spacing declaration (stylelint rule).
 - It is a file of its own with its own `exports` entry, so an application that builds its own look loads no theme.
 
@@ -88,9 +88,9 @@ Note: After this work package the fork is maintained by hand. A later upstream s
 
 ### US-121-01 · Declare content in one place, render it in another layer
 
-*angular* · As an application developer, I want to write content inside a node or an edge and have `*afPortal` render it in another layer of the flow, so that a label or a badge is declared next to its data and drawn where it has to be.
+*angular* · As an application developer, I want to write content inside a node or an edge and have `*wlPortal` render it in another layer of the flow, so that a label or a badge is declared next to its data and drawn where it has to be.
 
-- `*afPortal="target"` renders its template in the outlet of the target `viewport-back`, `viewport-front`, `edge-labels` or `root`, and not in place.
+- `*wlPortal="target"` renders its template in the outlet of the target `viewport-back`, `viewport-front`, `edge-labels` or `root`, and not in place.
 - The stamped view keeps the injector of the place where it was declared, so `injectNodeContext()` and `injectEdgeContext()` work inside it.
 - Destroying the declaring view removes the portal content in the same change detection pass.
 - The order of the content inside a target follows the rule of the WP-011 ADR and is the same on the server and in the browser.
@@ -99,22 +99,22 @@ Note: After this work package the fork is maintained by hand. A later upstream s
 
 ### US-121-02 · HTML labels on edges, the React way and the Svelte way
 
-*parity* · As an application developer, I want `<af-edge-label-renderer>` and `<af-edge-label>` for custom edges, so that edge labels written for React Flow or Svelte Flow port without a redesign.
+*parity* · As an application developer, I want `<wl-edge-label-renderer>` and `<wl-edge-label>` for custom edges, so that edge labels written for React Flow or Svelte Flow port without a redesign.
 
-- Content inside `<af-edge-label-renderer>` in a custom edge is rendered as HTML in the edge label layer of the viewport, as `EdgeLabelRenderer` does in React Flow.
-- `<af-edge-label>` centres its content on `x` and `y`, accepts `width` and `height`, selects its edge on click when `selectEdgeOnClick` is set and has a transparent background when `transparent` is set, as `EdgeLabel` does in Svelte Flow.
-- Both register their content with the `PortalRegistry` for the target `edge-labels`, as `*afPortal` does, and import the primitives by package name only.
+- Content inside `<wl-edge-label-renderer>` in a custom edge is rendered as HTML in the edge label layer of the viewport, as `EdgeLabelRenderer` does in React Flow.
+- `<wl-edge-label>` centres its content on `x` and `y`, accepts `width` and `height`, selects its edge on click when `selectEdgeOnClick` is set and has a transparent background when `transparent` is set, as `EdgeLabel` does in Svelte Flow.
+- Both register their content with the `PortalRegistry` for the target `edge-labels`, as `*wlPortal` does, and import the primitives by package name only.
 - The label layer carries the class `angular-flow__edgelabel-renderer`, the name React Flow gives it, so selectors written for xyflow match.
 
 <a id="US-121-03"></a>
 
 ### US-121-03 · Add my own content to the viewport
 
-*parity* · As an application developer, I want `<af-viewport-portal>` to place content in the coordinate system of the flow, so that annotations and overlays pan and zoom with the diagram without being nodes.
+*parity* · As an application developer, I want `<wl-viewport-portal>` to place content in the coordinate system of the flow, so that annotations and overlays pan and zoom with the diagram without being nodes.
 
-- Content inside `<af-viewport-portal>` is rendered in the transformed viewport and moves and scales with it, as `ViewportPortal` does upstream.
+- Content inside `<wl-viewport-portal>` is rendered in the transformed viewport and moves and scales with it, as `ViewportPortal` does upstream.
 - `target` chooses the layer in front of the nodes and edges, which is the default, or the layer behind them, as in Svelte Flow.
-- It works from every place that can inject the flow: a custom node, a panel or a sibling under `<af-flow-provider>`.
+- It works from every place that can inject the flow: a custom node, a panel or a sibling under `<wl-flow-provider>`.
 
 <a id="US-121-04"></a>
 
@@ -147,9 +147,9 @@ Note: The node toolbar (WP-205) and the edge toolbar (WP-206) are the first user
 
 ### US-180-01 · Panels around the canvas
 
-*parity* · As an application developer, I want `<af-panel position>` to place my own controls over a corner or an edge of the flow, so that toolbars and legends sit on the canvas without my positioning them by hand.
+*parity* · As an application developer, I want `<wl-panel position>` to place my own controls over a corner or an edge of the flow, so that toolbars and legends sit on the canvas without my positioning them by hand.
 
-- `<af-panel>` accepts the upstream positions `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `center-left` and `center-right`, and defaults to `top-left`.
+- `<wl-panel>` accepts the upstream positions `top-left`, `top-center`, `top-right`, `bottom-left`, `bottom-center`, `bottom-right`, `center-left` and `center-right`, and defaults to `top-left`.
 - It writes the class `angular-flow__panel` and the two words of the position as classes, as upstream.
 - A panel does not start a pan, a marquee or a wheel zoom when the pointer is over it.
 

@@ -50,7 +50,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 *angular* · As an application developer, I want Angular counterparts of Provider, MultiFlows, Switch and Remount, so that I can see how a flow shares its state with a sidebar, lives beside other flows, swaps its data and is destroyed and created again.
 
 - Provider, MultiFlows, Switch and Remount each have an Angular counterpart, or a written reason in the report.
-- The Provider counterpart drives a flow from a component beside it, through `<af-flow-provider>` and `injectFlow()`.
+- The Provider counterpart drives a flow from a component beside it, through `<wl-flow-provider>` and `injectFlow()`.
 - The MultiFlows counterpart shows several flows on one page, each with its own state.
 
 <a id="US-331-04"></a>

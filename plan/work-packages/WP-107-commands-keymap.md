@@ -74,7 +74,7 @@ Note: The upstream test for the pan activation key needs the pan gesture and is 
 *parity* · As an end user, I want to type in an input, a text area or an editable element inside a node without deleting nodes or moving the canvas, so that forms inside nodes are safe to use.
 
 - A key typed in an input, a text area or an editable element runs no command, except a chord with a modifier when the binding allows it (`actInsideInputWithModifier`, as upstream).
-- Keys pressed inside an `afNoKey` boundary, or inside an element with the `nokey` class, run no command.
+- Keys pressed inside an `wlNoKey` boundary, or inside an element with the `nokey` class, run no command.
 - Backspace in a text field inside a selected node never deletes the node.
 
 <a id="US-107-06"></a>
@@ -126,7 +126,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - `injectKeyPress(keyCode, options)` with `actInsideInputWithModifier` and a target.
 - The one built-in command that belongs to no feature: `flow.setInteractive`, which writes the interactivity override of `FlowOptions` and is what the lock button of the controls runs.
 - Every command registered here carries tool metadata (ADR-0017): a description written for a model, an input schema, and the statements `readOnly`, `consequential` and `untrustedContent`.
-- Honours the `afNoKey` boundary and the rule for inputs, text areas and editable content.
+- Honours the `wlNoKey` boundary and the rule for inputs, text areas and editable content.
 - Development diagnostics: an unknown command, and two commands bound to the same key in the same scope.
 
 ## Acceptance

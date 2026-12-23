@@ -83,7 +83,7 @@ Note: If a spike later shows that the protocol must change, the integrator chang
 *system* · As a maintainer, I want a directory, a barrel and typed stubs for every wave 1 work package, in a package that builds and tests in plain Node, so that the eleven kernel work packages start in parallel and never touch a shared file.
 
 - For each wave 1 work package a list names the stub files it will replace, and every file on the list lies inside the paths that work package owns.
-- `public-api.ts` re-exports the barrels, and the API golden baseline of `@angular-flow/kernel` is committed.
+- `public-api.ts` re-exports the barrels, and the API golden baseline of `@wireloom/kernel` is committed.
 - The package builds with an empty dependency list and without the DOM library.
 - Its test project runs in Node with no global defined and without jsdom, and offers a property-test helper.
 
@@ -106,7 +106,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - `model/defaults.ts`: every default of the upstream flow component and engine in one table (thresholds, radii, speeds, key codes, zoom limits, padding, snap grid, z-index constants), each with the upstream file and line it was read from.
 - A directory, an `index.ts` barrel and typed stubs for every wave 1 work package; `public-api.ts` re-exports the barrels.
 - Test set-up for the kernel: plain Node, no jsdom, a property-test helper, and type tests for the generic inference of `Node<Data, Type>` and `Edge<Data, Type>`.
-- API golden baseline for `@angular-flow/kernel`.
+- API golden baseline for `@wireloom/kernel`.
 
 ## Acceptance
 

@@ -80,10 +80,10 @@ Upstream test that proves it: `edges.spec.ts › elevate edges on select for ove
 
 ### US-131-06 · Reconnect anchors for custom edges
 
-*angular* · As an application developer, I want an anchor I can place in my own edge: `<af-edge-reconnect-anchor>` in the kit and `afReconnectAnchor` as a primitive, so that a custom edge can be reconnected from wherever I put the grip.
+*angular* · As an application developer, I want an anchor I can place in my own edge: `<wl-edge-reconnect-anchor>` in the kit and `wlReconnectAnchor` as a primitive, so that a custom edge can be reconnected from wherever I put the grip.
 
-- `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` starts a reconnect of the edge it is in; `reconnecting` is true while it runs.
-- `afReconnectAnchor` on any element inside `afEdge` does the same without the kit.
+- `<wl-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` starts a reconnect of the edge it is in; `reconnecting` is true while it runs.
+- `wlReconnectAnchor` on any element inside `wlEdge` does the same without the kit.
 - The built-in edges of the kit render their anchors with the same primitive.
 
 <a id="US-131-07"></a>
@@ -108,7 +108,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - The reconnect gesture, claimed on reconnect-anchor targets.
-- The `afReconnectAnchor` primitive, the built-in anchors of the kit edge wrapper, and `<af-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.
+- The `wlReconnectAnchor` primitive, the built-in anchors of the kit edge wrapper, and `<wl-edge-reconnect-anchor type position size dragThreshold [(reconnecting)]>` for custom edges.
 - Options: `edgesReconnectable`, edge `reconnectable` (`boolean`, `"source"` or `"target"`), `reconnectRadius`.
 - The guard `beforeReconnect`, which may rewrite or veto and may be asynchronous. In two-way and flow-local mode `reconnectEdge` is applied in a transaction; in `controlled` mode the flow only emits.
 - Outputs: `(reconnect)`, `(reconnectStart)`, `(reconnectEnd)`.

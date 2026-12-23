@@ -1,0 +1,20 @@
+/* The kernel compiles without the DOM library and without ambient types: a browser name cannot compile.
+   `nodenext` makes relative imports carry `.js`, so the built package runs in plain Node. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": [],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "rootDir": "./src",
+    "outDir": "../../dist/kernel",
+    "declaration": true,
+    "sourceMap": true,
+    "importHelpers": false,
+    "skipLibCheck": false,
+    "paths": {}
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.test-d.ts"]
+}

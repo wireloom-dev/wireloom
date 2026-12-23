@@ -2,17 +2,17 @@
 // tools/plan/lib.mjs: an exact file path, or "<dir>/**".
 //
 // Three library packages, one per layer (docs/adr/0012-three-layers.md):
-//   packages/kernel      @angular-flow/kernel      pure TypeScript, no Angular, no DOM
-//   packages/primitives  @angular-flow/primitives  runtime services and headless directives
-//   packages/core        @angular-flow/core        the xyflow-compatible kit
+//   packages/kernel      @wireloom/kernel      pure TypeScript, no Angular, no DOM
+//   packages/primitives  @wireloom/primitives  runtime services and headless directives
+//   packages/core        @wireloom/core        the xyflow-compatible kit
 
-/** Sources of @angular-flow/kernel. */
+/** Sources of @wireloom/kernel. */
 export const KERNEL = 'packages/kernel/src/lib';
 
-/** Sources of the primary entry point of @angular-flow/primitives. */
+/** Sources of the primary entry point of @wireloom/primitives. */
 export const PRIM = 'packages/primitives/src/lib';
 
-/** Sources of the primary entry point of @angular-flow/core (the kit). */
+/** Sources of the primary entry point of @wireloom/core (the kit). */
 export const KIT = 'packages/core/src/lib';
 
 /** Sources of the examples application. */
@@ -27,19 +27,19 @@ export const prim = (...dirs) => dirs.map((dir) => `${PRIM}/${dir}/**`);
 /** `kit('nodes')` -> the directories below KIT, recursively. */
 export const kit = (...dirs) => dirs.map((dir) => `${KIT}/${dir}/**`);
 
-/** A secondary entry point of @angular-flow/core, e.g. `entry('minimap')`. */
+/** A secondary entry point of @wireloom/core, e.g. `entry('minimap')`. */
 export const entry = (name) => `packages/core/${name}/**`;
 
-/** A secondary entry point of @angular-flow/primitives, e.g. `primEntry('testing')`. */
+/** A secondary entry point of @wireloom/primitives, e.g. `primEntry('testing')`. */
 export const primEntry = (name) => `packages/primitives/${name}/**`;
 
 /** A group of example pages, e.g. `examples('nodes')`. */
 export const examples = (group) => `${EX}/examples/${group}/**`;
 
-/** A plugin inside @angular-flow/plugins, e.g. `plugin('history')`. */
+/** A plugin inside @wireloom/plugins, e.g. `plugin('history')`. */
 export const plugin = (name) => `packages/plugins/${name}/**`;
 
-/** The seven secondary entry points of @angular-flow/core. */
+/** The seven secondary entry points of @wireloom/core. */
 export const CORE_ENTRIES = [
   'background',
   'controls',

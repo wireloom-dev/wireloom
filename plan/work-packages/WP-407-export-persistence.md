@@ -53,7 +53,7 @@ Note: The upstream SaveRestore example stores the result of `toObject()` in brow
 
 - The same snapshot can be stored and loaded through the localStorage adapter, the IndexedDB adapter and a custom adapter.
 - Autosave follows committed transactions and is debounced: a drag of many frames is one committed transaction and leads to one save.
-- The plugins use only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.
+- The plugins use only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing them adds nothing to applications that do not use them; on the server they are a no-op and touch no storage.
 
 ## Paths you own
 
@@ -74,7 +74,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - An exported SVG re-imports as an identical picture; a snapshot from an older schema version loads after migration.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Upstream reference
 

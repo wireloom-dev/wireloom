@@ -191,7 +191,7 @@ export const wave5 = [
     summary: 'Installation and generation schematics shipped with the core package.',
     upstream: [],
     deliverables: [
-      '`ng add @angular-flow/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow in the data-driven or the declarative style.',
+      '`ng add @wireloom/core`: adds the dependency, registers the stylesheet, optionally generates a starter flow in the data-driven or the declarative style.',
       'Generators for a flow component, a custom node, a custom edge and a gesture, following the Angular style guide (no type suffix, signals, `inject`).',
       'Migration infrastructure (`ng update`) with an empty collection ready for the first breaking change.',
     ],

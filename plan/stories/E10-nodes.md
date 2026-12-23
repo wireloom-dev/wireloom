@@ -15,11 +15,11 @@ A node is a directive on an element. The xyflow-compatible component renders nod
 
 ### US-110-01 · A node is a directive on my own element
 
-*angular* · As an application developer, I want to put `afNode` on any element or component of my own template, so that my nodes have my markup and my styles, without a wrapper I do not control.
+*angular* · As an application developer, I want to put `wlNode` on any element or component of my own template, so that my nodes have my markup and my styles, without a wrapper I do not control.
 
-- `afNode` places its host with a transform and a z-index taken from `geometry(id)`, and keeps it hidden until its size is known.
+- `wlNode` places its host with a transform and a z-index taken from `geometry(id)`, and keeps it hidden until its size is known.
 - It registers the element with the `ElementRegistry` as a node target and with the `FlowMeasurer`, and removes both registrations when it is destroyed.
-- It provides the node context to everything inside it and is exported as `afNode` for template references.
+- It provides the node context to everything inside it and is exported as `wlNode` for template references.
 - It writes the structural state classes on its host and no `angular-flow__*` class; those belong to the kit.
 - It works on a plain element with only `primitives.css` loaded.
 
@@ -27,12 +27,12 @@ A node is a directive on an element. The xyflow-compatible component renders nod
 
 ### US-110-02 · The node element carries the classes and attributes of upstream
 
-*parity* · As an application developer, I want the node element of `<angular-flow>` to have the class list and the attributes of the React Flow node, so that stylesheets, test selectors and accessibility tooling written for xyflow work unchanged.
+*parity* · As an application developer, I want the node element of `<wire-loom>` to have the class list and the attributes of the React Flow node, so that stylesheets, test selectors and accessibility tooling written for xyflow work unchanged.
 
 - The wrapper owns the `.angular-flow__node` element and writes the type class, the class of the node, the no-pan class while the node is draggable, and the state classes `selected`, `selectable`, `parent`, `draggable` and `dragging`, as upstream.
 - It writes `data-id`, a test id, `tabindex` while the node is focusable, `role`, `aria-roledescription`, `aria-describedby`, `aria-label` from the `ariaLabel` of the node, and every entry of `domAttributes`.
 - Whether a node is draggable, selectable, connectable or focusable is decided by the node field first and the flow option second, as upstream.
-- The wrapper is `afNode` plus classes and attributes: the kit directory imports the primitives through the package name only (lint).
+- The wrapper is `wlNode` plus classes and attributes: the kit directory imports the primitives through the package name only (lint).
 
 Upstream test that proves it: `nodes.spec.ts › Nodes › classes get applied`.
 
@@ -81,7 +81,7 @@ Note: Hosting follows the WP-010 ADR. Data reaches a component through signals r
 
 ### US-110-06 · A custom node can be a template
 
-*angular* · As an application developer, I want to declare a node type inline with `<ng-template afNodeType="name" let-node>`, so that a small custom node needs no component file.
+*angular* · As an application developer, I want to declare a node type inline with `<ng-template wlNodeType="name" let-node>`, so that a small custom node needs no component file.
 
 - The template renders every node of that type, with a typed context that carries the node.
 - Type tests: the template context infers `data` from the node union type.
@@ -96,7 +96,7 @@ Note: Hosting follows the WP-010 ADR. Data reaches a component through signals r
 
 - The context has one signal per field: id, type, data, selected, dragging, draggable, selectable, deletable, connectable, absolute position, size, z-index, parent id, and source and target position.
 - A view that reads only `data` does not re-execute while its node is dragged or selected (render counters).
-- Both functions work in a custom node component, in a node template, and in any directive or child component inside `afNode`.
+- Both functions work in a custom node component, in a node template, and in any directive or child component inside `wlNode`.
 
 <a id="US-110-08"></a>
 
@@ -137,4 +137,4 @@ Note: Hosting follows the WP-010 ADR. Data reaches a component through signals r
 
 - A behaviour runs in the injection context of each node, so it can read the node context and call `inject()`.
 - It is created with the node and destroyed with it; clean-up registered through the injection context runs when the node is removed.
-- A behaviour applies to the nodes of `<angular-flow>` and to nodes written with `afNode` alike, because the kit node is built on `afNode`.
+- A behaviour applies to the nodes of `<wire-loom>` and to nodes written with `wlNode` alike, because the kit node is built on `wlNode`.

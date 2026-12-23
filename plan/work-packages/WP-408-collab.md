@@ -59,7 +59,7 @@ Note: Depends on the history plugin of WP-401; the two cooperate through transac
 - A local committed transaction is published to the Yjs document; a remote change is applied as a transaction with the origin `remote` and is not published again.
 - A remote change enters through the public write path like any other transaction, so change interceptors and the transaction log see it, marked with the origin `remote`.
 - The binding is provider-agnostic: it names no network provider.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and connects to nothing.
 
 ## Paths you own
 
@@ -78,7 +78,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Two clients converge after concurrent drag, connect and delete; a dragged node moves smoothly on the remote client through live transactions.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

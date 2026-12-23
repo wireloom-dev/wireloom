@@ -106,7 +106,7 @@ export const epic = {
       acceptance: [
         'Enter or Space on a focused, selectable node or edge selects it; with the multi-selection key held it is added to the selection.',
         'Escape on a focused, selected node or edge deselects that element and removes focus from it, as upstream.',
-        'A key pressed in an input, a select, a text area or an editable element inside a node, or inside an `afNoKey` boundary, neither selects, deselects nor moves the node.',
+        'A key pressed in an input, a select, a text area or an editable element inside a node, or inside an `wlNoKey` boundary, neither selects, deselects nor moves the node.',
       ],
       parity: 'nodes.spec.ts › Nodes › keyboard › moving a selected node with arrow keys announces its new position',
       notes: 'The upstream test selects the node with Enter before it moves it.',

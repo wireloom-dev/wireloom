@@ -50,9 +50,9 @@ Note: The plan uses the plain Angular CLI and no pnpm catalogs (decision D4).
 
 *system* · As a maintainer, I want the three library packages, their entry points and the application shells created as stubs in one go, so that no later work package has to edit a workspace-level file.
 
-- `@angular-flow/primitives` has its primary entry point and `testing`; `@angular-flow/core` has its primary entry point and `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar` and `testing`; both export a `styles` directory as CSS.
+- `@wireloom/primitives` has its primary entry point and `testing`; `@wireloom/core` has its primary entry point and `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar` and `testing`; both export a `styles` directory as CSS.
 - `packages/schematics` and the applications `examples`, `ssr-fixture`, `bench`, `docs` and `reference` exist, and every entry point has a barrel that exports nothing yet.
-- The built `@angular-flow/core` and `@angular-flow/primitives` are valid Angular Package Format, and `apps/examples` consumes them through their package names, never through a relative path.
+- The built `@wireloom/core` and `@wireloom/primitives` are valid Angular Package Format, and `apps/examples` consumes them through their package names, never through a relative path.
 - The plan manifest is reconciled with the layout the Angular CLI generated (file names of barrels, entry-point folders), and `pnpm plan:render --check` is clean afterwards.
 
 Note: Decision D12 (three packages, or the primitives as an entry point of the kit) must be closed before this work package starts, because it decides the package list.
@@ -65,7 +65,7 @@ Note: Decision D12 (three packages, or the primitives as an entry point of the k
 
 - The kernel package has an empty `dependencies` object, no peer dependencies and `sideEffects: false`.
 - Its tsconfig has no `dom` entry in `lib`, so code that names a DOM type does not compile.
-- The built `@angular-flow/kernel` imports and runs in plain Node with no global defined.
+- The built `@wireloom/kernel` imports and runs in plain Node with no global defined.
 - How the kernel is built, with the Angular library builder or with plain `tsc`, is decided and recorded.
 
 <a id="US-000-05"></a>
@@ -75,7 +75,7 @@ Note: Decision D12 (three packages, or the primitives as an entry point of the k
 *system* · As a maintainer, I want the layering of the architecture enforced by lint rules that are each proven by a fixture, so that a wrong import fails on my machine and not in review.
 
 - Imports point down only: extensions to the kit, the kit to the primitives, the primitives to the kernel; the kernel imports nothing.
-- `@angular-flow/core` imports the primitives and the kernel through their package names, never through a relative or deep path.
+- `@wireloom/core` imports the primitives and the kernel through their package names, never through a relative or deep path.
 - No library code decides behaviour from a class name, a data attribute or a selector query.
 - Each project rule has a fixture that proves it fires, including an Angular import in the kernel, a DOM global in the kernel, a deep import from the kit into the primitives and an `@xyflow/system` import in library code.
 
@@ -144,6 +144,8 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `tools/lint/**`
 - `tools/examples/**`
 - `.github/**`
+- `tools/oracle/package.json`
+- `.changeset/config.json`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-000*`, `plan/icr/WP-000*`, `docs/adr/proposed/WP-000*`, `.changeset/WP-000*`, `e2e/parity/passing/WP-000*`.
 
@@ -151,14 +153,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - Prerequisite check: Node satisfies `^22.22.3 || ^24.15.0 || >=26.0.0` (add `.node-version`), pnpm 12, TypeScript pinned to `~6.0` (Angular 22 rejects TypeScript 7).
 - pnpm workspace (`packages/*`, `apps/*`, `e2e/*`, `tools/oracle`) with a single lockfile and exact versions. No publishable package lists `@xyflow/*` or any `d3-*` package; the pinned xyflow packages are development dependencies of `tools/oracle` and of the reference apps only.
-- `@angular-flow/kernel` (`packages/kernel`): a plain TypeScript library with an empty `dependencies` object, no peer dependencies, `sideEffects: false`, and a tsconfig whose `lib` has no `dom` entry, so a DOM type cannot compile.
-- `@angular-flow/primitives` (`packages/primitives`): primary entry plus `testing`, `webmcp` and `webmcp/testing`, and a `styles` directory exported as CSS.
-- `@angular-flow/core` (`packages/core`): primary entry plus `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar`, `testing`, and a `styles` directory exported as CSS.
+- `@wireloom/kernel` (`packages/kernel`): a plain TypeScript library with an empty `dependencies` object, no peer dependencies, `sideEffects: false`, and a tsconfig whose `lib` has no `dom` entry, so a DOM type cannot compile.
+- `@wireloom/primitives` (`packages/primitives`): primary entry plus `testing`, `webmcp` and `webmcp/testing`, and a `styles` directory exported as CSS.
+- `@wireloom/core` (`packages/core`): primary entry plus `background`, `controls`, `minimap`, `node-resizer`, `node-toolbar`, `edge-toolbar`, `testing`, and a `styles` directory exported as CSS.
 - `packages/schematics`, and applications `examples` (CSR), `ssr-fixture` (SSR + hydration), `bench`, `docs` (SSR), `reference` (stub for the React Flow reference pages of WP-304). Every entry point has a barrel that exports nothing yet.
 - Library builds with `@angular/build:library` (new in CLI 22.3). Record the outcome in an ADR; fall back to `@angular/build:ng-packagr` only if a blocking defect is found. Decide and record how the kernel is built (same builder or plain `tsc`).
 - Compiler settings: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `noImplicitOverride`, `noPropertyAccessFromIndexSignature`, `verbatimModuleSyntax`, `isolatedModules`; Angular `strictTemplates`, `strictInjectionParameters`, `strictInputAccessModifiers`, `extendedDiagnostics` as errors.
 - ESLint flat config: typescript-eslint `strictTypeChecked` + `stylisticTypeChecked`, angular-eslint (templates included), and the project rules in `tools/lint` (see docs/standards/quality.md).
-- Layer rules enforced by lint, each with a fixture: imports point down only (extensions -> core -> primitives -> kernel); the kernel imports nothing; `@angular-flow/core` imports primitives and kernel through their package names, never through a relative or deep path; `@xyflow/*` and `d3-*` are importable only inside `tools/oracle` and the reference apps; no library code decides behaviour from a class name, a data attribute or a selector query.
+- Layer rules enforced by lint, each with a fixture: imports point down only (extensions -> core -> primitives -> kernel); the kernel imports nothing; `@wireloom/core` imports primitives and kernel through their package names, never through a relative or deep path; `@xyflow/*` and `d3-*` are importable only inside `tools/oracle` and the reference apps; no library code decides behaviour from a class name, a data attribute or a selector query.
 - Unit tests through `@angular/build:unit-test` (Vitest): a Node project for the kernel (no jsdom), a jsdom project for Angular logic and a browser project (Playwright provider, Chromium) for component tests. `fast-check` as a development dependency for property tests.
 - Playwright workspace skeleton for `e2e/parity`, `e2e/ssr`, `e2e/a11y`, `e2e/bench`, `e2e/conformance`, `e2e/declarative`, `e2e/agents` (its own CI job, on a Chromium started with the WebMCP flag).
 - Root scripts: `verify` (every gate, in CI order; the ownership check runs when the current branch is a work-package branch), `plan:validate`, `plan:render`, `plan:test`, `plan:board`, `plan:claim`, `plan:ownership`, `examples:generate` (stub generator in `tools/examples`, replaced by WP-003).
@@ -172,7 +174,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - `pnpm install --frozen-lockfile && pnpm verify` is green on a clean clone on Windows and Linux.
-- The built `@angular-flow/kernel` imports and runs in plain Node with no global defined; the built `@angular-flow/core` and `@angular-flow/primitives` are valid Angular Package Format and are consumed by `apps/examples` through the package names, never through a relative path.
+- The built `@wireloom/kernel` imports and runs in plain Node with no global defined; the built `@wireloom/core` and `@wireloom/primitives` are valid Angular Package Format and are consumed by `apps/examples` through the package names, never through a relative path.
 - `zone.js` is not installed anywhere in the workspace and `apps/examples` boots without it.
 - Each project lint rule has a failing fixture that proves the rule fires, including: an Angular import in the kernel, a DOM global in the kernel, a deep import from the kit into the primitives, an `@xyflow/system` import in library code.
 - `pnpm plan:validate`, `pnpm plan:render --check` and `pnpm plan:test` (the tests of the plan tooling, including the end-to-end claim flow) run in CI and fail the build on a manifest error, a stale generated file or a broken tool.

@@ -51,7 +51,7 @@ Note: The upstream Layouting example calls dagre directly from application code.
 
 - A layered layout of 5k nodes does not block the main thread for more than one frame.
 - The ELK adapter runs in a worker.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op and starts no worker.
 
 ## WP-405 · Edge routing
 
@@ -84,7 +84,7 @@ Note: The upstream EdgeRouting example only varies the options of the built-in s
 - Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.
 - A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.
 - The obstacles come from the `SpatialService`.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
 
 <a id="US-405-04"></a>
 

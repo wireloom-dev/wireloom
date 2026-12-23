@@ -1,11 +1,11 @@
-# Angular Flow (working name)
+# Wireloom
 
 A library for building node-based editors and interactive diagrams in Angular, with the capabilities of [React Flow and Svelte Flow](https://github.com/xyflow/xyflow), built natively for Angular, and more.
 
 - **Angular 22+ only.** Zoneless, signals everywhere, standalone, `inject()`.
 - **An engine of its own.** xyflow is the reference for behaviour, data shapes and tests; it is not a dependency. Geometry, graph logic, edge paths, viewport math and every interaction live in a pure TypeScript kernel without DOM, Angular or d3.
 - **Signals as the model.** Every node and edge is a signal; absolute positions, z-order and edge end points are computed values. Moving one node re-renders that node and its edges, nothing else.
-- **Two ways to author a flow.** Data-driven, `<angular-flow [(nodes)]="nodes" [(edges)]="edges" />`, as in React Flow. Or declarative, with `afNode`, `afHandle` and `afEdge` directives on your own elements in your own template.
+- **Two ways to author a flow.** Data-driven, `<wire-loom [(nodes)]="nodes" [(edges)]="edges" />`, as in React Flow. Or declarative, with `wlNode`, `wlHandle` and `wlEdge` directives on your own elements in your own template.
 - **Open at every seam.** Gestures, commands, key bindings, guards, change interceptors, drag modifiers, edge path functions and the spatial index are all provided through Angular's dependency injection and can be replaced.
 - **Server rendering and hydration** as a first-class requirement: the same code path renders nodes, edges and a fitted viewport on the server.
 - **A composition API**: every hook of React Flow as an `inject…()` function, and every behaviour as a standalone directive you can compose with `hostDirectives`.
@@ -14,7 +14,13 @@ A library for building node-based editors and interactive diagrams in Angular, w
 
 ## Status
 
-**Planning scaffold.** This repository currently contains the investigated, validated development plan and the tooling that lets many agents execute it in parallel. There is no library code yet; the first work package (`WP-000`) creates the workspace.
+**Workspace ready, no features yet.** The pnpm and Angular CLI workspace, the three empty packages, the application shells and every gate exist (`WP-000`). The plan in `plan/` says what is built next.
+
+```sh
+pnpm install --frozen-lockfile   # Node from .node-version, pnpm 12
+pnpm exec playwright install     # once, for browser and end-to-end tests
+pnpm verify                      # every gate, the same as CI
+```
 
 ## Where to look
 
@@ -43,8 +49,8 @@ node tools/plan/board.mjs --ready                           # what can be claime
 node tools/plan/claim.mjs WP-xxx --as <name> --worktree     # claim one and get a private worktree
 ```
 
-The first step is `WP-000` (workspace bootstrap). It is an integrator work package: claim it with `--integrator`. Parallel agents start once it is merged. The plan tooling needs only Node and git.
+The plan tooling needs only Node and git.
 
 ## Relationship to xyflow
 
-This is an independent project. It is not affiliated with or endorsed by xyflow (webkid GmbH) or by the Angular team. It does not depend on any xyflow package. It ports behaviour, data shapes, algorithms and styles from `@xyflow/system`, `@xyflow/react`, `@xyflow/svelte` and `@xyflow/vue`, all MIT licensed, Copyright (c) 2019-2025 webkid GmbH, and it uses their published packages and test suite during development to prove that it behaves the same. Naming, licence and attribution are open decisions; see [plan/OPEN-DECISIONS.md](plan/OPEN-DECISIONS.md).
+This is an independent project. It is not affiliated with or endorsed by xyflow (webkid GmbH) or by the Angular team. It does not depend on any xyflow package. It ports behaviour, data shapes, algorithms and styles from `@xyflow/system`, `@xyflow/react`, `@xyflow/svelte` and `@xyflow/vue`, all MIT licensed, Copyright (c) 2019-2025 webkid GmbH, and it uses their published packages and test suite during development to prove that it behaves the same. This project is MIT licensed; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

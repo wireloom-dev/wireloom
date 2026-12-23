@@ -15,7 +15,7 @@
 
 ## Goal
 
-The `<af-background>` component: dots, lines and cross patterns that follow the viewport.
+The `<wl-background>` component: dots, lines and cross patterns that follow the viewport.
 
 ## Stories
 
@@ -25,7 +25,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-201-01 · A background pattern that follows the viewport
 
-*parity* · As an application developer, I want to put `<af-background>` in a flow and get a pattern of dots, lines or crosses that pans and zooms with the canvas, so that users can see position and scale on an otherwise empty canvas.
+*parity* · As an application developer, I want to put `<wl-background>` in a flow and get a pattern of dots, lines or crosses that pans and zooms with the canvas, so that users can see position and scale on an otherwise empty canvas.
 
 - `variant` accepts dots (the default), lines and cross. `gap` (default 20) and `offset` (default 0) accept one number or a pair. `size` defaults to 1 for dots and lines and to 6 for cross, and `lineWidth` to 1.
 - The pattern is shifted by the offset plus half a cell, as upstream: `translate(-10,-10)` with the defaults at zoom 1, and `translate(-52,-52)` with `gap` 100 and `offset` 2.
@@ -70,7 +70,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-background>` with inputs `id`, `variant`, `gap`, `size`, `offset`, `lineWidth`, `color`, `bgColor`, `patternClass`, plus host `class` and `style`, and the test id `af__background`.
+- `<wl-background>` with inputs `id`, `variant`, `gap`, `size`, `offset`, `lineWidth`, `color`, `bgColor`, `patternClass`, plus host `class` and `style`, and the test id `wl__background`.
 - Pattern ids unique per flow and per background, so several flows and several backgrounds can coexist on one page.
 - The pattern geometry (scaled gap, offset, half-cell centring) as pure functions next to the component, with unit tests.
 

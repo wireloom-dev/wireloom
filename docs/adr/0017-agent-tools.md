@@ -68,15 +68,15 @@ Without `withAgentTools()` a flow has no catalogue, and no adapter has anything 
 
 ### 4. The pure half is in the kernel
 
-`@angular-flow/kernel` gets a directory `tools`: the JSON Schemas of the data model as plain objects, a validator for the subset of JSON Schema those schemas use (with limits on depth and size), and `describeFlow`, which turns a flow document into a compact, bounded, deterministic description with filters and paging. No Angular, no DOM, so the same code can serve an agent from a server or a worker.
+`@wireloom/kernel` gets a directory `tools`: the JSON Schemas of the data model as plain objects, a validator for the subset of JSON Schema those schemas use (with limits on depth and size), and `describeFlow`, which turns a flow document into a compact, bounded, deterministic description with filters and paging. No Angular, no DOM, so the same code can serve an agent from a server or a worker.
 
 ### 5. A thin adapter per protocol
 
 | Adapter | Where | When | What it does |
 |---|---|---|---|
-| **WebMCP** | `@angular-flow/primitives/webmcp`, `withWebMcp()` | 1.0 | Registers every exposed tool with the browser while the flow exists, forwards calls to `FlowTools`, maps the three statements to annotations. Nothing on the server; nothing, and one development message, in a browser without WebMCP |
-| **AG-UI** | `@angular-flow/plugins/ag-ui` | beyond parity | The tools for the run input; a tool call from the event stream to `FlowTools` and back as a tool message; the diagram as shared state, with snapshots and JSON Patch deltas applied as transactions; run and step events as signals, to show a running agent on a diagram |
-| **A2UI** | `@angular-flow/plugins/a2ui` | beyond parity | A catalog with a `Flow` component for the Angular renderer, so an agent can answer with an interactive diagram whose nodes may hold other catalog components; user actions on it go back to the agent |
+| **WebMCP** | `@wireloom/primitives/webmcp`, `withWebMcp()` | 1.0 | Registers every exposed tool with the browser while the flow exists, forwards calls to `FlowTools`, maps the three statements to annotations. Nothing on the server; nothing, and one development message, in a browser without WebMCP |
+| **AG-UI** | `@wireloom/plugins/ag-ui` | beyond parity | The tools for the run input; a tool call from the event stream to `FlowTools` and back as a tool message; the diagram as shared state, with snapshots and JSON Patch deltas applied as transactions; run and step events as signals, to show a running agent on a diagram |
+| **A2UI** | `@wireloom/plugins/a2ui` | beyond parity | A catalog with a `Flow` component for the Angular renderer, so an agent can answer with an interactive diagram whose nodes may hold other catalog components; user actions on it go back to the agent |
 
 An adapter contains no flow logic and no validation of its own. It translates names and shapes, and owns the lifecycle its protocol needs.
 

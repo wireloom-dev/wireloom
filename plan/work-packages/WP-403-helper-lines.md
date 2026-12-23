@@ -40,10 +40,10 @@ Note: Two seams: a drag modifier for the drag, and a change interceptor on the l
 
 *system* · As an extension author, I want helper lines to be an ordinary `DragModifier` plus guides rendered in a viewport portal, so that it proves that snapping can be added from outside, and it combines with grid snapping and extents.
 
-- `afHelperLines` on a flow registers a drag modifier; without the directive no modifier runs and no guide is rendered.
+- `wlHelperLines` on a flow registers a drag modifier; without the directive no modifier runs and no guide is rendered.
 - The modifier runs in the modifier chain of the drag, so node extents and parent extents still limit the snapped position.
 - The guides are rendered in a viewport portal and move with the viewport.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
 <a id="US-403-03"></a>
 
@@ -64,14 +64,14 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `afHelperLines` directive: a drag modifier that snaps to the edges and centres of nearby nodes, equal-spacing hints, a configurable tolerance, guides rendered in a viewport portal.
+- `wlHelperLines` directive: a drag modifier that snaps to the edges and centres of nearby nodes, equal-spacing hints, a configurable tolerance, guides rendered in a viewport portal.
 
 ## Acceptance
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - Snapping stays under one millisecond per drag frame at 5k nodes, using the spatial service for the neighbours.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

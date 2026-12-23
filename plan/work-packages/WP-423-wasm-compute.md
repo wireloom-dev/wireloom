@@ -51,7 +51,7 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 - For the same input a kernel and its JavaScript fallback return the same result (test).
 - Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.
 - The package works where WebAssembly is not supported.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
 
 <a id="US-423-04"></a>
 
@@ -81,7 +81,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
 - A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, boundary cost included; the package works without WASM support.
-- Uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+- Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
 ## Start and finish
 

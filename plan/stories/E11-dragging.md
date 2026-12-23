@@ -59,8 +59,8 @@ Upstream test that proves it: `nodes.spec.ts › Nodes › dragging › touch �
 *parity* · As an application developer, I want to switch dragging off for the flow or for single nodes, and to restrict the grab area of a node to a handle, so that read-only nodes stay put and nodes with controls inside are still easy to move.
 
 - `nodesDraggable` on the flow and `draggable` on a node decide whether a node can be dragged; the node field wins.
-- With `afDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.
-- A press inside an `afNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag.
+- With `wlDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.
+- A press inside an `wlNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag.
 
 Upstream tests that prove it: `nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging`, `nodes.spec.ts › Nodes › dragging › custom drag handle works`.
 

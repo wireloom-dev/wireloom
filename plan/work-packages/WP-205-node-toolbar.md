@@ -15,7 +15,7 @@
 
 ## Goal
 
-The `<af-node-toolbar>` component: content rendered outside the node, unscaled, positioned next to one or several nodes.
+The `<wl-node-toolbar>` component: content rendered outside the node, unscaled, positioned next to one or several nodes.
 
 ## Stories
 
@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *parity* · As an application developer, I want to show buttons or a tooltip beside a node, outside the node and not scaled with the viewport, so that the toolbar stays readable and clickable at every zoom level.
 
-- `<af-node-toolbar>` places its content on the side given by `position` (default top), `offset` pixels (default 10) away from the node, aligned with `align`: start, center (the default) or end.
+- `<wl-node-toolbar>` places its content on the side given by `position` (default top), `offset` pixels (default 10) away from the node, aligned with `align`: start, center (the default) or end.
 - The content keeps its size at every zoom level and follows the node when the node or the viewport moves.
 - The toolbar element carries the class `angular-flow__node-toolbar` and a `data-id` attribute with the ids of its nodes, as upstream.
 
@@ -75,7 +75,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Kernel `toolbars/node`: `getNodeToolbarTransform` as a pure function of node bounds, viewport, position, offset and alignment.
-- `<af-node-toolbar>` with inputs `nodeId` (one id or several), `isVisible`, `position`, `offset`, `align`, rendered through the portal registry.
+- `<wl-node-toolbar>` with inputs `nodeId` (one id or several), `isVisible`, `position`, `offset`, `align`, rendered through the portal registry.
 
 ## Acceptance
 

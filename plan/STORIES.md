@@ -81,7 +81,7 @@ Before the work fans out, everything two work packages could both need is decide
 | [US-001-03](stories/E01-foundation.md#US-001-03) | A stub and a barrel at a fixed path for every later work package | system | maintainer | [WP-001](work-packages/WP-001-contracts.md) |
 | [US-001-04](stories/E01-foundation.md#US-001-04) | A token and a type for every extension point | system | extension-author | [WP-001](work-packages/WP-001-contracts.md) |
 | [US-001-05](stories/E01-foundation.md#US-001-05) | The headless directives have their final names, inputs and outputs | angular | app-developer | [WP-001](work-packages/WP-001-contracts.md) |
-| [US-001-06](stories/E01-foundation.md#US-001-06) | `<angular-flow>` has its complete surface from the first day | parity | app-developer | [WP-001](work-packages/WP-001-contracts.md) |
+| [US-001-06](stories/E01-foundation.md#US-001-06) | `<wire-loom>` has its complete surface from the first day | parity | app-developer | [WP-001](work-packages/WP-001-contracts.md) |
 | [US-001-07](stories/E01-foundation.md#US-001-07) | The kit is assembled from the public API of the primitives | system | maintainer | [WP-001](work-packages/WP-001-contracts.md) |
 | [US-001-08](stories/E01-foundation.md#US-001-08) | Shared helpers and type tests exist before the first feature | system | maintainer | [WP-001](work-packages/WP-001-contracts.md) |
 | [US-001-09](stories/E01-foundation.md#US-001-09) | The public API is frozen and guarded | system | maintainer | [WP-001](work-packages/WP-001-contracts.md) |

@@ -1,6 +1,6 @@
 # ADR-0010: Naming and API mapping conventions
 
-Status: Awaiting owner for the product name (decision D1); the conventions are Accepted · Date: 2026-12-05
+Status: Accepted; the product name is decision D1, decided 2026-12-23 · Date: 2026-12-05
 
 ## Context
 
@@ -18,10 +18,10 @@ Names appear in three places with different constraints:
 - Data attributes follow upstream exactly (`data-id`, `data-handleid`, `data-nodeid`, `data-handlepos`): the upstream suite and application stylesheets read them. No library code does; parts are found through a typed registry ([ADR-0012](0012-three-layers.md), [ADR-0014](0014-input-pipeline-and-gestures.md)).
 - Test ids on library elements use the class prefix (`data-testid="angular-flow__wrapper"`), as Svelte Flow does. React uses `rf__*`; the upstream suite depends on neither.
 
-**Working names, centralised in `plan/manifest/project.mjs`**
+**Product names, centralised in `plan/manifest/project.mjs`** (decided 2026-12-23)
 
-- Product "Angular Flow", scope `@angular-flow/*`, root element `<angular-flow>`, selector prefix `af`.
-- The public name is the owner's decision. A rename is one line in the manifest before WP-001 and a breaking change after it.
+- Product "Wireloom", scope `@wireloom/*`, root element `<wire-loom>`, selector prefix `wl`.
+- The class prefix, `FRAMEWORK=angular` and `injectFlow()` do not follow the product name.
 
 **API mapping from xyflow** ([public-api.md](../architecture/public-api.md#mapping-rules))
 
@@ -33,23 +33,23 @@ Names appear in three places with different constraints:
 | `nodes`, `edges`, `viewport` | `model()` |
 | `onNodesChange`, `onEdgesChange` | `(nodeChanges)`, `(edgeChanges)` |
 | `className` props | `…Class` |
-| Component `<Foo>` | `<af-foo>` |
+| Component `<Foo>` | `<wl-foo>` |
 | Hook `useFoo()` | `injectFoo()` |
-| Render prop or slot | `<ng-template afFoo>` or a component class |
+| Render prop or slot | `<ng-template wlFoo>` or a component class |
 
 No output shadows a native DOM event name, hence `(flowError)` rather than `(error)`.
 
 **Code**
 
 - Files are kebab-case without a type suffix (`node-wrapper.ts`), classes PascalCase without one (`NodeWrapper`).
-- Public components use element selectors with the prefix (`af-handle`); internal structural components use attribute selectors on native elements so the DOM matches upstream.
+- Public components use element selectors with the prefix (`wl-handle`); internal structural components use attribute selectors on native elements so the DOM matches upstream.
 - Inject functions are `inject<Thing>()`; providers are `provide<Thing>()`; tokens are `SCREAMING_SNAKE_CASE`; contracts are abstract classes named for what they are (`NodesState`), their defaults `Default<Name>`.
 - Types keep upstream names where the concept is the same (`Node`, `Edge`, `Connection`, `Viewport`, `XYPosition`), so upstream documentation remains useful.
 
 ## Consequences
 
 - Anyone who knows React Flow or Svelte Flow can predict the Angular name of almost anything, and the parity matrix can be checked name by name.
-- The CSS prefix and the product name may differ after D1. That is deliberate and documented.
+- The CSS prefix and the product name differ. That is deliberate and documented.
 - `Node` shadows the DOM global of the same name in files that import it, as it does upstream; the lint configuration accounts for it.
 
 ## Alternatives considered

@@ -25,10 +25,10 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-190-01 · Write a flow as a template
 
-*angular* · As an application developer, I want to write nodes and edges as elements of my own template, with `afNode` and `afEdge` inside `afFlow`, so that my markup, my loop and my state stay mine, and I need no node array and no type map.
+*angular* · As an application developer, I want to write nodes and edges as elements of my own template, with `wlNode` and `wlEdge` inside `wlFlow`, so that my markup, my loop and my state stay mine, and I need no node array and no type map.
 
-- A page built from `afFlow`, `afPane`, `afViewport`, `afEdgeLayer`, `afEdge` and `afNode`, with only `primitives.css` loaded and no array input, shows its nodes at their positions and its edges between them.
-- An `afNode` defines a node from `id`, `position`, `selected`, `data` and `parentId`; an `afEdge` defines an edge from `id`, `source`, `target`, the handle ids and `type`.
+- A page built from `wlFlow`, `wlPane`, `wlViewport`, `wlEdgeLayer`, `wlEdge` and `wlNode`, with only `primitives.css` loaded and no array input, shows its nodes at their positions and its edges between them.
+- An `wlNode` defines a node from `id`, `position`, `selected`, `data` and `parentId`; an `wlEdge` defines an edge from `id`, `source`, `target`, the handle ids and `type`.
 - A declared entity is in `NodesState` or `EdgesState` as soon as its directive exists, so the flow instance and every inject function see it like an entity from an array.
 - When the directive is destroyed the entity is removed, and no entry for it remains in the stores (asserted).
 
@@ -51,12 +51,12 @@ Note: ADR-0016 names four models: `position`, `selected`, `width` and `height`. 
 
 ### US-190-03 · My own component is the node
 
-*angular* · As an application developer, I want to turn a component of my application into a node by listing `afNode` in its `hostDirectives`, so that `<app-task-card>` sits on the canvas without a wrapper element and keeps its own inputs.
+*angular* · As an application developer, I want to turn a component of my application into a node by listing `wlNode` in its `hostDirectives`, so that `<app-task-card>` sits on the canvas without a wrapper element and keeps its own inputs.
 
-- A component with `afNode` in `hostDirectives` and the node inputs forwarded is a node wherever it is used inside `afViewport`: it can be dragged, selected and connected.
-- Elements with `afHandle` in the template of that component are the handles of that node.
+- A component with `wlNode` in `hostDirectives` and the node inputs forwarded is a node wherever it is used inside `wlViewport`: it can be dragged, selected and connected.
+- Elements with `wlHandle` in the template of that component are the handles of that node.
 - The component reads its own node with `injectNodeId()` and `injectNodeContext()`.
-- An element that carries `afNode` directly, with any projected content, behaves the same.
+- An element that carries `wlNode` directly, with any projected content, behaves the same.
 
 <a id="US-190-04"></a>
 
@@ -72,13 +72,13 @@ Note: ADR-0016 names four models: `position`, `selected`, `width` and `height`. 
 
 ### US-190-05 · Edges I draw myself from `edge.path()`
 
-*angular* · As an application developer, I want to draw a declared edge with my own SVG, reading its geometry from `#edge="afEdge"`, so that the look of an edge is template code, not a registered type.
+*angular* · As an application developer, I want to draw a declared edge with my own SVG, reading its geometry from `#edge="wlEdge"`, so that the look of an edge is template code, not a registered type.
 
-- An `afEdge` between two declared nodes exposes `endpoints()`, `path()` and `labelPosition()` through `#edge="afEdge"`, and they follow the nodes as they move.
+- An `wlEdge` between two declared nodes exposes `endpoints()`, `path()` and `labelPosition()` through `#edge="wlEdge"`, and they follow the nodes as they move.
 - The `type` input selects the path function; the example page draws a custom edge from `edge.path()` with a stylesheet of the application.
 - Moving one node re-executes the views of the edges connected to it and of no other edge (render counters).
 
-Note: `afEdge` and the path functions are WP-120. This work package supplies the directive source for edges and the example.
+Note: `wlEdge` and the path functions are WP-120. This work package supplies the directive source for edges and the example.
 
 <a id="US-190-06"></a>
 
@@ -98,8 +98,8 @@ Note: Some options have no meaning for declared entities, for example `nodeTypes
 
 *angular* · As an application developer, I want connect, reconnect and delete on declared entities to reach my application through the usual guards and outputs, so that my template remains the only place where a node or an edge comes into being or goes away.
 
-- Connecting two declared nodes runs `canConnect` and `beforeConnect` and emits `(connect)`; the edge appears when the application renders an `afEdge` for it.
-- A reconnect emits `(reconnect)` with the old edge and the new connection, and the edge follows when the application changes the inputs of its `afEdge`.
+- Connecting two declared nodes runs `canConnect` and `beforeConnect` and emits `(connect)`; the edge appears when the application renders an `wlEdge` for it.
+- A reconnect emits `(reconnect)` with the old edge and the new connection, and the edge follows when the application changes the inputs of its `wlEdge`.
 - Deleting declared entities runs `beforeDelete` and emits the delete outputs; an entity leaves the flow when the application removes its element.
 - The flow never creates, moves or destroys an element of the application template.
 
@@ -124,7 +124,7 @@ Note: The upstream Playwright suite does not cover this mode; its scenarios are 
 *angular* · As an application developer, I want a flow written with the directives to be rendered on the server and hydrated like any other template, so that the first paint shows the diagram and nothing jumps when the page becomes interactive.
 
 - A declarative page whose nodes have known sizes server-renders every node at its position and every edge path.
-- A handle written with `afHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it; a handle that CSS moves elsewhere is corrected by the first measurement in the browser.
+- A handle written with `wlHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it; a handle that CSS moves elsewhere is corrected by the first measurement in the browser.
 - It hydrates without an error and without creating an element again (asserted by element identity).
 - The directive source uses the same signals on the server as in the browser: it touches no browser global, attaches nothing and schedules nothing.
 
@@ -162,12 +162,12 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- The directive source: an `afNode` or `afEdge` written in an application template defines an entity from its inputs and models (`id`, `[(position)]`, `[(selected)]`, `data`, `parentId`, and for edges `source`, `target`, the handle ids and `type`) and removes it when the directive is destroyed.
+- The directive source: an `wlNode` or `wlEdge` written in an application template defines an entity from its inputs and models (`id`, `[(position)]`, `[(selected)]`, `data`, `parentId`, and for edges `source`, `target`, the handle ids and `type`) and removes it when the directive is destroyed.
 - Changes flow back through the models: a drag sets `position` on the directive, so the application signal is written directly and no array is rebuilt.
 - An application component as a node through `hostDirectives`, with the node inputs forwarded.
 - The rules, enforced with diagnostics: one source per entity id; a flow may mix entities from an array and declared ones; render order follows template order.
 - Adding and removing: a declared entity exists exactly as long as its directive, and the library never creates or destroys a directive. A completed connection emits `(connect)` and the application adds the edge to whatever its template iterates; a delete request runs the `beforeDelete` guard, emits the delete outputs with the declared entities, and the application removes them. An edge is added automatically only into an array source whose state mode lets the flow write.
-- Declared handles on the server: a handle declared with `afHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it, so a declared node with an explicit size has edge paths in the server HTML. A handle that CSS moves elsewhere is corrected by the first measurement in the browser.
+- Declared handles on the server: a handle declared with `wlHandle` and a `position` is placed at the middle of that side of the node rectangle until it is measured, which is where the default stylesheet puts it, so a declared node with an explicit size has edge paths in the server HTML. A handle that CSS moves elsewhere is corrected by the first measurement in the browser.
 - Example pages in the `declarative` group: a basic flow, custom elements as nodes, a custom edge drawn from `edge.path()`, sub-flows, a list rendered with `@for`, mixing both modes, and nodes that contain forms.
 - An end-to-end suite of its own (`e2e/declarative`): drag, connect, reconnect, select, delete, keyboard and fit view on pages written with the directives only.
 - Server rendering and hydration of a declarative flow.

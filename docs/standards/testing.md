@@ -34,7 +34,7 @@ Choose the lowest layer that can observe the behaviour. Most behaviour of this l
 - **Fakes come from `testing-internal`.** Each contract has a fake there; a contract test suite runs against both the fake and the default implementation so they cannot drift apart.
 - **Render counters** (from `testing-internal`) are how fine-grained reactivity is asserted: "moving node A re-executed exactly these views".
 - **Tools are tested through `FlowTools.call()`**, the door an agent uses, with a table that covers every way a call can end: invalid input, unknown tool, unavailable, refused by a guard, refused by the confirmation, an exception, success. Each row asserts the answer and that the graph is fully changed or unchanged. The validator has property tests and hostile-input tests.
-- **No model and no network in a test.** An agent is a script: a fixed list of tool calls, AG-UI events or A2UI messages. WebMCP is tested with the fake model context of `@angular-flow/primitives/webmcp/testing`, and once in a real browser.
+- **No model and no network in a test.** An agent is a script: a fixed list of tool calls, AG-UI events or A2UI messages. WebMCP is tested with the fake model context of `@wireloom/primitives/webmcp/testing`, and once in a real browser.
 - **Counters prove cost.** "No node outside the radius is visited" and "the number of listeners does not depend on the number of nodes" are asserted with a counter, not argued.
 
 ## Stories
@@ -57,7 +57,7 @@ The upstream suite is vendored unchanged under `upstream/tests/playwright/e2e` a
 - Every other upstream test still runs and is reported, without failing the build.
 - A line is never removed except by the integrator. Passing tests stay passing.
 - WP-310 completes the list and makes the whole suite blocking.
-- One upstream spec (`reconnect-edge.spec.ts`) imports engine source by a relative path. A generated import shim under `upstream/packages` re-exports the same names from `@angular-flow/kernel`, so the unmodified spec tests our kernel.
+- One upstream spec (`reconnect-edge.spec.ts`) imports engine source by a relative path. A generated import shim under `upstream/packages` re-exports the same names from `@wireloom/kernel`, so the unmodified spec tests our kernel.
 
 Tests that upstream skips for non-React frameworks (three hook-regression specs, one selection-rectangle test) are mirrored by Angular unit or component tests in the work packages named in the briefs.
 

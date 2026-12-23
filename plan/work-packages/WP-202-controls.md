@@ -15,7 +15,7 @@
 
 ## Goal
 
-The `<af-controls>` panel with zoom, fit-view and interactivity buttons, and `<af-control-button>` for custom buttons. Every button runs a command: `viewport.zoomIn`, `viewport.zoomOut`, `viewport.fitView` and `flow.setInteractive`.
+The `<wl-controls>` panel with zoom, fit-view and interactivity buttons, and `<wl-control-button>` for custom buttons. Every button runs a command: `viewport.zoomIn`, `viewport.zoomOut`, `viewport.fitView` and `flow.setInteractive`.
 
 ## Stories
 
@@ -27,7 +27,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *parity* · As an end user, I want a small panel with buttons to zoom in, zoom out, fit the whole diagram into view and lock it against changes, so that I can navigate without knowing a single gesture.
 
-- `<af-controls>` shows zoom in, zoom out, fit view and the interactivity toggle; `showZoom`, `showFitView` and `showInteractive` (all on by default) hide them.
+- `<wl-controls>` shows zoom in, zoom out, fit view and the interactivity toggle; `showZoom`, `showFitView` and `showInteractive` (all on by default) hide them.
 - `position` (default bottom-left) places the panel, and `orientation` (default vertical) stacks the buttons vertically or horizontally.
 - The interactivity toggle sets `nodesDraggable`, `nodesConnectable` and `elementsSelectable` together, and shows the lock icon when all three are off, as upstream.
 - The outputs `(zoomIn)`, `(zoomOut)`, `(fitView)` and `(interactiveChange)` fire with the action; `(interactiveChange)` carries the new state, and `fitViewOptions` is passed to the fit.
@@ -37,11 +37,11 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-202-02 · Every control button runs a command, and so can mine
 
-*angular* · As an application developer, I want the built-in buttons and my own `<af-control-button>` to run commands, so that a button, a shortcut and a menu entry share one implementation and one disabled state.
+*angular* · As an application developer, I want the built-in buttons and my own `<wl-control-button>` to run commands, so that a button, a shortcut and a menu entry share one implementation and one disabled state.
 
 - Zoom in, zoom out and fit view run `viewport.zoomIn`, `viewport.zoomOut` and `viewport.fitView`; the lock button runs `flow.setInteractive`.
-- An `<af-control-button>` bound to a command id runs the command on click and is disabled while `canExecute` is false. So the zoom-in button is disabled at `maxZoom` and the zoom-out button at `minZoom`, as upstream.
-- Buttons projected into `<af-controls>` appear after the built-in ones; an `<af-control-button>` without a command id is a plain button with the upstream class.
+- An `<wl-control-button>` bound to a command id runs the command on click and is disabled while `canExecute` is false. So the zoom-in button is disabled at `maxZoom` and the zoom-out button at `minZoom`, as upstream.
+- Buttons projected into `<wl-controls>` appear after the built-in ones; an `<wl-control-button>` without a command id is a plain button with the upstream class.
 - The panel is in the server HTML with the disabled states of the initial viewport, and hydration changes nothing.
 
 Note: `flow.setInteractive` is registered by WP-107 and writes the interactivity override of `FlowOptions`; it never writes an input.
@@ -67,8 +67,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- `<af-controls>` with inputs `showZoom`, `showFitView`, `showInteractive`, `fitViewOptions`, `position`, `orientation`, `ariaLabel` and outputs `(zoomIn)`, `(zoomOut)`, `(fitView)`, `(interactiveChange)`; projected content for extra buttons. The test id is `af__controls`.
-- `<af-control-button>`, optionally bound to a command id: its disabled state follows `canExecute`.
+- `<wl-controls>` with inputs `showZoom`, `showFitView`, `showInteractive`, `fitViewOptions`, `position`, `orientation`, `ariaLabel` and outputs `(zoomIn)`, `(zoomOut)`, `(fitView)`, `(interactiveChange)`; projected content for extra buttons. The test id is `wl__controls`.
+- `<wl-control-button>`, optionally bound to a command id: its disabled state follows `canExecute`.
 - Labels from the message table; the zoom buttons are disabled at the zoom limits.
 
 ## Acceptance

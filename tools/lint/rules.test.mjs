@@ -1,0 +1,157 @@
+// Every project rule has a fixture that proves it fires, and one that proves it stays quiet where
+// the code is legitimate. Run with `pnpm lint:fixtures`.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { ESLint } from 'eslint';
+import tseslint from 'typescript-eslint';
+import { findUpstream } from '../build/check-upstream.mjs';
+import { findCycle } from './cycles.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+
+// Fixtures are not files of the TypeScript program, so type-aware rules are off for them.
+const eslint = new ESLint({
+  cwd: root,
+  overrideConfig: [{ files: ['**/*.ts'], ...tseslint.configs.disableTypeChecked }],
+});
+
+const KERNEL = 'packages/kernel/src/lib/graph/fixture.ts';
+const PRIM = 'packages/primitives/src/lib/node/fixture.ts';
+const KIT = 'packages/core/src/lib/nodes/fixture.ts';
+
+/** [name, file, code, rule that must fire] */
+const bad = [
+  ['an Angular import in the kernel', KERNEL, "import { signal } from '@angular/core';\nsignal(1);", 'wl/layers'],
+  ['a DOM global in the kernel', KERNEL, 'export const width = window.innerWidth;', 'no-restricted-globals'],
+  ['randomness in the kernel', KERNEL, 'export const id = Math.random();', 'no-restricted-properties'],
+  ['a deep import from the kit', KIT, "export * from '@wireloom/primitives/src/lib/node';", 'wl/layers'],
+  ['a relative import into another package', KIT, "export * from '../../../../primitives/src/lib/node';", 'wl/layers'],
+  [
+    'a relative import across entry points',
+    'packages/core/background/fixture.ts',
+    "export * from '../src/lib/nodes';",
+    'wl/layers',
+  ],
+  ['an upward import', PRIM, "export * from '@wireloom/core';", 'wl/layers'],
+  ['@xyflow/system in library code', PRIM, "export * from '@xyflow/system';", 'wl/layers'],
+  ['d3 in an application', 'apps/examples/src/app/fixture.ts', "export * from 'd3-zoom';", 'wl/layers'],
+  ['a sibling feature import', PRIM, "export * from '../drag';", 'wl/layers'],
+  [
+    'a class name query',
+    KIT,
+    "export const f = (e: Element) => e.classList.contains('selected');",
+    'wl/no-dom-behaviour',
+  ],
+  ['a selector query', PRIM, "export const f = (e: Element) => e.closest('[data-id]');", 'wl/no-dom-behaviour'],
+  [
+    'an unfenced browser global',
+    PRIM,
+    'export const ratio = () => window.devicePixelRatio;',
+    'wl/fenced-browser-globals',
+  ],
+  [
+    'a decorator input',
+    KIT,
+    "import { Input } from '@angular/core';\nexport class A { @Input() value = 1; }",
+    'no-restricted-syntax',
+  ],
+  ['NgZone', PRIM, "import { NgZone } from '@angular/core';\nexport type Z = NgZone;", 'no-restricted-imports'],
+  ['zone.js', PRIM, "import 'zone.js';", 'no-restricted-imports'],
+  [
+    'a timer outside the clock',
+    PRIM,
+    'export const later = (f: () => void) => setTimeout(f, 1);',
+    'no-restricted-globals',
+  ],
+  ['raw HTML', KIT, "export const f = (e: Element) => { e.innerHTML = ''; };", 'no-restricted-syntax'],
+  ['a class suffix', KIT, 'export class NodeComponent { readonly id = 1; }', 'no-restricted-syntax'],
+  [
+    'a writable injected dependency',
+    KIT,
+    "import { inject, ElementRef } from '@angular/core';\nexport class A { element = inject(ElementRef); }",
+    'no-restricted-syntax',
+  ],
+];
+
+/** [name, file, code] that must pass without findings */
+const good = [
+  [
+    'a browser global in a render hook',
+    PRIM,
+    "import { afterNextRender } from '@angular/core';\nexport const f = () => afterNextRender(() => window.focus());",
+  ],
+  ['xyflow in the oracle', 'tools/oracle/src/fixture.ts', "export * from '@xyflow/system';"],
+  [
+    'the oracle in a kernel spec',
+    'packages/kernel/src/lib/graph/fixture.oracle.spec.ts',
+    "export * from '@wireloom/oracle';",
+  ],
+  ['a contract import', PRIM, "export * from '../contracts';"],
+  ['the kit importing a public entry', KIT, "export * from '@wireloom/primitives';"],
+];
+
+for (const [name, file, code, rule] of bad) {
+  test(`fails on ${name}`, async () => {
+    const [result] = await eslint.lintText(`${code}\n`, { filePath: join(root, file) });
+    const fired = result.messages.map((message) => message.ruleId);
+    assert.ok(fired.includes(rule), `expected ${rule}, got ${JSON.stringify(result.messages.map((m) => m.message))}`);
+  });
+}
+
+for (const [name, file, code] of good) {
+  test(`allows ${name}`, async () => {
+    const [result] = await eslint.lintText(`${code}\n`, { filePath: join(root, file) });
+    assert.deepEqual(result.messages, []);
+  });
+}
+
+test('a DOM type does not compile in the kernel', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'wl-kernel-'));
+  try {
+    writeFileSync(join(directory, 'fixture.ts'), 'export const f = (element: HTMLElement) => element;\n');
+    writeFileSync(
+      join(directory, 'tsconfig.json'),
+      JSON.stringify({
+        extends: join(root, 'packages/kernel/tsconfig.lib.json'),
+        compilerOptions: { rootDir: '.', noEmit: true },
+        include: ['fixture.ts'],
+      }),
+    );
+    const tsc = createRequire(import.meta.url).resolve('typescript/bin/tsc');
+    const result = spawnSync(process.execPath, [tsc, '-p', directory], { encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout, /Cannot find name 'HTMLElement'/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('the built-package check finds upstream code and ignores comments that name it', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'wl-dist-'));
+  try {
+    writeFileSync(join(directory, 'clean.mjs'), "/* ported from '@xyflow/system' */\nexport const a = 1;\n");
+    assert.deepEqual(findUpstream(directory), []);
+    writeFileSync(join(directory, 'dirty.mjs'), "import { zoom } from 'd3-zoom';\n");
+    writeFileSync(join(directory, 'package.json'), '{"dependencies":{"@xyflow/system":"1.0.1"}}');
+    assert.equal(findUpstream(directory).length, 2);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('a circular import is found', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'wl-cycle-'));
+  try {
+    writeFileSync(join(directory, 'a.ts'), "import { b } from './b';\nexport const a = b;\n");
+    writeFileSync(join(directory, 'b.ts'), "import { a } from './a.js';\nexport const b = a;\n");
+    assert.equal(findCycle(directory)?.length, 3);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

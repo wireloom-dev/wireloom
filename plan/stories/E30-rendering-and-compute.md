@@ -34,7 +34,7 @@ Very large graphs: more spatial indexes, edges drawn on Canvas or the GPU behind
 
 - A property-based test shows that each index returns the same results as `LinearIndex` for generated entries and queries.
 - Each index implements the `SpatialIndex` interface of the kernel as it is.
-- The plugin uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server an index gives the same results as in the browser.
+- The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server an index gives the same results as in the browser.
 
 ## WP-421 · Canvas 2D renderer
 
@@ -85,7 +85,7 @@ Very large graphs: more spatial indexes, edges drawn on Canvas or the GPU behind
 
 - The server HTML contains SVG edges when `provideCanvasEdgeLayer()` is provided.
 - After hydration the canvas takes over without a visible jump.
-- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it.
 
 ## WP-422 · WebGL renderer
 
@@ -108,7 +108,7 @@ Very large graphs: more spatial indexes, edges drawn on Canvas or the GPU behind
 
 - Where WebGL2 is unavailable the layer falls back to the canvas layer or to SVG by itself, without an error.
 - After a lost context the layer recovers and draws the edges again.
-- The layer implements the `EdgeLayer` contract and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server the edges are rendered as SVG.
+- The layer implements the `EdgeLayer` contract and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server the edges are rendered as SVG.
 
 Note: The canvas layer it falls back to is WP-421.
 
@@ -162,7 +162,7 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 - For the same input a kernel and its JavaScript fallback return the same result (test).
 - Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.
 - The package works where WebAssembly is not supported.
-- The package uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
+- The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
 
 <a id="US-423-04"></a>
 
@@ -181,7 +181,7 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 
 *beyond* · As a maintainer, I want a prototype with GPU-drawn nodes, DOM only for what is being edited, and the kernel and entity state in a worker, so that we learn what a 100k-node editor takes before anyone promises one.
 
-- The prototype lives in the spike directory and uses only the public API of `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core`.
+- The prototype lives in the spike directory and uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`.
 - It records measurements at growing graph sizes, up to the size at which editing is no longer interactive.
 
 Note: This is research. It ends in a decision, not in a shipped feature.

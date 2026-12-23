@@ -1,0 +1,12 @@
+{
+  "name": "@wireloom/kernel",
+  "version": "0.0.0",
+  "description": "The pure TypeScript engine of Wireloom: no Angular, no DOM, no dependency.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "dependencies": {},
+  "exports": {
+    ".": "./src/public-api.ts"
+  }
+}

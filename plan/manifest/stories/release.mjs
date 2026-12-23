@@ -13,7 +13,7 @@ export const epic = {
       want: 'a release workflow that versions the kernel, the primitives and the kit in lock step and publishes them with provenance',
       so: 'a release is a repeatable run of a workflow and not a sequence of manual steps',
       acceptance: [
-        'Changesets versions `@angular-flow/kernel`, `@angular-flow/primitives` and `@angular-flow/core` in lock step, so the three always carry the same version.',
+        'Changesets versions `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core` in lock step, so the three always carry the same version.',
         'The workflow publishes to npm with provenance and writes the GitHub release notes.',
         'The workflow is rehearsed as a dry run on a release candidate before 1.0.0 is cut.',
       ],

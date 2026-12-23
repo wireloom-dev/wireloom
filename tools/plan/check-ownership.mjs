@@ -9,7 +9,7 @@
 //
 // Allowed for an agent work package:     its `owns` patterns + its own files in the drop directories.
 // Allowed for an integrator work package: the above + shared paths + files at the repository root.
-import { git, isOwnDropFile, loadManifest, mainRef, matchesPattern, normalize, ownersOf } from './lib.mjs';
+import { git, isGolden, isOwnDropFile, loadManifest, mainRef, matchesPattern, normalize, ownersOf } from './lib.mjs';
 
 const args = process.argv.slice(2);
 const baseFlag = args.indexOf('--base');
@@ -43,7 +43,7 @@ const changed = new Set([
 
 const allowed = (file) => {
   if (wp.owns.some((pattern) => matchesPattern(pattern, file))) return true;
-  if (isOwnDropFile(file, wp)) return true;
+  if (isOwnDropFile(file, wp) || isGolden(file)) return true;
   if (wp.role === 'integrator') {
     return !file.includes('/') || sharedPaths.some((pattern) => matchesPattern(pattern, file));
   }

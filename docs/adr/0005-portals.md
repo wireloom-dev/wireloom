@@ -11,7 +11,7 @@ Angular hydration requires the client to create the same DOM structure as the se
 ## Decision
 
 - A flow-scoped `PortalRegistry` holds `TemplateRef`s by target: `viewport-back`, `viewport-front`, `edge-labels`, `root`.
-- A structural directive (`*afPortal`, and the components built on it) registers its template instead of rendering it in place.
+- A structural directive (`*wlPortal`, and the components built on it) registers its template instead of rendering it in place.
 - An outlet component in each target layer stamps registered templates with `ngTemplateOutlet`, passing the declaring injector so node and edge context remain injectable.
 - No DOM node is created or moved outside Angular's renderer. CDK's `DomPortalOutlet` is not used.
 

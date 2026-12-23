@@ -28,7 +28,7 @@ What somebody can do when this work package is done. Every story must be met, an
 *parity* · As an application developer, I want Angular counterparts of CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode, so that I can see how to define my own node types and how to change a node after it was created.
 
 - CustomNode, DefaultNodeOverwrite, NodeTypeChange, NodeTypesObjectChange and UpdateNode each have an Angular counterpart in the `nodes` group, or a written reason in the report why it does not apply.
-- The examples define node types the Angular way: as components and as `<ng-template afNodeType>` templates.
+- The examples define node types the Angular way: as components and as `<ng-template wlNodeType>` templates.
 - Each example has its own directory `examples/nodes/<kebab-name>/` and a short description; the route registry is generated, so no shared file is edited.
 
 <a id="US-332-02"></a>
@@ -38,7 +38,7 @@ What somebody can do when this work package is done. Every story must be met, an
 *parity* · As an application developer, I want Angular counterparts of DragHandle, DragThreshold and Hidden, so that I can see how to limit where a node is grabbed, when a press becomes a drag, and how to hide nodes.
 
 - DragHandle, DragThreshold and Hidden each have an Angular counterpart, or a written reason in the report.
-- The DragHandle counterpart restricts the grab area with `afDragHandle`.
+- The DragHandle counterpart restricts the grab area with `wlDragHandle`.
 - The DragThreshold counterpart changes `nodeDragThreshold` and `paneDragThreshold` while the flow is running.
 
 <a id="US-332-03"></a>
@@ -58,7 +58,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 - MovingHandles, DetachedHandle, NodeResizer and NodeToolbar each have an Angular counterpart, or a written reason in the report.
 - The MovingHandles counterpart changes its handles in the template without calling `injectUpdateNodeInternals()`.
-- The NodeResizer and NodeToolbar counterparts import `<af-node-resizer>` and `<af-node-toolbar>` from their secondary entry points.
+- The NodeResizer and NodeToolbar counterparts import `<wl-node-resizer>` and `<wl-node-toolbar>` from their secondary entry points.
 
 Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the Angular counterpart turns out to need the call, that is a finding against WP-125 and is filed as an interface change request.
 
