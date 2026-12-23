@@ -6,7 +6,7 @@ export default suite('ssr', {
   use: { baseURL: url },
   webServer: {
     command: 'node ../../dist/ssr-fixture/server/server.mjs',
-    env: { PORT: String(port(4201)) },
+    env: { PORT: port(4201) },
     url,
     reuseExistingServer: false,
   },

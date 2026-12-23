@@ -26,7 +26,7 @@ export function suite(name: string, config: PlaywrightTestConfig = {}): Playwrig
  * The port of a test server. Every work package worktree gets ports of its own, so agents on one
  * machine can run the suites at the same time; everywhere else it is `base`.
  */
-export function port(base: number): number {
+export function port(base: number): string {
   const workPackage = /[\\/]\.worktrees[\\/]WP-(\d{3})(?=[\\/]|$)/.exec(process.cwd())?.[1];
-  return base + Number(workPackage ?? 0) * 10;
+  return String(base + Number(workPackage ?? 0) * 10);
 }
