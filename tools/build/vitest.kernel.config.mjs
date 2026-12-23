@@ -22,7 +22,7 @@ export default defineConfig({
       reportsDirectory: 'coverage/kernel',
       reporter: ['text-summary'],
       include: ['packages/kernel/src/**/*.ts'],
-      exclude: ['**/*.spec.ts', '**/*.test-d.ts', '**/public-api.ts', '**/index.ts'],
+      exclude: ['**/*.spec.ts', '**/*.test-d.ts', '**/public-api.ts', '**/index.ts', '**/testing/**'],
       thresholds: { lines: 95, branches: 95 },
     },
   },

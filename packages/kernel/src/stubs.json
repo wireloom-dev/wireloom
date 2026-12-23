@@ -1,0 +1,14 @@
+{
+  "WP-020": ["geometry/geometry.ts", "geometry/index.ts", "geometry/stubs.spec.ts"],
+  "WP-021": ["graph/graph.ts", "graph/index.ts", "graph/stubs.spec.ts"],
+  "WP-022": ["changes/changes.ts", "changes/index.ts", "changes/stubs.spec.ts"],
+  "WP-023": ["edges/edges.ts", "edges/index.ts", "edges/stubs.spec.ts"],
+  "WP-024": ["spatial/spatial.ts", "spatial/index.ts", "spatial/stubs.spec.ts"],
+  "WP-025": ["viewport/viewport.ts", "viewport/index.ts", "viewport/stubs.spec.ts"],
+  "WP-026": ["interaction/drag/drag.ts", "interaction/drag/index.ts", "interaction/drag/stubs.spec.ts"],
+  "WP-027": ["interaction/connect/connect.ts", "interaction/connect/index.ts", "interaction/connect/stubs.spec.ts"],
+  "WP-028": ["interaction/select/select.ts", "interaction/select/index.ts", "interaction/select/stubs.spec.ts"],
+  "WP-029": ["interaction/resize/resize.ts", "interaction/resize/index.ts", "interaction/resize/stubs.spec.ts"],
+  "WP-030": ["interaction/panzoom/panzoom.ts", "interaction/panzoom/index.ts", "interaction/panzoom/stubs.spec.ts"],
+  "WP-031": ["tools/tools.ts", "tools/index.ts", "tools/stubs.spec.ts"]
+}

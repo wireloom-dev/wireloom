@@ -141,6 +141,7 @@ export const sharedPaths = [
   'docs/adr/**',
   // Kernel vocabulary frozen by WP-006
   'packages/kernel/package.json',
+  'packages/kernel/tsconfig.lib.json',
   'packages/kernel/src/public-api.ts',
   `${KERNEL}/model/**`,
   `${KERNEL}/interaction/session/**`,

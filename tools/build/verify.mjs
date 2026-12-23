@@ -19,6 +19,7 @@ const steps = [
   ['lint fixtures', 'pnpm run lint:fixtures'],
   ['type check', 'pnpm run typecheck'],
   ['build', 'pnpm run build'],
+  ['kernel vocabulary', 'node tools/build/check-kernel.mjs'],
   ['tests and coverage', 'pnpm run test'],
   ['API goldens', 'pnpm run api:check'],
   ['size budget', 'pnpm run size'],

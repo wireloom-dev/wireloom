@@ -563,6 +563,7 @@ Every file at the repository root, plus:
 - `docs/research/**`
 - `docs/adr/**`
 - `packages/kernel/package.json`
+- `packages/kernel/tsconfig.lib.json`
 - `packages/kernel/src/public-api.ts`
 - `packages/kernel/src/lib/model/**`
 - `packages/kernel/src/lib/interaction/session/**`

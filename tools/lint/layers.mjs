@@ -4,7 +4,8 @@ import { posix, relative } from 'node:path';
 const UPSTREAM = /^(@xyflow\/|d3$|d3-|d3\/)/;
 const UPSTREAM_ALLOWED = /^(tools\/oracle|apps\/reference|apps\/bench)\//;
 const EXTENSIONS = 'plugins|layout|routing|renderers|compute|collab|devtools|elements';
-const SPEC = /\.(spec|test-d)\.tsx?$/;
+// The test helpers of the kernel are left out of the package, so they may import what a spec may.
+const SPEC = /\.(spec|test-d)\.tsx?$|^packages\/kernel\/src\/lib\/testing\//;
 
 const PUBLIC_ENTRY = {
   kernel: /^@wireloom\/kernel$/,

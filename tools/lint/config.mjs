@@ -187,6 +187,12 @@ export default tseslint.config(
     },
   },
   {
+    // The data model is declared with `type`, as upstream declares it: unlike an interface, a type is
+    // assignable to `Record<string, unknown>`, so application code written for React Flow keeps compiling.
+    files: ['packages/kernel/src/**/*.ts'],
+    rules: { '@typescript-eslint/consistent-type-definitions': 'off' },
+  },
+  {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
     rules: { '@angular-eslint/template/prefer-control-flow': 'error' },

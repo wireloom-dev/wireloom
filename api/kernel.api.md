@@ -4,6 +4,1566 @@
 
 ```ts
 
+// @public
+export type AddChange<NodeOrEdge> = {
+    id: string;
+    item: NodeOrEdge;
+    type: 'add';
+    index?: number;
+};
+
+// @public
+export const addChange: <T extends {
+    id: string;
+}>(item: T) => AddChange<T>;
+
+// @public
+export const addEdge: <E extends EdgeBase = Edge>(edge: E | Connection, edges: E[], options?: EdgeListOptions) => E[];
+
+// @public
+export type Align = 'center' | 'start' | 'end';
+
+// @public
+export const applyChangesToMap: <T extends {
+    id: string;
+}>(entities: Map<string, T>, changes: readonly (NodeChange | EdgeChange)[]) => void;
+
+// @public
+export const applyEdgeChanges: <E extends EdgeBase>(edges: E[], changes: Iterable<EdgeChange<E>>) => E[];
+
+// @public
+export const applyNodeChanges: <N extends NodeBase>(nodes: N[], changes: Iterable<NodeChange<N>>) => N[];
+
+// @public
+export const areConnectionMapsEqual: (a?: ReadonlyMap<string, NodeConnection>, b?: ReadonlyMap<string, NodeConnection>) => boolean;
+
+// @public
+export const areSetsEqual: (a: ReadonlySet<string>, b: ReadonlySet<string>) => boolean;
+
+// @public
+export type AriaLabelConfig = typeof defaultAriaLabelConfig;
+
+// @public
+export type AutoPanEffect = Readonly<{
+    type: 'autoPan';
+    velocity: Readonly<XYPosition> | null;
+}>;
+
+// @public
+export const BackgroundVariant: {
+    readonly Lines: "lines";
+    readonly Dots: "dots";
+    readonly Cross: "cross";
+};
+
+// @public
+export type BackgroundVariant = (typeof BackgroundVariant)[keyof typeof BackgroundVariant];
+
+// @public
+export type BezierPathOptions = {
+    curvature?: number;
+};
+
+// @public
+export type Box = XYPosition & {
+    x2: number;
+    y2: number;
+};
+
+// @public
+export const boxToRect: (box: Box) => Rect;
+
+// @public
+export const calcAutoPan: (pointer: XYPosition, size: Dimensions, speed?: number, distance?: number) => [x: number, y: number];
+
+// @public
+export const calculateNodePosition: (input: {
+    nodeId: string;
+    nextPosition: XYPosition;
+    nodeLookup: Lookup;
+    nodeOrigin?: NodeOrigin;
+    nodeExtent?: CoordinateExtent;
+    onError?: OnError;
+}) => {
+    position: XYPosition;
+    positionAbsolute: XYPosition;
+};
+
+// @public
+export const changeParent: <N extends Node_2>(node: N, parentId: string | undefined, lookup: Lookup) => N;
+
+// @public
+export type ChangesEffect<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Readonly<{
+    type: 'changes';
+    nodeChanges: readonly NodeChange<NodeType>[];
+    edgeChanges: readonly EdgeChange<EdgeType>[];
+    live: boolean;
+}>;
+
+// @public
+export const clamp: (value: number, min?: number, max?: number) => number;
+
+// @public
+export const clampPosition: (position: XYPosition | undefined, extent: CoordinateExtent, dimensions: Partial<Dimensions>) => XYPosition;
+
+// @public
+export const clampPositionToParent: <NodeType extends NodeBase>(position: XYPosition, dimensions: Dimensions, parent: InternalNode<NodeType>) => XYPosition;
+
+// @public
+export const coalesce: <N extends Node_2, E extends Edge>(transaction: Transaction<N, E>) => Transaction<N, E>;
+
+// @public
+export type ColorMode = 'light' | 'dark';
+
+// @public
+export type CommittedTransaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Transaction<NodeType, EdgeType> & Readonly<{
+    inverse: TransactionChanges<NodeType, EdgeType>;
+}>;
+
+// @public
+export type Connection = {
+    source: string;
+    target: string;
+    sourceHandle: string | null;
+    targetHandle: string | null;
+};
+
+// @public
+export type ConnectionEffect<NodeType extends Node_2 = Node_2> = Readonly<{
+    type: 'connection';
+    state: ConnectionState<NodeType>;
+}>;
+
+// @public
+export type ConnectionInProgress<NodeType extends NodeBase = NodeBase> = {
+    inProgress: true;
+    isValid: boolean | null;
+    from: XYPosition;
+    fromHandle: HandleBounds;
+    fromPosition: Position;
+    fromNode: InternalNode<NodeType>;
+    to: XYPosition;
+    toHandle: HandleBounds | null;
+    toPosition: Position;
+    toNode: InternalNode<NodeType> | null;
+    pointer: XYPosition;
+};
+
+// @public
+export const ConnectionLineType: {
+    readonly Bezier: "default";
+    readonly Straight: "straight";
+    readonly Step: "step";
+    readonly SmoothStep: "smoothstep";
+    readonly SimpleBezier: "simplebezier";
+};
+
+// @public
+export type ConnectionLineType = (typeof ConnectionLineType)[keyof typeof ConnectionLineType];
+
+// @public
+export const ConnectionMode: {
+    readonly Strict: "strict";
+    readonly Loose: "loose";
+};
+
+// @public
+export type ConnectionMode = (typeof ConnectionMode)[keyof typeof ConnectionMode];
+
+// @public
+export type ConnectionState<NodeType extends NodeBase = NodeBase> = ConnectionInProgress<NodeType> | NoConnection;
+
+// @public
+export const connectSession: SessionProtocol<unknown, ConnectState, unknown, unknown>;
+
+// @public
+export type ConnectState = SessionState;
+
+// @public
+export const constrain: (viewport: Viewport, constraints: ViewportConstraints) => Viewport;
+
+// @public
+export const constrainAutoPan: (velocity: XYPosition, node: InternalNode, parent: InternalNode) => XYPosition;
+
+// @public
+export type ControlLinePosition = 'top' | 'bottom' | 'left' | 'right';
+
+// @public
+export type ControlPosition = ControlLinePosition | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+// @public
+export type CoordinateExtent = [[number, number], [number, number]];
+
+// @public
+export const createMarkerIds: (edges: readonly EdgeBase[], options: {
+    id?: string | null;
+    defaultColor?: string | null;
+    defaultMarkerStart?: EdgeMarkerType;
+    defaultMarkerEnd?: EdgeMarkerType;
+}) => MarkerProps[];
+
+// @public
+export const createTransaction: <N extends Node_2, E extends Edge>(meta: TransactionMeta, changes: Partial<TransactionChanges<N, E>>) => Transaction<N, E>;
+
+// @public
+export const createViewportTransition: (from: Viewport, to: Viewport, options: ViewportTransitionOptions) => ViewportTransition;
+
+// @public
+export type DataChange<Data = Record<string, unknown>> = {
+    id: string;
+    type: 'data';
+    data: Partial<Data>;
+    replace?: false;
+} | {
+    id: string;
+    type: 'data';
+    data: Data;
+    replace: true;
+};
+
+// @public
+export const dataChange: <Data = Record<string, unknown>>(id: string, data: Partial<Data>, replace?: boolean) => DataChange<Data>;
+
+// @public
+export const defaultAriaLabelConfig: {
+    'node.a11yDescription.default': string;
+    'node.a11yDescription.keyboardDisabled': string;
+    'node.a11yDescription.ariaLiveMessage': (input: {
+        direction: string;
+        x: number;
+        y: number;
+    }) => string;
+    'edge.a11yDescription.default': string;
+    'controls.ariaLabel': string;
+    'controls.zoomIn.ariaLabel': string;
+    'controls.zoomOut.ariaLabel': string;
+    'controls.fitView.ariaLabel': string;
+    'controls.interactive.ariaLabel': string;
+    'minimap.ariaLabel': string;
+    'handle.ariaLabel': string;
+};
+
+// @public
+export type DefaultEdgeOptions = Omit<Edge, 'id' | 'source' | 'target' | 'sourceHandle' | 'targetHandle' | 'selected'>;
+
+// @public
+export const defaults: {
+    readonly minZoom: 0.5;
+    readonly maxZoom: 2;
+    readonly translateExtent: CoordinateExtent;
+    readonly nodeExtent: CoordinateExtent;
+    readonly nodeOrigin: NodeOrigin;
+    readonly defaultViewport: {
+        readonly x: 0;
+        readonly y: 0;
+        readonly zoom: 1;
+    };
+    readonly fitViewPadding: "5%";
+    readonly snapGrid: SnapGrid;
+    readonly snapToGrid: false;
+    readonly nodeDragThreshold: 1;
+    readonly connectionDragThreshold: 1;
+    readonly paneDragThreshold: 1;
+    readonly connectionRadius: 20;
+    readonly closestHandleSearchDistance: 250;
+    readonly reconnectRadius: 10;
+    readonly autoPanSpeed: 15;
+    readonly autoPanDistance: 40;
+    readonly autoPanOnConnect: true;
+    readonly autoPanOnNodeDrag: true;
+    readonly autoPanOnNodeFocus: true;
+    readonly autoPanOnSelection: true;
+    readonly nodesDraggable: true;
+    readonly nodesConnectable: true;
+    readonly nodesFocusable: true;
+    readonly edgesFocusable: true;
+    readonly edgesReconnectable: true;
+    readonly elementsSelectable: true;
+    readonly selectNodesOnDrag: true;
+    readonly connectOnClick: true;
+    readonly selectionOnDrag: false;
+    readonly selectionMode: "full";
+    readonly connectionMode: "strict";
+    readonly connectionLineType: "default";
+    readonly onlyRenderVisibleElements: false;
+    readonly disableKeyboardA11y: false;
+    readonly panOnDrag: true;
+    readonly panOnScroll: false;
+    readonly panOnScrollSpeed: 0.5;
+    readonly panOnScrollMode: "free";
+    readonly zoomOnScroll: true;
+    readonly zoomOnPinch: true;
+    readonly zoomOnDoubleClick: true;
+    readonly preventScrolling: true;
+    readonly zoomStep: 1.2;
+    readonly wheelEndDelay: 150;
+    readonly wheelLineHeight: 20;
+    readonly wheelZoomFactors: readonly [number, number, number];
+    readonly macPinchZoomFactor: 10;
+    readonly deleteKeyCode: "Backspace";
+    readonly selectionKeyCode: "Shift";
+    readonly panActivationKeyCode: "Space";
+    readonly multiSelectionKeyCode: {
+        readonly mac: "Meta";
+        readonly other: "Control";
+    };
+    readonly zoomActivationKeyCode: {
+        readonly mac: "Meta";
+        readonly other: "Control";
+    };
+    readonly arrowKeyDiffs: Readonly<Record<string, Readonly<XYPosition>>>;
+    readonly arrowKeyStep: 5;
+    readonly arrowKeyShiftFactor: 4;
+    readonly elementSelectionKeys: readonly string[];
+    readonly elevateNodesOnSelect: true;
+    readonly elevateEdgesOnSelect: true;
+    readonly zIndexMode: ZIndexMode;
+    readonly selectedNodeZ: 1000;
+    readonly rootParentZIncrement: 10;
+    readonly selectedEdgeZ: 1000;
+    readonly handleType: "source";
+    readonly handlePosition: "top";
+    readonly handleConnectable: true;
+    readonly declaredHandleSize: 1;
+    readonly edgeInteractionWidth: 20;
+    readonly bezierCurvature: 0.25;
+    readonly smoothStepBorderRadius: 5;
+    readonly smoothStepOffset: 20;
+    readonly smoothStepStepPosition: 0.5;
+    readonly labelShowBg: true;
+    readonly labelBgPadding: readonly [number, number];
+    readonly labelBgBorderRadius: 2;
+    readonly markerColor: "#b1b1b7";
+    readonly markerSize: 12.5;
+    readonly markerUnits: "strokeWidth";
+    readonly markerOrient: "auto-start-reverse";
+    readonly markerStrokeWidth: 1;
+    readonly resizeMinSize: 10;
+    readonly resizeMaxSize: number;
+    readonly resizeKeepAspectRatio: false;
+    readonly resizeAutoScale: true;
+};
+
+// @public
+export const describeFlow: (document: {
+    nodes: readonly Node_2[];
+    edges: readonly Edge[];
+    viewport?: Viewport;
+}, options?: unknown) => unknown;
+
+// @public
+export const describeMarker: (marker: EdgeMarker) => {
+    viewBox: string;
+    points: string;
+    closed: boolean;
+};
+
+// @public
+export type DimensionChange = {
+    id: string;
+    type: 'dimensions';
+    dimensions?: Dimensions;
+    resizing?: boolean;
+    setAttributes?: boolean | 'width' | 'height';
+};
+
+// @public
+export const dimensionChange: (id: string, dimensions: Dimensions) => DimensionChange;
+
+// @public
+export type Dimensions = {
+    width: number;
+    height: number;
+};
+
+// @public
+export type DomAttributes = Record<string, string | number | boolean | null | undefined>;
+
+// @public
+export type DragModifier = (position: XYPosition, nodeId: string) => XYPosition;
+
+// @public
+export const dragSession: SessionProtocol<unknown, DragState, unknown, unknown>;
+
+// @public
+export type DragState = SessionState;
+
+// @public
+export const easeCubicInOut: (t: number) => number;
+
+// @public
+export type Edge<EdgeData extends Record<string, unknown> = Record<string, unknown>, EdgeType extends string | undefined = string | undefined> = EdgeBase<EdgeData, EdgeType> & EdgeLabelOptions & {
+    style?: StyleDeclarations;
+    class?: string;
+    className?: string;
+    reconnectable?: boolean | HandleType;
+    focusable?: boolean;
+    ariaRole?: string;
+    domAttributes?: DomAttributes;
+    pathOptions?: SmoothStepPathOptions & BezierPathOptions;
+};
+
+// @public
+export type EdgeBase<EdgeData extends Record<string, unknown> = Record<string, unknown>, EdgeType extends string | undefined = string | undefined> = {
+    id: string;
+    type?: EdgeType;
+    source: string;
+    target: string;
+    sourceHandle?: string | null;
+    targetHandle?: string | null;
+    animated?: boolean;
+    hidden?: boolean;
+    deletable?: boolean;
+    selectable?: boolean;
+    data?: EdgeData;
+    selected?: boolean;
+    markerStart?: EdgeMarkerType;
+    markerEnd?: EdgeMarkerType;
+    zIndex?: number;
+    ariaLabel?: string;
+    interactionWidth?: number;
+};
+
+// @public
+export type EdgeChange<EdgeType extends EdgeBase = Edge> = SelectionChange | RemoveChange | AddChange<EdgeType> | ReplaceChange<EdgeType> | UpdateChange<EdgeType> | DataChange<NonNullable<EdgeType['data']>>;
+
+// @public
+export class EdgeChangeset<EdgeType extends EdgeBase = Edge> {
+    readonly [Symbol.iterator]: () => Iterator<EdgeChange<EdgeType>>;
+    readonly add: (change: EdgeChange<EdgeType> | EdgeChange<EdgeType>[]) => void;
+    readonly applyTo: (edges: EdgeType[]) => EdgeType[];
+    readonly clear: () => void;
+    readonly getByType: <T extends EdgeChange['type']>(type: T) => Extract<EdgeChange<EdgeType>, {
+        type: T;
+    }>[];
+    readonly getForEdge: (edgeId: string) => EdgeChange<EdgeType>[];
+    readonly getNewEdges: () => EdgeType[];
+    readonly isEmpty: () => boolean;
+    readonly remove: (change: EdgeChange<EdgeType>) => void;
+    readonly removeForEdge: (edgeId: string) => void;
+    readonly toArray: () => EdgeChange<EdgeType>[];
+}
+
+// @public
+export type EdgeEndPoints = {
+    sourceX: number;
+    sourceY: number;
+    targetX: number;
+    targetY: number;
+};
+
+// @public
+export type EdgeEndpoints = Readonly<EdgePosition>;
+
+// @public
+export type EdgeEndpointsResult = Readonly<{
+    endpoints: EdgeEndpoints;
+}> | Readonly<{
+    endpoints: null;
+    code?: ErrorCode;
+    handleType?: HandleType;
+}>;
+
+// @public
+export type EdgeLabelOptions = {
+    label?: string | number;
+    labelStyle?: StyleDeclarations;
+    labelShowBg?: boolean;
+    labelBgStyle?: StyleDeclarations;
+    labelBgPadding?: [number, number];
+    labelBgBorderRadius?: number;
+};
+
+// @public
+export type EdgeListOptions = {
+    getEdgeId?: (edge: Connection | EdgeBase) => string;
+    onError?: OnError;
+};
+
+// @public
+export type EdgeMarker = {
+    type: MarkerType;
+    color?: string | null;
+    width?: number;
+    height?: number;
+    markerUnits?: string;
+    orient?: string;
+    strokeWidth?: number;
+};
+
+// @public
+export type EdgeMarkerType = string | EdgeMarker;
+
+// @public
+export type EdgePathFn = (params: GetSmoothStepPathParams & GetBezierPathParams) => EdgePathResult;
+
+// @public
+export type EdgePathResult = [path: string, labelX: number, labelY: number, offsetX: number, offsetY: number];
+
+// @public
+export const edgePaths: Readonly<Record<'default' | 'straight' | 'step' | 'smoothstep' | 'simplebezier', EdgePathFn>>;
+
+// @public
+export type EdgePosition = {
+    sourceX: number;
+    sourceY: number;
+    targetX: number;
+    targetY: number;
+    sourcePosition: Position;
+    targetPosition: Position;
+};
+
+// @public
+export type ErrorCode = keyof typeof errorMessages extends `error${infer Code}` ? Code : never;
+
+// @public
+export const errorMessages: {
+    error001: () => string;
+    error002: () => string;
+    error003: (nodeType: string) => string;
+    error004: () => string;
+    error005: () => string;
+    error006: () => string;
+    error007: (id: string) => string;
+    error008: (handleType: HandleType, input: {
+        id: string;
+        sourceHandle: string | null;
+        targetHandle: string | null;
+    }) => string;
+    error009: (type: string) => string;
+    error010: () => string;
+    error011: (edgeType: string) => string;
+    error012: (id: string) => string;
+    error013: () => string;
+    error014: () => string;
+    error015: () => string;
+    error016: (id: string) => string;
+    error101: (kind: "node" | "edge", id: string) => string;
+    error102: (kind: "node" | "edge", id: string) => string;
+    error103: (ids: readonly string[]) => string;
+};
+
+// @public
+export const evaluateAbsolutePosition: (position: XYPosition, dimensions: Partial<Dimensions> | undefined, parentId: string, nodeLookup: ReadonlyMap<string, InternalNode<NodeBase>>, nodeOrigin: NodeOrigin) => XYPosition;
+
+// @public
+export type EventEffect<Name extends string = string, Detail = unknown> = Readonly<{
+    type: 'event';
+    name: Name;
+    detail: Detail;
+    sample: InputSample | null;
+}>;
+
+// @public
+export const expandParents: (children: readonly {
+    id: string;
+    parentId: string;
+    rect: Rect;
+}[], lookup: Lookup, nodeOrigin?: NodeOrigin) => NodeChange[];
+
+// @public
+export type FinalConnectionState<NodeType extends NodeBase = NodeBase> = (Omit<ConnectionInProgress<NodeType>, 'inProgress' | 'toPosition'> & {
+    toPosition: Position | null;
+}) | Omit<NoConnection, 'inProgress'>;
+
+// @public
+export type FitBounds = (bounds: Rect, options?: FitBoundsOptions) => Promise<boolean>;
+
+// @public
+export type FitBoundsOptions = ViewportHelperFunctionOptions & {
+    padding?: Padding;
+};
+
+// @public
+export type FitViewOptions<NodeType extends NodeBase = Node_2> = FitBoundsOptions & {
+    includeHiddenNodes?: boolean;
+    minZoom?: number;
+    maxZoom?: number;
+    nodes?: (NodeType | {
+        id: string;
+    })[];
+};
+
+// @public
+export const fitViewport: (nodes: ReadonlyMap<string, InternalNode>, constraints: ViewportConstraints, options?: FitViewOptions) => Viewport;
+
+// @public
+export const getAncestorIds: (id: string, lookup: Lookup) => string[];
+
+// @public
+export const getBezierEdgeCenter: (params: EdgeEndPoints & {
+    sourceControlX: number;
+    sourceControlY: number;
+    targetControlX: number;
+    targetControlY: number;
+}) => [number, number, number, number];
+
+// @public
+export const getBezierPath: (params: GetBezierPathParams) => EdgePathResult;
+
+// @public
+export type GetBezierPathParams = EdgeEndPoints & {
+    sourcePosition?: Position;
+    targetPosition?: Position;
+    curvature?: number;
+};
+
+// @public
+export const getBoundsOfBoxes: (a: Box, b: Box) => Box;
+
+// @public
+export const getBoundsOfRects: (a: Rect, b: Rect) => Rect;
+
+// @public
+export const getChildIds: (parentId: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
+
+// @public
+export const getClosestHandle: (index: SpatialIndex<InternalNode>, point: XYPosition, radius: number, from: Readonly<{
+    nodeId: string;
+    type: 'source' | 'target';
+    id?: string | null;
+}>, connectionMode: ConnectionMode) => HandleBounds | null;
+
+// @public
+export const getConnectedEdges: <E extends EdgeBase>(nodes: NodeBase[], edges: E[]) => E[];
+
+// @public
+export const getConnectionLookupKey: (nodeId: string, handleType?: HandleType | null, handleId?: string | null) => string;
+
+// @public
+export const getDescendantIds: (id: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
+
+// @public
+export const getDeselectionChanges: (items: ReadonlyMap<string, {
+    id: string;
+    selected?: boolean;
+}>, deselectedIds?: ReadonlySet<string> | null) => SelectionChange[];
+
+// @public
+export const getEdgeCenter: (params: EdgeEndPoints) => [number, number, number, number];
+
+// @public
+export const getEdgeId: (edge: Connection | EdgeBase) => string;
+
+// @public
+export const getEdgesInRect: (index: SpatialIndex<unknown>, rect: Rect) => string[];
+
+// @public
+export const getElementsToRemove: <N extends Node_2, E extends Edge>(input: {
+    nodesToRemove?: readonly {
+        id: string;
+    }[];
+    edgesToRemove?: readonly {
+        id: string;
+    }[];
+    nodes: readonly N[];
+    edges: readonly E[];
+}) => {
+    nodes: N[];
+    edges: E[];
+};
+
+// @public
+export const getElevatedEdgeZIndex: (params: {
+    sourceNode: InternalNode;
+    targetNode: InternalNode;
+    selected?: boolean;
+    zIndex?: number;
+    elevateOnSelect?: boolean;
+    zIndexMode?: ZIndexMode;
+}) => number;
+
+// @public
+export const getIncomers: <N extends NodeBase>(node: N | {
+    id: string;
+}, nodes: N[], edges: EdgeBase[]) => N[];
+
+// @public
+export const getInternalNodesBounds: (lookup: Lookup, params?: {
+    filter?: (node: InternalNode) => boolean;
+}) => Rect;
+
+// @public
+export const getIntersectingNodes: (index: SpatialIndex<InternalNode>, target: {
+    id: string;
+} | Rect, partially?: boolean) => InternalNode[];
+
+// @public
+export const getMarkerId: (marker: EdgeMarkerType | undefined, id?: string | null) => string;
+
+// @public
+export const getNearestPointOnPath: (path: string, position: XYPosition) => XYPosition;
+
+// @public
+export const getNodeDepth: (id: string, lookup: Lookup) => number;
+
+// @public
+export const getNodeDimensions: (node: Sized) => Dimensions;
+
+// @public
+export const getNodeExtent: (node: InternalNode, lookup: Lookup, nodeExtent: CoordinateExtent, onError?: OnError) => CoordinateExtent;
+
+// @public
+export const getNodePositionWithOrigin: (node: NodeBase, nodeOrigin?: NodeOrigin) => XYPosition;
+
+// @public
+export const getNodesBounds: <N extends NodeBase>(nodes: (N | InternalNode<N> | string)[], params?: {
+    nodeOrigin?: NodeOrigin;
+    nodeLookup?: ReadonlyMap<string, InternalNode<N>>;
+}) => Rect;
+
+// @public
+export const getNodesInside: (nodes: Lookup, rect: Rect, transform?: Transform, partially?: boolean, excludeNonSelectableNodes?: boolean) => InternalNode[];
+
+// @public
+export const getNodesInViewport: (index: SpatialIndex<InternalNode>, pane: Rect, transform: Transform) => InternalNode[];
+
+// @public
+export const getOutgoers: <N extends NodeBase>(node: N | {
+    id: string;
+}, nodes: N[], edges: EdgeBase[]) => N[];
+
+// @public
+export const getOverlappingArea: (a: Rect, b: Rect) => number;
+
+// @public
+export const getPathBounds: (path: string) => Rect;
+
+// @public
+export const getPointAtFraction: (path: string, fraction: number) => {
+    point: XYPosition;
+    tangent: XYPosition;
+};
+
+// @public
+export const getSelectionChanges: (items: ReadonlyMap<string, {
+    id: string;
+    selected?: boolean;
+}>, selectedIds?: ReadonlySet<string>) => SelectionChange[];
+
+// @public
+export const getSimpleBezierPath: (params: Omit<GetBezierPathParams, 'curvature'>) => EdgePathResult;
+
+// @public
+export const getSmoothStepPath: (params: GetSmoothStepPathParams) => EdgePathResult;
+
+// @public
+export type GetSmoothStepPathParams = EdgeEndPoints & {
+    sourcePosition?: Position;
+    targetPosition?: Position;
+    borderRadius?: number;
+    centerX?: number;
+    centerY?: number;
+    offset?: number;
+    stepPosition?: number;
+};
+
+// @public
+export const getStraightPath: (params: GetStraightPathParams) => EdgePathResult;
+
+// @public
+export type GetStraightPathParams = EdgeEndPoints;
+
+// @public
+export const getViewportForBounds: (bounds: Rect, width: number, height: number, minZoom?: number, maxZoom?: number, padding?: Padding) => Viewport;
+
+// @public
+export const getViewportForCenter: (point: XYPosition, zoom: number, size: Dimensions) => Viewport;
+
+// @public
+export type GraphIssue = Readonly<{
+    code: ErrorCode;
+    ids: readonly string[];
+}>;
+
+// @public
+export class GridIndex<T> implements SpatialIndex<T> {
+    readonly at: SpatialIndex<T>['at'];
+    readonly clear: SpatialIndex<T>['clear'];
+    readonly insert: SpatialIndex<T>['insert'];
+    readonly load: SpatialIndex<T>['load'];
+    readonly nearest: SpatialIndex<T>['nearest'];
+    readonly remove: SpatialIndex<T>['remove'];
+    readonly search: SpatialIndex<T>['search'];
+    readonly update: SpatialIndex<T>['update'];
+}
+
+// @public
+export const groupEdgesByZ: (edges: readonly {
+    id: string;
+    z: number;
+}[]) => {
+    z: number;
+    ids: string[];
+}[];
+
+// @public
+export type HandleBounds = {
+    id?: string | null;
+    nodeId: string;
+    x: number;
+    y: number;
+    position: Position;
+    type: HandleType;
+    width: number;
+    height: number;
+};
+
+// @public
+export const handleConnectionChange: (a: ReadonlyMap<string, NodeConnection>, b: ReadonlyMap<string, NodeConnection>, callback?: (difference: NodeConnection[]) => void) => void;
+
+// @public
+export type HandleRef = Readonly<{
+    nodeId: string;
+    handleId: string | null;
+    type: HandleType;
+}>;
+
+// @public
+export type HandleType = 'source' | 'target';
+
+// @public
+export const indexChildren: (nodes: readonly Node_2[], previous?: ReadonlyMap<string, ReadonlySet<string>>) => ReadonlyMap<string, ReadonlySet<string>>;
+
+// @public
+export const infiniteExtent: CoordinateExtent;
+
+// @public
+export const initialConnection: Readonly<NoConnection>;
+
+// @public
+export type InputSample = PointerSample | WheelSample | KeySample;
+
+// @public
+export type InternalNode<NodeType extends NodeBase = Node_2> = Readonly<Omit<NodeType, 'measured'>> & {
+    readonly measured: Readonly<{
+        width?: number;
+        height?: number;
+    }>;
+    readonly internals: Readonly<{
+        positionAbsolute: Readonly<XYPosition>;
+        z: number;
+        rootParentIndex?: number;
+        userNode: NodeType;
+        handleBounds?: Readonly<NodeHandleBounds>;
+        bounds?: Readonly<NodeBounds>;
+        isParent: boolean;
+    }>;
+};
+
+// @public
+export const invert: (changes: readonly (NodeChange | EdgeChange)[], before: readonly (Node_2 | Edge)[]) => (NodeChange | EdgeChange)[];
+
+// @public
+export const isAncestorSelected: (id: string, lookup: Lookup) => boolean;
+
+// @public
+export const isConnectionValid: (from: HandleRef & {
+    connectable?: boolean;
+}, to: HandleRef & {
+    connectable?: boolean;
+    connectableEnd?: boolean;
+}, options: {
+    connectionMode: ConnectionMode;
+    isValidConnection?: IsValidConnection;
+}) => boolean;
+
+// @public
+export const isCoordinateExtent: (extent?: CoordinateExtent | 'parent' | null) => extent is CoordinateExtent;
+
+// @public
+export const isEdge: <E extends EdgeBase = Edge>(value: unknown) => value is E;
+
+// @public
+export const isEdgeBase: <E extends EdgeBase = Edge>(value: unknown) => value is E;
+
+// @public
+export const isEdgeVisible: (params: {
+    source: NodeGeometry;
+    target: NodeGeometry;
+    width: number;
+    height: number;
+    transform: Transform;
+}) => boolean;
+
+// @public
+export const isInternalNodeBase: (value: unknown) => value is InternalNode;
+
+// @public
+export const isNode: <N extends NodeBase = Node_2>(value: unknown) => value is N;
+
+// @public
+export const isNodeBase: <N extends NodeBase = Node_2>(value: unknown) => value is N;
+
+// @public
+export const isNodeIntersecting: (index: SpatialIndex<InternalNode>, target: {
+    id: string;
+} | Rect, area: Rect, partially?: boolean) => boolean;
+
+// @public
+export const isNumeric: (value: unknown) => value is number;
+
+// @public
+export const isRectObject: (value: unknown) => value is Rect;
+
+// @public
+export type IsValidConnection<EdgeType extends EdgeBase = EdgeBase> = (edge: EdgeType | Connection) => boolean;
+
+// @public
+export type KeyCode = string | string[];
+
+// @public
+export type KeySample = Readonly<{
+    kind: 'key';
+    key: string;
+    code: string;
+    down: boolean;
+    repeat: boolean;
+    modifiers: ModifierKeys;
+    time: number;
+}>;
+
+// @public
+export class LinearIndex<T> implements SpatialIndex<T> {
+    readonly at: SpatialIndex<T>['at'];
+    readonly clear: SpatialIndex<T>['clear'];
+    readonly insert: SpatialIndex<T>['insert'];
+    readonly load: SpatialIndex<T>['load'];
+    readonly nearest: SpatialIndex<T>['nearest'];
+    readonly remove: SpatialIndex<T>['remove'];
+    readonly search: SpatialIndex<T>['search'];
+    readonly update: SpatialIndex<T>['update'];
+}
+
+// @public
+export type MarkerProps = EdgeMarker & {
+    id: string;
+};
+
+// @public
+export const MarkerType: {
+    readonly Arrow: "arrow";
+    readonly ArrowClosed: "arrowclosed";
+};
+
+// @public
+export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
+
+// @public
+export const mergeTransactions: <N extends Node_2, E extends Edge>(transactions: readonly Transaction<N, E>[]) => Transaction<N, E>;
+
+// @public
+export const modelSchemas: (name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument') => unknown;
+
+// @public
+export type ModifierKeys = Readonly<{
+    shift: boolean;
+    control: boolean;
+    alt: boolean;
+    meta: boolean;
+}>;
+
+// @public
+export const moveNodes: (nodes: ReadonlyMap<string, InternalNode>, delta: XYPosition, options: unknown) => NodeChange[];
+
+// @public
+export type NoConnection = {
+    inProgress: false;
+    isValid: null;
+    from: null;
+    fromHandle: null;
+    fromPosition: null;
+    fromNode: null;
+    to: null;
+    toHandle: null;
+    toPosition: null;
+    toNode: null;
+    pointer: null;
+};
+
+// @public
+type Node_2<NodeData extends Record<string, unknown> = Record<string, unknown>, NodeType extends string | undefined = string | undefined> = NodeBase<NodeData, NodeType> & {
+    style?: StyleDeclarations;
+    class?: string;
+    className?: string;
+    focusable?: boolean;
+    ariaRole?: string;
+    domAttributes?: DomAttributes;
+};
+export { Node_2 as Node }
+
+// @public
+export type NodeBase<NodeData extends Record<string, unknown> = Record<string, unknown>, NodeType extends string | undefined = string | undefined> = {
+    id: string;
+    position: XYPosition;
+    data: NodeData;
+    sourcePosition?: Position;
+    targetPosition?: Position;
+    hidden?: boolean;
+    selected?: boolean;
+    dragging?: boolean;
+    draggable?: boolean;
+    selectable?: boolean;
+    connectable?: boolean;
+    deletable?: boolean;
+    dragHandle?: string;
+    width?: number;
+    height?: number;
+    initialWidth?: number;
+    initialHeight?: number;
+    parentId?: string;
+    zIndex?: number;
+    extent?: 'parent' | CoordinateExtent | null;
+    expandParent?: boolean;
+    ariaLabel?: string;
+    origin?: NodeOrigin;
+    handles?: NodeHandle[];
+    measured?: {
+        width?: number;
+        height?: number;
+    };
+    resizing?: boolean;
+} & (undefined extends NodeType ? {
+    type?: string | undefined;
+} : {
+    type: NodeType;
+});
+
+// @public
+export type NodeBounds = XYPosition & {
+    width: number | null;
+    height: number | null;
+};
+
+// @public
+export type NodeChange<NodeType extends NodeBase = Node_2> = DimensionChange | PositionChange | SelectionChange | RemoveChange | AddChange<NodeType> | ReplaceChange<NodeType> | UpdateChange<NodeType> | DataChange<NodeType['data']>;
+
+// @public
+export class NodeChangeset<NodeType extends NodeBase = Node_2> {
+    readonly [Symbol.iterator]: () => Iterator<NodeChange<NodeType>>;
+    readonly add: (change: NodeChange<NodeType> | NodeChange<NodeType>[]) => void;
+    readonly applyTo: (nodes: NodeType[]) => NodeType[];
+    readonly clear: () => void;
+    readonly getByType: <T extends NodeChange['type']>(type: T) => Extract<NodeChange<NodeType>, {
+        type: T;
+    }>[];
+    readonly getForNode: (nodeId: string) => NodeChange<NodeType>[];
+    readonly getNewNodes: () => NodeType[];
+    readonly isEmpty: () => boolean;
+    readonly remove: (change: NodeChange<NodeType>) => void;
+    readonly removeForNode: (nodeId: string) => void;
+    readonly toArray: () => NodeChange<NodeType>[];
+}
+
+// @public
+export type NodeConnection = Connection & {
+    edgeId: string;
+};
+
+// @public
+export type NodeGeometry = Readonly<{
+    positionAbsolute: Readonly<XYPosition>;
+    dimensions: Readonly<Dimensions>;
+    bounds: Readonly<Box>;
+    z: number;
+    isParent: boolean;
+    parentId?: string | undefined;
+    rootParentIndex?: number | undefined;
+}>;
+
+// @public
+export type NodeGeometryOptions = Readonly<{
+    nodeOrigin: NodeOrigin;
+    nodeExtent: CoordinateExtent;
+    elevateNodesOnSelect: boolean;
+    zIndexMode: ZIndexMode;
+    rootParentIndex?: number;
+    previous?: NodeGeometry;
+}>;
+
+// @public
+export type NodeHandle = Omit<HandleBounds, 'nodeId' | 'width' | 'height'> & {
+    width?: number;
+    height?: number;
+};
+
+// @public
+export type NodeHandleBounds = {
+    source: HandleBounds[] | null;
+    target: HandleBounds[] | null;
+};
+
+// @public
+export const nodeHasDimensions: (node: NodeBase) => boolean;
+
+// @public
+export type NodeOrigin = [number, number];
+
+// @public
+export const nodeToBox: (node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: NodeOrigin) => Box;
+
+// @public
+export const nodeToRect: (node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: NodeOrigin) => Rect;
+
+// @public
+export type OnConnectStartParams = {
+    nodeId: string | null;
+    handleId: string | null;
+    handleType: HandleType | null;
+};
+
+// @public
+export type OnError = (id: string, message: string) => void;
+
+// @public
+export type OnReconnect<EdgeType extends EdgeBase = EdgeBase> = (oldEdge: EdgeType, newConnection: Connection) => void;
+
+// @public
+export const oppositePosition: Readonly<Record<Position, Position>>;
+
+// @public
+export type Padding = PaddingWithUnit | {
+    top?: PaddingWithUnit;
+    right?: PaddingWithUnit;
+    bottom?: PaddingWithUnit;
+    left?: PaddingWithUnit;
+    x?: PaddingWithUnit;
+    y?: PaddingWithUnit;
+};
+
+// @public
+export type PaddingUnit = 'px' | '%';
+
+// @public
+export type PaddingWithUnit = `${number}${PaddingUnit}` | number;
+
+// @public
+export type PanelPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'center-left' | 'center-right';
+
+// @public
+export const PanOnScrollMode: {
+    readonly Free: "free";
+    readonly Vertical: "vertical";
+    readonly Horizontal: "horizontal";
+};
+
+// @public
+export type PanOnScrollMode = (typeof PanOnScrollMode)[keyof typeof PanOnScrollMode];
+
+// @public
+export const panZoomSession: SessionProtocol<unknown, PanZoomState, unknown, unknown>;
+
+// @public
+export type PanZoomState = SessionState;
+
+// @public
+export type PointerSample = SampleBase & Readonly<{
+    kind: 'pointer';
+    pointerId: number;
+    pointerType: 'mouse' | 'pen' | 'touch';
+    button: number;
+    buttons: number;
+}>;
+
+// @public
+export const pointToRendererPoint: (point: XYPosition, transform: Transform, snapToGrid?: boolean, snapGrid?: SnapGrid) => XYPosition;
+
+// @public
+export const Position: {
+    readonly Left: "left";
+    readonly Top: "top";
+    readonly Right: "right";
+    readonly Bottom: "bottom";
+};
+
+// @public
+export type Position = (typeof Position)[keyof typeof Position];
+
+// @public
+export type PositionChange = {
+    id: string;
+    type: 'position';
+    position?: XYPosition;
+    positionAbsolute?: XYPosition;
+    dragging?: boolean;
+};
+
+// @public
+export const positionChange: (id: string, position: XYPosition) => PositionChange;
+
+// @public
+export type PreventDefaultEffect = Readonly<{
+    type: 'preventDefault';
+}>;
+
+// @public
+export const reconnectEdge: <E extends EdgeBase = Edge>(oldEdge: E, connection: Connection, edges: E[], options?: EdgeListOptions & {
+    shouldReplaceId?: boolean;
+}) => E[];
+
+// @public
+export type Rect = Dimensions & XYPosition;
+
+// @public
+export const rectToBox: (rect: Rect) => Box;
+
+// @public
+export type RemoveChange = {
+    id: string;
+    type: 'remove';
+};
+
+// @public
+export const removeChange: (id: string) => RemoveChange;
+
+// @public
+export const rendererPointToPoint: (point: XYPosition, transform: Transform) => XYPosition;
+
+// @public
+export type ReplaceChange<NodeOrEdge> = {
+    id: string;
+    item: NodeOrEdge;
+    type: 'replace';
+};
+
+// @public
+export const replaceChange: <T extends {
+    id: string;
+}>(item: T) => ReplaceChange<T>;
+
+// @public
+export const ResizeControlVariant: {
+    readonly Line: "line";
+    readonly Handle: "handle";
+};
+
+// @public
+export type ResizeControlVariant = (typeof ResizeControlVariant)[keyof typeof ResizeControlVariant];
+
+// @public
+export type ResizeParams = Rect;
+
+// @public
+export type ResizeParamsWithDirection = ResizeParams & {
+    direction: number[];
+};
+
+// @public
+export const resizeSession: SessionProtocol<unknown, ResizeState, unknown, unknown>;
+
+// @public
+export type ResizeState = SessionState;
+
+// @public
+export const resolveEdgeEndpoints: (edge: EdgeBase, source: NodeGeometry, target: NodeGeometry, handles: Readonly<{
+    source?: NodeHandleBounds;
+    target?: NodeHandleBounds;
+}>, connectionMode: ConnectionMode) => EdgeEndpointsResult;
+
+// @public
+export const resolveNodeGeometry: (node: Node_2, parent: NodeGeometry | undefined, options: NodeGeometryOptions) => NodeGeometry;
+
+// @public
+export type SampleBase = Readonly<{
+    client: Readonly<XYPosition>;
+    container: Readonly<XYPosition>;
+    flow: Readonly<XYPosition>;
+    modifiers: ModifierKeys;
+    time: number;
+    target: SampleTarget;
+}>;
+
+// @public
+export const samplePath: (path: string, maxError: number) => XYPosition[];
+
+// @public
+export type SampleTarget = Readonly<{
+    nodeId?: string;
+    edgeId?: string;
+    handle?: HandleRef;
+    noDrag?: boolean;
+    noPan?: boolean;
+    noWheel?: boolean;
+    noKey?: boolean;
+}>;
+
+// @public
+export const scaleBy: (viewport: Viewport, factor: number, constraints: ViewportConstraints, point?: XYPosition) => Viewport;
+
+// @public
+export const scaleTo: (viewport: Viewport, zoom: number, constraints: ViewportConstraints, point?: XYPosition) => Viewport;
+
+// @public
+export type SelectionChange = {
+    id: string;
+    type: 'select';
+    selected: boolean;
+};
+
+// @public
+export const selectionChange: (id: string, selected: boolean) => SelectionChange;
+
+// @public
+const SelectionMode_2: {
+    readonly Partial: "partial";
+    readonly Full: "full";
+};
+
+// @public
+type SelectionMode_2 = (typeof SelectionMode_2)[keyof typeof SelectionMode_2];
+export { SelectionMode_2 as SelectionMode }
+
+// @public
+export type SelectionRect = Rect & {
+    startX: number;
+    startY: number;
+};
+
+// @public
+export const selectSession: SessionProtocol<unknown, SelectState, unknown, unknown>;
+
+// @public
+export type SelectState = SessionState;
+
+// @public
+export type SessionContext<Geometry, Options> = Readonly<{
+    geometry: Geometry;
+    options: Options;
+    viewport: Readonly<Viewport>;
+}>;
+
+// @public
+export type SessionEffect<Event extends EventEffect = EventEffect> = ChangesEffect | ViewportEffect | AutoPanEffect | ConnectionEffect | WakeEffect | PreventDefaultEffect | Event;
+
+// @public
+export type SessionProtocol<Input, State extends SessionState, Geometry, Options, Effect extends SessionEffect = SessionEffect, Sample extends InputSample = InputSample> = Readonly<{
+    start: (input: Input, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect> | null;
+    move: (state: State, sample: Sample, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
+    end: (state: State, sample: Sample, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
+    cancel: (state: State, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
+    tick: (state: State, tick: SessionTick, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
+}>;
+
+// @public
+export type SessionState = Readonly<{
+    status: SessionStatus;
+}>;
+
+// @public
+export type SessionStatus = 'pending' | 'active' | 'ended' | 'cancelled';
+
+// @public
+export type SessionStep<State extends SessionState, Effect extends SessionEffect = SessionEffect> = Readonly<{
+    state: State;
+    effects: readonly Effect[];
+}>;
+
+// @public
+export type SessionTick = Readonly<{
+    time: number;
+    viewportDelta: Readonly<XYPosition>;
+}>;
+
+// @public
+export type SetCenter = (x: number, y: number, options?: SetCenterOptions) => Promise<boolean>;
+
+// @public
+export type SetCenterOptions = ViewportHelperFunctionOptions & {
+    zoom?: number;
+};
+
+// @public
+export type SetViewport = (viewport: Viewport, options?: ViewportHelperFunctionOptions) => Promise<boolean>;
+
+// @public
+export type SmoothStepPathOptions = {
+    offset?: number;
+    borderRadius?: number;
+    stepPosition?: number;
+};
+
+// @public
+export type SnapGrid = [number, number];
+
+// @public
+export const snapPosition: (position: XYPosition, snapGrid?: SnapGrid) => XYPosition;
+
+// @public
+export const snapToGridModifier: (snapGrid: SnapGrid) => DragModifier;
+
+// @public
+export type SpatialEntry<T> = Readonly<{
+    id: string;
+    rect: Readonly<Rect>;
+    value: T;
+}>;
+
+// @public
+export type SpatialIndex<T> = {
+    insert: (entry: SpatialEntry<T>) => void;
+    update: (entry: SpatialEntry<T>) => void;
+    remove: (id: string) => void;
+    clear: () => void;
+    load: (entries: Iterable<SpatialEntry<T>>) => void;
+    search: (rect: Rect, partially?: boolean) => SpatialEntry<T>[];
+    at: (point: XYPosition) => SpatialEntry<T>[];
+    nearest: (point: XYPosition, radius: number) => SpatialEntry<T> | undefined;
+};
+
+// @public
+export type StepPathOptions = {
+    offset?: number;
+};
+
+// @public
+export type StyleDeclarations = string | Record<string, string | number | null | undefined>;
+
+// @public
+export const toInternalNode: <N extends Node_2>(node: N, geometry: NodeGeometry, handleBounds?: NodeHandleBounds) => InternalNode<N>;
+
+// @public
+export type Transaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = TransactionChanges<NodeType, EdgeType> & Readonly<{
+    meta: TransactionMeta;
+}>;
+
+// @public
+export type TransactionChanges<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Readonly<{
+    nodeChanges: readonly NodeChange<NodeType>[];
+    edgeChanges: readonly EdgeChange<EdgeType>[];
+}>;
+
+// @public
+export type TransactionMeta = Readonly<{
+    origin: TransactionOrigin;
+    label?: string;
+    gesture?: string;
+    live?: boolean;
+}>;
+
+// @public
+export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history';
+
+// @public
+export type Transform = [number, number, number];
+
+// @public
+export const translateBy: (viewport: Viewport, delta: XYPosition, constraints: ViewportConstraints) => Viewport;
+
+// @public
+export type UpdateChange<NodeOrEdge> = {
+    id: string;
+    item: Partial<NodeOrEdge>;
+    type: 'update';
+};
+
+// @public
+export const updateChange: <T extends {
+    id: string;
+}>(id: string, item: Partial<T>) => UpdateChange<T>;
+
+// @public
+export const updateConnectionLookup: (lookup: Map<string, Map<string, NodeConnection>>, added: readonly (Connection & {
+    id: string;
+})[], removed?: readonly (Connection & {
+    id: string;
+})[]) => void;
+
+// @public
+export type UseNodeConnectionsParams = {
+    id?: string;
+    onConnect?: (connections: NodeConnection[]) => void;
+    onDisconnect?: (connections: NodeConnection[]) => void;
+} & ({
+    handleType: HandleType;
+    handleId?: string;
+} | {
+    handleType?: HandleType;
+    handleId?: never;
+});
+
+// @public
+export const validateGraph: (nodes: readonly Node_2[], edges: readonly Edge[]) => GraphIssue[];
+
+// @public
+export const validateInput: (schema: unknown, value: unknown) => unknown;
+
+// @public
+export type Viewport = {
+    x: number;
+    y: number;
+    zoom: number;
+};
+
+// @public
+export type ViewportConstraints = Readonly<{
+    size: Dimensions;
+    minZoom: number;
+    maxZoom: number;
+    translateExtent: CoordinateExtent;
+}>;
+
+// @public
+export type ViewportEffect = Readonly<{
+    type: 'viewport';
+    viewport: Readonly<Viewport>;
+    duration?: number;
+    interpolate?: 'smooth' | 'linear';
+}>;
+
+// @public
+export type ViewportHelperFunctionOptions = {
+    duration?: number;
+    ease?: (t: number) => number;
+    interpolate?: 'smooth' | 'linear';
+};
+
+// @public
+export type ViewportTransition = Readonly<{
+    duration: number;
+    at: (elapsed: number) => Viewport;
+}>;
+
+// @public
+export type ViewportTransitionOptions = Readonly<{
+    size: Dimensions;
+    duration?: number;
+    ease?: (t: number) => number;
+    interpolate?: 'smooth' | 'linear';
+}>;
+
+// @public
+export type WakeEffect = Readonly<{
+    type: 'wake';
+    delay: number;
+}>;
+
+// @public
+export const wheelDelta: (sample: Pick<WheelSample, 'deltaY' | 'deltaMode'> & {
+    modifiers: ModifierKeys;
+}, isMac: boolean) => number;
+
+// @public
+export type WheelSample = SampleBase & Readonly<{
+    kind: 'wheel';
+    deltaX: number;
+    deltaY: number;
+    deltaMode: number;
+}>;
+
+// @public
+export type XYPosition = {
+    x: number;
+    y: number;
+};
+
+// @public
+export type XYZPosition = XYPosition & {
+    z: number;
+};
+
+// @public
+export type ZIndexMode = 'auto' | 'basic' | 'manual';
+
 // (No @packageDocumentation comment for this package)
 
 ```
