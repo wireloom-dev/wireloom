@@ -1,6 +1,6 @@
 # WP-005: declare the d3 packages the oracle reads as dev dependencies of `tools/oracle`
 
-Status: open
+Status: accepted
 Requested by: agent-005 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -21,3 +21,4 @@ Do nothing: the current code works, but the d3 types in `tools/oracle/src/upstre
 `tools/oracle/src/upstream/load.ts` resolves both packages from the installed `@xyflow/system`, so tests get exactly the copy upstream runs with.
 
 ## Outcome
+Accepted 2026-12-23: the four packages are dev dependencies of tools/oracle. Importing them by name in load.ts is optional cleanup.

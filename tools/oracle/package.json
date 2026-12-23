@@ -11,8 +11,12 @@
     "record": "node record.mjs"
   },
   "devDependencies": {
+    "@types/d3-interpolate": "3.0.4",
+    "@types/d3-zoom": "3.0.9",
     "@xyflow/react": "13.0.3",
     "@xyflow/system": "1.0.1",
+    "d3-interpolate": "3.0.2",
+    "d3-zoom": "3.0.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   }
