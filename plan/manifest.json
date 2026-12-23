@@ -7281,6 +7281,12 @@
           "angular": "a `canConnect` guard",
           "wp": "WP-130",
           "note": "Connection limits per port are the ports plugin (WP-410)."
+        },
+        {
+          "upstream": "vue: viewportChangeStart / viewportChangeEnd events",
+          "angular": "(moveStart) / (moveEnd)",
+          "wp": "WP-103",
+          "note": "Same moments, React names kept."
         }
       ]
     },
@@ -7876,6 +7882,66 @@
           "angular": "commands.execute(id, args) / commands.canExecute(id)",
           "wp": "WP-107",
           "note": ""
+        },
+        {
+          "upstream": "vue: addSelectedNodes / addSelectedEdges / removeSelectedNodes / removeSelectedEdges / resetSelectedElements",
+          "angular": "the selection commands",
+          "wp": "WP-140",
+          "note": ""
+        },
+        {
+          "upstream": "vue: updateConnection / cancelConnection",
+          "angular": "the connect gesture; its cancel",
+          "wp": "WP-130",
+          "note": ""
+        },
+        {
+          "upstream": "vue: panBy",
+          "angular": "the command `viewport.panBy`",
+          "wp": "WP-103",
+          "note": ""
+        },
+        {
+          "upstream": "vue: setMinZoom / setMaxZoom / setTranslateExtent / setPaneDragThreshold",
+          "angular": "the inputs of the same name",
+          "wp": "WP-103",
+          "note": ""
+        },
+        {
+          "upstream": "vue: setNodeExtent",
+          "angular": "[nodeExtent]",
+          "wp": "WP-101",
+          "note": ""
+        },
+        {
+          "upstream": "vue: setState / reset",
+          "angular": "inputs, and `inject(FlowOptions)`",
+          "wp": "WP-100",
+          "note": ""
+        },
+        {
+          "upstream": "vue: updateNodeInternals / updateNodeDimensions",
+          "angular": "injectUpdateNodeInternals()",
+          "wp": "WP-105",
+          "note": ""
+        },
+        {
+          "upstream": "vue: updateNodePositions",
+          "angular": "the command `selection.move`",
+          "wp": "WP-150",
+          "note": ""
+        },
+        {
+          "upstream": "vue: reconnectEdge",
+          "angular": "reconnectEdge from the kernel",
+          "wp": "WP-023",
+          "note": ""
+        },
+        {
+          "upstream": "vue: id / emits / viewport",
+          "angular": "the flow id, the outputs and `getViewport()`",
+          "wp": "WP-170",
+          "note": ""
         }
       ]
     },
@@ -8249,6 +8315,270 @@
           "angular": "<wl-edge-toolbar>",
           "wp": "WP-206",
           "note": "Entry point `@wireloom/core/edge-toolbar`."
+        }
+      ]
+    },
+    {
+      "id": "component-props",
+      "title": "Component props and events (`Component: prop, prop`)",
+      "rows": [
+        {
+          "upstream": "Handle: id, type, position, isConnectable, isConnectableStart, isConnectableEnd, isValidConnection",
+          "angular": "inputs of the same name",
+          "wp": "WP-125",
+          "note": ""
+        },
+        {
+          "upstream": "Handle: onConnect",
+          "angular": "(connect)",
+          "wp": "WP-125",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: Handle: ondisconnect",
+          "angular": "(disconnect)",
+          "wp": "WP-125",
+          "note": ""
+        },
+        {
+          "upstream": "vue: Handle: disconnect",
+          "angular": "(disconnect)",
+          "wp": "WP-125",
+          "note": ""
+        },
+        {
+          "upstream": "Panel: position",
+          "angular": "[position]",
+          "wp": "WP-180",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: Panel: data-message, data-testid",
+          "angular": "attributes of the element",
+          "wp": "WP-180",
+          "note": ""
+        },
+        {
+          "upstream": "vue: Panel: label",
+          "angular": "`aria-label` on the element",
+          "wp": "WP-180",
+          "note": ""
+        },
+        {
+          "upstream": "ReactFlowProvider: initialNodes, initialEdges, initialWidth, initialHeight, initialMinZoom, initialMaxZoom, initialFitViewOptions",
+          "angular": "inputs of the same name on <wl-flow-provider>",
+          "wp": "WP-100",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: ViewportPortal: target",
+          "angular": "[target]",
+          "wp": "WP-121",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: EdgeLabel: x, y, width, height, transparent, selectEdgeOnClick",
+          "angular": "inputs of the same name",
+          "wp": "WP-121",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: EdgeReconnectAnchor: type, position, size, dragThreshold, reconnecting",
+          "angular": "inputs of the same name",
+          "wp": "WP-131",
+          "note": ""
+        },
+        {
+          "upstream": "BaseEdge: id, path, label, labelX, labelY, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, markerStart, markerEnd, interactionWidth",
+          "angular": "inputs of the same name",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "EdgeText: x, y, label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius",
+          "angular": "inputs of the same name",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "BezierEdge, SimpleBezierEdge, SmoothStepEdge, StepEdge, StraightEdge: id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, sourceHandleId, targetHandleId",
+          "angular": "the edge context, `injectEdgeContext()`",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "BezierEdge, SimpleBezierEdge, SmoothStepEdge, StepEdge, StraightEdge: label, labelStyle, labelShowBg, labelBgStyle, labelBgPadding, labelBgBorderRadius, markerStart, markerEnd, interactionWidth, pathOptions",
+          "angular": "fields of the edge",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: BezierEdge, SmoothStepEdge, StepEdge, StraightEdge: ariaLabel, deletable, hidden, selectable, zIndex",
+          "angular": "fields of the edge",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "vue: BezierEdge: curvature",
+          "angular": "`pathOptions.curvature`",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "vue: SmoothStepEdge: borderRadius, offset, stepPosition",
+          "angular": "`pathOptions`",
+          "wp": "WP-120",
+          "note": ""
+        },
+        {
+          "upstream": "Background: id, variant, gap, size, offset, lineWidth, color, bgColor",
+          "angular": "inputs of the same name",
+          "wp": "WP-201",
+          "note": ""
+        },
+        {
+          "upstream": "Background: patternClassName",
+          "angular": "[patternClass]",
+          "wp": "WP-201",
+          "note": ""
+        },
+        {
+          "upstream": "vue: Background: x, y",
+          "angular": "[offset]",
+          "wp": "WP-201",
+          "note": ""
+        },
+        {
+          "upstream": "Controls: showZoom, showFitView, showInteractive, fitViewOptions, position, orientation, ariaLabel",
+          "angular": "inputs of the same name",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "Controls: onZoomIn, onZoomOut, onFitView, onInteractiveChange",
+          "angular": "(zoomIn), (zoomOut), (fitView), (interactiveChange)",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: Controls: before, after",
+          "angular": "projected content",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: Controls: buttonBgColor, buttonBgColorHover, buttonColor, buttonColorHover, buttonBorderColor",
+          "angular": "the `--xy-controls-button-*` properties",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: ControlButton: bgColor, bgColorHover, color, colorHover, borderColor",
+          "angular": "the `--xy-controls-button-*` properties",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "vue: ControlButton: disabled, label, click",
+          "angular": "a native button: `disabled`, `aria-label`, `(click)`",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "MiniMap: nodeColor, nodeStrokeColor, nodeBorderRadius, nodeStrokeWidth, nodeComponent, bgColor, maskColor, maskStrokeColor, maskStrokeWidth, position, pannable, zoomable, inversePan, zoomStep, offsetScale, width, height, ariaLabel",
+          "angular": "inputs of the same name",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "MiniMap: nodeClassName",
+          "angular": "[nodeClass]",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "MiniMap: onClick, onNodeClick",
+          "angular": "(minimapClick), (nodeClick)",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "vue: MiniMap: maskBorderRadius",
+          "angular": "[maskBorderRadius]",
+          "wp": "WP-203",
+          "note": "Not in the brief of WP-203 yet."
+        },
+        {
+          "upstream": "vue: MiniMap: nodeDblclick, nodeMouseenter, nodeMousemove, nodeMouseleave",
+          "angular": "outputs of <wl-minimap>",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "MiniMapNode: id, x, y, width, height, color, borderRadius, strokeColor, strokeWidth, shapeRendering, selected, onClick",
+          "angular": "the context of `wlMiniMapNode`",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: MiniMapNode: nodeComponent",
+          "angular": "[nodeComponent] of <wl-minimap>",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "vue: MiniMapNode: type, dragging, hidden, position, dimensions, dblclick, mouseenter, mousemove, mouseleave",
+          "angular": "the context of `wlMiniMapNode`",
+          "wp": "WP-203",
+          "note": ""
+        },
+        {
+          "upstream": "NodeResizer, NodeResizeControl: nodeId, color, minWidth, minHeight, maxWidth, maxHeight, keepAspectRatio, autoScale, shouldResize",
+          "angular": "inputs of the same name",
+          "wp": "WP-204",
+          "note": ""
+        },
+        {
+          "upstream": "NodeResizer, NodeResizeControl: onResizeStart, onResize, onResizeEnd",
+          "angular": "(resizeStart), (resize), (resizeEnd)",
+          "wp": "WP-204",
+          "note": ""
+        },
+        {
+          "upstream": "NodeResizer, NodeResizeControl: isVisible, handleStyle, lineStyle, handleClassName, lineClassName",
+          "angular": "[isVisible], [handleStyle], [lineStyle], [handleClass], [lineClass]",
+          "wp": "WP-204",
+          "note": ""
+        },
+        {
+          "upstream": "NodeResizeControl: position, variant",
+          "angular": "inputs of the same name",
+          "wp": "WP-204",
+          "note": ""
+        },
+        {
+          "upstream": "NodeResizer, NodeResizeControl: resizeDirection",
+          "angular": "[resizeDirection]",
+          "wp": "WP-204",
+          "note": "On the resizer in Svelte only; on the control everywhere."
+        },
+        {
+          "upstream": "NodeToolbar: nodeId, isVisible, position, offset, align",
+          "angular": "inputs of the same name",
+          "wp": "WP-205",
+          "note": ""
+        },
+        {
+          "upstream": "EdgeToolbar: edgeId, x, y, isVisible, alignX, alignY",
+          "angular": "inputs of the same name",
+          "wp": "WP-206",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: EdgeToolbar: selectEdgeOnClick",
+          "angular": "[selectEdgeOnClick]",
+          "wp": "WP-206",
+          "note": ""
         }
       ]
     },

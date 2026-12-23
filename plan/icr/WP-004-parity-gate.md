@@ -1,6 +1,6 @@
 # WP-004: list component props and the rest of the Vue instance in features.mjs, and run the upstream checks in `pnpm verify`
 
-Status: open
+Status: accepted
 Requested by: agent-004 on 2026-12-23
 Blocks: a green `node tools/upstream/parity.mjs` (US-004-04); without part 2 the checks of WP-004 are not enforced by CI
 
@@ -103,3 +103,5 @@ Add a group after `components`:
 Everything else of WP-004 is finished. `check.mjs` and the tests are green; `parity.mjs` stays red until part 1 lands.
 
 ## Outcome
+
+Accepted 2026-12-23, both parts as proposed. The Angular names are defaults: a brief or the glossary overrides them.
