@@ -16,7 +16,7 @@ Names appear in three places with different constraints:
 
 - `lib: 'angular'`. CSS classes are `angular-flow__*`, exactly as upstream writes `react-flow__*`; `.xyflow__viewport` and `--xy-*` are kept as they are. This is what lets the upstream suite run unchanged.
 - Data attributes follow upstream exactly (`data-id`, `data-handleid`, `data-nodeid`, `data-handlepos`): the upstream suite and application stylesheets read them. No library code does; parts are found through a typed registry ([ADR-0012](0012-three-layers.md), [ADR-0014](0014-input-pipeline-and-gestures.md)).
-- Test ids on library elements use the class prefix (`data-testid="angular-flow__wrapper"`), as Svelte Flow does. React uses `rf__*`; the upstream suite depends on neither.
+- Test ids on library elements use the class prefix (`data-testid="wl__wrapper"`), as the glossary lists. React uses `rf__*`; the upstream suite depends on neither.
 
 **Product names, centralised in `plan/manifest/project.mjs`** (decided 2026-12-23)
 
