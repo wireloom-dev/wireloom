@@ -112,6 +112,12 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 
 **Concurrency.** How many work packages can run at once changes with every merge: the spikes and the kernel are wide, the contract freeze is a single step, and the extension wave is the widest. `node tools/plan/validate.mjs` prints the shape of the graph and [BOARD.md](BOARD.md) has the profile per level; neighbouring levels overlap in practice. The practical limit is the integrator: start with 4 to 6 agents and raise it while the merge queue stays short.
 
+**Limits on one machine.** At most 6 agents, one `pnpm install` at a time, and at most two application builds or browser runs at once. `pnpm verify` waits for one of two shared slots by itself (`tools/build/slots.mjs`); while you work, run only the checks of your own directories, never in watch mode, and stop every server you started. Run the full `pnpm verify` once, before the hand-over. Each worktree has its own test ports.
+
+**Who does what.** Related small work packages go to the same agent one after another, each with its own branch, so it reads the context once. The strongest model takes contracts, state, input and the kernel sessions; a cheaper one takes documentation, examples and small components. After a merge the integrator removes the worktree. At the end of a wave the integrator runs every gate in a fresh worktree with a fresh install.
+
+**Staging.** Stage files by name, never the whole tree.
+
 **Isolation.** One git worktree per work package (`.worktrees/WP-xxx`, git-ignored). Agents must not share a working directory: an uncommitted file in a shared directory is the one collision this protocol cannot see.
 
 ## Git conventions

@@ -1,14 +1,19 @@
 // Every gate. CI runs exactly this, so a green run here is a green run there.
 // Stages run in order; the steps of one stage do not depend on each other and run at the same time.
+// Steps marked HEAVY share two slots with every other worktree on the machine (slots.mjs).
 // A step prints its output only when it fails; `--verbose` prints all of it.
 import { execFileSync, spawn } from 'node:child_process';
 import { root } from './run.mjs';
+import { withSlot } from './slots.mjs';
 
 const branch =
   process.env.GITHUB_HEAD_REF ||
   execFileSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
 const workPackage = /^wp\/(\d{3})-/.exec(branch)?.[1];
 const verbose = process.argv.includes('--verbose');
+
+/** An application build or a browser run. */
+const HEAVY = true;
 
 const stages = [
   [
@@ -19,6 +24,7 @@ const stages = [
     ['plan: validate', 'pnpm run plan:validate'],
     ['plan: generated files', 'pnpm run plan:render --check'],
     ['plan: tooling tests', 'pnpm run plan:test'],
+    ['build: tooling tests', 'node --test tools/build/slots.test.mjs'],
     ['upstream: vendored files', 'pnpm run check:vendored'],
     ['upstream: parity matrix', 'pnpm run check:parity'],
     ['upstream: tooling tests', 'pnpm run test:upstream'],
@@ -28,17 +34,17 @@ const stages = [
     ['lint fixtures', 'pnpm run lint:fixtures'],
     ['styles lint', 'pnpm run lint:styles'],
     ['type check', 'pnpm run typecheck'],
-    ['build', 'pnpm run build'],
+    ['build', 'pnpm run build', HEAVY],
   ],
   [
     ['kernel vocabulary', 'node tools/build/check-kernel.mjs'],
-    ['tests and coverage', 'pnpm run test'],
+    ['tests and coverage', 'pnpm run test', HEAVY],
     ['styles', 'pnpm run test:styles'],
     ['API goldens', 'pnpm run api:check'],
     ['size budget', 'pnpm run size'],
     ['no upstream code', 'pnpm run check:upstream'],
   ],
-  [['end to end', 'pnpm run e2e']],
+  [['end to end', 'pnpm run e2e', HEAVY]],
 ];
 
 const seconds = (from) => ((Date.now() - from) / 1000).toFixed(1);
@@ -67,7 +73,9 @@ function step([name, command]) {
 
 const started = Date.now();
 for (const stage of stages) {
-  const passed = await Promise.all(stage.map(step));
+  const passed = await Promise.all(
+    stage.map((entry) => (entry[2] === HEAVY ? withSlot(() => step(entry)) : step(entry))),
+  );
   const failed = stage.filter((_, index) => !passed[index]).map(([name]) => name);
   if (failed.length > 0) {
     console.error(`\nverify: failed: ${failed.join(', ')}. Later stages did not run.`);
