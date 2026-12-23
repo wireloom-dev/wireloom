@@ -1,0 +1,30 @@
+{
+  "@xyflow/svelte": {
+    "clickConnect": "connectOnClick",
+    "deleteKey": "deleteKeyCode",
+    "handleClass": "handleClassName",
+    "initialViewport": "defaultViewport",
+    "lineClass": "lineClassName",
+    "multiSelectionKey": "multiSelectionKeyCode",
+    "noDragClass": "noDragClassName",
+    "noPanClass": "noPanClassName",
+    "noWheelClass": "noWheelClassName",
+    "nodeClass": "nodeClassName",
+    "onedgepointerenter": "onEdgeMouseEnter",
+    "onedgepointerleave": "onEdgeMouseLeave",
+    "onflowerror": "onError",
+    "onnodepointerenter": "onNodeMouseEnter",
+    "onnodepointerleave": "onNodeMouseLeave",
+    "onnodepointermove": "onNodeMouseMove",
+    "panActivationKey": "panActivationKeyCode",
+    "patternClass": "patternClassName",
+    "patternColor": "color",
+    "selectionKey": "selectionKeyCode",
+    "setZoom": "zoomTo",
+    "showLock": "showInteractive",
+    "zoomActivationKey": "zoomActivationKeyCode"
+  },
+  "@xyflow/vue": {
+    "onInteractionChange": "onInteractiveChange"
+  }
+}

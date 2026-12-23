@@ -1,0 +1,29 @@
+{
+  "repo": "https://github.com/xyflow/xyflow",
+  "commit": "510a0c407862637b4ee4e8c43ef17174e770fce0",
+  "versions": {
+    "@xyflow/system": "1.0.1",
+    "@xyflow/react": "13.0.3",
+    "@xyflow/svelte": "2.0.3",
+    "@xyflow/vue": "2.0.3"
+  },
+  "files": {
+    "LICENSE": "072ff46d7c23dd8e18ccba11aa6563f14e524312",
+    "tests/playwright/e2e/background.spec.ts": "e55341d7437710067025ce70f8c8b84e42904495",
+    "tests/playwright/e2e/click-connect.spec.ts": "7d0feb10ec02c9f6d0358f2886c1f8c157eb5a64",
+    "tests/playwright/e2e/connection-hooks.spec.ts": "7d5fdad964845c761350e59fa78b6970042f9c25",
+    "tests/playwright/e2e/constants.ts": "b1ce66b1027ceb4ced4a7998c4f7f3ee65658b7e",
+    "tests/playwright/e2e/edges.spec.ts": "55bcade2c0e6200a6009a62fa8073cd8f8e2c246",
+    "tests/playwright/e2e/intersection-origin.spec.ts": "fbe307d348a06340bdb42a91be24ece89adf89ad",
+    "tests/playwright/e2e/measurement-race.spec.ts": "4663597265894e45f2f23e012314c1201cd3437f",
+    "tests/playwright/e2e/node-toolbar.spec.ts": "577b6aeb84f4f58045c35441927d5c1de3cb684c",
+    "tests/playwright/e2e/nodes-data-hooks.spec.ts": "be78dd4214c9184b610d3ef27ed0843581887fc4",
+    "tests/playwright/e2e/nodes.spec.ts": "64cb0f3b1b694d49537f103c980f5c3f130a44c4",
+    "tests/playwright/e2e/pane.spec.ts": "28c3ddb8f5a35279682c7fdb20eeb1c7ba2baf94",
+    "tests/playwright/e2e/parent-extent-autopan.spec.ts": "45fbeb6fe3af7110878352bb14c375307adf16c6",
+    "tests/playwright/e2e/props.spec.ts": "83c82e0977f515500e7c06090cd2f1a97e843901",
+    "tests/playwright/e2e/reconnect-edge.spec.ts": "4c1504f950ad08438455a4ab96e55074d462319d",
+    "tests/playwright/e2e/utils.ts": "ab7d704c49e52724572e627210867598fc44b005",
+    "tests/playwright/e2e/viewport.spec.ts": "186e63fed45be49c32e7ee0003870ea67565e7f8"
+  }
+}
