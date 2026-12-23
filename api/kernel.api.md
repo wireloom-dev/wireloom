@@ -13,9 +13,9 @@ export type AddChange<NodeOrEdge> = {
 };
 
 // @public
-export const addChange: <T extends {
+export function addChange<T extends {
     id: string;
-}>(item: T) => AddChange<T>;
+}>(item: T): AddChange<T>;
 
 // @public
 export const addEdge: <E extends EdgeBase = Edge>(edge: E | Connection, edges: E[], options?: EdgeListOptions) => E[];
@@ -24,15 +24,16 @@ export const addEdge: <E extends EdgeBase = Edge>(edge: E | Connection, edges: E
 export type Align = 'center' | 'start' | 'end';
 
 // @public
-export const applyChangesToMap: <T extends {
-    id: string;
-}>(entities: Map<string, T>, changes: readonly (NodeChange | EdgeChange)[]) => void;
+export function applyChangesToMap<N extends NodeBase>(entities: Map<string, N>, changes: Iterable<NodeChange<N>>): void;
 
 // @public
-export const applyEdgeChanges: <E extends EdgeBase>(edges: E[], changes: Iterable<EdgeChange<E>>) => E[];
+export function applyChangesToMap<E extends EdgeBase>(entities: Map<string, E>, changes: Iterable<EdgeChange<E>>): void;
 
 // @public
-export const applyNodeChanges: <N extends NodeBase>(nodes: N[], changes: Iterable<NodeChange<N>>) => N[];
+export function applyEdgeChanges<E extends EdgeBase>(edges: readonly E[], changes: Iterable<EdgeChange<E>>): E[];
+
+// @public
+export function applyNodeChanges<N extends NodeBase>(nodes: readonly N[], changes: Iterable<NodeChange<N>>): N[];
 
 // @public
 export const areConnectionMapsEqual: (a?: ReadonlyMap<string, NodeConnection>, b?: ReadonlyMap<string, NodeConnection>) => boolean;
@@ -104,6 +105,27 @@ export type ChangesEffect<NodeType extends Node_2 = Node_2, EdgeType extends Edg
 }>;
 
 // @public
+export abstract class Changeset<ElementType extends NodeBase | EdgeBase, ChangeType extends {
+    id: string;
+    type: string;
+}> {
+    [Symbol.iterator](): Iterator<ChangeType>;
+    constructor(changes?: ChangeType[]);
+    add(change: ChangeType | ChangeType[]): void;
+    applyTo(elements: readonly ElementType[]): ElementType[];
+    clear(): void;
+    getByType<T extends ChangeType['type']>(changeType: T): Extract<ChangeType, {
+        type: T;
+    }>[];
+    getForElement(elementId: string): ChangeType[];
+    getNewElements(): ElementType[];
+    isEmpty(): boolean;
+    remove(change: ChangeType): void;
+    removeForElement(elementId: string): void;
+    toArray(): ChangeType[];
+}
+
+// @public
 export function clamp(value: number, min?: number, max?: number): number;
 
 // @public
@@ -119,7 +141,10 @@ export function clampPositionToParent<NodeType extends NodeBase>(position: Reado
 export function clampPositionToParentInto<Target extends XYPosition, NodeType extends NodeBase>(target: Target, position: Readonly<XYPosition>, dimensions: Readonly<Dimensions>, parent: InternalNode<NodeType>): Target;
 
 // @public
-export const coalesce: <N extends Node_2, E extends Edge>(transaction: Transaction<N, E>) => Transaction<N, E>;
+export function coalesce<N extends Node_2 = Node_2, E extends Edge = Edge>(transaction: CommittedTransaction<N, E>): CommittedTransaction<N, E>;
+
+// @public
+export function coalesce<N extends Node_2 = Node_2, E extends Edge = Edge>(transaction: Transaction<N, E>): Transaction<N, E>;
 
 // @public
 export type ColorMode = 'light' | 'dark';
@@ -212,7 +237,7 @@ export const createMarkerIds: (edges: readonly EdgeBase[], options: {
 }) => MarkerProps[];
 
 // @public
-export const createTransaction: <N extends Node_2, E extends Edge>(meta: TransactionMeta, changes: Partial<TransactionChanges<N, E>>) => Transaction<N, E>;
+export function createTransaction<N extends Node_2 = Node_2, E extends Edge = Edge>(meta: TransactionMeta, input: Partial<TransactionChanges<N, E>>): Transaction<N, E>;
 
 // @public
 export const createViewportTransition: (from: Viewport, to: Viewport, options: ViewportTransitionOptions) => ViewportTransition;
@@ -231,7 +256,10 @@ export type DataChange<Data = Record<string, unknown>> = {
 };
 
 // @public
-export const dataChange: <Data = Record<string, unknown>>(id: string, data: Partial<Data>, replace?: boolean) => DataChange<Data>;
+export function dataChange<Data = Record<string, unknown>>(id: string, data: Data, replace: true): DataChange<Data>;
+
+// @public
+export function dataChange<Data = Record<string, unknown>>(id: string, data: Partial<Data>, replace?: false): DataChange<Data>;
 
 // @public
 export const defaultAriaLabelConfig: {
@@ -377,7 +405,7 @@ export type DimensionChange = {
 };
 
 // @public
-export const dimensionChange: (id: string, dimensions: Dimensions) => DimensionChange;
+export function dimensionChange(id: string, dimensions: Dimensions): DimensionChange;
 
 // @public
 export type Dimensions = {
@@ -437,20 +465,10 @@ export type EdgeBase<EdgeData extends Record<string, unknown> = Record<string, u
 export type EdgeChange<EdgeType extends EdgeBase = Edge> = SelectionChange | RemoveChange | AddChange<EdgeType> | ReplaceChange<EdgeType> | UpdateChange<EdgeType> | DataChange<NonNullable<EdgeType['data']>>;
 
 // @public
-export class EdgeChangeset<EdgeType extends EdgeBase = Edge> {
-    readonly [Symbol.iterator]: () => Iterator<EdgeChange<EdgeType>>;
-    readonly add: (change: EdgeChange<EdgeType> | EdgeChange<EdgeType>[]) => void;
-    readonly applyTo: (edges: EdgeType[]) => EdgeType[];
-    readonly clear: () => void;
-    readonly getByType: <T extends EdgeChange['type']>(type: T) => Extract<EdgeChange<EdgeType>, {
-        type: T;
-    }>[];
-    readonly getForEdge: (edgeId: string) => EdgeChange<EdgeType>[];
-    readonly getNewEdges: () => EdgeType[];
-    readonly isEmpty: () => boolean;
-    readonly remove: (change: EdgeChange<EdgeType>) => void;
-    readonly removeForEdge: (edgeId: string) => void;
-    readonly toArray: () => EdgeChange<EdgeType>[];
+export class EdgeChangeset<EdgeType extends EdgeBase = Edge> extends Changeset<EdgeType, EdgeChange<EdgeType>> {
+    getForEdge(edgeId: string): EdgeChange<EdgeType>[];
+    getNewEdges(): EdgeType[];
+    removeForEdge(edgeId: string): void;
 }
 
 // @public
@@ -652,10 +670,10 @@ export const getConnectionLookupKey: (nodeId: string, handleType?: HandleType | 
 export const getDescendantIds: (id: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
 
 // @public
-export const getDeselectionChanges: (items: ReadonlyMap<string, {
+export function getDeselectionChanges(items: ReadonlyMap<string, {
     id: string;
     selected?: boolean;
-}>, deselectedIds?: ReadonlySet<string> | null) => SelectionChange[];
+}>, deselectedIds?: ReadonlySet<string> | null): SelectionChange[];
 
 // @public
 export function getDistanceToRect(point: Readonly<XYPosition>, rect: Readonly<Rect>): number;
@@ -763,10 +781,10 @@ export const getPointAtFraction: (path: string, fraction: number) => {
 };
 
 // @public
-export const getSelectionChanges: (items: ReadonlyMap<string, {
+export function getSelectionChanges(items: ReadonlyMap<string, {
     id: string;
     selected?: boolean;
-}>, selectedIds?: ReadonlySet<string>) => SelectionChange[];
+}>, selectedIds?: ReadonlySet<string>): SelectionChange[];
 
 // @public
 export const getSimpleBezierPath: (params: Omit<GetBezierPathParams, 'curvature'>) => EdgePathResult;
@@ -882,7 +900,10 @@ export type InternalNode<NodeType extends NodeBase = Node_2> = Readonly<Omit<Nod
 };
 
 // @public
-export const invert: (changes: readonly (NodeChange | EdgeChange)[], before: readonly (Node_2 | Edge)[]) => (NodeChange | EdgeChange)[];
+export function invert<N extends NodeBase>(changes: Iterable<NodeChange<N>>, before: readonly N[]): NodeChange<N>[];
+
+// @public
+export function invert<E extends EdgeBase>(changes: Iterable<EdgeChange<E>>, before: readonly E[]): EdgeChange<E>[];
 
 // @public
 export const isAncestorSelected: (id: string, lookup: Lookup) => boolean;
@@ -980,7 +1001,10 @@ export const MarkerType: {
 export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
 
 // @public
-export const mergeTransactions: <N extends Node_2, E extends Edge>(transactions: readonly Transaction<N, E>[]) => Transaction<N, E>;
+export function mergeTransactions<N extends Node_2 = Node_2, E extends Edge = Edge>(transactions: readonly [CommittedTransaction<N, E>, ...CommittedTransaction<N, E>[]]): CommittedTransaction<N, E>;
+
+// @public
+export function mergeTransactions<N extends Node_2 = Node_2, E extends Edge = Edge>(transactions: readonly [Transaction<N, E>, ...Transaction<N, E>[]]): Transaction<N, E>;
 
 // @public
 export const modelSchemas: (name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument') => unknown;
@@ -1069,20 +1093,10 @@ export type NodeBounds = XYPosition & {
 export type NodeChange<NodeType extends NodeBase = Node_2> = DimensionChange | PositionChange | SelectionChange | RemoveChange | AddChange<NodeType> | ReplaceChange<NodeType> | UpdateChange<NodeType> | DataChange<NodeType['data']>;
 
 // @public
-export class NodeChangeset<NodeType extends NodeBase = Node_2> {
-    readonly [Symbol.iterator]: () => Iterator<NodeChange<NodeType>>;
-    readonly add: (change: NodeChange<NodeType> | NodeChange<NodeType>[]) => void;
-    readonly applyTo: (nodes: NodeType[]) => NodeType[];
-    readonly clear: () => void;
-    readonly getByType: <T extends NodeChange['type']>(type: T) => Extract<NodeChange<NodeType>, {
-        type: T;
-    }>[];
-    readonly getForNode: (nodeId: string) => NodeChange<NodeType>[];
-    readonly getNewNodes: () => NodeType[];
-    readonly isEmpty: () => boolean;
-    readonly remove: (change: NodeChange<NodeType>) => void;
-    readonly removeForNode: (nodeId: string) => void;
-    readonly toArray: () => NodeChange<NodeType>[];
+export class NodeChangeset<NodeType extends NodeBase = Node_2> extends Changeset<NodeType, NodeChange<NodeType>> {
+    getForNode(nodeId: string): NodeChange<NodeType>[];
+    getNewNodes(): NodeType[];
+    removeForNode(nodeId: string): void;
 }
 
 // @public
@@ -1228,7 +1242,7 @@ export type PositionChange = {
 };
 
 // @public
-export const positionChange: (id: string, position: XYPosition) => PositionChange;
+export function positionChange(id: string, position: XYPosition): PositionChange;
 
 // @public
 export type PreventDefaultEffect = Readonly<{
@@ -1268,7 +1282,7 @@ export type RemoveChange = {
 };
 
 // @public
-export const removeChange: (id: string) => RemoveChange;
+export function removeChange(id: string): RemoveChange;
 
 // @public
 export function rendererPointToPoint(point: Readonly<XYPosition>, transform: Readonly<Transform>): XYPosition;
@@ -1290,9 +1304,9 @@ export type ReplaceChange<NodeOrEdge> = {
 };
 
 // @public
-export const replaceChange: <T extends {
+export function replaceChange<T extends {
     id: string;
-}>(item: T) => ReplaceChange<T>;
+}>(item: T): ReplaceChange<T>;
 
 // @public
 export const ResizeControlVariant: {
@@ -1364,7 +1378,7 @@ export type SelectionChange = {
 };
 
 // @public
-export const selectionChange: (id: string, selected: boolean) => SelectionChange;
+export function selectionChange(id: string, selected: boolean): SelectionChange;
 
 // @public
 const SelectionMode_2: {
@@ -1535,9 +1549,9 @@ export type UpdateChange<NodeOrEdge> = {
 };
 
 // @public
-export const updateChange: <T extends {
+export function updateChange<T extends {
     id: string;
-}>(id: string, item: Partial<T>) => UpdateChange<T>;
+}>(id: string, item: Partial<T>): UpdateChange<T>;
 
 // @public
 export const updateConnectionLookup: (lookup: Map<string, Map<string, NodeConnection>>, added: readonly (Connection & {
