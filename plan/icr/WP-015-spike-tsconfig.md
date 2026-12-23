@@ -1,6 +1,6 @@
 # WP-015: keep spikes with their own dependencies out of `tsconfig.spike.json`
 
-Status: open
+Status: accepted
 Requested by: agent-015 on 2026-12-23
 Blocks: nothing
 
@@ -30,3 +30,5 @@ Doing nothing: anyone rerunning an older spike has to add a tsconfig first.
 `spikes/015-native-panzoom/tsconfig.json` includes only this spike, and the build passes `--ts-config`.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

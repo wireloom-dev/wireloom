@@ -4,5 +4,6 @@
   "compilerOptions": {
     "types": ["node", "vitest/globals"]
   },
-  "include": ["spikes/**/*.ts"]
+  "include": ["spikes/**/*.ts"],
+  "exclude": ["**/node_modules", "spikes/010-dynamic-hosting/**", "spikes/017-agent-interfaces/**"]
 }
