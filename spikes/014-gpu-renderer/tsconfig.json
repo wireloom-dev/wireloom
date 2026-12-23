@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node"], "outDir": "dist/tsc", "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "files": [],
+  "include": ["src/**/*.ts"]
+}
