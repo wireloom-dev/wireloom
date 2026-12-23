@@ -2,8 +2,14 @@
   "name": "@wireloom/oracle",
   "version": "0.0.0",
   "private": true,
-  "description": "The pinned upstream packages, for differential tests only. Filled by WP-005.",
+  "description": "The pinned upstream packages, for differential tests only. See README.md.",
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "record": "node record.mjs"
+  },
   "devDependencies": {
     "@xyflow/react": "13.0.3",
     "@xyflow/system": "1.0.1",
