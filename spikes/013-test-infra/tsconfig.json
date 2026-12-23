@@ -1,0 +1,10 @@
+/* The type layer of the spike: the type tests, plus the Playwright files, which no build checks. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["toy/**/*.ts", "hydration/**/*.ts", "parity/*.ts", "playwright.config.ts"]
+}
