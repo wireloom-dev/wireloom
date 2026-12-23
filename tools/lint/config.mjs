@@ -156,6 +156,12 @@ export default tseslint.config(
     },
   },
   {
+    // The one place that reads the DOM: the interaction classes, a node's drag
+    // handle selector and editable targets (ICR WP-016, ADR-0014).
+    files: ['packages/primitives/src/lib/input/element-registry.ts'],
+    rules: { 'wl/no-dom-behaviour': 'off' },
+  },
+  {
     files: ['packages/primitives/src/lib/clock/**/*.ts'],
     rules: { 'no-restricted-globals': 'off', 'no-restricted-properties': 'off' },
   },
