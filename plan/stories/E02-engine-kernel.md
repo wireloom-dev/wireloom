@@ -230,7 +230,7 @@ Note: At the pin `applyNodeChanges` is not exported from `@xyflow/react`, where 
 - `createTransaction` groups changes with their meta: origin, label, gesture and whether the transaction is live.
 - `coalesce` collapses the frames of a live transaction to one change per entity and field, keeping the first "before" and the last "after".
 - Property test: applying a coalesced transaction gives the same result as applying its frames one by one.
-- Applying the result of `mergeTransactions` equals applying the merged transactions one after another (property test).
+- Applying the result of `mergeTransactions` equals applying the merged transactions one after another; only the array order may differ, when an element is removed and added again, or removed after another one was inserted at an index (property test).
 
 <a id="US-022-06"></a>
 
