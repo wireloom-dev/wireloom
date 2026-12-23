@@ -22,7 +22,7 @@ Many agents work in this repository at the same time. The rules below are what k
 - **Never merge, never push to `main`, never publish.** Hand your branch to the integrator.
 - **Do not widen your scope.** A bug outside your paths is an interface change request, not a drive-by fix.
 - **Do not weaken a gate to get green.** No skipped tests, no lint suppressions without a written reason, no lowered thresholds.
-- **Never bypass commit signing or hooks.** No `--no-gpg-sign`, no `--no-verify`, no overriding of those settings. If a commit cannot be signed, stop and report it.
+- **Never bypass hooks.** No `--no-verify`. Commit signing is switched off in this repository's own git configuration (owner's decision, D10): commit normally and do not change git configuration.
 
 ## How code is written here
 

@@ -13,7 +13,7 @@ Decisions only the repository owner can make. Each open one has a recommended de
 | D7 | How agents are run | Open. Default: an orchestrator session, 4 to 6 agents at once | first parallel wave |
 | D8 | Lowest supported Angular version | Open. Default: `^22.2.0` | WP-000 |
 | D9 | Browser support | Open. Default: latest two versions of Chromium, Firefox and Safari | WP-002 |
-| D10 | How agent commits are signed | Open. Default: a dedicated signing key for agents, configured for this repository only | first parallel wave |
+| D10 | How agent commits are signed | **Decided 2026-12-23: commit signing is off in this repository's git configuration** | done |
 | D11 | Test oracle: live upstream package or recorded results | Open. Default: live, as a development dependency of one private package | WP-005 |
 | D12 | Three npm packages or one with three entry points | Open. Default: three packages (`kernel`, `primitives`, `core`) | WP-000 |
 | D13 | Agent support: what is in 1.0 | Requirement given 2026-12-23 (first-class WebMCP; AG-UI and A2UI where relevant). Open: the cut. Default: the tool catalogue and the WebMCP adapter in 1.0, AG-UI and A2UI as extension packages ([ADR-0017](../docs/adr/0017-agent-tools.md)) | WP-001 |
