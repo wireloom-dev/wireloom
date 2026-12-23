@@ -1,0 +1,69 @@
+:host {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  /* The browser must not pan or zoom the page: it would send `pointercancel`. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font: 12px sans-serif;
+}
+.angular-flow__pane,
+.angular-flow__viewport {
+  position: absolute;
+  inset: 0;
+}
+.angular-flow__viewport {
+  transform-origin: 0 0;
+}
+svg {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  fill: none;
+  stroke: #888;
+  pointer-events: none;
+}
+.angular-flow__node {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid #222;
+  background: #fff;
+  text-align: center;
+}
+.angular-flow__node.selected {
+  border-color: #06c;
+}
+.angular-flow__node input {
+  user-select: text;
+}
+.angular-flow__handle {
+  position: absolute;
+  left: calc(50% - 4px);
+  width: 6px;
+  height: 6px;
+  border: 1px solid #222;
+  background: #555;
+}
+.angular-flow__handle.source {
+  bottom: -5px;
+}
+.angular-flow__handle.target {
+  top: -5px;
+}
+.angular-flow__selection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: #06c2;
+  pointer-events: none;
+}
+.angular-flow__nodesselection-rect {
+  position: absolute;
+  z-index: 3;
+  border: 1px dashed #06c;
+}

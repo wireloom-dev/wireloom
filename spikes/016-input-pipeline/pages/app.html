@@ -1,0 +1,23 @@
+@switch (path) {
+  @case ('/env/shadow') {
+    <af-shadow />
+  }
+  @case ('/env/nested') {
+    <af-nested />
+  }
+  @case ('/env/third-party') {
+    <af-third-party />
+  }
+  @case ('/env/iframe') {
+    <iframe title="flow" src="/env/plain" style="width: 700px; height: 500px; border: 0"></iframe>
+  }
+  @default {
+    @if (present()) {
+      <div [class]="path === '/env/transform' ? 'scaled' : path === '/env/two-flows' ? 'split' : 'full'">
+        @for (model of models; track $index) {
+          <af-flow [model]="model" [fitView]="fitView" />
+        }
+      </div>
+    }
+  }
+}

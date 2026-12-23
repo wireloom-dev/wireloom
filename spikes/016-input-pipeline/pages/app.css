@@ -1,0 +1,16 @@
+:host,
+.full {
+  display: block;
+  height: 100%;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  height: 100%;
+}
+.scaled {
+  width: 1000px;
+  height: 700px;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+}

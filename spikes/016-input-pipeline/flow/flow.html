@@ -1,0 +1,78 @@
+<div
+  class="angular-flow__pane"
+  [afPart]="pane"
+  [class.dragging]="panning()"
+  [class.selection]="selecting()"
+>
+  <div #viewport class="angular-flow__viewport" [style.transform]="transform()">
+    <svg class="angular-flow__edges">
+      @for (edge of edges(); track edge.id) {
+        <g class="angular-flow__edge" [attr.data-id]="edge.id"><path [attr.d]="edge.d" /></g>
+      }
+    </svg>
+    @if (connectionPath(); as d) {
+      <svg class="angular-flow__connectionline">
+        <g class="angular-flow__connection"><path [attr.d]="d" /></g>
+      </svg>
+    }
+    @for (node of visible(); track node.id) {
+      <div
+        class="angular-flow__node {{ node.className }}"
+        tabindex="0"
+        [afPart]="partsOf(node).node"
+        [attr.data-id]="node.id"
+        [class.nopan]="node.draggable !== false"
+        [class.selected]="node.selected"
+        [style.background-color]="node.background"
+        [style.transform]="'translate(' + node.position.x + 'px, ' + node.position.y + 'px)'"
+        [style.width.px]="width"
+        [style.height.px]="height"
+      >
+        {{ node.label ?? node.id }}
+        @switch (node.content) {
+          @case ('handle') {
+            <span afDragHandle class="custom-drag-handle">::</span>
+          }
+          @case ('inputs') {
+            <input aria-label="drags" size="4" />
+            <input aria-label="stays" size="4" afNoDrag />
+            <button type="button" (click)="model().emit('button-click')">ok</button>
+          }
+          @case ('flow') {
+            <ng-content />
+          }
+        }
+        @for (handle of partsOf(node).handles; track handle.type) {
+          <div
+            class="angular-flow__handle"
+            [class]="handle.type"
+            [afPart]="handle.part"
+            [attr.data-nodeid]="node.id"
+          ></div>
+        }
+      </div>
+    }
+    @if (selectionBox(); as box) {
+      <div class="angular-flow__nodesselection">
+        <div
+          class="angular-flow__nodesselection-rect nopan"
+          [afPart]="selectionPart"
+          [style.transform]="'translate(' + box.x + 'px, ' + box.y + 'px)'"
+          [style.width.px]="box.width"
+          [style.height.px]="box.height"
+        ></div>
+      </div>
+    }
+    @if (model().lasso().length) {
+      <svg class="angular-flow__lasso"><polygon [attr.points]="lassoPath()" /></svg>
+    }
+  </div>
+  @if (model().marquee(); as m) {
+    <div
+      class="angular-flow__selection"
+      [style.transform]="'translate(' + m.x + 'px, ' + m.y + 'px)'"
+      [style.width.px]="m.width"
+      [style.height.px]="m.height"
+    ></div>
+  }
+</div>
