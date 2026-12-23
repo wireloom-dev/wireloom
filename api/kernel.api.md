@@ -38,7 +38,7 @@ export const applyNodeChanges: <N extends NodeBase>(nodes: N[], changes: Iterabl
 export const areConnectionMapsEqual: (a?: ReadonlyMap<string, NodeConnection>, b?: ReadonlyMap<string, NodeConnection>) => boolean;
 
 // @public
-export const areSetsEqual: (a: ReadonlySet<string>, b: ReadonlySet<string>) => boolean;
+export function areSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
 
 // @public
 export type AriaLabelConfig = typeof defaultAriaLabelConfig;
@@ -71,7 +71,10 @@ export type Box = XYPosition & {
 };
 
 // @public
-export const boxToRect: (box: Box) => Rect;
+export function boxToRect(box: Readonly<Box>): Rect;
+
+// @public
+export function boxToRectInto<Target extends Rect>(target: Target, box: Readonly<Box>): Target;
 
 // @public
 export const calcAutoPan: (pointer: XYPosition, size: Dimensions, speed?: number, distance?: number) => [x: number, y: number];
@@ -101,13 +104,19 @@ export type ChangesEffect<NodeType extends Node_2 = Node_2, EdgeType extends Edg
 }>;
 
 // @public
-export const clamp: (value: number, min?: number, max?: number) => number;
+export function clamp(value: number, min?: number, max?: number): number;
 
 // @public
-export const clampPosition: (position: XYPosition | undefined, extent: CoordinateExtent, dimensions: Partial<Dimensions>) => XYPosition;
+export function clampPosition(position: Readonly<XYPosition> | undefined, extent: CoordinateExtent, dimensions?: Readonly<Partial<Dimensions>>): XYPosition;
 
 // @public
-export const clampPositionToParent: <NodeType extends NodeBase>(position: XYPosition, dimensions: Dimensions, parent: InternalNode<NodeType>) => XYPosition;
+export function clampPositionInto<Target extends XYPosition>(target: Target, position: Readonly<XYPosition> | undefined, extent: CoordinateExtent, dimensions?: Readonly<Partial<Dimensions>>): Target;
+
+// @public
+export function clampPositionToParent<NodeType extends NodeBase>(position: Readonly<XYPosition>, dimensions: Readonly<Dimensions>, parent: InternalNode<NodeType>): XYPosition;
+
+// @public
+export function clampPositionToParentInto<Target extends XYPosition, NodeType extends NodeBase>(target: Target, position: Readonly<XYPosition>, dimensions: Readonly<Dimensions>, parent: InternalNode<NodeType>): Target;
 
 // @public
 export const coalesce: <N extends Node_2, E extends Edge>(transaction: Transaction<N, E>) => Transaction<N, E>;
@@ -544,7 +553,10 @@ export const errorMessages: {
 };
 
 // @public
-export const evaluateAbsolutePosition: (position: XYPosition, dimensions: Partial<Dimensions> | undefined, parentId: string, nodeLookup: ReadonlyMap<string, InternalNode<NodeBase>>, nodeOrigin: NodeOrigin) => XYPosition;
+export function evaluateAbsolutePosition(position: Readonly<XYPosition>, dimensions: Readonly<Partial<Dimensions>> | undefined, parentId: string, nodeLookup: ReadonlyMap<string, InternalNode<NodeBase>>, nodeOrigin: Readonly<NodeOrigin>): XYPosition;
+
+// @public
+export function evaluateAbsolutePositionInto<Target extends XYPosition>(target: Target, position: Readonly<XYPosition>, dimensions: Readonly<Partial<Dimensions>> | undefined, parentId: string, nodeLookup: ReadonlyMap<string, InternalNode<NodeBase>>, nodeOrigin: Readonly<NodeOrigin>): Target;
 
 // @public
 export type EventEffect<Name extends string = string, Detail = unknown> = Readonly<{
@@ -609,10 +621,16 @@ export type GetBezierPathParams = EdgeEndPoints & {
 };
 
 // @public
-export const getBoundsOfBoxes: (a: Box, b: Box) => Box;
+export function getBoundsOfBoxes(a: Readonly<Box>, b: Readonly<Box>): Box;
 
 // @public
-export const getBoundsOfRects: (a: Rect, b: Rect) => Rect;
+export function getBoundsOfBoxesInto<Target extends Box>(target: Target, a: Readonly<Box>, b: Readonly<Box>): Target;
+
+// @public
+export function getBoundsOfRects(a: Readonly<Rect>, b: Readonly<Rect>): Rect;
+
+// @public
+export function getBoundsOfRectsInto<Target extends Rect>(target: Target, a: Readonly<Rect>, b: Readonly<Rect>): Target;
 
 // @public
 export const getChildIds: (parentId: string, index: ReadonlyMap<string, ReadonlySet<string>>) => string[];
@@ -638,6 +656,9 @@ export const getDeselectionChanges: (items: ReadonlyMap<string, {
     id: string;
     selected?: boolean;
 }>, deselectedIds?: ReadonlySet<string> | null) => SelectionChange[];
+
+// @public
+export function getDistanceToRect(point: Readonly<XYPosition>, rect: Readonly<Rect>): number;
 
 // @public
 export const getEdgeCenter: (params: EdgeEndPoints) => [number, number, number, number];
@@ -698,13 +719,19 @@ export const getNearestPointOnPath: (path: string, position: XYPosition) => XYPo
 export const getNodeDepth: (id: string, lookup: Lookup) => number;
 
 // @public
-export const getNodeDimensions: (node: Sized) => Dimensions;
+export function getNodeDimensions(node: SizedNode): Dimensions;
+
+// @public
+export function getNodeDimensionsInto<Target extends Dimensions>(target: Target, node: SizedNode): Target;
 
 // @public
 export const getNodeExtent: (node: InternalNode, lookup: Lookup, nodeExtent: CoordinateExtent, onError?: OnError) => CoordinateExtent;
 
 // @public
-export const getNodePositionWithOrigin: (node: NodeBase, nodeOrigin?: NodeOrigin) => XYPosition;
+export function getNodePositionWithOrigin(node: NodeBase, nodeOrigin?: Readonly<NodeOrigin>): XYPosition;
+
+// @public
+export function getNodePositionWithOriginInto<Target extends XYPosition>(target: Target, node: NodeBase, nodeOrigin?: Readonly<NodeOrigin>): Target;
 
 // @public
 export const getNodesBounds: <N extends NodeBase>(nodes: (N | InternalNode<N> | string)[], params?: {
@@ -724,7 +751,7 @@ export const getOutgoers: <N extends NodeBase>(node: N | {
 }, nodes: N[], edges: EdgeBase[]) => N[];
 
 // @public
-export const getOverlappingArea: (a: Rect, b: Rect) => number;
+export function getOverlappingArea(a: Readonly<Rect>, b: Readonly<Rect>): number;
 
 // @public
 export const getPathBounds: (path: string) => Rect;
@@ -763,6 +790,9 @@ export const getStraightPath: (params: GetStraightPathParams) => EdgePathResult;
 
 // @public
 export type GetStraightPathParams = EdgeEndPoints;
+
+// @public
+export function getUnionOfRects(rects: Iterable<Readonly<Rect>>): Rect | null;
 
 // @public
 export const getViewportForBounds: (bounds: Rect, width: number, height: number, minZoom?: number, maxZoom?: number, padding?: Padding) => Viewport;
@@ -869,7 +899,7 @@ export const isConnectionValid: (from: HandleRef & {
 }) => boolean;
 
 // @public
-export const isCoordinateExtent: (extent?: CoordinateExtent | 'parent' | null) => extent is CoordinateExtent;
+export function isCoordinateExtent(extent?: CoordinateExtent | 'parent' | null): extent is CoordinateExtent;
 
 // @public
 export const isEdge: <E extends EdgeBase = Edge>(value: unknown) => value is E;
@@ -901,10 +931,10 @@ export const isNodeIntersecting: (index: SpatialIndex<InternalNode>, target: {
 } | Rect, area: Rect, partially?: boolean) => boolean;
 
 // @public
-export const isNumeric: (value: unknown) => value is number;
+export function isNumeric(value: unknown): value is number;
 
 // @public
-export const isRectObject: (value: unknown) => value is Rect;
+export function isRectObject(value: unknown): value is Rect;
 
 // @public
 export type IsValidConnection<EdgeType extends EdgeBase = EdgeBase> = (edge: EdgeType | Connection) => boolean;
@@ -1094,16 +1124,22 @@ export type NodeHandleBounds = {
 };
 
 // @public
-export const nodeHasDimensions: (node: NodeBase) => boolean;
+export function nodeHasDimensions(node: SizedNode): boolean;
 
 // @public
 export type NodeOrigin = [number, number];
 
 // @public
-export const nodeToBox: (node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: NodeOrigin) => Box;
+export function nodeToBox(node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: Readonly<NodeOrigin>): Box;
 
 // @public
-export const nodeToRect: (node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: NodeOrigin) => Rect;
+export function nodeToBoxInto<Target extends Box>(target: Target, node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: Readonly<NodeOrigin>): Target;
+
+// @public
+export function nodeToRect(node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: Readonly<NodeOrigin>): Rect;
+
+// @public
+export function nodeToRectInto<Target extends Rect>(target: Target, node: NodeBase | InternalNode<NodeBase>, nodeOrigin?: Readonly<NodeOrigin>): Target;
 
 // @public
 export type OnConnectStartParams = {
@@ -1166,7 +1202,10 @@ export type PointerSample = SampleBase & Readonly<{
 }>;
 
 // @public
-export const pointToRendererPoint: (point: XYPosition, transform: Transform, snapToGrid?: boolean, snapGrid?: SnapGrid) => XYPosition;
+export function pointToRendererPoint(point: Readonly<XYPosition>, transform: Readonly<Transform>, snapToGrid?: boolean, snapGrid?: Readonly<SnapGrid>): XYPosition;
+
+// @public
+export function pointToRendererPointInto<Target extends XYPosition>(target: Target, point: Readonly<XYPosition>, transform: Readonly<Transform>, snapToGrid?: boolean, snapGrid?: Readonly<SnapGrid>): Target;
 
 // @public
 export const Position: {
@@ -1205,7 +1244,22 @@ export const reconnectEdge: <E extends EdgeBase = Edge>(oldEdge: E, connection: 
 export type Rect = Dimensions & XYPosition;
 
 // @public
-export const rectToBox: (rect: Rect) => Box;
+export function rectContainsPoint(rect: Readonly<Rect>, point: Readonly<XYPosition>): boolean;
+
+// @public
+export function rectContainsRect(outer: Readonly<Rect>, inner: Readonly<Rect>): boolean;
+
+// @public
+export function rectToBox(rect: Readonly<Rect>): Box;
+
+// @public
+export function rectToBoxInto<Target extends Box>(target: Target, rect: Readonly<Rect>): Target;
+
+// @public
+export function rectToRendererRect(rect: Readonly<Rect>, transform: Readonly<Transform>): Rect;
+
+// @public
+export function rectToRendererRectInto<Target extends Rect>(target: Target, rect: Readonly<Rect>, transform: Readonly<Transform>): Target;
 
 // @public
 export type RemoveChange = {
@@ -1217,7 +1271,16 @@ export type RemoveChange = {
 export const removeChange: (id: string) => RemoveChange;
 
 // @public
-export const rendererPointToPoint: (point: XYPosition, transform: Transform) => XYPosition;
+export function rendererPointToPoint(point: Readonly<XYPosition>, transform: Readonly<Transform>): XYPosition;
+
+// @public
+export function rendererPointToPointInto<Target extends XYPosition>(target: Target, point: Readonly<XYPosition>, transform: Readonly<Transform>): Target;
+
+// @public
+export function rendererRectToRect(rect: Readonly<Rect>, transform: Readonly<Transform>): Rect;
+
+// @public
+export function rendererRectToRectInto<Target extends Rect>(target: Target, rect: Readonly<Rect>, transform: Readonly<Transform>): Target;
 
 // @public
 export type ReplaceChange<NodeOrEdge> = {
@@ -1376,6 +1439,18 @@ export type SetCenterOptions = ViewportHelperFunctionOptions & {
 export type SetViewport = (viewport: Viewport, options?: ViewportHelperFunctionOptions) => Promise<boolean>;
 
 // @public
+export type SizedNode = Readonly<{
+    measured?: Readonly<{
+        width?: number | undefined;
+        height?: number | undefined;
+    }>;
+    width?: number | undefined;
+    height?: number | undefined;
+    initialWidth?: number | undefined;
+    initialHeight?: number | undefined;
+}>;
+
+// @public
 export type SmoothStepPathOptions = {
     offset?: number;
     borderRadius?: number;
@@ -1386,7 +1461,10 @@ export type SmoothStepPathOptions = {
 export type SnapGrid = [number, number];
 
 // @public
-export const snapPosition: (position: XYPosition, snapGrid?: SnapGrid) => XYPosition;
+export function snapPosition(position: Readonly<XYPosition>, snapGrid?: Readonly<SnapGrid>): XYPosition;
+
+// @public
+export function snapPositionInto<Target extends XYPosition>(target: Target, position: Readonly<XYPosition>, snapGrid?: Readonly<SnapGrid>): Target;
 
 // @public
 export const snapToGridModifier: (snapGrid: SnapGrid) => DragModifier;
