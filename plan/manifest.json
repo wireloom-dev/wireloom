@@ -10250,7 +10250,7 @@
           "acceptance": [
             "On `LinearIndex` the helper agrees with upstream `getClosestHandle` for generated handle layouts (differential test).",
             "The nearest handle within the radius wins; of several equally near handles the one of the opposite type to the start handle wins, and the start handle itself is never returned.",
-            "It keeps both upstream rules for the search: nodes within the connection radius plus 250 of the pointer are searched, and the handle under the pointer is preferred."
+            "It keeps the upstream rule for the search: nodes within the connection radius plus 250 of the pointer are searched (US-027-02 adds that the handle under the pointer comes first)."
           ],
           "notes": "The constant 250 is in the defaults table of WP-006.",
           "parity": [],

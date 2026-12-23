@@ -1,6 +1,6 @@
 # WP-024: record the names of the spatial index, and correct one criterion of US-024-05
 
-Status: open
+Status: accepted
 Requested by: agent-024 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -28,3 +28,5 @@ argument of `getClosestHandle`: the session knows the handle under the pointer b
 Everything is implemented under these names, and the third point is left to WP-027.
 
 ## Outcome
+
+Accepted 2026-12-23. US-027-02 already held the moved half of the criterion.
