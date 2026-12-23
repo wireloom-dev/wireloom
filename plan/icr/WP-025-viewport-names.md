@@ -1,6 +1,6 @@
 # WP-025: the viewport helpers in the glossary, and what a padding number means
 
-Status: open
+Status: accepted
 Requested by: agent-025 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -28,3 +28,5 @@ Clamping the zoom in `translateBy`: the first pan after a programmatic zoom woul
 Everything is implemented as described here.
 
 ## Outcome
+
+Accepted 2026-12-23: 1 and 2 are done; 3 lands with WP-001, which accepts the ADR.

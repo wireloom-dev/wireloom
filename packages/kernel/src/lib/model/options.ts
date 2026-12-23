@@ -56,7 +56,7 @@ export type ColorMode = 'light' | 'dark';
 /** The unit of a padding written as a string. */
 export type PaddingUnit = 'px' | '%';
 
-/** A number (a fraction of the size) or a string with a unit. */
+/** A number of pixels, or a string with a unit. */
 export type PaddingWithUnit = `${number}${PaddingUnit}` | number;
 
 /** Space kept free around fitted content, for all sides or per side. */
