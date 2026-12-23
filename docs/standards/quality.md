@@ -21,7 +21,7 @@ For everything in `@wireloom/kernel`. All mechanical, all linted.
 - **No imports** except other kernel files: no Angular, no package, no DOM library type at run time.
 - **No globals.** `window`, `document`, `Date`, `performance`, `Math.random`, `setTimeout`, `requestAnimationFrame` and `console` are banned. Time and randomness are parameters.
 - **Plain data in, plain data out.** Values survive `structuredClone`; no class instances cross the API except the spatial index, which is an interface.
-- **No mutation of arguments.** A function returns new values; the spatial index is the one mutable structure, and it says so in its interface.
+- **No mutation of arguments.** A function returns new values, except that a function whose name ends in `Into` writes into its first argument, `target`, and returns it (for hot paths); the spatial index is the one mutable structure, and it says so in its interface.
 - **Upstream names and shapes** for everything upstream exports (`getBezierPath`, `applyNodeChanges`, `Node`, `Edge`, ...), so application code and saved documents port unchanged.
 - **Ported code names its source.** A file adapted from upstream starts with a comment naming the upstream file and the pinned commit; the package ships the upstream notice in `NOTICE` ([ADR-0011](../adr/0011-angular-native-engine.md)).
 - **Every ported function has a differential test** (`*.oracle.spec.ts`) against the pinned upstream function, or a written reason why it cannot.

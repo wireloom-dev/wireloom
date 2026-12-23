@@ -43,6 +43,7 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | `EdgePathFn` | A function from end points to an SVG path and label position. The built-ins are registered as `default`, `straight`, `step`, `smoothstep`, `simplebezier`. |
 | `SpatialIndex` | The interface behind "what is here?": `LinearIndex` is the reference, `GridIndex` the default. |
 | **kernel function names** | Upstream names are kept where a function has an upstream counterpart (`addEdge`, `getBezierPath`, `getNodesBounds`, …). The names of the functions that have none are fixed by the wave 1 briefs, not here. |
+| **geometry helpers** | Without an upstream counterpart: `rectContainsPoint(rect, point)` and `rectContainsRect(outer, inner)` (shared edges count as inside), `getDistanceToRect(point, rect)` (0 inside), `getUnionOfRects(rects)` (`null` when empty), `rectToRendererRect(rect, transform)`, `rendererRectToRect(rect, transform)`. `<name>Into(target, ...)` is the variant of a kernel function that writes into `target` and returns it. |
 | **defaults table** | `model/defaults.ts`: every upstream default in one place, each with the upstream file and line it was read from. |
 | **differential test** | A property test that feeds the same generated input to a kernel function and to the pinned upstream function and compares the results (`*.oracle.spec.ts`, helper in `tools/oracle`). |
 

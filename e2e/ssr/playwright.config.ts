@@ -1,11 +1,13 @@
-import { suite } from '../../tools/build/playwright.base';
+import { port, suite } from '../../tools/build/playwright.base';
+
+const url = `http://localhost:${port(4201)}`;
 
 export default suite('ssr', {
-  use: { baseURL: 'http://localhost:4201' },
+  use: { baseURL: url },
   webServer: {
     command: 'node ../../dist/ssr-fixture/server/server.mjs',
-    env: { PORT: '4201' },
-    url: 'http://localhost:4201',
+    env: { PORT: String(port(4201)) },
+    url,
     reuseExistingServer: false,
   },
 });

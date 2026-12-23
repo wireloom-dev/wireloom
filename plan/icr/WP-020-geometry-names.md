@@ -1,6 +1,6 @@
 # WP-020: put the names of the new geometry helpers in the glossary
 
-Status: open
+Status: accepted
 Requested by: agent-020 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -29,3 +29,5 @@ expensive once WP-021 to WP-031 use them.
 Everything is implemented under these names.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed: glossary and quality standard updated.

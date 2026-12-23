@@ -1,10 +1,12 @@
-import { suite } from '../../tools/build/playwright.base';
+import { port, suite } from '../../tools/build/playwright.base';
+
+const url = `http://localhost:${port(4200)}`;
 
 export default suite('parity', {
-  use: { baseURL: 'http://localhost:4200' },
+  use: { baseURL: url },
   webServer: {
-    command: 'node ../../tools/build/serve.mjs ../../dist/examples/browser 4200',
-    url: 'http://localhost:4200',
+    command: `node ../../tools/build/serve.mjs ../../dist/examples/browser ${port(4200)}`,
+    url,
     reuseExistingServer: false,
   },
 });
