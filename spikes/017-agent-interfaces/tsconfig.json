@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node", "vitest/globals"], "outDir": "dist/tsc", "paths": {} },
+  "files": [],
+  "include": ["src/**/*.ts", "e2e/**/*.ts"]
+}

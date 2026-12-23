@@ -1,0 +1,21 @@
+# The spike is its own workspace: nothing it installs reaches the root lockfile or the libraries.
+packages:
+  - '.'
+
+savePrefix: ''
+
+allowBuilds:
+  '@parcel/watcher': false
+  esbuild: false
+  lmdb: false
+  msgpackr-extract: false
+
+minimumReleaseAgeExclude:
+  - '@a2ui/angular@0.20.0'
+
+# @ag-ui/client 1.0.7 pins rxjs 7.8.1; beside Angular's 7.8.2 two copies make `AbstractAgent.run` fail to type check.
+overrides:
+  rxjs: 7.8.2
+  # @a2ui/web_core 0.19.0 declares zod ^4 but its binder reads zod 3 internals (`_def.typeName`): with zod 4
+  # every data binding stays unresolved. See docs/adr/proposed/WP-017-agent-tools.md.
+  '@a2ui/web_core>zod': 3.25.76
