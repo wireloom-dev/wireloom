@@ -84,7 +84,7 @@ export function boxToRect(box: Readonly<Box>): Rect;
 export function boxToRectInto<Target extends Rect>(target: Target, box: Readonly<Box>): Target;
 
 // @public
-export const calcAutoPan: (pointer: XYPosition, size: Dimensions, speed?: number, distance?: number) => [x: number, y: number];
+export function calcAutoPan(pointer: Readonly<XYPosition>, size: Readonly<Dimensions>, speed?: number, distance?: number): [x: number, y: number];
 
 // @public
 export function calculateNodePosition(input: {
@@ -226,10 +226,14 @@ export const connectSession: SessionProtocol<unknown, ConnectState, unknown, unk
 export type ConnectState = SessionState;
 
 // @public
-export const constrain: (viewport: Viewport, constraints: ViewportConstraints) => Viewport;
+export function constrain(viewport: Viewport, size: Readonly<Dimensions>, minZoom: number, maxZoom: number, translateExtent: CoordinateExtent): Viewport;
 
 // @public
-export const constrainAutoPan: (velocity: XYPosition, node: InternalNode, parent: InternalNode) => XYPosition;
+export function constrainAutoPan(movement: readonly [x: number, y: number], nodes: Iterable<Readonly<{
+    positionAbsolute: Readonly<XYPosition>;
+    dimensions: Readonly<Dimensions>;
+    extent?: CoordinateExtent | undefined;
+}>>): [x: number, y: number];
 
 // @public
 export type ControlLinePosition = 'top' | 'bottom' | 'left' | 'right';
@@ -252,7 +256,7 @@ export function createMarkerIds(edges: readonly EdgeBase[], options: {
 export function createTransaction<N extends Node_2 = Node_2, E extends Edge = Edge>(meta: TransactionMeta, input: Partial<TransactionChanges<N, E>>): Transaction<N, E>;
 
 // @public
-export const createViewportTransition: (from: Viewport, to: Viewport, options: ViewportTransitionOptions) => ViewportTransition;
+export function createViewportTransition(from: Viewport, to: Viewport, options: ViewportTransitionOptions): ViewportTransition;
 
 // @public
 export type DataChange<Data = Record<string, unknown>> = {
@@ -434,7 +438,7 @@ export const dragSession: SessionProtocol<unknown, DragState, unknown, unknown>;
 export type DragState = SessionState;
 
 // @public
-export const easeCubicInOut: (t: number) => number;
+export function easeCubicInOut(t: number): number;
 
 // @public
 export type Edge<EdgeData extends Record<string, unknown> = Record<string, unknown>, EdgeType extends string | undefined = string | undefined> = EdgeBase<EdgeData, EdgeType> & EdgeLabelOptions & {
@@ -634,7 +638,7 @@ export type FitViewOptions<NodeType extends NodeBase = Node_2> = FitBoundsOption
 };
 
 // @public
-export const fitViewport: (nodes: ReadonlyMap<string, InternalNode>, constraints: ViewportConstraints, options?: FitViewOptions) => Viewport;
+export function fitViewport(nodes: ReadonlyMap<string, InternalNode<NodeBase>>, constraints: Omit<ViewportConstraints, 'translateExtent'>, options?: Pick<FitViewOptions<NodeBase>, 'nodes' | 'includeHiddenNodes' | 'padding' | 'minZoom' | 'maxZoom'>): Viewport | null;
 
 // @public
 export function getAncestorIds(id: string, lookup: ReadonlyMap<string, HierarchyNode>): string[];
@@ -842,10 +846,10 @@ export type GetStraightPathParams = EdgeEndPoints;
 export function getUnionOfRects(rects: Iterable<Readonly<Rect>>): Rect | null;
 
 // @public
-export const getViewportForBounds: (bounds: Rect, width: number, height: number, minZoom?: number, maxZoom?: number, padding?: Padding) => Viewport;
+export function getViewportForBounds(bounds: Readonly<Rect>, width: number, height: number, minZoom?: number, maxZoom?: number, padding?: Padding): Viewport;
 
 // @public
-export const getViewportForCenter: (point: XYPosition, zoom: number, size: Dimensions) => Viewport;
+export function getViewportForCenter(point: Readonly<XYPosition>, zoom: number, size: Readonly<Dimensions>): Viewport;
 
 // @public
 export type GraphIssue = Readonly<{
@@ -937,6 +941,12 @@ export type InternalNode<NodeType extends NodeBase = Node_2> = Readonly<Omit<Nod
         isParent: boolean;
     }>;
 };
+
+// @public
+export function interpolateLinear(from: ZoomView, to: ZoomView): (t: number) => ZoomView;
+
+// @public
+export function interpolateZoom(from: ZoomView, to: ZoomView): (t: number) => ZoomView;
 
 // @public
 export function invert<N extends NodeBase>(changes: Iterable<NodeChange<N>>, before: readonly N[]): NodeChange<N>[];
@@ -1262,6 +1272,9 @@ export const panZoomSession: SessionProtocol<unknown, PanZoomState, unknown, unk
 export type PanZoomState = SessionState;
 
 // @public
+export function placeAt(viewport: Viewport, zoom: number, screen: Readonly<XYPosition>, flow: Readonly<XYPosition>): Viewport;
+
+// @public
 export type PointerSample = SampleBase & Readonly<{
     kind: 'pointer';
     pointerId: number;
@@ -1423,10 +1436,10 @@ export type SampleTarget = Readonly<{
 }>;
 
 // @public
-export const scaleBy: (viewport: Viewport, factor: number, constraints: ViewportConstraints, point?: XYPosition) => Viewport;
+export function scaleBy(viewport: Viewport, factor: number, constraints: ViewportConstraints, point?: Readonly<XYPosition>): Viewport;
 
 // @public
-export const scaleTo: (viewport: Viewport, zoom: number, constraints: ViewportConstraints, point?: XYPosition) => Viewport;
+export function scaleTo(viewport: Viewport, zoom: number, constraints: ViewportConstraints, point?: Readonly<XYPosition>): Viewport;
 
 // @public
 export type SelectionChange = {
@@ -1597,7 +1610,7 @@ export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history';
 export type Transform = [number, number, number];
 
 // @public
-export const translateBy: (viewport: Viewport, delta: XYPosition, constraints: ViewportConstraints) => Viewport;
+export function translateBy(viewport: Viewport, delta: Readonly<XYPosition>, constraints: ViewportConstraints): Viewport;
 
 // @public
 export type UpdateChange<NodeOrEdge> = {
@@ -1645,7 +1658,7 @@ export type Viewport = {
 
 // @public
 export type ViewportConstraints = Readonly<{
-    size: Dimensions;
+    size: Readonly<Dimensions>;
     minZoom: number;
     maxZoom: number;
     translateExtent: CoordinateExtent;
@@ -1674,10 +1687,11 @@ export type ViewportTransition = Readonly<{
 
 // @public
 export type ViewportTransitionOptions = Readonly<{
-    size: Dimensions;
-    duration?: number;
-    ease?: (t: number) => number;
-    interpolate?: 'smooth' | 'linear';
+    size: Readonly<Dimensions>;
+    duration?: number | undefined;
+    ease?: ((t: number) => number) | undefined;
+    interpolate?: 'smooth' | 'linear' | undefined;
+    point?: Readonly<XYPosition> | undefined;
 }>;
 
 // @public
@@ -1687,9 +1701,10 @@ export type WakeEffect = Readonly<{
 }>;
 
 // @public
-export const wheelDelta: (sample: Pick<WheelSample, 'deltaY' | 'deltaMode'> & {
-    modifiers: ModifierKeys;
-}, isMac: boolean) => number;
+export function wheelDelta(sample: Pick<WheelSample, 'deltaY' | 'deltaMode' | 'modifiers'>, isMac: boolean): number;
+
+// @public
+export function wheelPanDelta(sample: Pick<WheelSample, 'deltaX' | 'deltaY' | 'deltaMode' | 'modifiers'>, mode: PanOnScrollMode, isMac: boolean): XYPosition;
 
 // @public
 export type WheelSample = SampleBase & Readonly<{
@@ -1698,6 +1713,9 @@ export type WheelSample = SampleBase & Readonly<{
     deltaY: number;
     deltaMode: number;
 }>;
+
+// @public
+export function wheelZoomFactor(sample: Pick<WheelSample, 'deltaY' | 'deltaMode' | 'modifiers'>, isMac: boolean): number;
 
 // @public
 export type XYPosition = {
@@ -1712,6 +1730,9 @@ export type XYZPosition = XYPosition & {
 
 // @public
 export type ZIndexMode = 'auto' | 'basic' | 'manual';
+
+// @public
+export type ZoomView = readonly [centerX: number, centerY: number, width: number];
 
 // (No @packageDocumentation comment for this package)
 
