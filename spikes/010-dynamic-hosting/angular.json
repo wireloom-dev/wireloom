@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "host": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/host",
+            "index": "src/index.html",
+            "server": "src/main.server.ts",
+            "outputMode": "server",
+            "security": { "allowedHosts": ["localhost", "127.0.0.1"] },
+            "ssr": { "entry": "src/server.ts" }
+          },
+          "configurations": {
+            "production": {},
+            "development": { "optimization": false, "sourceMap": true }
+          },
+          "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "host:build:development",
+            "tsConfig": "tsconfig.json",
+            "include": ["src/**/*.spec.ts"],
+            "watch": false
+          }
+        }
+      }
+    },
+    "bench": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/bench/main.ts",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist/bench",
+            "index": "src/bench/index.html"
+          }
+        }
+      }
+    }
+  }
+}
