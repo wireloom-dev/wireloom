@@ -1,0 +1,4 @@
+{
+  "extends": "../../tsconfig.spike.json",
+  "include": ["**/*.ts"]
+}
