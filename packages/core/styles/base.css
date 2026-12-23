@@ -1,1 +1,631 @@
-/* Required styles of the kit. Filled by WP-002. */
+/*!
+ * Structural rules plus a minimal theme.
+ *
+ * Forked from xyflow (https://github.com/xyflow/xyflow) at 510a0c407862, packages/react/src/styles/base.css and the files it imports,
+ * with the class prefix renamed to angular-flow. Maintained by hand from here on;
+ * tools/styles/check-drift.mjs lists what differs from the pinned upstream.
+ *
+ * MIT License
+ *
+ * Copyright (c) 2019-2025 webkid GmbH
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+@layer xyflow {
+  /* the structural rules every flow needs */
+
+  .angular-flow {
+    direction: ltr;
+    color-scheme: light dark;
+
+    --xy-edge-stroke-default: light-dark(#b1b1b7, #3e3e3e);
+    --xy-edge-stroke-width-default: 1;
+    --xy-edge-stroke-selected-default: light-dark(#555, #727272);
+
+    --xy-connectionline-stroke-default: #b1b1b7;
+    --xy-connectionline-stroke-width-default: 1;
+
+    --xy-attribution-background-color-default: light-dark(rgba(255, 255, 255, 0.5), rgba(150, 150, 150, 0.25));
+
+    --xy-minimap-background-color-default: light-dark(#fff, #141414);
+    --xy-minimap-mask-background-color-default: light-dark(rgba(240, 240, 240, 0.6), rgba(60, 60, 60, 0.6));
+    --xy-minimap-mask-stroke-color-default: transparent;
+    --xy-minimap-mask-stroke-width-default: 1;
+    --xy-minimap-node-background-color-default: light-dark(#e2e2e2, #2b2b2b);
+    --xy-minimap-node-stroke-color-default: transparent;
+    --xy-minimap-node-stroke-width-default: 2;
+
+    --xy-background-color-default: light-dark(transparent, #141414);
+    --xy-background-pattern-dots-color-default: light-dark(#91919a, #555);
+    --xy-background-pattern-lines-color-default: light-dark(#eee, #333);
+    --xy-background-pattern-cross-color-default: light-dark(#e2e2e2, #333);
+    background-color: var(--xy-background-color, var(--xy-background-color-default));
+    --xy-node-color-default: light-dark(CanvasText, #f8f8f8);
+    --xy-node-border-default: 1px solid #bbb;
+    --xy-node-border-selected-default: 1px solid #555;
+
+    --xy-handle-background-color-default: #333;
+
+    --xy-selection-background-color-default: rgba(150, 150, 180, 0.1);
+    --xy-selection-border-default: 1px dotted rgba(155, 155, 155, 0.8);
+    --xy-resize-background-color-default: #3367d9;
+  }
+
+  [data-theme='dark'] .angular-flow,
+  .dark .angular-flow {
+    color-scheme: dark;
+  }
+
+  [data-theme='light'] .angular-flow,
+  .light .angular-flow {
+    color-scheme: light;
+  }
+
+  /* forceColorMode: these must come last to override the theme */
+  .angular-flow.dark {
+    color-scheme: dark;
+  }
+
+  .angular-flow.light {
+    color-scheme: light;
+  }
+
+  .angular-flow__background {
+    background-color: var(--xy-background-color-props, var(--xy-background-color, var(--xy-background-color-default)));
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .angular-flow__container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+  }
+
+  .angular-flow__pane {
+    z-index: 1;
+    touch-action: none;
+  }
+
+  /* Keep cursor changes off the pane so they aren't inherited by the entire flow.
+   * A pseudo-element still targets the pane for pointer and mouse events. */
+  .angular-flow__pane::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .angular-flow__pane.draggable::before {
+    cursor: grab;
+  }
+
+  .angular-flow__pane.dragging::before {
+    cursor: grabbing;
+  }
+
+  /* selection uses pointer capture on the pane, so the cursor has to be on the pane itself */
+  .angular-flow__pane.selection,
+  .angular-flow__pane.selection::before {
+    cursor: pointer;
+  }
+
+  .angular-flow__viewport {
+    transform-origin: 0 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .angular-flow__renderer {
+    z-index: 4;
+  }
+
+  .angular-flow__selection {
+    z-index: 6;
+  }
+
+  .angular-flow__nodesselection-rect:focus,
+  .angular-flow__nodesselection-rect:focus-visible {
+    outline: none;
+  }
+
+  .angular-flow__edge-path {
+    stroke: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+    stroke-width: var(--xy-edge-stroke-width, var(--xy-edge-stroke-width-default));
+    fill: none;
+  }
+
+  .angular-flow__connection-path {
+    stroke: var(--xy-connectionline-stroke, var(--xy-connectionline-stroke-default));
+    stroke-width: var(--xy-connectionline-stroke-width, var(--xy-connectionline-stroke-width-default));
+    fill: none;
+  }
+
+  .angular-flow .angular-flow__edges {
+    position: absolute;
+  }
+
+  .angular-flow .angular-flow__edges svg {
+    overflow: visible;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .angular-flow__edge {
+    pointer-events: visibleStroke;
+  }
+
+  .angular-flow__edge.selectable {
+    cursor: pointer;
+  }
+
+  .angular-flow__edge.animated path {
+    stroke-dasharray: 5;
+    animation: dashdraw 0.5s linear infinite;
+  }
+
+  .angular-flow__edge.animated path.angular-flow__edge-interaction {
+    stroke-dasharray: none;
+    animation: none;
+  }
+
+  .angular-flow__edge.inactive {
+    pointer-events: none;
+  }
+
+  .angular-flow__edge.selected,
+  .angular-flow__edge:focus,
+  .angular-flow__edge:focus-visible {
+    outline: none;
+  }
+
+  .angular-flow__edge.selected .angular-flow__edge-path,
+  .angular-flow__edge.selectable:focus .angular-flow__edge-path,
+  .angular-flow__edge.selectable:focus-visible .angular-flow__edge-path {
+    stroke: var(--xy-edge-stroke-selected, var(--xy-edge-stroke-selected-default));
+  }
+
+  .angular-flow__edge-textwrapper {
+    pointer-events: all;
+  }
+
+  .angular-flow__edge .angular-flow__edge-text {
+    pointer-events: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+
+  /* Arrowhead marker styles - use CSS custom properties as default */
+  .angular-flow__arrowhead polyline {
+    stroke: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+  }
+
+  .angular-flow__arrowhead polyline.arrowclosed {
+    fill: var(--xy-edge-stroke, var(--xy-edge-stroke-default));
+  }
+
+  .angular-flow__connection {
+    pointer-events: none;
+  }
+
+  .angular-flow__connection .animated {
+    stroke-dasharray: 5;
+    animation: dashdraw 0.5s linear infinite;
+  }
+
+  svg.angular-flow__connectionline {
+    z-index: 1001;
+    overflow: visible;
+    position: absolute;
+  }
+
+  .angular-flow__nodes {
+    pointer-events: none;
+    transform-origin: 0 0;
+  }
+
+  .angular-flow__node {
+    position: absolute;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    pointer-events: all;
+    transform-origin: 0 0;
+    box-sizing: border-box;
+    cursor: default;
+  }
+
+  .angular-flow__node.selectable {
+    cursor: pointer;
+  }
+
+  .angular-flow__node.draggable {
+    cursor: grab;
+    pointer-events: all;
+  }
+
+  .angular-flow__node.draggable.dragging {
+    cursor: grabbing;
+  }
+
+  .angular-flow__nodesselection {
+    z-index: 3;
+    transform-origin: left top;
+    pointer-events: none;
+  }
+
+  .angular-flow__nodesselection-rect {
+    position: absolute;
+    pointer-events: all;
+    cursor: grab;
+  }
+
+  .angular-flow__handle {
+    position: absolute;
+    pointer-events: none;
+    min-width: 5px;
+    min-height: 5px;
+    background-color: var(--xy-handle-background-color, var(--xy-handle-background-color-default));
+  }
+
+  .angular-flow__handle.connectingfrom {
+    pointer-events: all;
+  }
+
+  .angular-flow__handle.connectionindicator {
+    pointer-events: all;
+    cursor: crosshair;
+  }
+
+  .angular-flow__handle-bottom {
+    top: auto;
+    left: 50%;
+    bottom: 0;
+    transform: translate(-50%, 50%);
+  }
+
+  .angular-flow__handle-top {
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .angular-flow__handle-left {
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .angular-flow__handle-right {
+    top: 50%;
+    right: 0;
+    transform: translate(50%, -50%);
+  }
+
+  .angular-flow__edgeupdater {
+    cursor: move;
+    pointer-events: all;
+  }
+
+  .angular-flow__pane.selection .angular-flow__panel {
+    pointer-events: none;
+  }
+
+  .angular-flow__panel {
+    position: absolute;
+    z-index: 5;
+    margin: 15px;
+  }
+
+  .angular-flow__panel.top {
+    top: 0;
+  }
+
+  .angular-flow__panel.bottom {
+    bottom: 0;
+  }
+  .angular-flow__panel.top.center,
+  .angular-flow__panel.bottom.center {
+    left: 50%;
+    transform: translateX(-15px) translateX(-50%);
+  }
+
+  .angular-flow__panel.left {
+    left: 0;
+  }
+
+  .angular-flow__panel.right {
+    right: 0;
+  }
+  .angular-flow__panel.left.center,
+  .angular-flow__panel.right.center {
+    top: 50%;
+    transform: translateY(-15px) translateY(-50%);
+  }
+
+  .angular-flow__attribution {
+    font-size: 10px;
+    background: var(--xy-attribution-background-color, var(--xy-attribution-background-color-default));
+    padding: 2px 3px;
+    margin: 0;
+  }
+
+  .angular-flow__attribution a {
+    text-decoration: none;
+    color: #999;
+  }
+
+  @keyframes dashdraw {
+    from {
+      stroke-dashoffset: 10;
+    }
+  }
+
+  .angular-flow__edgelabel-renderer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+    left: 0;
+    top: 0;
+  }
+
+  .angular-flow__viewport-portal {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    left: 0;
+    top: 0;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    user-select: none;
+  }
+
+  .angular-flow__minimap {
+    background: var(
+      --xy-minimap-background-color-props,
+      var(--xy-minimap-background-color, var(--xy-minimap-background-color-default))
+    );
+  }
+
+  .angular-flow__minimap-svg {
+    display: block;
+  }
+
+  .angular-flow__minimap-mask {
+    fill: var(
+      --xy-minimap-mask-background-color-props,
+      var(--xy-minimap-mask-background-color, var(--xy-minimap-mask-background-color-default))
+    );
+    stroke: var(
+      --xy-minimap-mask-stroke-color-props,
+      var(--xy-minimap-mask-stroke-color, var(--xy-minimap-mask-stroke-color-default))
+    );
+    stroke-width: var(
+      --xy-minimap-mask-stroke-width-props,
+      var(--xy-minimap-mask-stroke-width, var(--xy-minimap-mask-stroke-width-default))
+    );
+  }
+
+  .angular-flow__minimap-node {
+    fill: var(
+      --xy-minimap-node-background-color-props,
+      var(--xy-minimap-node-background-color, var(--xy-minimap-node-background-color-default))
+    );
+    stroke: var(
+      --xy-minimap-node-stroke-color-props,
+      var(--xy-minimap-node-stroke-color, var(--xy-minimap-node-stroke-color-default))
+    );
+    stroke-width: var(
+      --xy-minimap-node-stroke-width-props,
+      var(--xy-minimap-node-stroke-width, var(--xy-minimap-node-stroke-width-default))
+    );
+  }
+  .angular-flow__background-pattern.dots {
+    fill: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-dots-color-default))
+    );
+  }
+
+  .angular-flow__background-pattern.lines {
+    stroke: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-lines-color-default))
+    );
+  }
+
+  .angular-flow__background-pattern.cross {
+    stroke: var(
+      --xy-background-pattern-color-props,
+      var(--xy-background-pattern-color, var(--xy-background-pattern-cross-color-default))
+    );
+  }
+
+  .angular-flow__controls {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .angular-flow__controls.horizontal {
+    flex-direction: row;
+  }
+
+  .angular-flow__controls-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 26px;
+    width: 26px;
+    padding: 4px;
+  }
+
+  .angular-flow__controls-button svg {
+    width: 100%;
+    max-width: 12px;
+    max-height: 12px;
+    fill: currentColor;
+  }
+}
+
+@layer xyflow {
+  .angular-flow__node-input,
+  .angular-flow__node-default,
+  .angular-flow__node-output,
+  .angular-flow__node-group {
+    border: var(--xy-node-border, var(--xy-node-border-default));
+    color: var(--xy-node-color, var(--xy-node-color-default));
+  }
+
+  .angular-flow__node-input.selected,
+  .angular-flow__node-input:focus,
+  .angular-flow__node-input:focus-visible,
+  .angular-flow__node-default.selected,
+  .angular-flow__node-default:focus,
+  .angular-flow__node-default:focus-visible,
+  .angular-flow__node-output.selected,
+  .angular-flow__node-output:focus,
+  .angular-flow__node-output:focus-visible,
+  .angular-flow__node-group.selected,
+  .angular-flow__node-group:focus,
+  .angular-flow__node-group:focus-visible {
+    outline: none;
+    border: var(--xy-node-border-selected, var(--xy-node-border-selected-default));
+  }
+
+  .angular-flow__nodesselection-rect,
+  .angular-flow__selection {
+    background: var(--xy-selection-background-color, var(--xy-selection-background-color-default));
+    border: var(--xy-selection-border, var(--xy-selection-border-default));
+  }
+}
+
+@layer xyflow {
+  .angular-flow__resize-control {
+    position: absolute;
+  }
+
+  .angular-flow__resize-control.left,
+  .angular-flow__resize-control.right {
+    cursor: ew-resize;
+  }
+
+  .angular-flow__resize-control.top,
+  .angular-flow__resize-control.bottom {
+    cursor: ns-resize;
+  }
+
+  .angular-flow__resize-control.top.left,
+  .angular-flow__resize-control.bottom.right {
+    cursor: nwse-resize;
+  }
+
+  .angular-flow__resize-control.bottom.left,
+  .angular-flow__resize-control.top.right {
+    cursor: nesw-resize;
+  }
+
+  /* handle styles */
+  .angular-flow__resize-control.handle {
+    width: 5px;
+    height: 5px;
+    border: 1px solid #fff;
+    border-radius: 1px;
+    background-color: var(--xy-resize-background-color, var(--xy-resize-background-color-default));
+    translate: -50% -50%;
+  }
+
+  .angular-flow__resize-control.handle.left {
+    left: 0;
+    top: 50%;
+  }
+  .angular-flow__resize-control.handle.right {
+    left: 100%;
+    top: 50%;
+  }
+  .angular-flow__resize-control.handle.top {
+    left: 50%;
+    top: 0;
+  }
+  .angular-flow__resize-control.handle.bottom {
+    left: 50%;
+    top: 100%;
+  }
+  .angular-flow__resize-control.handle.top.left {
+    left: 0;
+  }
+  .angular-flow__resize-control.handle.bottom.left {
+    left: 0;
+  }
+  .angular-flow__resize-control.handle.top.right {
+    left: 100%;
+  }
+  .angular-flow__resize-control.handle.bottom.right {
+    left: 100%;
+  }
+
+  /* line styles */
+  .angular-flow__resize-control.line {
+    border-color: var(--xy-resize-background-color, var(--xy-resize-background-color-default));
+    border-width: 0;
+    border-style: solid;
+  }
+
+  .angular-flow__resize-control.line.left,
+  .angular-flow__resize-control.line.right {
+    width: 1px;
+    transform: translate(-50%, 0);
+    top: 0;
+    height: 100%;
+  }
+
+  .angular-flow__resize-control.line.left {
+    left: 0;
+    border-left-width: 1px;
+  }
+
+  .angular-flow__resize-control.line.right {
+    left: 100%;
+    border-right-width: 1px;
+  }
+
+  .angular-flow__resize-control.line.top,
+  .angular-flow__resize-control.line.bottom {
+    height: 1px;
+    transform: translate(0, -50%);
+    left: 0;
+    width: 100%;
+  }
+
+  .angular-flow__resize-control.line.top {
+    top: 0;
+    border-top-width: 1px;
+  }
+
+  .angular-flow__resize-control.line.bottom {
+    border-bottom-width: 1px;
+    top: 100%;
+  }
+}

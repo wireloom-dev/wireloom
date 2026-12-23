@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Headless stylesheet smoke page</title>
+    <link rel="stylesheet" href="../../../packages/primitives/styles/primitives.css" />
+  </head>
+  <body>
+    <!-- The markup an application writes itself; the classes are those the headless directives write. -->
+    <div style="width: 640px; height: 280px">
+      <div class="wl-flow">
+        <div class="wl-pane">
+          <div class="wl-viewport" style="transform: translate(20px, 10px) scale(1.5)">
+            <div class="wl-edge-layer">
+              <svg width="400" height="200"><path d="M 40 30 L 200 100" stroke="black" fill="none" /></svg>
+            </div>
+            <div class="wl-node" style="transform: translate(20px, 20px); border: 1px solid">
+              node
+              <span class="wl-handle" style="display: inline-block; width: 8px; height: 8px; border: 1px solid"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,1 +1,75 @@
-/* Styles of the headless primitives. Filled by WP-002. */
+/*
+ * The structural rules a headless canvas needs, keyed on the output classes of the headless
+ * directives. No colour, font or spacing: tools/styles/stylelint.config.mjs rejects them.
+ *
+ * The rules sit in the cascade layer `xyflow`, as the stylesheets of the kit do, so application
+ * styles win without a specificity fight.
+ *
+ * Derived from the structural rules of xyflow (https://github.com/xyflow/xyflow) at 510a0c407862.
+ * MIT License, Copyright (c) 2019-2025 webkid GmbH; the full notice is in NOTICE.
+ */
+@layer xyflow {
+  .wl-flow {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    direction: ltr;
+  }
+
+  /* z-index 1 is how a missing stylesheet is noticed (error 013), as upstream. */
+  .wl-pane {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    touch-action: none;
+  }
+
+  .wl-pane.selection {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .wl-viewport {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  .wl-edge-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .wl-edge-layer svg {
+    position: absolute;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .wl-edge-layer path {
+    pointer-events: visibleStroke;
+  }
+
+  .wl-node {
+    position: absolute;
+    box-sizing: border-box;
+    transform-origin: 0 0;
+    pointer-events: all;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* A handle always takes the pointer; whether a connection may start is decided by the gesture. */
+  .wl-handle {
+    pointer-events: all;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

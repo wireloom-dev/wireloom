@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stylesheet smoke page</title>
+    <!-- Open from disk. `?sheet=base` or `?sheet=xy-theme` picks another stylesheet of the kit. -->
+    <script>
+      const sheet = new URLSearchParams(location.search).get('sheet') || 'style';
+      document.write(`<link rel="stylesheet" href="../../../packages/core/styles/${sheet}.css" />`);
+    </script>
+    <noscript><link rel="stylesheet" href="../../../packages/core/styles/style.css" /></noscript>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+      }
+      .canvas {
+        width: 640px;
+        height: 280px;
+        margin-bottom: 12px;
+      }
+      /* A custom property on an ancestor restyles the flow below it. */
+      .brand {
+        --xy-node-background-color: rgb(253, 246, 227);
+        --xy-edge-stroke: rgb(38, 139, 210);
+      }
+      /* One class, no `@layer`: beats the two-class rules of the library. */
+      .wide {
+        width: 200px;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      <button type="button" onclick="document.body.dataset.theme = 'light'">page light</button>
+      <button type="button" onclick="document.body.dataset.theme = 'dark'">page dark</button>
+      <button type="button" onclick="delete document.body.dataset.theme">follow the system</button>
+    </p>
+
+    <div class="canvas" id="plain-host">
+      <div class="angular-flow" id="plain" style="position: relative; width: 100%; height: 100%; overflow: hidden">
+        <div class="angular-flow__renderer angular-flow__container">
+          <div class="angular-flow__pane angular-flow__container draggable">
+            <div class="angular-flow__viewport angular-flow__container">
+              <div class="angular-flow__edges">
+                <svg>
+                  <g class="angular-flow__edge angular-flow__edge-default selectable">
+                    <path class="angular-flow__edge-path" d="M 115 78 C 115 130 315 100 315 150" />
+                    <rect class="angular-flow__edge-textbg" x="190" y="102" width="50" height="16" rx="2" />
+                    <text class="angular-flow__edge-text" x="197" y="114">label</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="angular-flow__nodes">
+                <div
+                  class="angular-flow__node angular-flow__node-input selectable draggable"
+                  style="transform: translate(40px, 40px)"
+                >
+                  input
+                  <div
+                    class="angular-flow__handle angular-flow__handle-bottom source connectable connectionindicator"
+                  ></div>
+                </div>
+                <div
+                  class="angular-flow__node angular-flow__node-default selectable selected"
+                  style="transform: translate(240px, 150px)"
+                >
+                  <div class="angular-flow__handle angular-flow__handle-top target"></div>
+                  selected
+                  <div class="angular-flow__resize-control handle top left"></div>
+                  <div class="angular-flow__resize-control handle bottom right"></div>
+                </div>
+                <div
+                  class="angular-flow__node angular-flow__node-default wide"
+                  style="transform: translate(420px, 40px)"
+                >
+                  wide
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="angular-flow__panel angular-flow__controls bottom left">
+          <button type="button" class="angular-flow__controls-button">+</button>
+          <button type="button" class="angular-flow__controls-button">-</button>
+          <button type="button" class="angular-flow__controls-button" disabled>fit</button>
+        </div>
+        <div class="angular-flow__panel angular-flow__minimap bottom right">
+          <svg class="angular-flow__minimap-svg" width="120" height="70" viewBox="0 0 640 280">
+            <rect class="angular-flow__minimap-node" x="40" y="40" width="150" height="38" />
+            <rect class="angular-flow__minimap-node" x="240" y="150" width="150" height="38" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas brand">
+      <div class="angular-flow" id="brand" style="position: relative; width: 100%; height: 100%">
+        <div class="angular-flow__node angular-flow__node-default">themed by an ancestor</div>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="angular-flow dark" id="forced-dark" style="position: relative; width: 100%; height: 100%">
+        <div class="angular-flow__node angular-flow__node-default">dark whatever the page says</div>
+      </div>
+    </div>
+  </body>
+</html>
