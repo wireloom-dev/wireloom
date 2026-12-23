@@ -18,7 +18,13 @@ export function addChange<T extends {
 }>(item: T): AddChange<T>;
 
 // @public
-export const addEdge: <E extends EdgeBase = Edge>(edge: E | Connection, edges: E[], options?: EdgeListOptions) => E[];
+export function addEdge<E extends EdgeBase = Edge>(edge: E | Connection, edges: E[], options?: AddEdgeOptions): E[];
+
+// @public
+export type AddEdgeOptions = {
+    getEdgeId?: GetEdgeId;
+    onError?: OnError;
+};
 
 // @public
 export type Align = 'center' | 'start' | 'end';
@@ -229,12 +235,12 @@ export type ControlPosition = ControlLinePosition | 'top-left' | 'top-right' | '
 export type CoordinateExtent = [[number, number], [number, number]];
 
 // @public
-export const createMarkerIds: (edges: readonly EdgeBase[], options: {
+export function createMarkerIds(edges: readonly EdgeBase[], options: {
     id?: string | null;
     defaultColor?: string | null;
     defaultMarkerStart?: EdgeMarkerType;
     defaultMarkerEnd?: EdgeMarkerType;
-}) => MarkerProps[];
+}): MarkerProps[];
 
 // @public
 export function createTransaction<N extends Node_2 = Node_2, E extends Edge = Edge>(meta: TransactionMeta, input: Partial<TransactionChanges<N, E>>): Transaction<N, E>;
@@ -389,11 +395,7 @@ export const describeFlow: (document: {
 }, options?: unknown) => unknown;
 
 // @public
-export const describeMarker: (marker: EdgeMarker) => {
-    viewBox: string;
-    points: string;
-    closed: boolean;
-};
+export function describeMarker(marker: EdgeMarker): MarkerDescription | null;
 
 // @public
 export type DimensionChange = {
@@ -485,10 +487,15 @@ export type EdgeEndpoints = Readonly<EdgePosition>;
 // @public
 export type EdgeEndpointsResult = Readonly<{
     endpoints: EdgeEndpoints;
+    code?: undefined;
 }> | Readonly<{
     endpoints: null;
-    code?: ErrorCode;
-    handleType?: HandleType;
+    code?: undefined;
+}> | Readonly<{
+    endpoints: null;
+    code: '008';
+    handleType: HandleType;
+    handleId: string | null;
 }>;
 
 // @public
@@ -499,12 +506,6 @@ export type EdgeLabelOptions = {
     labelBgStyle?: StyleDeclarations;
     labelBgPadding?: [number, number];
     labelBgBorderRadius?: number;
-};
-
-// @public
-export type EdgeListOptions = {
-    getEdgeId?: (edge: Connection | EdgeBase) => string;
-    onError?: OnError;
 };
 
 // @public
@@ -538,6 +539,13 @@ export type EdgePosition = {
     targetY: number;
     sourcePosition: Position;
     targetPosition: Position;
+};
+
+// @public
+export type EdgeZIndexNode = Pick<InternalNode, 'parentId' | 'selected'> & {
+    readonly internals: Readonly<{
+        z: number;
+    }>;
 };
 
 // @public
@@ -621,20 +629,18 @@ export const fitViewport: (nodes: ReadonlyMap<string, InternalNode>, constraints
 export const getAncestorIds: (id: string, lookup: Lookup) => string[];
 
 // @public
-export const getBezierEdgeCenter: (params: EdgeEndPoints & {
+export function getBezierEdgeCenter(input: EdgeEndPoints & {
     sourceControlX: number;
     sourceControlY: number;
     targetControlX: number;
     targetControlY: number;
-}) => [number, number, number, number];
+}): [centerX: number, centerY: number, offsetX: number, offsetY: number];
 
 // @public
-export const getBezierPath: (params: GetBezierPathParams) => EdgePathResult;
+export function getBezierPath(params: GetBezierPathParams): EdgePathResult;
 
 // @public
-export type GetBezierPathParams = EdgeEndPoints & {
-    sourcePosition?: Position;
-    targetPosition?: Position;
+export type GetBezierPathParams = GetSimpleBezierPathParams & {
     curvature?: number;
 };
 
@@ -679,10 +685,13 @@ export function getDeselectionChanges(items: ReadonlyMap<string, {
 export function getDistanceToRect(point: Readonly<XYPosition>, rect: Readonly<Rect>): number;
 
 // @public
-export const getEdgeCenter: (params: EdgeEndPoints) => [number, number, number, number];
+export function getEdgeCenter(input: EdgeEndPoints): [centerX: number, centerY: number, offsetX: number, offsetY: number];
 
 // @public
-export const getEdgeId: (edge: Connection | EdgeBase) => string;
+export type GetEdgeId = (edge: Connection | EdgeBase) => string;
+
+// @public
+export const getEdgeId: GetEdgeId;
 
 // @public
 export const getEdgesInRect: (index: SpatialIndex<unknown>, rect: Rect) => string[];
@@ -703,14 +712,17 @@ export const getElementsToRemove: <N extends Node_2, E extends Edge>(input: {
 };
 
 // @public
-export const getElevatedEdgeZIndex: (params: {
-    sourceNode: InternalNode;
-    targetNode: InternalNode;
+export function getElevatedEdgeZIndex(input: {
+    sourceNode: EdgeZIndexNode;
+    targetNode: EdgeZIndexNode;
     selected?: boolean;
     zIndex?: number;
     elevateOnSelect?: boolean;
     zIndexMode?: ZIndexMode;
-}) => number;
+}): number;
+
+// @public
+export function getHandlePosition(node: Pick<NodeGeometry, 'positionAbsolute' | 'dimensions'>, handle: Readonly<HandleBounds> | null, fallbackPosition?: Position, center?: boolean): XYPosition;
 
 // @public
 export const getIncomers: <N extends NodeBase>(node: N | {
@@ -728,10 +740,10 @@ export const getIntersectingNodes: (index: SpatialIndex<InternalNode>, target: {
 } | Rect, partially?: boolean) => InternalNode[];
 
 // @public
-export const getMarkerId: (marker: EdgeMarkerType | undefined, id?: string | null) => string;
+export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | null): string;
 
 // @public
-export const getNearestPointOnPath: (path: string, position: XYPosition) => XYPosition;
+export function getNearestPointOnPath(path: string, position: Readonly<XYPosition>): XYPosition;
 
 // @public
 export const getNodeDepth: (id: string, lookup: Lookup) => number;
@@ -772,10 +784,10 @@ export const getOutgoers: <N extends NodeBase>(node: N | {
 export function getOverlappingArea(a: Readonly<Rect>, b: Readonly<Rect>): number;
 
 // @public
-export const getPathBounds: (path: string) => Rect;
+export function getPathBounds(path: string): Rect;
 
 // @public
-export const getPointAtFraction: (path: string, fraction: number) => {
+export function getPointAtFraction(path: string, fraction: number): {
     point: XYPosition;
     tangent: XYPosition;
 };
@@ -787,10 +799,16 @@ export function getSelectionChanges(items: ReadonlyMap<string, {
 }>, selectedIds?: ReadonlySet<string>): SelectionChange[];
 
 // @public
-export const getSimpleBezierPath: (params: Omit<GetBezierPathParams, 'curvature'>) => EdgePathResult;
+export function getSimpleBezierPath(params: GetSimpleBezierPathParams): EdgePathResult;
 
 // @public
-export const getSmoothStepPath: (params: GetSmoothStepPathParams) => EdgePathResult;
+export type GetSimpleBezierPathParams = EdgeEndPoints & {
+    sourcePosition?: Position;
+    targetPosition?: Position;
+};
+
+// @public
+export function getSmoothStepPath(params: GetSmoothStepPathParams): EdgePathResult;
 
 // @public
 export type GetSmoothStepPathParams = EdgeEndPoints & {
@@ -804,7 +822,7 @@ export type GetSmoothStepPathParams = EdgeEndPoints & {
 };
 
 // @public
-export const getStraightPath: (params: GetStraightPathParams) => EdgePathResult;
+export function getStraightPath(input: GetStraightPathParams): EdgePathResult;
 
 // @public
 export type GetStraightPathParams = EdgeEndPoints;
@@ -837,10 +855,10 @@ export class GridIndex<T> implements SpatialIndex<T> {
 }
 
 // @public
-export const groupEdgesByZ: (edges: readonly {
+export function groupEdgesByZ(edges: Iterable<Readonly<{
     id: string;
     z: number;
-}[]) => {
+}>>): {
     z: number;
     ids: string[];
 }[];
@@ -929,13 +947,13 @@ export const isEdge: <E extends EdgeBase = Edge>(value: unknown) => value is E;
 export const isEdgeBase: <E extends EdgeBase = Edge>(value: unknown) => value is E;
 
 // @public
-export const isEdgeVisible: (params: {
-    source: NodeGeometry;
-    target: NodeGeometry;
+export function isEdgeVisible(input: {
+    source: Pick<NodeGeometry, 'bounds'>;
+    target: Pick<NodeGeometry, 'bounds'>;
     width: number;
     height: number;
-    transform: Transform;
-}) => boolean;
+    transform: Readonly<Transform>;
+}): boolean;
 
 // @public
 export const isInternalNodeBase: (value: unknown) => value is InternalNode;
@@ -985,6 +1003,19 @@ export class LinearIndex<T> implements SpatialIndex<T> {
     readonly search: SpatialIndex<T>['search'];
     readonly update: SpatialIndex<T>['update'];
 }
+
+// @public
+export type MarkerDescription = Readonly<{
+    points: readonly Readonly<XYPosition>[];
+    filled: boolean;
+    viewBox: Readonly<Rect>;
+    width: number;
+    height: number;
+    markerUnits: string;
+    orient: string;
+    strokeWidth: number;
+    color: string | null;
+}>;
 
 // @public
 export type MarkerProps = EdgeMarker & {
@@ -1250,9 +1281,12 @@ export type PreventDefaultEffect = Readonly<{
 }>;
 
 // @public
-export const reconnectEdge: <E extends EdgeBase = Edge>(oldEdge: E, connection: Connection, edges: E[], options?: EdgeListOptions & {
+export function reconnectEdge<E extends EdgeBase = Edge>(oldEdge: E, connection: Connection, edges: E[], options?: ReconnectEdgeOptions): E[];
+
+// @public
+export type ReconnectEdgeOptions = AddEdgeOptions & {
     shouldReplaceId?: boolean;
-}) => E[];
+};
 
 // @public
 export type Rect = Dimensions & XYPosition;
@@ -1332,10 +1366,10 @@ export const resizeSession: SessionProtocol<unknown, ResizeState, unknown, unkno
 export type ResizeState = SessionState;
 
 // @public
-export const resolveEdgeEndpoints: (edge: EdgeBase, source: NodeGeometry, target: NodeGeometry, handles: Readonly<{
-    source?: NodeHandleBounds;
-    target?: NodeHandleBounds;
-}>, connectionMode: ConnectionMode) => EdgeEndpointsResult;
+export function resolveEdgeEndpoints(edge: Pick<EdgeBase, 'sourceHandle' | 'targetHandle'>, source: NodeGeometry, target: NodeGeometry, handles: Readonly<{
+    source?: Readonly<NodeHandleBounds>;
+    target?: Readonly<NodeHandleBounds>;
+}>, connectionMode: ConnectionMode): EdgeEndpointsResult;
 
 // @public
 export const resolveNodeGeometry: (node: Node_2, parent: NodeGeometry | undefined, options: NodeGeometryOptions) => NodeGeometry;
@@ -1351,7 +1385,7 @@ export type SampleBase = Readonly<{
 }>;
 
 // @public
-export const samplePath: (path: string, maxError: number) => XYPosition[];
+export function samplePath(path: string, maxError: number): XYPosition[];
 
 // @public
 export type SampleTarget = Readonly<{

@@ -1,151 +1,188 @@
-import type {
-  Connection,
-  ConnectionMode,
-  Edge,
-  EdgeBase,
-  EdgeEndpoints,
-  EdgeMarker,
-  EdgeMarkerType,
-  ErrorCode,
-  HandleType,
-  InternalNode,
-  MarkerProps,
-  NodeGeometry,
-  NodeHandleBounds,
-  OnError,
-  Position,
-  Rect,
-  Transform,
-  XYPosition,
-  ZIndexMode,
+/*
+ * The edge list helpers, the stacking order of edges and their visibility. Ported from xyflow
+ * packages/system/src/utils/edges/general.ts at 510a0c407862637b4ee4e8c43ef17174e770fce0.
+ */
+import { getBoundsOfBoxes, boxToRect, getOverlappingArea, rectToRendererRect } from '../geometry/index.js';
+import {
+  defaults,
+  errorMessages,
+  type Connection,
+  type Edge,
+  type EdgeBase,
+  type InternalNode,
+  type NodeGeometry,
+  type OnError,
+  type Transform,
+  type ZIndexMode,
 } from '../model/index.js';
-import { notImplemented } from '../model/stub.js';
 
-const todo = (): never => notImplemented('WP-023');
+/** Makes the id of an edge from what it connects. */
+export type GetEdgeId = (edge: Connection | EdgeBase) => string;
 
-/** `[path, labelX, labelY, offsetX, offsetY]`. */
-export type EdgePathResult = [path: string, labelX: number, labelY: number, offsetX: number, offsetY: number];
-
-/** The two end points of an edge. */
-export type EdgeEndPoints = { sourceX: number; sourceY: number; targetX: number; targetY: number };
-
-/** Parameters of `getStraightPath`. */
-export type GetStraightPathParams = EdgeEndPoints;
-
-/** Parameters of `getBezierPath` and `getSimpleBezierPath`. */
-export type GetBezierPathParams = EdgeEndPoints & {
-  sourcePosition?: Position;
-  targetPosition?: Position;
-  curvature?: number;
+/** Options of {@link addEdge}. */
+export type AddEdgeOptions = {
+  /** Makes the id of an edge that comes without one, {@link getEdgeId} by default. */
+  getEdgeId?: GetEdgeId;
+  /** Receives error 006 (no source or target) and, from {@link reconnectEdge}, 007 (the edge does not exist). */
+  onError?: OnError;
 };
 
-/** Parameters of `getSmoothStepPath`. */
-export type GetSmoothStepPathParams = EdgeEndPoints & {
-  sourcePosition?: Position;
-  targetPosition?: Position;
-  borderRadius?: number;
-  centerX?: number;
-  centerY?: number;
-  offset?: number;
-  stepPosition?: number;
+/** Options of {@link reconnectEdge}. */
+export type ReconnectEdgeOptions = AddEdgeOptions & {
+  /** Whether the edge gets a new id made from the new connection, `true` by default. */
+  shouldReplaceId?: boolean;
 };
 
-/** A named path function. */
-export type EdgePathFn = (params: GetSmoothStepPathParams & GetBezierPathParams) => EdgePathResult;
+/** The fields of a node that decide how high its edges are drawn. An internal node has them. */
+export type EdgeZIndexNode = Pick<InternalNode, 'parentId' | 'selected'> & {
+  readonly internals: Readonly<{ z: number }>;
+};
 
-/** The end points of an edge, or why there are none. */
-export type EdgeEndpointsResult =
-  Readonly<{ endpoints: EdgeEndpoints }> | Readonly<{ endpoints: null; code?: ErrorCode; handleType?: HandleType }>;
-
-/** The options of `addEdge` and `reconnectEdge`. */
-export type EdgeListOptions = { getEdgeId?: (edge: Connection | EdgeBase) => string; onError?: OnError };
-
-/** A bezier path. */
-export const getBezierPath: (params: GetBezierPathParams) => EdgePathResult = todo;
-/** A bezier path with simple control points. */
-export const getSimpleBezierPath: (params: Omit<GetBezierPathParams, 'curvature'>) => EdgePathResult = todo;
-/** A path of right angles, rounded by `borderRadius`. */
-export const getSmoothStepPath: (params: GetSmoothStepPathParams) => EdgePathResult = todo;
-/** A straight path. */
-export const getStraightPath: (params: GetStraightPathParams) => EdgePathResult = todo;
-/** Where the label of a bezier edge sits: `[x, y, offsetX, offsetY]`. */
-export const getBezierEdgeCenter: (
-  params: EdgeEndPoints & {
-    sourceControlX: number;
-    sourceControlY: number;
-    targetControlX: number;
-    targetControlY: number;
-  },
-) => [number, number, number, number] = todo;
-/** The centre between two end points: `[x, y, offsetX, offsetY]`. */
-export const getEdgeCenter: (params: EdgeEndPoints) => [number, number, number, number] = todo;
-/** Where an edge starts and ends. */
-export const resolveEdgeEndpoints: (
-  edge: EdgeBase,
-  source: NodeGeometry,
-  target: NodeGeometry,
-  handles: Readonly<{ source?: NodeHandleBounds; target?: NodeHandleBounds }>,
-  connectionMode: ConnectionMode,
-) => EdgeEndpointsResult = todo;
-/** The stacking order of an edge. */
-export const getElevatedEdgeZIndex: (params: {
-  sourceNode: InternalNode;
-  targetNode: InternalNode;
+/**
+ * The stacking order of an edge: its own `zIndex`, raised above the nodes it has to be seen on.
+ * Nodes without a parent do not raise it, so their edges stay behind them.
+ *
+ * @param params - the two nodes, the edge's `selected` and `zIndex`, and the options of the flow
+ */
+export function getElevatedEdgeZIndex({
+  sourceNode,
+  targetNode,
+  selected = false,
+  zIndex = 0,
+  elevateOnSelect = false,
+  zIndexMode = defaults.zIndexMode,
+}: {
+  sourceNode: EdgeZIndexNode;
+  targetNode: EdgeZIndexNode;
   selected?: boolean;
   zIndex?: number;
   elevateOnSelect?: boolean;
   zIndexMode?: ZIndexMode;
-}) => number = todo;
-/** Whether any part of an edge is in the visible area. */
-export const isEdgeVisible: (params: {
-  source: NodeGeometry;
-  target: NodeGeometry;
+}): number {
+  if (zIndexMode === 'manual') return zIndex;
+  const nodeZ = (node: EdgeZIndexNode): number =>
+    node.parentId || (elevateOnSelect && node.selected) ? node.internals.z : 0;
+  const edgeZ = elevateOnSelect && selected ? zIndex + defaults.selectedEdgeZ : zIndex;
+  return edgeZ + Math.max(nodeZ(sourceNode), nodeZ(targetNode));
+}
+
+/**
+ * Whether an edge may be in the visible area. As upstream it tests the box around the two nodes, not
+ * the path, so a path that swings out of that box does not count.
+ *
+ * @param params - the geometry of the two nodes, the size of the pane and the transform of the viewport
+ */
+export function isEdgeVisible({
+  source,
+  target,
+  width,
+  height,
+  transform,
+}: {
+  source: Pick<NodeGeometry, 'bounds'>;
+  target: Pick<NodeGeometry, 'bounds'>;
   width: number;
   height: number;
-  transform: Transform;
-}) => boolean = todo;
-/** Edge ids grouped by stacking order. */
-export const groupEdgesByZ: (edges: readonly { id: string; z: number }[]) => { z: number; ids: string[] }[] = todo;
-/** The default id of a new edge. */
-export const getEdgeId: (edge: Connection | EdgeBase) => string = todo;
-/** The edges with one added; duplicates are ignored. */
-export const addEdge: <E extends EdgeBase = Edge>(edge: E | Connection, edges: E[], options?: EdgeListOptions) => E[] =
-  todo;
-/** The edges with one connected elsewhere. */
-export const reconnectEdge: <E extends EdgeBase = Edge>(
+  transform: Readonly<Transform>;
+}): boolean {
+  const box = getBoundsOfBoxes(source.bounds, target.bounds);
+  // A box without an area would never overlap anything.
+  if (box.x === box.x2) box.x2 += 1;
+  if (box.y === box.y2) box.y2 += 1;
+  return getOverlappingArea(rectToRendererRect({ x: 0, y: 0, width, height }, transform), boxToRect(box)) > 0;
+}
+
+/**
+ * Edge ids grouped by stacking order, for a renderer that draws one layer per z.
+ *
+ * @param edges - the edges in the order they are drawn
+ * @returns the groups from the lowest to the highest z; within a group the order of the edges is kept
+ */
+export function groupEdgesByZ(edges: Iterable<Readonly<{ id: string; z: number }>>): { z: number; ids: string[] }[] {
+  const groups = new Map<number, string[]>();
+  for (const { id, z } of edges) {
+    const ids = groups.get(z);
+    if (ids) ids.push(id);
+    else groups.set(z, [id]);
+  }
+  return [...groups].map(([z, ids]) => ({ z, ids })).sort((a, b) => a.z - b.z);
+}
+
+/**
+ * The default id of a new edge: `xy-edge__` and what it connects.
+ *
+ * @param edge - the connection
+ */
+export const getEdgeId: GetEdgeId = ({ source, sourceHandle, target, targetHandle }) =>
+  `xy-edge__${source}${sourceHandle ?? ''}-${target}${targetHandle ?? ''}`;
+
+/** No handle, `null` and an empty id all mean the first handle. */
+const sameHandle = (a: string | null | undefined, b: string | null | undefined): boolean => (a ?? '') === (b ?? '');
+
+/**
+ * Adds an edge to a list of edges, or makes one from a connection first.
+ *
+ * @param edge - the edge or the connection
+ * @param edges - the current edges; the list is not changed
+ * @param options - how to make an id, and who hears about an error
+ * @returns a new list; or `edges` itself when the connection exists already or lacks an end
+ * @example
+ * ```ts
+ * onConnect = (connection: Connection) => this.edges.update((edges) => addEdge(connection, edges));
+ * ```
+ */
+export function addEdge<E extends EdgeBase = Edge>(
+  edge: E | Connection,
+  edges: E[],
+  options: AddEdgeOptions = {},
+): E[] {
+  if (!edge.source || !edge.target) {
+    options.onError?.('006', errorMessages.error006());
+    return edges;
+  }
+  const exists = edges.some(
+    (other) =>
+      other.source === edge.source &&
+      other.target === edge.target &&
+      sameHandle(other.sourceHandle, edge.sourceHandle) &&
+      sameHandle(other.targetHandle, edge.targetHandle),
+  );
+  if (exists) return edges;
+
+  const added = 'id' in edge ? { ...edge } : ({ ...edge, id: (options.getEdgeId ?? getEdgeId)(edge) } as unknown as E);
+  if (added.sourceHandle === null) delete added.sourceHandle;
+  if (added.targetHandle === null) delete added.targetHandle;
+  return [...edges, added];
+}
+
+/**
+ * Connects an existing edge elsewhere. Everything but its ends, and its id unless told otherwise, is kept.
+ *
+ * @param oldEdge - the edge to reconnect
+ * @param connection - what it connects from now on
+ * @param edges - the current edges; the list is not changed
+ * @param options - whether and how to make a new id, and who hears about an error
+ * @returns a new list with the edge at its end; or `edges` itself when the connection lacks an end or the
+ * edge is not in the list
+ */
+export function reconnectEdge<E extends EdgeBase = Edge>(
   oldEdge: E,
   connection: Connection,
   edges: E[],
-  options?: EdgeListOptions & { shouldReplaceId?: boolean },
-) => E[] = todo;
-/** The id a marker is referenced by. */
-export const getMarkerId: (marker: EdgeMarkerType | undefined, id?: string | null) => string = todo;
-/** The distinct markers of a list of edges. */
-export const createMarkerIds: (
-  edges: readonly EdgeBase[],
-  options: {
-    id?: string | null;
-    defaultColor?: string | null;
-    defaultMarkerStart?: EdgeMarkerType;
-    defaultMarkerEnd?: EdgeMarkerType;
-  },
-) => MarkerProps[] = todo;
-/** What a renderer draws for a marker. */
-export const describeMarker: (marker: EdgeMarker) => { viewBox: string; points: string; closed: boolean } = todo;
-/** The box around a path. */
-export const getPathBounds: (path: string) => Rect = todo;
-/** The point and tangent at a fraction of a path. */
-export const getPointAtFraction: (path: string, fraction: number) => { point: XYPosition; tangent: XYPosition } = todo;
-/** The point of a path nearest to a position. */
-export const getNearestPointOnPath: (path: string, position: XYPosition) => XYPosition = todo;
-/** A path as a polyline that stays within `maxError` of the curve. */
-export const samplePath: (path: string, maxError: number) => XYPosition[] = todo;
-/** The built-in path functions by edge type. */
-export const edgePaths: Readonly<Record<'default' | 'straight' | 'step' | 'smoothstep' | 'simplebezier', EdgePathFn>> =
-  {
-    default: todo,
-    straight: todo,
-    step: todo,
-    smoothstep: todo,
-    simplebezier: todo,
-  };
+  options: ReconnectEdgeOptions = {},
+): E[] {
+  if (!connection.source || !connection.target) {
+    options.onError?.('006', errorMessages.error006());
+    return edges;
+  }
+  if (!edges.some((edge) => edge.id === oldEdge.id)) {
+    options.onError?.('007', errorMessages.error007(oldEdge.id));
+    return edges;
+  }
+  const { source, target, sourceHandle, targetHandle } = connection;
+  const id = (options.shouldReplaceId ?? true) ? (options.getEdgeId ?? getEdgeId)(connection) : oldEdge.id;
+  return [
+    ...edges.filter((edge) => edge.id !== oldEdge.id),
+    { ...oldEdge, id, source, target, sourceHandle, targetHandle },
+  ];
+}
