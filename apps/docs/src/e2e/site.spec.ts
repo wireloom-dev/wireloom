@@ -4,12 +4,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { developmentUrl } from './playwright.config';
 
 const root = new URL('../../../../', import.meta.url);
-const nav = JSON.parse(readFileSync(new URL('docs/guides/nav.json', root), 'utf8')) as { pages: string[] }[];
-const paths = [
-  '/',
-  ...nav.flatMap((section) => section.pages.map((slug) => `/guides/${slug}`)),
-  ...readdirSync(new URL('api/', root)).map((file) => `/reference/${file.replace('.api.md', '')}`),
-];
+/** Every guide on the disk: `plugins/history.md` is the page `plugins-history`. */
+const guides = readdirSync(new URL('docs/guides/', root), { recursive: true, encoding: 'utf8' })
+  .filter((file) => file.endsWith('.md'))
+  .map((file) => file.slice(0, -3).replaceAll(/[\\/]/g, '-'));
+/** Every entry point that exports something: an extension that is not written yet has a golden and no page. */
+const references = readdirSync(new URL('api/', root))
+  .filter((file) => /^export /m.test(readFileSync(new URL(`api/${file}`, root), 'utf8')))
+  .map((file) => file.replace('.api.md', ''));
+const paths = ['/', ...guides.map((slug) => `/guides/${slug}`), ...references.map((id) => `/reference/${id}`)];
 
 /** Everything the page says from now on. */
 function listen(page: Page): string[] {

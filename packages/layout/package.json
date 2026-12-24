@@ -1,0 +1,30 @@
+{
+  "name": "@wireloom/layout",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Automatic layout for Wireloom.",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@angular/common": ">=22.2.0 <23.0.0",
+    "@angular/core": ">=22.2.0 <23.0.0",
+    "@wireloom/core": "0.0.0",
+    "@wireloom/kernel": "0.0.0",
+    "@wireloom/primitives": "0.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@wireloom/core": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./dagre": "./dagre/public-api.ts",
+    "./elk": "./elk/public-api.ts",
+    "./d3-hierarchy": "./d3-hierarchy/public-api.ts",
+    "./d3-force": "./d3-force/public-api.ts",
+    "./*.css": "./*.css"
+  }
+}

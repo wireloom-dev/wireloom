@@ -37,7 +37,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *beyond* · As an application developer, I want a registry of port types with compatibility rules and a maximum number of connections per port, so that users can only make connections that are valid in my domain.
 
-- A connection between ports of incompatible types is refused, and the refusal carries a reason.
+- A connection between ports of incompatible types is refused, and a signal of the plugin says why.
 - A port that has reached its maximum number of connections refuses a further one.
 - Styling hooks let a stylesheet tell the port types apart.
 
@@ -56,7 +56,15 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/forms/**`
+- `apps/examples/src/app/examples/forms/**`
+- `e2e/examples/forms.spec.ts`
+- `docs/guides/plugins/forms.md`
+- `apps/docs/src/samples/plugins/forms/**`
 - `packages/plugins/ports/**`
+- `apps/examples/src/app/examples/ports/**`
+- `e2e/examples/ports.spec.ts`
+- `docs/guides/plugins/ports.md`
+- `apps/docs/src/samples/plugins/ports/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-410*`, `plan/icr/WP-410*`, `docs/adr/proposed/WP-410*`, `.changeset/WP-410*`, `e2e/parity/passing/WP-410*`.
 
@@ -69,8 +77,13 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition-of-done):
 
-- Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection with a reason.
+- Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection, and a signal of the plugin says why (`canConnect` itself only answers yes or no).
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

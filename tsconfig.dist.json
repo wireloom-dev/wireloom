@@ -7,7 +7,23 @@
       "@wireloom/primitives": ["./dist/primitives"],
       "@wireloom/primitives/*": ["./dist/primitives/*"],
       "@wireloom/core": ["./dist/core"],
-      "@wireloom/core/*": ["./dist/core/*"]
+      "@wireloom/core/*": ["./dist/core/*"],
+      "@wireloom/plugins": ["./dist/plugins"],
+      "@wireloom/plugins/*": ["./dist/plugins/*"],
+      "@wireloom/layout": ["./dist/layout"],
+      "@wireloom/layout/*": ["./dist/layout/*"],
+      "@wireloom/routing": ["./dist/routing"],
+      "@wireloom/routing/*": ["./dist/routing/*"],
+      "@wireloom/renderers": ["./dist/renderers"],
+      "@wireloom/renderers/*": ["./dist/renderers/*"],
+      "@wireloom/compute": ["./dist/compute"],
+      "@wireloom/compute/*": ["./dist/compute/*"],
+      "@wireloom/collab": ["./dist/collab"],
+      "@wireloom/collab/*": ["./dist/collab/*"],
+      "@wireloom/devtools": ["./dist/devtools"],
+      "@wireloom/devtools/*": ["./dist/devtools/*"],
+      "@wireloom/elements": ["./dist/elements"],
+      "@wireloom/elements/*": ["./dist/elements/*"]
     }
   }
 }

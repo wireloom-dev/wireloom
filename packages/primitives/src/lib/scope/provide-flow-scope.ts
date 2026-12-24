@@ -2,6 +2,9 @@ import { DestroyRef, ElementRef, Injector, inject, type Provider, type ProviderT
 import { EDGE_CONTEXT, FLOW_ID, FLOW_INSTANCE, NODE_CONTEXT, NODE_ID } from '../tokens';
 import { flowContracts } from './flow-runtime';
 import { FlowScope } from './flow-scope';
+import { reportIgnoredExtensions } from './ignored-extensions';
+
+declare const ngDevMode: unknown;
 
 function createScope(): FlowScope {
   const scope = new FlowScope(inject(Injector));
@@ -16,6 +19,7 @@ function adoptScope(): FlowScope {
   const element = inject(ElementRef);
   const outer = inject(FlowScope, { skipSelf: true, optional: true });
   if (outer?.claim(element)) {
+    if (ngDevMode) reportIgnoredExtensions(outer);
     inject(DestroyRef).onDestroy(() => {
       outer.release();
     });

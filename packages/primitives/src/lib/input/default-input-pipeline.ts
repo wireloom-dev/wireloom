@@ -1,6 +1,15 @@
 import { DestroyRef, inject, untracked } from '@angular/core';
 import type { XYPosition } from '@wireloom/kernel';
-import { EdgesState, ElementRegistry, FlowClock, InputPipeline, Keymap, NodesState, ViewportState } from '../contracts';
+import {
+  EdgesState,
+  ElementRegistry,
+  FlowClock,
+  FlowDiagnostics,
+  InputPipeline,
+  Keymap,
+  NodesState,
+  ViewportState,
+} from '../contracts';
 import type {
   FlowGesture,
   FlowPart,
@@ -109,6 +118,12 @@ export class DefaultInputPipeline extends InputPipeline {
     const stop = this.ownElements.onRemoved((element, part) => {
       this.partRemoved(element, part);
     });
+    if (ngDevMode) {
+      const diagnostics = inject(FlowDiagnostics);
+      this.arbiter.trace = (what, gesture, pointerId) => {
+        diagnostics.log('gesture', gesture, what, pointerId);
+      };
+    }
     inject(DestroyRef).onDestroy(() => {
       this.detach();
       this.arbiter.loseAll();
@@ -356,15 +371,17 @@ export class DefaultInputPipeline extends InputPipeline {
   private admits(gesture: FlowGesture, input: PointerSample | WheelSample | TargetEvent): boolean {
     if (canvasGestures.has(gesture.name) && !this.isCanvas(input.target)) return false;
     if (!('kind' in input) || input.kind !== 'pointer') return true;
-    return untracked(
-      () =>
-        decidePress(gesture.name, {
-          sample: input,
-          options: this.options(),
-          selectionKey: this.keymap().isActive('selection')(),
-          panKey: this.keymap().isActive('pan')(),
-        }).accept,
-    );
+    return untracked(() => {
+      const rule = decidePress(gesture.name, {
+        sample: input,
+        options: this.options(),
+        selectionKey: this.keymap().isActive('selection')(),
+        panKey: this.keymap().isActive('pan')(),
+      });
+      if (ngDevMode)
+        this.arbiter.trace?.(`${rule.accept ? 'may' : 'may not'} ask: ${rule.id}`, gesture.name, input.pointerId);
+      return rule.accept;
+    });
   }
 
   /** Whether a target is part of the canvas. A panel, the minimap and what the application puts beside the pane are not. */

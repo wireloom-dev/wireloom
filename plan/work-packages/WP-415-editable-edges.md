@@ -42,13 +42,13 @@ What somebody can do when this work package is done. Every story must be met, an
 
 <a id="US-415-03"></a>
 
-### US-415-03 · A gesture, path functions and edge data are all it takes
+### US-415-03 · A gesture, path functions and the path options of an edge are all it takes
 
-*system* · As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and the data of the edge, so that it proves that a new kind of edge needs no change in the edge layer.
+*system* · As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and `pathOptions.points` of the edge, so that it proves that a new kind of edge needs no change in the edge layer.
 
 - Adding, moving and removing a control point is a gesture registered with the input pipeline.
 - The three interpolations are path functions of the type `EdgePathFn`.
-- The control points are stored in the data of the edge, so they are saved and loaded with the flow.
+- The control points are `pathOptions.points` of the edge, so they are saved and loaded with the flow.
 - The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## Paths you own
@@ -56,12 +56,16 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/editable-edges/**`
+- `apps/examples/src/app/examples/editable-edges/**`
+- `e2e/examples/editable-edges.spec.ts`
+- `docs/guides/plugins/editable-edges.md`
+- `apps/docs/src/samples/plugins/editable-edges/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-415*`, `plan/icr/WP-415*`, `docs/adr/proposed/WP-415*`, `.changeset/WP-415*`, `e2e/parity/passing/WP-415*`.
 
 ## Deliverables
 
-- An edge type with draggable waypoints (add, move, remove) as a gesture, linear, Catmull-Rom and bezier interpolation as path functions, points stored in edge data.
+- An edge type with draggable waypoints (add, move, remove) as a gesture, linear, Catmull-Rom and bezier interpolation as path functions. The points are `pathOptions.points` of the edge, which the path function, the hit test and the edge layers read.
 
 ## Acceptance
 
@@ -69,6 +73,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - When a node moves, the control points of its edges move by one documented rule (each point keeps its offset from the nearer end), covered by a table test; moving a point is one undoable transaction; reconnecting an edge keeps its points and anchors them to the new end.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

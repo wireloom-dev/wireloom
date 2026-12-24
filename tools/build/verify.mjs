@@ -42,6 +42,7 @@ const stages = [
     ['docs: tests', 'node --test apps/docs/tools/content.test.mjs'],
     ['tests: primitives', 'node tools/build/test.mjs primitives', HEAVY],
     ['tests: kernel, kit and examples', 'node tools/build/test.mjs rest', HEAVY],
+    ['tests: extensions', 'node tools/build/test.mjs extensions', HEAVY],
     // Runs what is in dist, which nothing in this stage writes.
     ['end to end', 'pnpm run e2e', HEAVY],
     ['schematics', 'node --test "packages/schematics/test/*.test.mjs"', HEAVY],

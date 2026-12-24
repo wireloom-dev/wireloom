@@ -1,7 +1,7 @@
 // What makes the build of the site fail. Needs the built libraries (`pnpm build:libs`) for the reference.
 //   node --test apps/docs/tools/content.test.mjs
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -66,6 +66,20 @@ test('a link to no page, an unknown example and a guide outside the navigation a
   assert.throws(() => readGuides(guides('# A', { 'docs/guides/b.md': '# B' }), []), /does not list "b"/);
 });
 
+test('a section with a directory takes in the pages nobody listed', () => {
+  const files = {
+    'docs/guides/nav.json': '[{"title":"T","pages":["a"]},{"title":"P","directory":"plugins","pages":["plugins-b"]}]',
+    'docs/guides/plugins/b.md': '# B',
+    'docs/guides/plugins/c.md': '# C\n\n[b](/guides/plugins-b)',
+  };
+  const { nav } = readGuides(guides('# A', files), []);
+  assert.deepEqual(nav[1].pages, [
+    { slug: 'plugins-b', title: 'B' },
+    { slug: 'plugins-c', title: 'C' },
+  ]);
+  assert.throws(() => readGuides(guides('# A', { 'docs/guides/other/d.md': '# D' }), []), /does not list "other-d"/);
+});
+
 test('a golden gives the signature of each export, without what belongs to the compiler', () => {
   const ts = createRequire(join(root, 'package.json'))('typescript');
   const golden = '```ts\nimport { B } from "b";\nexport class A {\n    a: B;\n    static ɵfac: unknown;\n}\n```';
@@ -75,9 +89,12 @@ test('a golden gives the signature of each export, without what belongs to the c
 test('every export of every entry point is in the reference, with its words', async () => {
   const { entries, problems } = await buildReference(root);
   assert.deepEqual(problems, []);
-  assert.equal(entries.length, 14);
+  // Every golden has a page. Only an extension that is not written yet may export nothing.
+  assert.equal(entries.length, readdirSync(join(root, 'api')).length);
+  const libraries = entries.filter(({ id }) => /^(kernel|primitives|core)(-|$)/.test(id));
+  assert.equal(libraries.length, 14);
+  for (const entry of libraries) assert.ok(entry.symbols.length > 0, entry.specifier);
   for (const entry of entries) {
-    assert.ok(entry.symbols.length > 0, entry.specifier);
     for (const symbol of entry.symbols) assert.ok(symbol.from || (symbol.doc && symbol.signature), symbol.name);
   }
 });

@@ -88,6 +88,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/ag-ui/**`
+- `apps/examples/src/app/examples/ag-ui/**`
+- `e2e/examples/ag-ui.spec.ts`
+- `docs/guides/plugins/ag-ui.md`
+- `apps/docs/src/samples/plugins/ag-ui/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-418*`, `plan/icr/WP-418*`, `docs/adr/proposed/WP-418*`, `.changeset/WP-418*`, `e2e/parity/passing/WP-418*`.
 
@@ -110,6 +114,8 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 ## Notes and pitfalls
 
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 - Peer dependencies are requested through an interface change request; docs/research/agent-interfaces.md names the packages.
 - The JSON Patch conversion is pure and lives in this package. If a second consumer appears it moves to the kernel through an interface change request.
 

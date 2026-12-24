@@ -39,6 +39,18 @@ export const examples = (group) => `${EX}/examples/${group}/**`;
 /** A plugin inside @wireloom/plugins, e.g. `plugin('history')`. */
 export const plugin = (name) => `packages/plugins/${name}/**`;
 
+/**
+ * What an extension owns: its sources, its example pages with their browser test, and its page of the guide with
+ * its samples. All of these are found by their place, so no shared file is edited.
+ */
+export const extension = (name, sources) => [
+  sources,
+  examples(name),
+  `e2e/examples/${name}.spec.ts`,
+  `docs/guides/plugins/${name}.md`,
+  `apps/docs/src/samples/plugins/${name}/**`,
+];
+
 /** The seven secondary entry points of @wireloom/core. */
 export const CORE_ENTRIES = [
   'background',

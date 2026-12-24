@@ -67,6 +67,10 @@ Note: The upstream Layouting example calls dagre directly from application code.
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/layout/**`
+- `apps/examples/src/app/examples/layout/**`
+- `e2e/examples/layout.spec.ts`
+- `docs/guides/plugins/layout.md`
+- `apps/docs/src/samples/plugins/layout/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-404*`, `plan/icr/WP-404*`, `docs/adr/proposed/WP-404*`, `.changeset/WP-404*`, `e2e/parity/passing/WP-404*`.
 
@@ -88,6 +92,12 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 - [`examples/react/src/examples/Layouting`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/Layouting)
 - [`examples/svelte/src/routes/examples/dagre`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/svelte/src/routes/examples/dagre)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- A built library does not carry the file of a worker along. The application makes the worker and hands it over, as `elkjs` expects anyway.
 
 ## Start and finish
 

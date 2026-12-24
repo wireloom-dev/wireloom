@@ -61,6 +61,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 - The ADR states the largest graph that stays interactive and what it costs in features.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
 
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+
 ## Start and finish
 
 ```sh

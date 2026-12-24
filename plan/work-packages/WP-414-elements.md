@@ -53,6 +53,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/elements/**`
+- `apps/examples/src/app/examples/elements/**`
+- `e2e/examples/elements.spec.ts`
+- `docs/guides/plugins/elements.md`
+- `apps/docs/src/samples/plugins/elements/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-414*`, `plan/icr/WP-414*`, `docs/adr/proposed/WP-414*`, `.changeset/WP-414*`, `e2e/parity/passing/WP-414*`.
 
@@ -66,6 +70,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Works in a plain HTML page and inside a React and a Vue host page.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

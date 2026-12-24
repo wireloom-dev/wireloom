@@ -1,9 +1,10 @@
 // The entry points of the built publishable packages, read from their manifests in dist/.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { EXTENSIONS } from './extensions.mjs';
 import { root } from './run.mjs';
 
-export const PACKAGES = ['kernel', 'primitives', 'core'];
+export const PACKAGES = ['kernel', 'primitives', 'core', ...EXTENSIONS];
 
 /** `[{ pkg, id, types, module }]`: one per TypeScript entry point; `id` is a file-name safe name. */
 export function entryPoints() {

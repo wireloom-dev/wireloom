@@ -66,6 +66,10 @@ Note: Depends on the history plugin of WP-401; the two cooperate through transac
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/collab/**`
+- `apps/examples/src/app/examples/collab/**`
+- `e2e/examples/collab.spec.ts`
+- `docs/guides/plugins/collab.md`
+- `apps/docs/src/samples/plugins/collab/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-408*`, `plan/icr/WP-408*`, `docs/adr/proposed/WP-408*`, `.changeset/WP-408*`, `e2e/parity/passing/WP-408*`.
 
@@ -79,6 +83,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Two clients converge after concurrent drag, connect and delete; a dragged node moves smoothly on the remote client through live transactions.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

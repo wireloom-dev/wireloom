@@ -1,0 +1,17 @@
+/* The tests of every extension package, as one program. The libraries and the other extensions resolve from source. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["vitest/globals"]
+  },
+  "include": [
+    "packages/plugins/**/*.ts",
+    "packages/layout/**/*.ts",
+    "packages/routing/**/*.ts",
+    "packages/renderers/**/*.ts",
+    "packages/compute/**/*.ts",
+    "packages/collab/**/*.ts",
+    "packages/devtools/**/*.ts",
+    "packages/elements/**/*.ts"
+  ]
+}

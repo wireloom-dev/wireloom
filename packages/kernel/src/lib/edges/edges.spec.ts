@@ -61,6 +61,12 @@ describe('the registry of path functions', () => {
     expect(edgePaths.simplebezier(sideways)).toEqual(getSimpleBezierPath(sideways));
   });
 
+  it('ignores the points of an edge in the built-in types', () => {
+    for (const path of Object.values(edgePaths)) {
+      expect(path({ ...sideways, points: [{ x: 500, y: 500 }] })).toEqual(path(sideways));
+    }
+  });
+
   it('draws a step path as a smooth step path with a border radius of 0', () => {
     expect(edgePaths.step({ ...sideways, borderRadius: 9 })).toEqual(
       getSmoothStepPath({ ...sideways, borderRadius: 0 }),

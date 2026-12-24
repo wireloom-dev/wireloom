@@ -112,7 +112,7 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `apps/examples/src/app/examples/parity/**`
 - `apps/bench/**`
 - `e2e/bench/**`
-- `docs/guides/**`
+- `docs/guides/performance.md`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-312*`, `plan/icr/WP-312*`, `docs/adr/proposed/WP-312*`, `.changeset/WP-312*`, `e2e/parity/passing/WP-312*`.
 

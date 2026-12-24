@@ -1,4 +1,4 @@
-import type { Position } from './geometry.js';
+import type { Position, XYPosition } from './geometry.js';
 import type { HandleType } from './handles.js';
 import type { DomAttributes, StyleDeclarations } from './node.js';
 
@@ -110,8 +110,12 @@ export type Edge<
     focusable?: boolean;
     ariaRole?: string;
     domAttributes?: DomAttributes;
-    /** Read by the built-in path of the edge's `type`. */
-    pathOptions?: SmoothStepPathOptions & BezierPathOptions;
+    /**
+     * Read by the path function of the edge's `type`. `points` is for custom path functions, such as the ones of
+     * a router or of an edge with waypoints: where the line goes between its two ends, in flow coordinates. The
+     * built-in types ignore it.
+     */
+    pathOptions?: SmoothStepPathOptions & BezierPathOptions & { points?: readonly XYPosition[] };
   };
 
 /** Values every new edge starts with. */

@@ -85,7 +85,7 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `apps/examples/src/app/generic-tests/**`
 - `apps/examples/src/app/examples/parity/**`
 - `e2e/a11y/**`
-- `docs/guides/**`
+- `docs/guides/accessibility.md`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-313*`, `plan/icr/WP-313*`, `docs/adr/proposed/WP-313*`, `.changeset/WP-313*`, `e2e/parity/passing/WP-313*`.
 

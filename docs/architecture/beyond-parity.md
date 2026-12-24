@@ -27,7 +27,7 @@ These are not plugins. They come from building an Angular-native engine instead 
 
 ## Plugins
 
-Each plugin is built on a seam the library itself uses, which is the test of the design: if a plugin needed a private hook, the seam would be wrong.
+Each plugin is built on a seam the library itself uses, which is the test of the design: if a plugin needed a private hook, the seam would be wrong. `packages/plugins/src/seams` has a test for each, and [Writing a plugin](../guides/plugins/writing-a-plugin.md) shows them one by one.
 
 | Package | What it adds | Built on | Work package |
 |---|---|---|---|
@@ -35,17 +35,17 @@ Each plugin is built on a seam the library itself uses, which is the test of the
 | `plugins/clipboard` | Copy, cut, paste, duplicate, across flows | Commands, transactions | WP-402 |
 | `plugins/helper-lines` | Alignment guides and snapping to other nodes | A drag modifier, a portal | WP-403 |
 | `layout` | Layered, tree and force layout behind one contract; workers; animated transitions | Kernel data in, transactions out | WP-404 |
-| `routing` | Obstacle-avoiding orthogonal edges, parallel-edge separation, crossing bridges | Edge path functions | WP-405 |
+| `routing` | Obstacle-avoiding orthogonal edges, parallel-edge separation, crossing bridges | A change interceptor that writes `pathOptions.points`, an edge path function that draws them | WP-405 |
 | `plugins/dnd` | Palette drag and drop, including touch and keyboard | Directives, transactions | WP-406 |
 | `plugins/export`, `plugins/persistence` | PNG and SVG export, a server-side image recipe, versioned snapshots with migrations and storage adapters | The flow instance | WP-407 |
 | `collab` | Real-time collaboration with remote cursors and selections | Interceptors, transactions with the origin `remote` | WP-408 |
-| `devtools` | Inspector, transaction log, render counters, frame-time overlay | The runtime contracts, the event hub | WP-409 |
+| `devtools` | Inspector, transaction log, update counters, frame-time overlay | The runtime contracts, the event hub | WP-409 |
 | `plugins/forms`, `plugins/ports` | Forms binding for node data; typed ports with compatibility rules | The `canConnect` guard | WP-410 |
 | `plugins/grouping` | Group and ungroup, drag into groups, expand and collapse | Commands, transactions | WP-411 |
 | `plugins/lasso` | Lasso selection and freehand annotations | A gesture that replaces the marquee | WP-412 |
 | `plugins/context-menu` | Accessible context menus | Events, commands | WP-413 |
 | `elements` | The flow as a custom element for non-Angular hosts | The kit | WP-414 |
-| `plugins/editable-edges` | Edges with draggable control points | A gesture, an edge path function | WP-415 |
+| `plugins/editable-edges` | Edges with draggable control points | A gesture, `pathOptions.points`, an edge path function | WP-415 |
 | `plugins/shapes` | Shape, annotation and note nodes | Node types | WP-416 |
 | `plugins/animation` | Animated layout transitions and edge animations | The clock, transactions | WP-417 |
 | `plugins/ag-ui` | The flow for an AG-UI agent: its tools, the diagram as shared state, a running agent shown on a diagram | `FlowTools`, transactions, the event hub | WP-418 |
@@ -122,17 +122,18 @@ The thresholds were measured by WP-014 on one machine (2,000 nodes, the whole gr
 
 WASM does not make drawing faster: the browser's DOM, SVG, Canvas and WebGL are already native code, and calling them from WASM goes through JavaScript anyway. WASM helps where JavaScript itself is the bottleneck: tight numeric loops over large arrays, off the main thread.
 
-The kernel makes this possible. Its functions take plain data and return plain data, with no Angular and no DOM, so the same function can run on the main thread, in a worker or be replaced by a WASM kernel with identical results.
+The kernel makes this possible. Its functions take plain data and return plain data, with no Angular and no DOM, so the same function can run on the main thread, in a worker or be replaced by a WASM kernel whose results agree within a stated tolerance.
 
 `@wireloom/compute` (WP-423) ships such kernels, loaded on demand in a worker:
 
 | Kernel | Used by |
 |---|---|
-| Layered and force layout steps | `layout` |
-| Orthogonal obstacle-avoiding routing | `routing` |
-| Bulk spatial queries and bounds | `plugins/spatial-index`, the renderers |
+| Force layout steps (measured: 4 to 5 times faster with SIMD); layered steps if they pass | `layout` |
+| Orthogonal obstacle-avoiding routing, if a quiet machine confirms the factor of two | `routing` |
 
-Rules: every kernel has a JavaScript fallback with identical results; a kernel ships only if it measures at least twice as fast as the fallback at realistic sizes, boundary cost included; the package works where WASM is unavailable; SharedArrayBuffer is an optional fast path because it requires cross-origin isolation headers.
+Spatial queries and bounds stay in JavaScript: copying the data costs more than WASM saves ([ADR-0023](../adr/0023-edge-layer.md)).
+
+Rules: every kernel has a JavaScript fallback whose results agree within a stated tolerance; a kernel ships only if it measures at least twice as fast as the fallback at realistic sizes, boundary cost included; the package works where WASM is unavailable; SharedArrayBuffer is an optional fast path because it requires cross-origin isolation headers.
 
 ### The far end
 

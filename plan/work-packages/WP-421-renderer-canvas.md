@@ -56,7 +56,7 @@ What somebody can do when this work package is done. Every story must be met, an
 
 *beyond* · As an end user, I want nodes below a zoom threshold to be drawn as plain rectangles, so that the overview of a very large diagram stays fast.
 
-- With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is released.
+- With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is hidden.
 - Above the threshold the nodes are real DOM again.
 - The level of detail is optional: it is off unless the application switches it on.
 
@@ -75,6 +75,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/renderers/canvas/**`
+- `apps/examples/src/app/examples/renderer-canvas/**`
+- `e2e/examples/renderer-canvas.spec.ts`
+- `docs/guides/plugins/renderer-canvas.md`
+- `apps/docs/src/samples/plugins/renderer-canvas/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-421*`, `plan/icr/WP-421*`, `docs/adr/proposed/WP-421*`, `.changeset/WP-421*`, `e2e/parity/passing/WP-421*`.
 
@@ -82,7 +86,8 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - `provideCanvasEdgeLayer()`: built-in edge types, markers, labels, animated and selected states drawn on canvas from the kernel path functions; hit-testing through the spatial service; device pixel ratio aware.
 - Hybrid mode: edges with a custom component or template stay in the SVG layer.
-- Optional node level of detail: below a zoom threshold nodes are drawn as rectangles and their DOM is released.
+- Optional node level of detail: below a zoom threshold nodes are drawn as rectangles and their DOM is hidden with `visibility: hidden` (ADR-0023, section 5).
+- A keyboard cursor through the edges that are on the canvas, with a focused SVG element for the one under it (ADR-0023, section 4). Neither exists yet.
 - The server always renders SVG; the canvas takes over after hydration without a visible jump.
 
 ## Acceptance
@@ -91,6 +96,13 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Benchmarks from WP-302 run with this layer and show the size from which it wins; pixel comparison against the SVG layer for the built-in edge types; edges remain reachable by keyboard and assistive technology.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- Start with markers: a graph with an arrow on every edge gains nothing before. They need the edges of the scene, plan/icr/WP-400-scene-edges.md.
+- The benchmark takes the layer in `edgeLayers` of apps/bench/src/app/app.config.ts. That is one line for the integrator; ask for it as soon as the layer draws.
 
 ## Start and finish
 

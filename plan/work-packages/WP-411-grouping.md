@@ -56,12 +56,16 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/grouping/**`
+- `apps/examples/src/app/examples/grouping/**`
+- `e2e/examples/grouping.spec.ts`
+- `docs/guides/plugins/grouping.md`
+- `apps/docs/src/samples/plugins/grouping/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-411*`, `plan/icr/WP-411*`, `docs/adr/proposed/WP-411*`, `.changeset/WP-411*`, `e2e/parity/passing/WP-411*`.
 
 ## Deliverables
 
-- `wlGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable.
+- `wlGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable. A node dropped into a group gets its parent from a change interceptor, in the step of the drag.
 
 ## Acceptance
 
@@ -76,6 +80,11 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 - [`examples/react/src/examples/Subflow`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/Subflow)
 - [`examples/vue/src/Nesting`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src/Nesting)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

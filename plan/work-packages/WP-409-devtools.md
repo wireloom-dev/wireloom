@@ -46,9 +46,9 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 
 ### US-409-03 · Measure rendering during development, ship nothing to production
 
-*system* · As an application developer, I want render counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users.
+*system* · As an application developer, I want update counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users.
 
-- The panel shows render counters and a frame-time overlay.
+- The panel shows update counters (nodes and edges written) and a frame-time overlay.
 - A production build contains no devtools code unless the application enables it explicitly.
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 
@@ -57,12 +57,16 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/devtools/**`
+- `apps/examples/src/app/examples/devtools/**`
+- `e2e/examples/devtools.spec.ts`
+- `docs/guides/plugins/devtools.md`
+- `apps/docs/src/samples/plugins/devtools/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-409*`, `plan/icr/WP-409*`, `docs/adr/proposed/WP-409*`, `.changeset/WP-409*`, `e2e/parity/passing/WP-409*`.
 
 ## Deliverables
 
-- `<wl-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, render counters and a frame-time overlay.
+- `<wl-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, update counters (nodes and edges written per transaction and frame; Angular has no hook for renders) and a frame-time overlay.
 
 ## Acceptance
 
@@ -76,6 +80,12 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never import from these paths.
 
 - [`examples/react/src/examples/DevTools`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/DevTools)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- The active gesture is `InteractionState.active`; a gesture with `alongside: '*'` that never claims sees each press and what runs. Who was refused and why comes from `FlowDiagnostics.log` once plan/icr/WP-400-arbitration-trace.md is applied; build the rest without it.
 
 ## Start and finish
 

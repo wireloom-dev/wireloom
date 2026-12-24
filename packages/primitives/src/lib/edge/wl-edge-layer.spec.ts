@@ -145,6 +145,9 @@ describe('wlEdgeLayer with a renderer', () => {
     await fixture.whenStable();
     expect(layer.log).toEqual(['update 0', 'draw']);
     expect(layer.scene?.flags[0]).toBe(0);
+    // The edge as it is now, for its marker, its label and its style.
+    expect(layer.scene?.edges.map((edge) => edge === state.edges.edge(edge.id))).toEqual([true, true]);
+    expect(layer.scene?.edges[0]?.selected).toBe(false);
     layer.log.length = 0;
     state.edges.addEdges({ id: 'ca', source: 'c', target: 'a' });
     await fixture.whenStable();

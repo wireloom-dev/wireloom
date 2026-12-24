@@ -56,6 +56,7 @@ export class EdgeSceneWriter {
     let curves = 0;
     for (const [index, edge] of this.drawn.entries()) first[index + 1] = curves += edge.curves.length / 8;
     const scene: EdgeScene = {
+      edges: this.drawn.map(({ edge }) => edge),
       curves: new Float32Array(curves * 8),
       first,
       flags: new Uint8Array(length),
@@ -72,5 +73,6 @@ export class EdgeSceneWriter {
     scene.curves.set(curves, (scene.first[index] ?? 0) * 8);
     scene.flags[index] = (edge.selected ? edgeFlags.selected : 0) | (edge.hidden || !endpoints ? edgeFlags.hidden : 0);
     scene.interaction[index] = interaction;
+    scene.edges[index] = edge;
   }
 }

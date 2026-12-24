@@ -354,6 +354,42 @@ importers:
 
   e2e/ssr: {}
 
+  packages/collab:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
+  packages/compute:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
   packages/core:
     dependencies:
       '@angular/common':
@@ -369,7 +405,79 @@ importers:
         specifier: 0.0.0
         version: link:../primitives
 
+  packages/devtools:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
+  packages/elements:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
   packages/kernel: {}
+
+  packages/layout:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
+  packages/plugins:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
 
   packages/primitives:
     dependencies:
@@ -382,6 +490,42 @@ importers:
       '@wireloom/kernel':
         specifier: 0.0.0
         version: link:../kernel
+
+  packages/renderers:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
+
+  packages/routing:
+    dependencies:
+      '@angular/common':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/core':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@wireloom/core':
+        specifier: 0.0.0
+        version: link:../core
+      '@wireloom/kernel':
+        specifier: 0.0.0
+        version: link:../kernel
+      '@wireloom/primitives':
+        specifier: 0.0.0
+        version: link:../primitives
 
   packages/schematics: {}
 

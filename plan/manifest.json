@@ -1911,7 +1911,8 @@
       "report": "plan/reports/WP-031.md",
       "level": 4,
       "unblocks": [
-        "WP-195"
+        "WP-195",
+        "WP-400"
       ],
       "epic": "E18",
       "stories": [
@@ -4392,7 +4393,8 @@
       "level": 11,
       "unblocks": [
         "WP-312",
-        "WP-322"
+        "WP-322",
+        "WP-400"
       ],
       "epic": "E25",
       "stories": [
@@ -4971,7 +4973,8 @@
       "report": "plan/reports/WP-335.md",
       "level": 11,
       "unblocks": [
-        "WP-322"
+        "WP-322",
+        "WP-400"
       ],
       "epic": "E25",
       "stories": [
@@ -5095,7 +5098,8 @@
         "WP-204",
         "WP-205",
         "WP-206",
-        "WP-207"
+        "WP-207",
+        "WP-400"
       ],
       "owns": [
         "packages/kernel/src/**",
@@ -5281,7 +5285,7 @@
         "apps/examples/src/app/examples/parity/**",
         "apps/bench/**",
         "e2e/bench/**",
-        "docs/guides/**"
+        "docs/guides/performance.md"
       ],
       "summary": "Profile against the React Flow 13 reference, fix what the profiles show, and turn the budgets into a blocking gate.",
       "upstream": [
@@ -5354,7 +5358,7 @@
         "apps/examples/src/app/generic-tests/**",
         "apps/examples/src/app/examples/parity/**",
         "e2e/a11y/**",
-        "docs/guides/**"
+        "docs/guides/accessibility.md"
       ],
       "summary": "Close the accessibility gap list and make the suite a blocking gate.",
       "upstream": [
@@ -5453,13 +5457,16 @@
       "id": "WP-400",
       "slug": "extensions-bootstrap",
       "title": "Extension workspace and plugin contract",
-      "wave": 7,
+      "wave": 6,
       "milestone": "M5",
       "size": "M",
       "role": "integrator",
       "kind": "infra",
       "deps": [
-        "WP-170"
+        "WP-031",
+        "WP-170",
+        "WP-320",
+        "WP-335"
       ],
       "owns": [
         "packages/plugins/**",
@@ -5469,7 +5476,15 @@
         "packages/compute/**",
         "packages/collab/**",
         "packages/devtools/**",
-        "packages/elements/**"
+        "packages/elements/**",
+        "docs/guides/plugins/**",
+        "docs/guides/nav.json",
+        "apps/docs/src/samples/plugins/**",
+        "apps/docs/tools/**",
+        "apps/examples/src/app/examples/composition/plugin-guide.spec.ts",
+        ".changeset/config.json",
+        "packages/kernel/src/lib/edges/**",
+        "packages/kernel/src/lib/tools/**"
       ],
       "summary": "One serial step before the extension work fans out: register the extension packages in the workspace, and make sure the public seams of the runtime are enough to build them, so that twenty plugin authors do not each ask for a change in the libraries.",
       "upstream": [
@@ -5492,8 +5507,9 @@
       "branch": "wp/400-extensions-bootstrap",
       "brief": "plan/work-packages/WP-400-extensions-bootstrap.md",
       "report": "plan/reports/WP-400.md",
-      "level": 11,
+      "level": 12,
       "unblocks": [
+        "WP-310",
         "WP-401",
         "WP-402",
         "WP-403",
@@ -5538,7 +5554,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/history/**"
+        "packages/plugins/history/**",
+        "apps/examples/src/app/examples/history/**",
+        "e2e/examples/history.spec.ts",
+        "docs/guides/plugins/history.md",
+        "apps/docs/src/samples/plugins/history/**"
       ],
       "summary": "Undo and redo as a plugin. The runtime already commits transactions with their inverses, so the plugin is a stack and a policy, not a diff engine.",
       "upstream": [],
@@ -5551,11 +5571,14 @@
         "Undo restores nodes, edges and selection exactly, including after drag, resize, connect, reconnect and delete with cascading edges; one gesture is one step.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/401-history",
       "brief": "plan/work-packages/WP-401-history.md",
       "report": "plan/reports/WP-401.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [
         "WP-408"
       ],
@@ -5580,7 +5603,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/clipboard/**"
+        "packages/plugins/clipboard/**",
+        "apps/examples/src/app/examples/clipboard/**",
+        "e2e/examples/clipboard.spec.ts",
+        "docs/guides/plugins/clipboard.md",
+        "apps/docs/src/samples/plugins/clipboard/**"
       ],
       "summary": "Clipboard operations with id remapping, sub-flow preservation and cross-flow paste, as commands.",
       "upstream": [],
@@ -5591,11 +5618,14 @@
         "Pasting a selection that contains a parent and its children keeps the hierarchy and the internal edges; ids never collide; a paste is one transaction.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/402-clipboard",
       "brief": "plan/work-packages/WP-402-clipboard.md",
       "report": "plan/reports/WP-402.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -5617,9 +5647,13 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/helper-lines/**"
+        "packages/plugins/helper-lines/**",
+        "apps/examples/src/app/examples/helper-lines/**",
+        "e2e/examples/helper-lines.spec.ts",
+        "docs/guides/plugins/helper-lines.md",
+        "apps/docs/src/samples/plugins/helper-lines/**"
       ],
-      "summary": "Alignment guides and snapping to other nodes while dragging and resizing: a drag modifier for the drag, a change interceptor on the live transaction for the resize.",
+      "summary": "Alignment guides and snapping to other nodes while dragging and resizing: a drag modifier for the drag, a change interceptor for the resize (`meta.gesture` is `resize`).",
       "upstream": [],
       "deliverables": [
         "`wlHelperLines` directive: a drag modifier that snaps to the edges and centres of nearby nodes, equal-spacing hints, a configurable tolerance, guides rendered in a viewport portal."
@@ -5628,11 +5662,14 @@
         "Snapping stays under one millisecond per drag frame at 5k nodes, using the spatial service for the neighbours.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/403-helper-lines",
       "brief": "plan/work-packages/WP-403-helper-lines.md",
       "report": "plan/reports/WP-403.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -5654,7 +5691,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/layout/**"
+        "packages/layout/**",
+        "apps/examples/src/app/examples/layout/**",
+        "e2e/examples/layout.spec.ts",
+        "docs/guides/plugins/layout.md",
+        "apps/docs/src/samples/plugins/layout/**"
       ],
       "summary": "A common layout contract with adapters for layered, tree and force layouts, running off the main thread where it helps.",
       "upstream": [
@@ -5669,11 +5710,15 @@
         "Each adapter lays out the upstream Layouting example graph; a 5k-node layered layout does not block the main thread for more than one frame.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
+        "A built library does not carry the file of a worker along. The application makes the worker and hands it over, as `elkjs` expects anyway."
+      ],
       "branch": "wp/404-layout",
       "brief": "plan/work-packages/WP-404-layout.md",
       "report": "plan/reports/WP-404.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [
         "WP-423"
       ],
@@ -5698,24 +5743,32 @@
         "WP-400"
       ],
       "owns": [
-        "packages/routing/**"
+        "packages/routing/**",
+        "apps/examples/src/app/examples/routing/**",
+        "e2e/examples/routing.spec.ts",
+        "docs/guides/plugins/routing.md",
+        "apps/docs/src/samples/plugins/routing/**"
       ],
-      "summary": "Edges that avoid nodes, separate when parallel and show crossings, delivered as edge path functions.",
+      "summary": "Edges that avoid nodes, separate when parallel and show crossings: a change interceptor computes the points of an edge, an edge path function draws them.",
       "upstream": [
         "examples:react/src/examples/EdgeRouting"
       ],
       "deliverables": [
-        "`EdgeRouter` contract; an orthogonal obstacle-avoiding router, parallel-edge separation, crossing bridges; obstacles from the spatial service; incremental re-routing of affected edges only; a worker option."
+        "`EdgeRouter` contract; an orthogonal obstacle-avoiding router, parallel-edge separation, crossing bridges; obstacles from the spatial service; incremental re-routing of affected edges only; a worker option.",
+        "A router writes `pathOptions.points` of the edges near a change, in the transaction that causes it. The path function depends on its parameters alone: the hit test and the edge layers keep its result until they change, so one that asks for obstacles itself is drawn right and hit wrong."
       ],
       "acceptance": [
         "Routed edges never cross a node rectangle in the test graphs; moving one node re-routes only edges near it.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/405-edge-routing",
       "brief": "plan/work-packages/WP-405-edge-routing.md",
       "report": "plan/reports/WP-405.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [
         "WP-423"
       ],
@@ -5740,7 +5793,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/dnd/**"
+        "packages/plugins/dnd/**",
+        "apps/examples/src/app/examples/dnd/**",
+        "e2e/examples/dnd.spec.ts",
+        "docs/guides/plugins/dnd.md",
+        "apps/docs/src/samples/plugins/dnd/**"
       ],
       "summary": "Drag new nodes from a palette onto the flow, with mouse, touch and keyboard.",
       "upstream": [
@@ -5753,11 +5810,14 @@
         "Works on touch devices (not only HTML5 drag and drop) and drops at the correct flow position at any zoom.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/406-dnd-palette",
       "brief": "plan/work-packages/WP-406-dnd-palette.md",
       "report": "plan/reports/WP-406.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -5779,7 +5839,15 @@
       ],
       "owns": [
         "packages/plugins/export/**",
-        "packages/plugins/persistence/**"
+        "apps/examples/src/app/examples/export/**",
+        "e2e/examples/export.spec.ts",
+        "docs/guides/plugins/export.md",
+        "apps/docs/src/samples/plugins/export/**",
+        "packages/plugins/persistence/**",
+        "apps/examples/src/app/examples/persistence/**",
+        "e2e/examples/persistence.spec.ts",
+        "docs/guides/plugins/persistence.md",
+        "apps/docs/src/samples/plugins/persistence/**"
       ],
       "summary": "Export a flow as an image, and save and restore flows with versioned snapshots.",
       "upstream": [
@@ -5794,11 +5862,14 @@
         "An exported SVG re-imports as an identical picture; a snapshot from an older schema version loads after migration.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/407-export-persistence",
       "brief": "plan/work-packages/WP-407-export-persistence.md",
       "report": "plan/reports/WP-407.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E29",
       "stories": [
@@ -5821,7 +5892,11 @@
         "WP-401"
       ],
       "owns": [
-        "packages/collab/**"
+        "packages/collab/**",
+        "apps/examples/src/app/examples/collab/**",
+        "e2e/examples/collab.spec.ts",
+        "docs/guides/plugins/collab.md",
+        "apps/docs/src/samples/plugins/collab/**"
       ],
       "summary": "Multi-user editing on Yjs: shared nodes and edges, remote cursors and selections.",
       "upstream": [],
@@ -5832,11 +5907,14 @@
         "Two clients converge after concurrent drag, connect and delete; a dragged node moves smoothly on the remote client through live transactions.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/408-collab",
       "brief": "plan/work-packages/WP-408-collab.md",
       "report": "plan/reports/WP-408.md",
-      "level": 13,
+      "level": 14,
       "unblocks": [],
       "epic": "E29",
       "stories": [
@@ -5859,24 +5937,32 @@
         "WP-400"
       ],
       "owns": [
-        "packages/devtools/**"
+        "packages/devtools/**",
+        "apps/examples/src/app/examples/devtools/**",
+        "e2e/examples/devtools.spec.ts",
+        "docs/guides/plugins/devtools.md",
+        "apps/docs/src/samples/plugins/devtools/**"
       ],
       "summary": "An in-page panel for debugging flows.",
       "upstream": [
         "examples:react/src/examples/DevTools"
       ],
       "deliverables": [
-        "`<wl-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, render counters and a frame-time overlay."
+        "`<wl-devtools>`: node and edge inspector, viewport read-out, a transaction log with origin, label and inverse, the active gesture and the arbitration trace, the command list with key bindings, update counters (nodes and edges written per transaction and frame; Angular has no hook for renders) and a frame-time overlay."
       ],
       "acceptance": [
         "Removed entirely from production builds unless explicitly enabled.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
+        "The active gesture is `InteractionState.active`; a gesture with `alongside: '*'` that never claims sees each press and what runs. Who was refused and why comes from `FlowDiagnostics.log` once plan/icr/WP-400-arbitration-trace.md is applied; build the rest without it."
+      ],
       "branch": "wp/409-devtools",
       "brief": "plan/work-packages/WP-409-devtools.md",
       "report": "plan/reports/WP-409.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E29",
       "stories": [
@@ -5899,7 +5985,15 @@
       ],
       "owns": [
         "packages/plugins/forms/**",
-        "packages/plugins/ports/**"
+        "apps/examples/src/app/examples/forms/**",
+        "e2e/examples/forms.spec.ts",
+        "docs/guides/plugins/forms.md",
+        "apps/docs/src/samples/plugins/forms/**",
+        "packages/plugins/ports/**",
+        "apps/examples/src/app/examples/ports/**",
+        "e2e/examples/ports.spec.ts",
+        "docs/guides/plugins/ports.md",
+        "apps/docs/src/samples/plugins/ports/**"
       ],
       "summary": "Two Angular-specific additions: bind node data to forms, and give handles a type that drives validation.",
       "upstream": [],
@@ -5908,14 +6002,17 @@
         "Port types: a registry of types, compatibility rules, maximum connections per port and styling hooks, plugged in as a `canConnect` guard."
       ],
       "acceptance": [
-        "Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection with a reason.",
+        "Typing in a bound field updates node data without re-rendering other nodes; incompatible ports refuse a connection, and a signal of the plugin says why (`canConnect` itself only answers yes or no).",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/410-forms-typed-ports",
       "brief": "plan/work-packages/WP-410-forms-typed-ports.md",
       "report": "plan/reports/WP-410.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -5937,7 +6034,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/grouping/**"
+        "packages/plugins/grouping/**",
+        "apps/examples/src/app/examples/grouping/**",
+        "e2e/examples/grouping.spec.ts",
+        "docs/guides/plugins/grouping.md",
+        "apps/docs/src/samples/plugins/grouping/**"
       ],
       "summary": "Group and ungroup a selection, drag nodes into and out of groups, collapse groups and subtrees.",
       "upstream": [
@@ -5945,17 +6046,20 @@
         "examples:vue/src/Nesting"
       ],
       "deliverables": [
-        "`wlGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable."
+        "`wlGrouping` directive and `injectGrouping()` with the commands `group.create`, `group.dissolve`, `group.collapse` and `group.expand`; collapsing hides descendants and re-targets their edges to the collapsed node; state is serialisable. A node dropped into a group gets its parent from a change interceptor, in the step of the drag."
       ],
       "acceptance": [
         "Collapse then expand restores positions and edges exactly; works with undo.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/411-grouping",
       "brief": "plan/work-packages/WP-411-grouping.md",
       "report": "plan/reports/WP-411.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -5977,7 +6081,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/lasso/**"
+        "packages/plugins/lasso/**",
+        "apps/examples/src/app/examples/lasso/**",
+        "e2e/examples/lasso.spec.ts",
+        "docs/guides/plugins/lasso.md",
+        "apps/docs/src/samples/plugins/lasso/**"
       ],
       "summary": "A polygon lasso as an alternative to the rectangular marquee, and a freehand annotation layer, each a gesture registered with the pipeline.",
       "upstream": [],
@@ -5988,11 +6096,14 @@
         "Lasso selection of 5k nodes completes within one frame after release; the marquee and the lasso never both claim one pointer.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/412-lasso-freehand",
       "brief": "plan/work-packages/WP-412-lasso-freehand.md",
       "report": "plan/reports/WP-412.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -6014,7 +6125,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/context-menu/**"
+        "packages/plugins/context-menu/**",
+        "apps/examples/src/app/examples/context-menu/**",
+        "e2e/examples/context-menu.spec.ts",
+        "docs/guides/plugins/context-menu.md",
+        "apps/docs/src/samples/plugins/context-menu/**"
       ],
       "summary": "Accessible context menus for nodes, edges, the pane and the selection, whose entries are commands.",
       "upstream": [],
@@ -6025,11 +6140,14 @@
         "Fully operable by keyboard; closes on Escape, outside click, pan and zoom.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/413-context-menu",
       "brief": "plan/work-packages/WP-413-context-menu.md",
       "report": "plan/reports/WP-413.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -6051,7 +6169,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/elements/**"
+        "packages/elements/**",
+        "apps/examples/src/app/examples/elements/**",
+        "e2e/examples/elements.spec.ts",
+        "docs/guides/plugins/elements.md",
+        "apps/docs/src/samples/plugins/elements/**"
       ],
       "summary": "Ship the flow as a custom element for hosts that are not Angular applications.",
       "upstream": [],
@@ -6062,11 +6184,14 @@
         "Works in a plain HTML page and inside a React and a Vue host page.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/414-elements",
       "brief": "plan/work-packages/WP-414-elements.md",
       "report": "plan/reports/WP-414.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E29",
       "stories": [
@@ -6088,22 +6213,29 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/editable-edges/**"
+        "packages/plugins/editable-edges/**",
+        "apps/examples/src/app/examples/editable-edges/**",
+        "e2e/examples/editable-edges.spec.ts",
+        "docs/guides/plugins/editable-edges.md",
+        "apps/docs/src/samples/plugins/editable-edges/**"
       ],
       "summary": "Edges with user-editable control points.",
       "upstream": [],
       "deliverables": [
-        "An edge type with draggable waypoints (add, move, remove) as a gesture, linear, Catmull-Rom and bezier interpolation as path functions, points stored in edge data."
+        "An edge type with draggable waypoints (add, move, remove) as a gesture, linear, Catmull-Rom and bezier interpolation as path functions. The points are `pathOptions.points` of the edge, which the path function, the hit test and the edge layers read."
       ],
       "acceptance": [
         "When a node moves, the control points of its edges move by one documented rule (each point keeps its offset from the nearer end), covered by a table test; moving a point is one undoable transaction; reconnecting an edge keeps its points and anchors them to the new end.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/415-editable-edges",
       "brief": "plan/work-packages/WP-415-editable-edges.md",
       "report": "plan/reports/WP-415.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -6125,7 +6257,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/shapes/**"
+        "packages/plugins/shapes/**",
+        "apps/examples/src/app/examples/shapes/**",
+        "e2e/examples/shapes.spec.ts",
+        "docs/guides/plugins/shapes.md",
+        "apps/docs/src/samples/plugins/shapes/**"
       ],
       "summary": "A library of ready-made node types.",
       "upstream": [],
@@ -6136,11 +6272,14 @@
         "Every shape places its handles on the outline at any size.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/416-shapes-annotations",
       "brief": "plan/work-packages/WP-416-shapes-annotations.md",
       "report": "plan/reports/WP-416.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -6162,7 +6301,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/animation/**"
+        "packages/plugins/animation/**",
+        "apps/examples/src/app/examples/animation/**",
+        "e2e/examples/animation.spec.ts",
+        "docs/guides/plugins/animation.md",
+        "apps/docs/src/samples/plugins/animation/**"
       ],
       "summary": "Animated position transitions, moving markers along edges and viewport easing presets, all on the injected clock.",
       "upstream": [],
@@ -6173,11 +6316,14 @@
         "Animating 1k nodes holds 60 fps on the reference machine; no animation runs on the server; with a manual clock an animation is deterministic in a test.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/417-animation",
       "brief": "plan/work-packages/WP-417-animation.md",
       "report": "plan/reports/WP-417.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E27",
       "stories": [
@@ -6199,7 +6345,11 @@
         "WP-400"
       ],
       "owns": [
-        "packages/plugins/spatial-index/**"
+        "packages/plugins/spatial-index/**",
+        "apps/examples/src/app/examples/spatial-index/**",
+        "e2e/examples/spatial-index.spec.ts",
+        "docs/guides/plugins/spatial-index.md",
+        "apps/docs/src/samples/plugins/spatial-index/**"
       ],
       "summary": "More implementations of the kernel `SpatialIndex` interface, for graphs where the default grid is not enough.",
       "upstream": [],
@@ -6210,11 +6360,15 @@
         "Each index returns the same results as the linear reference of the kernel (property-based test) and beats the default grid on the graph shape it is meant for, at 100k entries.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
+        "The factory is called for each index of a flow: nodes, handles and edges. Keep the entry objects you are given, and return them from `entries()` in the order of insertion, which is the order of painting."
+      ],
       "branch": "wp/420-spatial-index",
       "brief": "plan/work-packages/WP-420-spatial-index.md",
       "report": "plan/reports/WP-420.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [
         "WP-423"
       ],
@@ -6238,25 +6392,35 @@
         "WP-302"
       ],
       "owns": [
-        "packages/renderers/canvas/**"
+        "packages/renderers/canvas/**",
+        "apps/examples/src/app/examples/renderer-canvas/**",
+        "e2e/examples/renderer-canvas.spec.ts",
+        "docs/guides/plugins/renderer-canvas.md",
+        "apps/docs/src/samples/plugins/renderer-canvas/**"
       ],
       "summary": "An `EdgeLayer` on Canvas 2D for graphs where SVG edges become the bottleneck, with an optional low-zoom node layer.",
       "upstream": [],
       "deliverables": [
         "`provideCanvasEdgeLayer()`: built-in edge types, markers, labels, animated and selected states drawn on canvas from the kernel path functions; hit-testing through the spatial service; device pixel ratio aware.",
         "Hybrid mode: edges with a custom component or template stay in the SVG layer.",
-        "Optional node level of detail: below a zoom threshold nodes are drawn as rectangles and their DOM is released.",
+        "Optional node level of detail: below a zoom threshold nodes are drawn as rectangles and their DOM is hidden with `visibility: hidden` (ADR-0023, section 5).",
+        "A keyboard cursor through the edges that are on the canvas, with a focused SVG element for the one under it (ADR-0023, section 4). Neither exists yet.",
         "The server always renders SVG; the canvas takes over after hydration without a visible jump."
       ],
       "acceptance": [
         "Benchmarks from WP-302 run with this layer and show the size from which it wins; pixel comparison against the SVG layer for the built-in edge types; edges remain reachable by keyboard and assistive technology.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
+        "Start with markers: a graph with an arrow on every edge gains nothing before. They need the edges of the scene, plan/icr/WP-400-scene-edges.md.",
+        "The benchmark takes the layer in `edgeLayers` of apps/bench/src/app/app.config.ts. That is one line for the integrator; ask for it as soon as the layer draws."
+      ],
       "branch": "wp/421-renderer-canvas",
       "brief": "plan/work-packages/WP-421-renderer-canvas.md",
       "report": "plan/reports/WP-421.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [
         "WP-422"
       ],
@@ -6282,24 +6446,30 @@
         "WP-421"
       ],
       "owns": [
-        "packages/renderers/webgl/**"
+        "packages/renderers/webgl/**",
+        "apps/examples/src/app/examples/renderer-webgl/**",
+        "e2e/examples/renderer-webgl.spec.ts",
+        "docs/guides/plugins/renderer-webgl.md",
+        "apps/docs/src/samples/plugins/renderer-webgl/**"
       ],
       "summary": "A GPU `EdgeLayer` for very large graphs.",
       "upstream": [],
       "deliverables": [
         "`provideWebglEdgeLayer()`: WebGL2 instanced rendering with GPU-tessellated curves, dashes and animation in the shader, anti-aliasing, picking, context-loss recovery, automatic fallback to canvas or SVG.",
-        "Instanced node sprites for low zoom levels with cached text.",
-        "A feature-detected WebGPU path and an OffscreenCanvas worker mode if the WP-014 spike found them worthwhile."
+        "Instanced node sprites for low zoom levels with cached text."
       ],
       "acceptance": [
         "Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/422-renderer-webgl",
       "brief": "plan/work-packages/WP-422-renderer-webgl.md",
       "report": "plan/reports/WP-422.md",
-      "level": 13,
+      "level": 14,
       "unblocks": [
         "WP-424"
       ],
@@ -6307,8 +6477,7 @@
       "stories": [
         "US-422-01",
         "US-422-02",
-        "US-422-03",
-        "US-422-04"
+        "US-422-03"
       ]
     },
     {
@@ -6327,24 +6496,33 @@
         "WP-420"
       ],
       "owns": [
-        "packages/compute/**"
+        "packages/compute/**",
+        "apps/examples/src/app/examples/compute/**",
+        "e2e/examples/compute.spec.ts",
+        "docs/guides/plugins/compute.md",
+        "apps/docs/src/samples/plugins/compute/**"
       ],
       "summary": "WebAssembly where it pays: heavy graph algorithms in workers, never the rendering path. The kernel is plain data in and plain data out, which is what makes moving a function behind a worker or into WASM possible at all.",
       "upstream": [],
       "deliverables": [
-        "`injectCompute()` loading kernels on demand in a worker: layered and force layout steps, orthogonal routing, bulk spatial queries.",
-        "Every kernel has a JavaScript fallback with the same interface and the same results.",
+        "`injectCompute()` loading kernels on demand in a worker: layered and force layout steps, orthogonal routing. The spike measured a gain for the repulsion of the force layout (SIMD) and perhaps for routing; bounds and spatial queries stay in JavaScript (ADR-0023, section 6).",
+        "Every kernel has a JavaScript fallback with the same interface, whose results agree within a stated tolerance: SIMD adds in another order.",
         "An optional SharedArrayBuffer path, with the required cross-origin isolation headers documented."
       ],
       "acceptance": [
         "A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, boundary cost included; the package works without WASM support.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
+        "The kernels need a Rust toolchain in the build or committed binaries: a decision of the owner, to ask for before the work starts.",
+        "A built library does not carry the file of a worker along. The application makes the worker and hands it over."
+      ],
       "branch": "wp/423-wasm-compute",
       "brief": "plan/work-packages/WP-423-wasm-compute.md",
       "report": "plan/reports/WP-423.md",
-      "level": 13,
+      "level": 14,
       "unblocks": [
         "WP-424"
       ],
@@ -6381,11 +6559,14 @@
         "The ADR states the largest graph that stays interactive and what it costs in features.",
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
-      "notes": [],
+      "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect."
+      ],
       "branch": "wp/424-xl-mode",
       "brief": "plan/work-packages/WP-424-xl-mode.md",
       "report": "plan/reports/WP-424.md",
-      "level": 14,
+      "level": 15,
       "unblocks": [],
       "epic": "E30",
       "stories": [
@@ -6407,7 +6588,11 @@
         "WP-195"
       ],
       "owns": [
-        "packages/plugins/ag-ui/**"
+        "packages/plugins/ag-ui/**",
+        "apps/examples/src/app/examples/ag-ui/**",
+        "e2e/examples/ag-ui.spec.ts",
+        "docs/guides/plugins/ag-ui.md",
+        "apps/docs/src/samples/plugins/ag-ui/**"
       ],
       "summary": "For applications that run their own agent over the AG-UI protocol: the tools of the flow for the run input, tool calls from the event stream, the diagram as shared state, and the run of the agent shown on a diagram. An adapter over `FlowTools` and committed transactions, with no transport of its own.",
       "upstream": [],
@@ -6425,13 +6610,15 @@
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
       "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
         "Peer dependencies are requested through an interface change request; docs/research/agent-interfaces.md names the packages.",
         "The JSON Patch conversion is pure and lives in this package. If a second consumer appears it moves to the kernel through an interface change request."
       ],
       "branch": "wp/418-ag-ui",
       "brief": "plan/work-packages/WP-418-ag-ui.md",
       "report": "plan/reports/WP-418.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E18",
       "stories": [
@@ -6457,7 +6644,11 @@
         "WP-195"
       ],
       "owns": [
-        "packages/plugins/a2ui/**"
+        "packages/plugins/a2ui/**",
+        "apps/examples/src/app/examples/a2ui/**",
+        "e2e/examples/a2ui.spec.ts",
+        "docs/guides/plugins/a2ui.md",
+        "apps/docs/src/samples/plugins/a2ui/**"
       ],
       "summary": "For applications that render agent-made interfaces with A2UI: a catalog with a `Flow` component, so an agent can answer with an interactive diagram instead of a picture, built only from node types the application registered and from other catalog components.",
       "upstream": [],
@@ -6477,13 +6668,15 @@
         "Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render."
       ],
       "notes": [
+        "Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.",
+        "A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.",
         "The Angular renderer of A2UI is below version 1.0 and its custom component API may change; it is touched in one file. Peer dependencies are requested through an interface change request.",
         "Server rendering follows what the renderer supports; the WP-017 spike records it."
       ],
       "branch": "wp/419-a2ui",
       "brief": "plan/work-packages/WP-419-a2ui.md",
       "report": "plan/reports/WP-419.md",
-      "level": 12,
+      "level": 13,
       "unblocks": [],
       "epic": "E18",
       "stories": [
@@ -18820,7 +19013,7 @@
           "want": "a registry of port types with compatibility rules and a maximum number of connections per port",
           "so": "users can only make connections that are valid in my domain",
           "acceptance": [
-            "A connection between ports of incompatible types is refused, and the refusal carries a reason.",
+            "A connection between ports of incompatible types is refused, and a signal of the plugin says why.",
             "A port that has reached its maximum number of connections refuses a further one.",
             "Styling hooks let a stylesheet tell the port types apart."
           ],
@@ -19036,19 +19229,19 @@
           "id": "US-415-03",
           "kind": "system",
           "as": "extension-author",
-          "title": "A gesture, path functions and edge data are all it takes",
-          "want": "editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and the data of the edge",
+          "title": "A gesture, path functions and the path options of an edge are all it takes",
+          "want": "editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and `pathOptions.points` of the edge",
           "so": "it proves that a new kind of edge needs no change in the edge layer",
           "acceptance": [
             "Adding, moving and removing a control point is a gesture registered with the input pipeline.",
             "The three interpolations are path functions of the type `EdgePathFn`.",
-            "The control points are stored in the data of the edge, so they are saved and loaded with the flow.",
+            "The control points are `pathOptions.points` of the edge, so they are saved and loaded with the flow.",
             "The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render."
           ],
           "parity": [],
           "wp": "WP-415",
           "epic": "editing-plugins",
-          "sentence": "As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and the data of the edge, so that it proves that a new kind of edge needs no change in the edge layer."
+          "sentence": "As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and `pathOptions.points` of the edge, so that it proves that a new kind of edge needs no change in the edge layer."
         },
         {
           "id": "US-416-01",
@@ -19269,19 +19462,20 @@
           "id": "US-405-03",
           "kind": "system",
           "as": "extension-author",
-          "title": "Routing is delivered as edge path functions",
-          "want": "the routers to reach the flow as `EdgePathFn` functions registered with `withEdgePaths()`, behind an `EdgeRouter` contract",
+          "title": "A routed edge is an edge type like any other",
+          "want": "the routers behind an `EdgeRouter` contract to write the points of an edge, and an `EdgePathFn` registered with `withEdgePaths()` to draw them",
           "so": "a routed edge is an edge type like any other, and a router of my own plugs in the same way",
           "acceptance": [
             "Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.",
             "A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.",
             "The obstacles come from the `SpatialService`.",
+            "After an obstacle has moved, `edgesAt()` finds the edge where it is drawn (test).",
             "The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker."
           ],
           "parity": [],
           "wp": "WP-405",
           "epic": "layout-and-routing",
-          "sentence": "As an extension author, I want the routers to reach the flow as `EdgePathFn` functions registered with `withEdgePaths()`, behind an `EdgeRouter` contract, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way."
+          "sentence": "As an extension author, I want the routers behind an `EdgeRouter` contract to write the points of an edge, and an `EdgePathFn` registered with `withEdgePaths()` to draw them, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way."
         },
         {
           "id": "US-405-04",
@@ -19473,17 +19667,17 @@
           "kind": "system",
           "as": "app-developer",
           "title": "Measure rendering during development, ship nothing to production",
-          "want": "render counters and a frame-time overlay, and none of it in a production build unless I ask for it",
+          "want": "update counters and a frame-time overlay, and none of it in a production build unless I ask for it",
           "so": "I can find a slow node while developing at no cost to my users",
           "acceptance": [
-            "The panel shows render counters and a frame-time overlay.",
+            "The panel shows update counters (nodes and edges written) and a frame-time overlay.",
             "A production build contains no devtools code unless the application enables it explicitly.",
             "The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op."
           ],
           "parity": [],
           "wp": "WP-409",
           "epic": "data-and-integration",
-          "sentence": "As an application developer, I want render counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users."
+          "sentence": "As an application developer, I want update counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users."
         },
         {
           "id": "US-414-01",
@@ -19642,7 +19836,7 @@
           "want": "nodes below a zoom threshold to be drawn as plain rectangles",
           "so": "the overview of a very large diagram stays fast",
           "acceptance": [
-            "With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is released.",
+            "With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is hidden.",
             "Above the threshold the nodes are real DOM again.",
             "The level of detail is optional: it is off unless the application switches it on."
           ],
@@ -19721,38 +19915,22 @@
           "sentence": "As an end user, I want nodes to be drawn as sprites when I am zoomed far out, so that I can see the whole of a huge diagram without waiting."
         },
         {
-          "id": "US-422-04",
-          "kind": "system",
-          "as": "maintainer",
-          "title": "WebGPU and a worker mode only where the spike found a gain",
-          "want": "a WebGPU path and an OffscreenCanvas worker mode to be built only if the WP-014 spike found them worthwhile",
-          "so": "the package carries no speculative code",
-          "acceptance": [
-            "Each of the two is built only if the ADR of WP-014 records it as worthwhile; otherwise the report says that it was left out and why.",
-            "A WebGPU path that is built is feature-detected, and WebGL2 remains the path for browsers without it."
-          ],
-          "parity": [],
-          "wp": "WP-422",
-          "epic": "rendering-and-compute",
-          "sentence": "As a maintainer, I want a WebGPU path and an OffscreenCanvas worker mode to be built only if the WP-014 spike found them worthwhile, so that the package carries no speculative code."
-        },
-        {
           "id": "US-423-01",
           "kind": "beyond",
           "as": "app-developer",
           "title": "Heavy algorithms in a worker, loaded on demand",
           "want": "`injectCompute()` to give me compute kernels that run in a worker",
-          "so": "layout, routing and bulk queries on a large graph do not block the page",
+          "so": "layout and routing on a large graph do not block the page",
           "acceptance": [
-            "`injectCompute()` offers kernels for layered and force layout steps, for orthogonal routing and for bulk spatial queries.",
+            "`injectCompute()` offers kernels for layered and force layout steps, and for orthogonal routing, as far as each passes the measurement of US-423-02.",
             "A kernel is loaded when it is first used and runs in a worker.",
             "No kernel is on the rendering path."
           ],
-          "notes": "The kernels serve the layout package (WP-404), the routing package (WP-405) and the spatial indexes (WP-420).",
+          "notes": "The kernels serve the layout package (WP-404), and the routing package (WP-405). Spatial queries stay in JavaScript (ADR-0023).",
           "parity": [],
           "wp": "WP-423",
           "epic": "rendering-and-compute",
-          "sentence": "As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout, routing and bulk queries on a large graph do not block the page."
+          "sentence": "As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout and routing on a large graph do not block the page."
         },
         {
           "id": "US-423-02",
@@ -19774,11 +19952,11 @@
           "id": "US-423-03",
           "kind": "system",
           "as": "app-developer",
-          "title": "The same results with or without WebAssembly",
-          "want": "every kernel to have a JavaScript fallback with the same interface and the same results",
+          "title": "The same behaviour with or without WebAssembly",
+          "want": "every kernel to have a JavaScript fallback with the same interface and results that agree within a stated tolerance",
           "so": "my application behaves the same on every platform",
           "acceptance": [
-            "For the same input a kernel and its JavaScript fallback return the same result (test).",
+            "For the same input a kernel and its JavaScript fallback agree within the tolerance the package states (test).",
             "Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.",
             "The package works where WebAssembly is not supported.",
             "The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded."
@@ -19786,7 +19964,7 @@
           "parity": [],
           "wp": "WP-423",
           "epic": "rendering-and-compute",
-          "sentence": "As an application developer, I want every kernel to have a JavaScript fallback with the same interface and the same results, so that my application behaves the same on every platform."
+          "sentence": "As an application developer, I want every kernel to have a JavaScript fallback with the same interface and results that agree within a stated tolerance, so that my application behaves the same on every platform."
         },
         {
           "id": "US-423-04",

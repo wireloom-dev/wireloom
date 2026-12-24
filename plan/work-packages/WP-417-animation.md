@@ -56,6 +56,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/animation/**`
+- `apps/examples/src/app/examples/animation/**`
+- `e2e/examples/animation.spec.ts`
+- `docs/guides/plugins/animation.md`
+- `apps/docs/src/samples/plugins/animation/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-417*`, `plan/icr/WP-417*`, `docs/adr/proposed/WP-417*`, `.changeset/WP-417*`, `e2e/parity/passing/WP-417*`.
 
@@ -69,6 +73,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Animating 1k nodes holds 60 fps on the reference machine; no animation runs on the server; with a manual clock an animation is deterministic in a test.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

@@ -67,6 +67,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/history/**`
+- `apps/examples/src/app/examples/history/**`
+- `e2e/examples/history.spec.ts`
+- `docs/guides/plugins/history.md`
+- `apps/docs/src/samples/plugins/history/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-401*`, `plan/icr/WP-401*`, `docs/adr/proposed/WP-401*`, `.changeset/WP-401*`, `e2e/parity/passing/WP-401*`.
 
@@ -82,6 +86,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Undo restores nodes, edges and selection exactly, including after drag, resize, connect, reconnect and delete with cascading edges; one gesture is one step.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

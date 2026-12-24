@@ -212,7 +212,13 @@ const edge: ShapeOf<Edge> = {
       pathOptions: {
         fields: {
           required: {},
-          optional: { offset: number, borderRadius: number, stepPosition: number, curvature: number },
+          optional: {
+            offset: number,
+            borderRadius: number,
+            stepPosition: number,
+            curvature: number,
+            points: { list: { fields: { required: { x: number, y: number }, optional: {} } } },
+          },
         },
       },
     },
@@ -314,6 +320,17 @@ describe('modelSchemas', () => {
 
   it('accepts a flow that React Flow saved, unchanged', () => {
     expect(validateInput(modelSchemas.FlowDocument, savedFlow)).toEqual({ ok: true, value: savedFlow });
+  });
+
+  it('limits the points of an edge: finite numbers, and not more than a line needs', () => {
+    const edge = (points: unknown) =>
+      validateInput(modelSchemas.Edge, { id: 'e', source: 'a', target: 'b', pathOptions: { points } });
+    const point = { x: 1, y: -2.5 };
+    expect(edge([]).ok).toBe(true);
+    expect(edge(Array.from({ length: 1000 }, () => point)).ok).toBe(true);
+    expect(edge(Array.from({ length: 1001 }, () => point)).ok).toBe(false);
+    for (const x of [NaN, Infinity, '1', null]) expect(edge([{ x, y: 0 }]).ok, String(x)).toBe(false);
+    expect(edge([{ ...point, z: 1 }]).ok).toBe(false);
   });
 
   it.each<[ModelSchemaName, JsonValue, string]>([

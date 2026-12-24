@@ -7,7 +7,7 @@ What a diagram editor needs beyond xyflow, each built only on the public seams: 
 
 | Work package | Title | Wave | Who | Stories |
 |---|---|---|---|---|
-| [WP-400](../work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | 7 · Beyond parity | integrator | 4 |
+| [WP-400](../work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | 6 · Hardening and release | integrator | 4 |
 | [WP-401](../work-packages/WP-401-history.md) | Undo and redo | 7 · Beyond parity | agent | 4 |
 | [WP-402](../work-packages/WP-402-clipboard.md) | Copy, cut, paste, duplicate | 7 · Beyond parity | agent | 3 |
 | [WP-403](../work-packages/WP-403-helper-lines.md) | Helper lines and smart snapping | 7 · Beyond parity | agent | 3 |
@@ -216,7 +216,7 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 *beyond* · As an application developer, I want a registry of port types with compatibility rules and a maximum number of connections per port, so that users can only make connections that are valid in my domain.
 
-- A connection between ports of incompatible types is refused, and the refusal carries a reason.
+- A connection between ports of incompatible types is refused, and a signal of the plugin says why.
 - A port that has reached its maximum number of connections refuses a further one.
 - Styling hooks let a stylesheet tell the port types apart.
 
@@ -349,13 +349,13 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 
 <a id="US-415-03"></a>
 
-### US-415-03 · A gesture, path functions and edge data are all it takes
+### US-415-03 · A gesture, path functions and the path options of an edge are all it takes
 
-*system* · As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and the data of the edge, so that it proves that a new kind of edge needs no change in the edge layer.
+*system* · As an extension author, I want editable edges to be built from a `FlowGesture`, `EdgePathFn` functions and `pathOptions.points` of the edge, so that it proves that a new kind of edge needs no change in the edge layer.
 
 - Adding, moving and removing a control point is a gesture registered with the input pipeline.
 - The three interpolations are path functions of the type `EdgePathFn`.
-- The control points are stored in the data of the edge, so they are saved and loaded with the flow.
+- The control points are `pathOptions.points` of the edge, so they are saved and loaded with the flow.
 - The plugin uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it gives a correct static render.
 
 ## WP-416 · Shape and annotation nodes

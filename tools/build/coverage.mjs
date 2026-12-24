@@ -3,12 +3,17 @@
 import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 import coverage from 'istanbul-lib-coverage';
+import { EXTENSIONS } from './extensions.mjs';
 import { root } from './run.mjs';
 
+/** One entry point of an extension package. `packages/layout/src` is the one without a name. */
+const EXTENSION = new RegExp(`^(packages/(?:${EXTENSIONS.join('|')})/[^/]+)/`);
 const STRICT = /^packages\/primitives\/src\/lib\/(scope|state|input|keyboard|clock|measure|spatial)\//;
 
 /** The floor in percent for a file, and the directory it is measured in. */
 export function floorFor(file) {
+  const extension = EXTENSION.exec(file)?.[1];
+  if (extension) return { directory: extension, floor: 90 };
   const directory = /^(packages\/(?:primitives|core)\/src\/lib\/[^/]+|packages\/(?:primitives|core)\/[^/]+)\//.exec(
     file,
   )?.[1];

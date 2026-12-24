@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.dist.json",
+  "compilerOptions": {
+    "declaration": true,
+    "stableTypeOrdering": true,
+    "types": []
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["**/*.spec.ts", "**/*.test-d.ts"]
+}

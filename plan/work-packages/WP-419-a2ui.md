@@ -87,6 +87,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/a2ui/**`
+- `apps/examples/src/app/examples/a2ui/**`
+- `e2e/examples/a2ui.spec.ts`
+- `docs/guides/plugins/a2ui.md`
+- `apps/docs/src/samples/plugins/a2ui/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-419*`, `plan/icr/WP-419*`, `docs/adr/proposed/WP-419*`, `.changeset/WP-419*`, `e2e/parity/passing/WP-419*`.
 
@@ -111,6 +115,8 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 ## Notes and pitfalls
 
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 - The Angular renderer of A2UI is below version 1.0 and its custom component API may change; it is touched in one file. Peer dependencies are requested through an interface change request.
 - Server rendering follows what the renderer supports; the WP-017 spike records it.
 

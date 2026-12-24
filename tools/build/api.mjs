@@ -1,7 +1,7 @@
 // Records the public API of every entry point in api/*.api.md.
 //   pnpm api:check    fail when the build disagrees with a golden
 //   pnpm api:update   rewrite the goldens (commit them with the change that caused them)
-import { Extractor, ExtractorConfig, ExtractorLogLevel } from '@microsoft/api-extractor';
+import { CompilerState, Extractor, ExtractorConfig, ExtractorLogLevel } from '@microsoft/api-extractor';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { entryPoints } from './packages.mjs';
@@ -20,7 +20,10 @@ function isUndocumented(report) {
 const undocumented = [];
 const stale = [];
 const expected = new Set();
-for (const entry of entryPoints()) {
+const entries = entryPoints();
+// One program for all of them: each would read the types of Angular and of the browser again.
+let compilerState;
+for (const entry of entries) {
   const reportFileName = `${entry.id}.api.md`;
   expected.add(reportFileName);
   const projectFolder = join(root, 'dist', entry.pkg);
@@ -42,7 +45,7 @@ for (const entry of entryPoints()) {
             strict: true,
             skipLibCheck: true,
           },
-          files: [entry.types],
+          files: entries.map(({ types }) => types),
         },
       },
       apiReport: {
@@ -56,8 +59,10 @@ for (const entry of entryPoints()) {
       tsdocMetadata: { enabled: false },
     },
   });
+  compilerState ??= CompilerState.create(config, { additionalEntryPoints: entries.map(({ types }) => types) });
   const missing = !existsSync(join(reportFolder, reportFileName));
   const result = Extractor.invoke(config, {
+    compilerState,
     localBuild: update,
     messageCallback: (message) => {
       // Release tags are not used: every export of an entry point is public.

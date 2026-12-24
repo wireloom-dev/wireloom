@@ -53,20 +53,15 @@ Note: The canvas layer it falls back to is WP-421.
 - At low zoom levels nodes are drawn as instanced sprites.
 - The text of the sprites is cached and is not laid out again on every frame.
 
-<a id="US-422-04"></a>
-
-### US-422-04 · WebGPU and a worker mode only where the spike found a gain
-
-*system* · As a maintainer, I want a WebGPU path and an OffscreenCanvas worker mode to be built only if the WP-014 spike found them worthwhile, so that the package carries no speculative code.
-
-- Each of the two is built only if the ADR of WP-014 records it as worthwhile; otherwise the report says that it was left out and why.
-- A WebGPU path that is built is feature-detected, and WebGL2 remains the path for browsers without it.
-
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/renderers/webgl/**`
+- `apps/examples/src/app/examples/renderer-webgl/**`
+- `e2e/examples/renderer-webgl.spec.ts`
+- `docs/guides/plugins/renderer-webgl.md`
+- `apps/docs/src/samples/plugins/renderer-webgl/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-422*`, `plan/icr/WP-422*`, `docs/adr/proposed/WP-422*`, `.changeset/WP-422*`, `e2e/parity/passing/WP-422*`.
 
@@ -74,7 +69,6 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - `provideWebglEdgeLayer()`: WebGL2 instanced rendering with GPU-tessellated curves, dashes and animation in the shader, anti-aliasing, picking, context-loss recovery, automatic fallback to canvas or SVG.
 - Instanced node sprites for low zoom levels with cached text.
-- A feature-detected WebGPU path and an OffscreenCanvas worker mode if the WP-014 spike found them worthwhile.
 
 ## Acceptance
 
@@ -82,6 +76,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

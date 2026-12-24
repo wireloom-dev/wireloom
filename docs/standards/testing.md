@@ -98,6 +98,7 @@ Coverage is a floor, not a goal; a high number with weak assertions fails review
 | Primitives: `scope/**`, `state/**`, `input/**`, `keyboard/**`, `clock/**`, `measure/**`, `spatial/**` | 95 percent |
 | Primitives: every other directory | 90 percent |
 | Kit and secondary entry points | 85 percent |
+| Extensions: every entry point | 90 percent |
 | Examples, fixtures, spikes, reference applications | not measured |
 
 Thresholds are per directory, so a work package cannot hide behind another's coverage.

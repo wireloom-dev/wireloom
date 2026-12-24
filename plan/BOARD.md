@@ -3,7 +3,7 @@
 
 This is the static plan. For live status (done, claimed, ready, blocked) run `node tools/plan/board.mjs`.
 
-**99 work packages** · 90 for parallel agents · 9 for the integrator · 592 stories in 30 epics ([STORIES.md](STORIES.md)).
+**99 work packages** · 90 for parallel agents · 9 for the integrator · 591 stories in 30 epics ([STORIES.md](STORIES.md)).
 
 ## Milestones
 
@@ -135,11 +135,12 @@ Serial stabilisation lane that turns every suite green, then 1.0.
 
 | Work package | Title | Size | Who | Stories | Depends on | Owns |
 |---|---|---|---|---|---|---|
-| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 24 more |
+| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207, WP-400 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 24 more |
 | [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | 4 | WP-310, WP-301 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
 | [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | 7 | WP-311, WP-302, WP-320 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 18 more |
 | [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | 4 | WP-312, WP-303 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
 | [WP-322](work-packages/WP-322-release.md) | Release 1.0 | M | integrator | 8 | WP-313, WP-320, WP-321, WP-004, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336 | `.changeset/**` |
+| [WP-400](work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | M | integrator | 4 | WP-031, WP-170, WP-320, WP-335 | `packages/plugins/**`<br>`packages/layout/**`<br>`packages/routing/**`<br>… 13 more |
 
 ### Wave 7 · Beyond parity
 
@@ -147,31 +148,30 @@ Plugins, layout, routing, collaboration, agent protocol adapters (AG-UI, A2UI), 
 
 | Work package | Title | Size | Who | Stories | Depends on | Owns |
 |---|---|---|---|---|---|---|
-| [WP-400](work-packages/WP-400-extensions-bootstrap.md) | Extension workspace and plugin contract | M | integrator | 4 | WP-170 | `packages/plugins/**`<br>`packages/layout/**`<br>`packages/routing/**`<br>… 5 more |
-| [WP-401](work-packages/WP-401-history.md) | Undo and redo | M | agent | 4 | WP-400 | `packages/plugins/history/**` |
-| [WP-402](work-packages/WP-402-clipboard.md) | Copy, cut, paste, duplicate | M | agent | 3 | WP-400 | `packages/plugins/clipboard/**` |
-| [WP-403](work-packages/WP-403-helper-lines.md) | Helper lines and smart snapping | M | agent | 3 | WP-400 | `packages/plugins/helper-lines/**` |
-| [WP-404](work-packages/WP-404-layout.md) | Automatic layout | L | agent | 4 | WP-400 | `packages/layout/**` |
-| [WP-405](work-packages/WP-405-edge-routing.md) | Edge routing | L | agent | 4 | WP-400 | `packages/routing/**` |
-| [WP-406](work-packages/WP-406-dnd-palette.md) | Drag and drop palette | S | agent | 2 | WP-400 | `packages/plugins/dnd/**` |
-| [WP-407](work-packages/WP-407-export-persistence.md) | Image export and persistence | M | agent | 3 | WP-400 | `packages/plugins/export/**`<br>`packages/plugins/persistence/**` |
-| [WP-408](work-packages/WP-408-collab.md) | Real-time collaboration | L | agent | 4 | WP-400, WP-401 | `packages/collab/**` |
-| [WP-409](work-packages/WP-409-devtools.md) | Developer tools | M | agent | 3 | WP-400 | `packages/devtools/**` |
-| [WP-410](work-packages/WP-410-forms-typed-ports.md) | Forms integration and typed ports | M | agent | 3 | WP-400 | `packages/plugins/forms/**`<br>`packages/plugins/ports/**` |
-| [WP-411](work-packages/WP-411-grouping.md) | Grouping, expand and collapse | M | agent | 3 | WP-400 | `packages/plugins/grouping/**` |
-| [WP-412](work-packages/WP-412-lasso-freehand.md) | Lasso selection and freehand drawing | S | agent | 3 | WP-400 | `packages/plugins/lasso/**` |
-| [WP-413](work-packages/WP-413-context-menu.md) | Context menus | S | agent | 3 | WP-400 | `packages/plugins/context-menu/**` |
-| [WP-414](work-packages/WP-414-elements.md) | Custom element distribution | M | agent | 3 | WP-400 | `packages/elements/**` |
-| [WP-415](work-packages/WP-415-editable-edges.md) | Editable edges | M | agent | 3 | WP-400 | `packages/plugins/editable-edges/**` |
-| [WP-416](work-packages/WP-416-shapes-annotations.md) | Shape and annotation nodes | S | agent | 3 | WP-400 | `packages/plugins/shapes/**` |
-| [WP-417](work-packages/WP-417-animation.md) | Animation helpers | S | agent | 3 | WP-400 | `packages/plugins/animation/**` |
-| [WP-420](work-packages/WP-420-spatial-index.md) | Spatial indexes for very large graphs | M | agent | 2 | WP-400 | `packages/plugins/spatial-index/**` |
-| [WP-421](work-packages/WP-421-renderer-canvas.md) | Canvas 2D renderer | L | agent | 5 | WP-400, WP-302 | `packages/renderers/canvas/**` |
-| [WP-422](work-packages/WP-422-renderer-webgl.md) | WebGL renderer | L | agent | 4 | WP-421 | `packages/renderers/webgl/**` |
-| [WP-423](work-packages/WP-423-wasm-compute.md) | WASM compute kernels | L | agent | 4 | WP-400, WP-404, WP-405, WP-420 | `packages/compute/**` |
+| [WP-401](work-packages/WP-401-history.md) | Undo and redo | M | agent | 4 | WP-400 | `packages/plugins/history/**`<br>`apps/examples/src/app/examples/history/**`<br>`e2e/examples/history.spec.ts`<br>… 2 more |
+| [WP-402](work-packages/WP-402-clipboard.md) | Copy, cut, paste, duplicate | M | agent | 3 | WP-400 | `packages/plugins/clipboard/**`<br>`apps/examples/src/app/examples/clipboard/**`<br>`e2e/examples/clipboard.spec.ts`<br>… 2 more |
+| [WP-403](work-packages/WP-403-helper-lines.md) | Helper lines and smart snapping | M | agent | 3 | WP-400 | `packages/plugins/helper-lines/**`<br>`apps/examples/src/app/examples/helper-lines/**`<br>`e2e/examples/helper-lines.spec.ts`<br>… 2 more |
+| [WP-404](work-packages/WP-404-layout.md) | Automatic layout | L | agent | 4 | WP-400 | `packages/layout/**`<br>`apps/examples/src/app/examples/layout/**`<br>`e2e/examples/layout.spec.ts`<br>… 2 more |
+| [WP-405](work-packages/WP-405-edge-routing.md) | Edge routing | L | agent | 4 | WP-400 | `packages/routing/**`<br>`apps/examples/src/app/examples/routing/**`<br>`e2e/examples/routing.spec.ts`<br>… 2 more |
+| [WP-406](work-packages/WP-406-dnd-palette.md) | Drag and drop palette | S | agent | 2 | WP-400 | `packages/plugins/dnd/**`<br>`apps/examples/src/app/examples/dnd/**`<br>`e2e/examples/dnd.spec.ts`<br>… 2 more |
+| [WP-407](work-packages/WP-407-export-persistence.md) | Image export and persistence | M | agent | 3 | WP-400 | `packages/plugins/export/**`<br>`apps/examples/src/app/examples/export/**`<br>`e2e/examples/export.spec.ts`<br>… 7 more |
+| [WP-408](work-packages/WP-408-collab.md) | Real-time collaboration | L | agent | 4 | WP-400, WP-401 | `packages/collab/**`<br>`apps/examples/src/app/examples/collab/**`<br>`e2e/examples/collab.spec.ts`<br>… 2 more |
+| [WP-409](work-packages/WP-409-devtools.md) | Developer tools | M | agent | 3 | WP-400 | `packages/devtools/**`<br>`apps/examples/src/app/examples/devtools/**`<br>`e2e/examples/devtools.spec.ts`<br>… 2 more |
+| [WP-410](work-packages/WP-410-forms-typed-ports.md) | Forms integration and typed ports | M | agent | 3 | WP-400 | `packages/plugins/forms/**`<br>`apps/examples/src/app/examples/forms/**`<br>`e2e/examples/forms.spec.ts`<br>… 7 more |
+| [WP-411](work-packages/WP-411-grouping.md) | Grouping, expand and collapse | M | agent | 3 | WP-400 | `packages/plugins/grouping/**`<br>`apps/examples/src/app/examples/grouping/**`<br>`e2e/examples/grouping.spec.ts`<br>… 2 more |
+| [WP-412](work-packages/WP-412-lasso-freehand.md) | Lasso selection and freehand drawing | S | agent | 3 | WP-400 | `packages/plugins/lasso/**`<br>`apps/examples/src/app/examples/lasso/**`<br>`e2e/examples/lasso.spec.ts`<br>… 2 more |
+| [WP-413](work-packages/WP-413-context-menu.md) | Context menus | S | agent | 3 | WP-400 | `packages/plugins/context-menu/**`<br>`apps/examples/src/app/examples/context-menu/**`<br>`e2e/examples/context-menu.spec.ts`<br>… 2 more |
+| [WP-414](work-packages/WP-414-elements.md) | Custom element distribution | M | agent | 3 | WP-400 | `packages/elements/**`<br>`apps/examples/src/app/examples/elements/**`<br>`e2e/examples/elements.spec.ts`<br>… 2 more |
+| [WP-415](work-packages/WP-415-editable-edges.md) | Editable edges | M | agent | 3 | WP-400 | `packages/plugins/editable-edges/**`<br>`apps/examples/src/app/examples/editable-edges/**`<br>`e2e/examples/editable-edges.spec.ts`<br>… 2 more |
+| [WP-416](work-packages/WP-416-shapes-annotations.md) | Shape and annotation nodes | S | agent | 3 | WP-400 | `packages/plugins/shapes/**`<br>`apps/examples/src/app/examples/shapes/**`<br>`e2e/examples/shapes.spec.ts`<br>… 2 more |
+| [WP-417](work-packages/WP-417-animation.md) | Animation helpers | S | agent | 3 | WP-400 | `packages/plugins/animation/**`<br>`apps/examples/src/app/examples/animation/**`<br>`e2e/examples/animation.spec.ts`<br>… 2 more |
+| [WP-420](work-packages/WP-420-spatial-index.md) | Spatial indexes for very large graphs | M | agent | 2 | WP-400 | `packages/plugins/spatial-index/**`<br>`apps/examples/src/app/examples/spatial-index/**`<br>`e2e/examples/spatial-index.spec.ts`<br>… 2 more |
+| [WP-421](work-packages/WP-421-renderer-canvas.md) | Canvas 2D renderer | L | agent | 5 | WP-400, WP-302 | `packages/renderers/canvas/**`<br>`apps/examples/src/app/examples/renderer-canvas/**`<br>`e2e/examples/renderer-canvas.spec.ts`<br>… 2 more |
+| [WP-422](work-packages/WP-422-renderer-webgl.md) | WebGL renderer | L | agent | 3 | WP-421 | `packages/renderers/webgl/**`<br>`apps/examples/src/app/examples/renderer-webgl/**`<br>`e2e/examples/renderer-webgl.spec.ts`<br>… 2 more |
+| [WP-423](work-packages/WP-423-wasm-compute.md) | WASM compute kernels | L | agent | 4 | WP-400, WP-404, WP-405, WP-420 | `packages/compute/**`<br>`apps/examples/src/app/examples/compute/**`<br>`e2e/examples/compute.spec.ts`<br>… 2 more |
 | [WP-424](work-packages/WP-424-xl-mode.md) | Research: 100k-node mode | M | agent | 2 | WP-422, WP-423 | `spikes/424-xl-mode/**` |
-| [WP-418](work-packages/WP-418-ag-ui.md) | AG-UI adapter | L | agent | 6 | WP-400, WP-195 | `packages/plugins/ag-ui/**` |
-| [WP-419](work-packages/WP-419-a2ui.md) | A2UI catalog: a flow as a component an agent can place | L | agent | 6 | WP-400, WP-195 | `packages/plugins/a2ui/**` |
+| [WP-418](work-packages/WP-418-ag-ui.md) | AG-UI adapter | L | agent | 6 | WP-400, WP-195 | `packages/plugins/ag-ui/**`<br>`apps/examples/src/app/examples/ag-ui/**`<br>`e2e/examples/ag-ui.spec.ts`<br>… 2 more |
+| [WP-419](work-packages/WP-419-a2ui.md) | A2UI catalog: a flow as a component an agent can place | L | agent | 6 | WP-400, WP-195 | `packages/plugins/a2ui/**`<br>`apps/examples/src/app/examples/a2ui/**`<br>`e2e/examples/a2ui.spec.ts`<br>… 2 more |
 
 ## Parallelism profile
 
@@ -190,11 +190,11 @@ Work packages on the same level have no dependency on each other and no overlapp
 | 8 | 5 | WP-130, WP-140, WP-202, WP-203, WP-302 |
 | 9 | 3 | WP-131, WP-150, WP-207 |
 | 10 | 4 | WP-170, WP-190, WP-303, WP-304 |
-| 11 | 11 | WP-195, WP-301, WP-320, WP-321, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336, WP-400\* |
-| 12 | 21 | WP-196, WP-401, WP-402, WP-403, WP-404, WP-405, WP-406, WP-407, WP-409, WP-410, WP-411, WP-412, WP-413, WP-414, WP-415, WP-416, WP-417, WP-420, WP-421, WP-418, WP-419 |
-| 13 | 4 | WP-310\*, WP-408, WP-422, WP-423 |
-| 14 | 2 | WP-311\*, WP-424 |
-| 15 | 1 | WP-312\* |
+| 11 | 10 | WP-195, WP-301, WP-320, WP-321, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336 |
+| 12 | 2 | WP-196, WP-400\* |
+| 13 | 21 | WP-310\*, WP-401, WP-402, WP-403, WP-404, WP-405, WP-406, WP-407, WP-409, WP-410, WP-411, WP-412, WP-413, WP-414, WP-415, WP-416, WP-417, WP-420, WP-421, WP-418, WP-419 |
+| 14 | 4 | WP-311\*, WP-408, WP-422, WP-423 |
+| 15 | 2 | WP-312\*, WP-424 |
 | 16 | 1 | WP-313\* |
 | 17 | 1 | WP-322\* |
 
@@ -299,9 +299,9 @@ graph LR
     WP312[["WP-312<br/>stabilise-perf"]]
     WP313[["WP-313<br/>stabilise-a11y"]]
     WP322[["WP-322<br/>release"]]
+    WP400[["WP-400<br/>extensions-bootstrap"]]
   end
   subgraph W7["Wave 7 · Beyond parity"]
-    WP400[["WP-400<br/>extensions-bootstrap"]]
     WP401["WP-401<br/>history"]
     WP402["WP-402<br/>clipboard"]
     WP403["WP-403<br/>helper-lines"]
@@ -494,18 +494,12 @@ graph LR
   WP202 --> WP336
   WP203 --> WP336
   WP304 --> WP310
-  WP190 --> WP310
   WP196 --> WP310
-  WP201 --> WP310
-  WP202 --> WP310
-  WP205 --> WP310
-  WP206 --> WP310
-  WP207 --> WP310
+  WP400 --> WP310
   WP310 --> WP311
   WP301 --> WP311
   WP311 --> WP312
   WP302 --> WP312
-  WP320 --> WP312
   WP312 --> WP313
   WP303 --> WP313
   WP313 --> WP322
@@ -514,9 +508,10 @@ graph LR
   WP332 --> WP322
   WP333 --> WP322
   WP334 --> WP322
-  WP335 --> WP322
   WP336 --> WP322
-  WP170 --> WP400
+  WP031 --> WP400
+  WP320 --> WP400
+  WP335 --> WP400
   WP400 --> WP401
   WP400 --> WP402
   WP400 --> WP403

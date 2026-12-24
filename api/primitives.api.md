@@ -302,6 +302,7 @@ export interface EdgeRenderer {
 // @public
 export interface EdgeScene {
     readonly curves: Float32Array;
+    readonly edges: Edge[];
     readonly first: Uint32Array;
     readonly flags: Uint8Array;
     readonly interaction: Float32Array;
@@ -1943,7 +1944,9 @@ export class WlEdge extends WlEdgeView {
     readonly interactionWidth: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly markerEnd: InputSignal<EdgeMarkerType | undefined>;
     readonly markerStart: InputSignal<EdgeMarkerType | undefined>;
-    readonly pathOptions: InputSignal<(SmoothStepPathOptions & BezierPathOptions) | undefined>;
+    readonly pathOptions: InputSignal<(SmoothStepPathOptions & BezierPathOptions & {
+    points?: readonly XYPosition[];
+    }) | undefined>;
     readonly reconnectable: InputSignal<boolean | HandleType | undefined>;
     readonly selectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly selected: ModelSignal<boolean>;

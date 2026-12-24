@@ -5,13 +5,13 @@
 | | |
 |---|---|
 | Branch | `wp/400-extensions-bootstrap` |
-| Wave | 7 · Beyond parity |
+| Wave | 6 · Hardening and release |
 | Milestone | M5 · Beyond parity |
 | Size | M (medium: one feature area, roughly 500-1500 lines including tests) |
 | Who | **integrator** (not for parallel agents) |
 | Kind | infra |
-| Depends on | [WP-170](WP-170-composition-api.md) composition-api |
-| Unblocks | [WP-401](WP-401-history.md), [WP-402](WP-402-clipboard.md), [WP-403](WP-403-helper-lines.md), [WP-404](WP-404-layout.md), [WP-405](WP-405-edge-routing.md), [WP-406](WP-406-dnd-palette.md), [WP-407](WP-407-export-persistence.md), [WP-408](WP-408-collab.md), [WP-409](WP-409-devtools.md), [WP-410](WP-410-forms-typed-ports.md), [WP-411](WP-411-grouping.md), [WP-412](WP-412-lasso-freehand.md), [WP-413](WP-413-context-menu.md), [WP-414](WP-414-elements.md), [WP-415](WP-415-editable-edges.md), [WP-416](WP-416-shapes-annotations.md), [WP-417](WP-417-animation.md), [WP-420](WP-420-spatial-index.md), [WP-421](WP-421-renderer-canvas.md), [WP-423](WP-423-wasm-compute.md), [WP-418](WP-418-ag-ui.md), [WP-419](WP-419-a2ui.md) |
+| Depends on | [WP-031](WP-031-kernel-tools.md) kernel-tools, [WP-170](WP-170-composition-api.md) composition-api, [WP-320](WP-320-docs-site.md) docs-site, [WP-335](WP-335-examples-composition.md) examples-composition |
+| Unblocks | [WP-310](WP-310-stabilise-parity.md), [WP-401](WP-401-history.md), [WP-402](WP-402-clipboard.md), [WP-403](WP-403-helper-lines.md), [WP-404](WP-404-layout.md), [WP-405](WP-405-edge-routing.md), [WP-406](WP-406-dnd-palette.md), [WP-407](WP-407-export-persistence.md), [WP-408](WP-408-collab.md), [WP-409](WP-409-devtools.md), [WP-410](WP-410-forms-typed-ports.md), [WP-411](WP-411-grouping.md), [WP-412](WP-412-lasso-freehand.md), [WP-413](WP-413-context-menu.md), [WP-414](WP-414-elements.md), [WP-415](WP-415-editable-edges.md), [WP-416](WP-416-shapes-annotations.md), [WP-417](WP-417-animation.md), [WP-420](WP-420-spatial-index.md), [WP-421](WP-421-renderer-canvas.md), [WP-423](WP-423-wasm-compute.md), [WP-418](WP-418-ag-ui.md), [WP-419](WP-419-a2ui.md) |
 
 ## Goal
 
@@ -74,6 +74,14 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `packages/collab/**`
 - `packages/devtools/**`
 - `packages/elements/**`
+- `docs/guides/plugins/**`
+- `docs/guides/nav.json`
+- `apps/docs/src/samples/plugins/**`
+- `apps/docs/tools/**`
+- `apps/examples/src/app/examples/composition/plugin-guide.spec.ts`
+- `.changeset/config.json`
+- `packages/kernel/src/lib/edges/**`
+- `packages/kernel/src/lib/tools/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-400*`, `plan/icr/WP-400*`, `docs/adr/proposed/WP-400*`, `.changeset/WP-400*`, `e2e/parity/passing/WP-400*`.
 

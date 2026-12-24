@@ -5,6 +5,7 @@
     "title": "Behaviour",
     "pages": ["state-modes", "transactions-and-guards", "commands-and-keys", "writing-a-gesture", "composition-api", "agents"]
   },
+  { "title": "Plugins", "directory": "plugins", "pages": ["plugins-writing-a-plugin"] },
   { "title": "Production", "pages": ["ssr-and-hydration", "performance", "accessibility", "testing"] },
   { "title": "Migrate", "pages": ["from-react-flow", "from-ngx-vflow", "from-foblex-flow"] }
 ]

@@ -77,13 +77,14 @@ Note: The upstream EdgeRouting example only varies the options of the built-in s
 
 <a id="US-405-03"></a>
 
-### US-405-03 · Routing is delivered as edge path functions
+### US-405-03 · A routed edge is an edge type like any other
 
-*system* · As an extension author, I want the routers to reach the flow as `EdgePathFn` functions registered with `withEdgePaths()`, behind an `EdgeRouter` contract, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way.
+*system* · As an extension author, I want the routers behind an `EdgeRouter` contract to write the points of an edge, and an `EdgePathFn` registered with `withEdgePaths()` to draw them, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way.
 
 - Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.
 - A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.
 - The obstacles come from the `SpatialService`.
+- After an obstacle has moved, `edgesAt()` finds the edge where it is drawn (test).
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
 
 <a id="US-405-04"></a>

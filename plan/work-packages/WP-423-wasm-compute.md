@@ -25,13 +25,13 @@ What somebody can do when this work package is done. Every story must be met, an
 
 ### US-423-01 · Heavy algorithms in a worker, loaded on demand
 
-*beyond* · As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout, routing and bulk queries on a large graph do not block the page.
+*beyond* · As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout and routing on a large graph do not block the page.
 
-- `injectCompute()` offers kernels for layered and force layout steps, for orthogonal routing and for bulk spatial queries.
+- `injectCompute()` offers kernels for layered and force layout steps, and for orthogonal routing, as far as each passes the measurement of US-423-02.
 - A kernel is loaded when it is first used and runs in a worker.
 - No kernel is on the rendering path.
 
-Note: The kernels serve the layout package (WP-404), the routing package (WP-405) and the spatial indexes (WP-420).
+Note: The kernels serve the layout package (WP-404), and the routing package (WP-405). Spatial queries stay in JavaScript (ADR-0023).
 
 <a id="US-423-02"></a>
 
@@ -44,11 +44,11 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 
 <a id="US-423-03"></a>
 
-### US-423-03 · The same results with or without WebAssembly
+### US-423-03 · The same behaviour with or without WebAssembly
 
-*system* · As an application developer, I want every kernel to have a JavaScript fallback with the same interface and the same results, so that my application behaves the same on every platform.
+*system* · As an application developer, I want every kernel to have a JavaScript fallback with the same interface and results that agree within a stated tolerance, so that my application behaves the same on every platform.
 
-- For the same input a kernel and its JavaScript fallback return the same result (test).
+- For the same input a kernel and its JavaScript fallback agree within the tolerance the package states (test).
 - Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.
 - The package works where WebAssembly is not supported.
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.
@@ -67,13 +67,17 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/compute/**`
+- `apps/examples/src/app/examples/compute/**`
+- `e2e/examples/compute.spec.ts`
+- `docs/guides/plugins/compute.md`
+- `apps/docs/src/samples/plugins/compute/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-423*`, `plan/icr/WP-423*`, `docs/adr/proposed/WP-423*`, `.changeset/WP-423*`, `e2e/parity/passing/WP-423*`.
 
 ## Deliverables
 
-- `injectCompute()` loading kernels on demand in a worker: layered and force layout steps, orthogonal routing, bulk spatial queries.
-- Every kernel has a JavaScript fallback with the same interface and the same results.
+- `injectCompute()` loading kernels on demand in a worker: layered and force layout steps, orthogonal routing. The spike measured a gain for the repulsion of the force layout (SIMD) and perhaps for routing; bounds and spatial queries stay in JavaScript (ADR-0023, section 6).
+- Every kernel has a JavaScript fallback with the same interface, whose results agree within a stated tolerance: SIMD adds in another order.
 - An optional SharedArrayBuffer path, with the required cross-origin isolation headers documented.
 
 ## Acceptance
@@ -82,6 +86,13 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, boundary cost included; the package works without WASM support.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- The kernels need a Rust toolchain in the build or committed binaries: a decision of the owner, to ask for before the work starts.
+- A built library does not carry the file of a worker along. The application makes the worker and hands it over.
 
 ## Start and finish
 

@@ -375,6 +375,340 @@
           }
         }
       }
+    },
+    "plugins": {
+      "projectType": "library",
+      "root": "packages/plugins",
+      "sourceRoot": "packages/plugins",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/plugins/tsconfig.lib.json",
+            "outputPath": "dist/plugins",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/plugins",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "layout": {
+      "projectType": "library",
+      "root": "packages/layout",
+      "sourceRoot": "packages/layout",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/layout/tsconfig.lib.json",
+            "outputPath": "dist/layout",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/layout",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "routing": {
+      "projectType": "library",
+      "root": "packages/routing",
+      "sourceRoot": "packages/routing",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/routing/tsconfig.lib.json",
+            "outputPath": "dist/routing",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/routing",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "renderers": {
+      "projectType": "library",
+      "root": "packages/renderers",
+      "sourceRoot": "packages/renderers",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/renderers/tsconfig.lib.json",
+            "outputPath": "dist/renderers",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/renderers",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "compute": {
+      "projectType": "library",
+      "root": "packages/compute",
+      "sourceRoot": "packages/compute",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/compute/tsconfig.lib.json",
+            "outputPath": "dist/compute",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/compute",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "collab": {
+      "projectType": "library",
+      "root": "packages/collab",
+      "sourceRoot": "packages/collab",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/collab/tsconfig.lib.json",
+            "outputPath": "dist/collab",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/collab",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "devtools": {
+      "projectType": "library",
+      "root": "packages/devtools",
+      "sourceRoot": "packages/devtools",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/devtools/tsconfig.lib.json",
+            "outputPath": "dist/devtools",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/devtools",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "elements": {
+      "projectType": "library",
+      "root": "packages/elements",
+      "sourceRoot": "packages/elements",
+      "prefix": "wl",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:library",
+          "options": {
+            "tsConfig": "packages/elements/tsconfig.lib.json",
+            "outputPath": "dist/elements",
+            "assets": [
+              {
+                "glob": "**/styles/**/*.css",
+                "input": "packages/elements",
+                "output": "."
+              },
+              {
+                "glob": "{LICENSE,NOTICE}",
+                "input": ".",
+                "output": "."
+              }
+            ]
+          },
+          "configurations": {
+            "production": {
+              "compilationMode": "partial"
+            },
+            "development": {
+              "compilationMode": "full",
+              "declarationMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        }
+      }
+    },
+    "extensions": {
+      "projectType": "library",
+      "root": "packages",
+      "sourceRoot": "packages",
+      "prefix": "wl",
+      "architect": {
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "plugins:build:development",
+            "tsConfig": "tsconfig.extensions.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.spec.ts"],
+            "exclude": ["**/*.browser.spec.ts"]
+          }
+        },
+        "test-browser": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "plugins:build:development",
+            "tsConfig": "tsconfig.extensions.json",
+            "watch": false,
+            "coverage": true,
+            "coverageReporters": ["json"],
+            "coverageInclude": ["packages/{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
+            "include": ["{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.browser.spec.ts"],
+            "browsers": ["chromium"],
+            "isolate": true,
+            "headless": true
+          }
+        }
+      }
     }
   }
 }

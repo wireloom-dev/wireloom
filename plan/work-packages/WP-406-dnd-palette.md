@@ -48,6 +48,10 @@ Note: The upstream DragNDrop example uses HTML5 drag and drop with `dataTransfer
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/dnd/**`
+- `apps/examples/src/app/examples/dnd/**`
+- `e2e/examples/dnd.spec.ts`
+- `docs/guides/plugins/dnd.md`
+- `apps/docs/src/samples/plugins/dnd/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-406*`, `plan/icr/WP-406*`, `docs/adr/proposed/WP-406*`, `.changeset/WP-406*`, `e2e/parity/passing/WP-406*`.
 
@@ -67,6 +71,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never import from these paths.
 
 - [`examples/react/src/examples/DragNDrop`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/DragNDrop)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

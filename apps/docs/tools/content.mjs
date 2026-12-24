@@ -41,7 +41,8 @@ export function readGuides(root, entries) {
   const sections = JSON.parse(readFileSync(join(directory, 'nav.json'), 'utf8'));
   const guides = {};
   const used = new Set();
-  for (const name of readdirSync(directory).filter((file) => file.endsWith('.md'))) {
+  const names = readdirSync(directory, { recursive: true }).map((file) => String(file).replaceAll('\\', '/'));
+  for (const name of names.filter((file) => file.endsWith('.md')).sort()) {
     const file = `docs/guides/${name}`;
     const blocks = parseMarkdown(readFileSync(join(directory, name), 'utf8'), file);
     const [first] = blocks;
@@ -61,7 +62,16 @@ export function readGuides(root, entries) {
       block.file = `apps/examples/src/app/examples/${group}/${block.name}/${block.name}.ts`;
       block.text = readSource(join(root, block.file));
     }
-    guides[name.slice(0, -3)] = { title: plain(first.text), blocks };
+    // `plugins/history.md` is the page `plugins-history`.
+    guides[name.slice(0, -3).replaceAll('/', '-')] = { title: plain(first.text), blocks };
+  }
+
+  // A section with a directory ends with its pages that nobody listed, so that the author of a plugin adds a file
+  // and edits no shared one.
+  const listed = sections.flatMap((section) => section.pages);
+  for (const { directory: prefix, pages } of sections) {
+    if (!prefix) continue;
+    pages.push(...Object.keys(guides).filter((page) => page.startsWith(`${prefix}-`) && !listed.includes(page)));
   }
 
   const nav = sections.map(({ title, pages }) => ({
@@ -71,9 +81,8 @@ export function readGuides(root, entries) {
       return { slug: page, title: guides[page].title };
     }),
   }));
-  const listed = sections.flatMap((section) => section.pages);
   for (const page of Object.keys(guides)) {
-    if (!listed.includes(page)) throw new Error(`docs/guides/nav.json does not list "${page}".`);
+    if (!sections.some((section) => section.pages.includes(page))) throw new Error(`docs/guides/nav.json does not list "${page}".`);
   }
 
   for (const [page, guide] of Object.entries(guides)) {

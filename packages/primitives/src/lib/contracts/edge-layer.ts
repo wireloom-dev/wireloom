@@ -10,6 +10,8 @@ export const edgeFlags = {
 
 /** The geometry of many edges in flat arrays, so it can go to a GPU, a worker or WebAssembly as it is. */
 export interface EdgeScene {
+  /** The edges, for what is not geometry: marker, label, style and class. */
+  readonly edges: Edge[];
   /** Cubic curves, eight numbers each: start, two control points, end, in flow coordinates. */
   readonly curves: Float32Array;
   /** Where the curves of edge `i` start: they are `first[i]` to `first[i + 1]`. One entry more than edges. */

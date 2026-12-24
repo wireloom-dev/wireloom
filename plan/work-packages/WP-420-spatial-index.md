@@ -47,6 +47,10 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/spatial-index/**`
+- `apps/examples/src/app/examples/spatial-index/**`
+- `e2e/examples/spatial-index.spec.ts`
+- `docs/guides/plugins/spatial-index.md`
+- `apps/docs/src/samples/plugins/spatial-index/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-420*`, `plan/icr/WP-420*`, `docs/adr/proposed/WP-420*`, `.changeset/WP-420*`, `e2e/parity/passing/WP-420*`.
 
@@ -60,6 +64,12 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Each index returns the same results as the linear reference of the kernel (property-based test) and beats the default grid on the graph shape it is meant for, at 100k entries.
 - Uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render.
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- The factory is called for each index of a flow: nodes, handles and edges. Keep the entry objects you are given, and return them from `entries()` in the order of insertion, which is the order of painting.
 
 ## Start and finish
 

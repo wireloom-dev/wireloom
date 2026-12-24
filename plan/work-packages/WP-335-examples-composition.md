@@ -11,7 +11,7 @@
 | Who | any agent |
 | Kind | examples |
 | Depends on | [WP-170](WP-170-composition-api.md) composition-api |
-| Unblocks | [WP-322](WP-322-release.md) |
+| Unblocks | [WP-322](WP-322-release.md), [WP-400](WP-400-extensions-bootstrap.md) |
 
 ## Goal
 

@@ -99,7 +99,7 @@ export async function buildReference(root, toolchain = root) {
   for (const entry of points) {
     for (const symbol of exportsOf(entry)) if (!homes.has(resolve(symbol))) homes.set(resolve(symbol), entry.id);
   }
-  const entries = points.map((entry) => {
+  const entries = points.flatMap((entry) => {
     const specifier = specifierOf(entry);
     const goldenFile = join(root, 'api', `${entry.id}.api.md`);
     const golden = existsSync(goldenFile) ? readFileSync(goldenFile, 'utf8') : '';
@@ -142,7 +142,8 @@ export async function buildReference(root, toolchain = root) {
         problems.push(`${specifier}: ${name} is in the golden and not exported by the build.`);
       }
     }
-    return { id: entry.id, specifier, symbols };
+    // An extension that is not written yet has a package and no page.
+    return symbols.length > 0 ? [{ id: entry.id, specifier, symbols }] : [];
   });
   return { entries, problems };
 }

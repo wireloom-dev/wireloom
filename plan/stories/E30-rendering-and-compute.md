@@ -3,13 +3,13 @@
 
 Very large graphs: more spatial indexes, edges drawn on Canvas or the GPU behind the same seam, and heavy algorithms in workers and WebAssembly.
 
-17 stories. Back to the [index](../STORIES.md).
+16 stories. Back to the [index](../STORIES.md).
 
 | Work package | Title | Wave | Who | Stories |
 |---|---|---|---|---|
 | [WP-420](../work-packages/WP-420-spatial-index.md) | Spatial indexes for very large graphs | 7 · Beyond parity | agent | 2 |
 | [WP-421](../work-packages/WP-421-renderer-canvas.md) | Canvas 2D renderer | 7 · Beyond parity | agent | 5 |
-| [WP-422](../work-packages/WP-422-renderer-webgl.md) | WebGL renderer | 7 · Beyond parity | agent | 4 |
+| [WP-422](../work-packages/WP-422-renderer-webgl.md) | WebGL renderer | 7 · Beyond parity | agent | 3 |
 | [WP-423](../work-packages/WP-423-wasm-compute.md) | WASM compute kernels | 7 · Beyond parity | agent | 4 |
 | [WP-424](../work-packages/WP-424-xl-mode.md) | Research: 100k-node mode | 7 · Beyond parity | agent | 2 |
 
@@ -73,7 +73,7 @@ Very large graphs: more spatial indexes, edges drawn on Canvas or the GPU behind
 
 *beyond* · As an end user, I want nodes below a zoom threshold to be drawn as plain rectangles, so that the overview of a very large diagram stays fast.
 
-- With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is released.
+- With the level of detail switched on, nodes below the zoom threshold are drawn as rectangles and their DOM is hidden.
 - Above the threshold the nodes are real DOM again.
 - The level of detail is optional: it is off unless the application switches it on.
 
@@ -121,28 +121,19 @@ Note: The canvas layer it falls back to is WP-421.
 - At low zoom levels nodes are drawn as instanced sprites.
 - The text of the sprites is cached and is not laid out again on every frame.
 
-<a id="US-422-04"></a>
-
-### US-422-04 · WebGPU and a worker mode only where the spike found a gain
-
-*system* · As a maintainer, I want a WebGPU path and an OffscreenCanvas worker mode to be built only if the WP-014 spike found them worthwhile, so that the package carries no speculative code.
-
-- Each of the two is built only if the ADR of WP-014 records it as worthwhile; otherwise the report says that it was left out and why.
-- A WebGPU path that is built is feature-detected, and WebGL2 remains the path for browsers without it.
-
 ## WP-423 · WASM compute kernels
 
 <a id="US-423-01"></a>
 
 ### US-423-01 · Heavy algorithms in a worker, loaded on demand
 
-*beyond* · As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout, routing and bulk queries on a large graph do not block the page.
+*beyond* · As an application developer, I want `injectCompute()` to give me compute kernels that run in a worker, so that layout and routing on a large graph do not block the page.
 
-- `injectCompute()` offers kernels for layered and force layout steps, for orthogonal routing and for bulk spatial queries.
+- `injectCompute()` offers kernels for layered and force layout steps, and for orthogonal routing, as far as each passes the measurement of US-423-02.
 - A kernel is loaded when it is first used and runs in a worker.
 - No kernel is on the rendering path.
 
-Note: The kernels serve the layout package (WP-404), the routing package (WP-405) and the spatial indexes (WP-420).
+Note: The kernels serve the layout package (WP-404), and the routing package (WP-405). Spatial queries stay in JavaScript (ADR-0023).
 
 <a id="US-423-02"></a>
 
@@ -155,11 +146,11 @@ Note: The kernels serve the layout package (WP-404), the routing package (WP-405
 
 <a id="US-423-03"></a>
 
-### US-423-03 · The same results with or without WebAssembly
+### US-423-03 · The same behaviour with or without WebAssembly
 
-*system* · As an application developer, I want every kernel to have a JavaScript fallback with the same interface and the same results, so that my application behaves the same on every platform.
+*system* · As an application developer, I want every kernel to have a JavaScript fallback with the same interface and results that agree within a stated tolerance, so that my application behaves the same on every platform.
 
-- For the same input a kernel and its JavaScript fallback return the same result (test).
+- For the same input a kernel and its JavaScript fallback agree within the tolerance the package states (test).
 - Inputs and results are plain data, so a kernel and its fallback are interchangeable behind one interface.
 - The package works where WebAssembly is not supported.
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op: no worker starts and no kernel is loaded.

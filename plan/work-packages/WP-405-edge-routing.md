@@ -15,7 +15,7 @@
 
 ## Goal
 
-Edges that avoid nodes, separate when parallel and show crossings, delivered as edge path functions.
+Edges that avoid nodes, separate when parallel and show crossings: a change interceptor computes the points of an edge, an edge path function draws them.
 
 ## Stories
 
@@ -43,13 +43,14 @@ Note: The upstream EdgeRouting example only varies the options of the built-in s
 
 <a id="US-405-03"></a>
 
-### US-405-03 · Routing is delivered as edge path functions
+### US-405-03 · A routed edge is an edge type like any other
 
-*system* · As an extension author, I want the routers to reach the flow as `EdgePathFn` functions registered with `withEdgePaths()`, behind an `EdgeRouter` contract, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way.
+*system* · As an extension author, I want the routers behind an `EdgeRouter` contract to write the points of an edge, and an `EdgePathFn` registered with `withEdgePaths()` to draw them, so that a routed edge is an edge type like any other, and a router of my own plugs in the same way.
 
 - Once a router is registered with `withEdgePaths()`, an edge selects it by its type name, like a built-in edge type.
 - A router of my own that implements `EdgeRouter` is used in the same way as the shipped one.
 - The obstacles come from the `SpatialService`.
+- After an obstacle has moved, `edgesAt()` finds the edge where it is drawn (test).
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; server rendering is a no-op or a correct static render, and starts no worker.
 
 <a id="US-405-04"></a>
@@ -66,12 +67,17 @@ Note: The upstream EdgeRouting example only varies the options of the built-in s
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/routing/**`
+- `apps/examples/src/app/examples/routing/**`
+- `e2e/examples/routing.spec.ts`
+- `docs/guides/plugins/routing.md`
+- `apps/docs/src/samples/plugins/routing/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-405*`, `plan/icr/WP-405*`, `docs/adr/proposed/WP-405*`, `.changeset/WP-405*`, `e2e/parity/passing/WP-405*`.
 
 ## Deliverables
 
 - `EdgeRouter` contract; an orthogonal obstacle-avoiding router, parallel-edge separation, crossing bridges; obstacles from the spatial service; incremental re-routing of affected edges only; a worker option.
+- A router writes `pathOptions.points` of the edges near a change, in the transaction that causes it. The path function depends on its parameters alone: the hit test and the edge layers keep its result until they change, so one that asks for obstacles itself is drawn right and hit wrong.
 
 ## Acceptance
 
@@ -85,6 +91,11 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never import from these paths.
 
 - [`examples/react/src/examples/EdgeRouting`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/EdgeRouting)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 

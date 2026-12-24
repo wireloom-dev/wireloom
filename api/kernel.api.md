@@ -672,7 +672,9 @@ export type Edge<EdgeData extends Record<string, unknown> = Record<string, unkno
     focusable?: boolean;
     ariaRole?: string;
     domAttributes?: DomAttributes;
-    pathOptions?: SmoothStepPathOptions & BezierPathOptions;
+    pathOptions?: SmoothStepPathOptions & BezierPathOptions & {
+        points?: readonly XYPosition[];
+    };
 };
 
 // @public
@@ -756,7 +758,7 @@ export type EdgeMarker = {
 export type EdgeMarkerType = string | EdgeMarker;
 
 // @public
-export type EdgePathFn = (params: GetSmoothStepPathParams & GetBezierPathParams) => EdgePathResult;
+export type EdgePathFn = (params: GetSmoothStepPathParams & GetBezierPathParams & Pick<NonNullable<Edge['pathOptions']>, 'points'>) => EdgePathResult;
 
 // @public
 export type EdgePathResult = [path: string, labelX: number, labelY: number, offsetX: number, offsetY: number];

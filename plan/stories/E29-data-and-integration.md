@@ -117,9 +117,9 @@ Note: The upstream DevTools example has a node inspector and a change logger.
 
 ### US-409-03 · Measure rendering during development, ship nothing to production
 
-*system* · As an application developer, I want render counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users.
+*system* · As an application developer, I want update counters and a frame-time overlay, and none of it in a production build unless I ask for it, so that I can find a slow node while developing at no cost to my users.
 
-- The panel shows render counters and a frame-time overlay.
+- The panel shows update counters (nodes and edges written) and a frame-time overlay.
 - A production build contains no devtools code unless the application enables it explicitly.
 - The package uses only the public API of `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core`; importing it adds nothing to applications that do not use it; on the server it is a no-op.
 

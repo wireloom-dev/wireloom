@@ -23,6 +23,8 @@ export interface ArbiterHost {
   released(pointerId: number): void;
 }
 
+declare const ngDevMode: unknown;
+
 interface Candidate {
   readonly gesture: FlowGesture;
   readonly claim: GestureClaim;
@@ -65,6 +67,8 @@ const names = (gesture: FlowGesture, other: FlowGesture): boolean =>
  * - A pointer that comes up before a threshold is a click of the claim with the highest priority.
  */
 export class GestureArbiter {
+  /** Development only: who asked for a press, who got it and why. */
+  declare trace?: (what: string, gesture: string, pointerId: number) => void;
   private readonly tracked = new Map<number, Tracked>();
   private readonly sessions = new Set<Running>();
   private afterGesture = false;
@@ -117,6 +121,7 @@ export class GestureArbiter {
       if (!gesture.recognize || !this.host.admits(gesture, sample)) continue;
       const claim = gesture.recognize(sample, context);
       if (!claim) continue;
+      if (ngDevMode) this.trace?.('claims', gesture.name, sample.pointerId);
       const candidate: Candidate = { gesture, claim };
       if (claim.start && !claim.threshold) {
         if (this.start(tracked, candidate, sample)) return;
@@ -238,8 +243,13 @@ export class GestureArbiter {
         [...running.pointers].some((id) => wanted.has(id)) ||
         !(names(running.gesture, gesture) && names(gesture, running.gesture)),
     );
-    if (inTheWay.some((running) => !running.gesture.yieldsTo?.includes(gesture.name))) return false;
+    if (inTheWay.some((running) => !running.gesture.yieldsTo?.includes(gesture.name))) {
+      if (ngDevMode) this.trace?.('has to wait for the gesture that runs', gesture.name, sample.pointerId);
+      return false;
+    }
+    if (ngDevMode) this.trace?.('starts', gesture.name, sample.pointerId);
     for (const running of inTheWay) {
+      if (ngDevMode) this.trace?.('gives way', running.gesture.name, sample.pointerId);
       this.finish(running, () => {
         if (running.session.yield) running.session.yield();
         else running.session.cancel();
@@ -274,6 +284,7 @@ export class GestureArbiter {
   /** Takes a session out before it hears about it, so nothing it does can reach it again. */
   private finish(running: Running, tell: () => void): void {
     this.sessions.delete(running);
+    if (ngDevMode) this.trace?.('ends', running.gesture.name, Math.min(...running.pointers));
     for (const id of running.pointers) {
       const tracked = this.tracked.get(id);
       if (tracked) tracked.running = null;

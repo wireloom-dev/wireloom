@@ -11,7 +11,7 @@
 | Who | any agent |
 | Kind | docs |
 | Depends on | [WP-170](WP-170-composition-api.md) composition-api, [WP-190](WP-190-declarative-mode.md) declarative-mode, [WP-201](WP-201-background.md) background, [WP-202](WP-202-controls.md) controls, [WP-203](WP-203-minimap.md) minimap, [WP-204](WP-204-node-resizer.md) node-resizer, [WP-205](WP-205-node-toolbar.md) node-toolbar, [WP-206](WP-206-edge-toolbar.md) edge-toolbar, [WP-207](WP-207-testing-harnesses.md) testing-harnesses |
-| Unblocks | [WP-312](WP-312-stabilise-perf.md), [WP-322](WP-322-release.md) |
+| Unblocks | [WP-312](WP-312-stabilise-perf.md), [WP-322](WP-322-release.md), [WP-400](WP-400-extensions-bootstrap.md) |
 
 ## Goal
 

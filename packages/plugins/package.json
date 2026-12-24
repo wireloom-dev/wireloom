@@ -1,0 +1,43 @@
+{
+  "name": "@wireloom/plugins",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Plugins for Wireloom: history, clipboard, helper lines and more, one entry point each.",
+  "license": "MIT",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "peerDependencies": {
+    "@angular/common": ">=22.2.0 <23.0.0",
+    "@angular/core": ">=22.2.0 <23.0.0",
+    "@wireloom/core": "0.0.0",
+    "@wireloom/kernel": "0.0.0",
+    "@wireloom/primitives": "0.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@wireloom/core": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": "./src/public-api.ts",
+    "./history": "./history/public-api.ts",
+    "./clipboard": "./clipboard/public-api.ts",
+    "./helper-lines": "./helper-lines/public-api.ts",
+    "./dnd": "./dnd/public-api.ts",
+    "./export": "./export/public-api.ts",
+    "./persistence": "./persistence/public-api.ts",
+    "./forms": "./forms/public-api.ts",
+    "./ports": "./ports/public-api.ts",
+    "./grouping": "./grouping/public-api.ts",
+    "./lasso": "./lasso/public-api.ts",
+    "./context-menu": "./context-menu/public-api.ts",
+    "./editable-edges": "./editable-edges/public-api.ts",
+    "./shapes": "./shapes/public-api.ts",
+    "./animation": "./animation/public-api.ts",
+    "./spatial-index": "./spatial-index/public-api.ts",
+    "./ag-ui": "./ag-ui/public-api.ts",
+    "./a2ui": "./a2ui/public-api.ts",
+    "./*.css": "./*.css"
+  }
+}

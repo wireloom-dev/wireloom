@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import coverage from 'istanbul-lib-coverage';
-import { alignBranches } from './coverage.mjs';
+import { alignBranches, floorFor } from './coverage.mjs';
 
 const at = (line, column) => ({ start: { line, column }, end: { line, column: column + 5 } });
 
@@ -40,4 +40,13 @@ test('several branches on one line are paired in order', () => {
 test('branches that cannot be paired count on their own', () => {
   assert.equal(merged(report([3, 10, 1, 1]), report([4, 10, 0, 0])), '2/4');
   assert.equal(merged(report([3, 10, 1, 1]), report([3, 11, 0, 0], [3, 31, 0, 0])), '2/6');
+});
+
+test('each entry point of an extension package has a floor of its own', () => {
+  assert.deepEqual(floorFor('packages/plugins/history/lib/stack.ts'), {
+    directory: 'packages/plugins/history',
+    floor: 90,
+  });
+  assert.deepEqual(floorFor('packages/routing/src/router.ts'), { directory: 'packages/routing/src', floor: 90 });
+  assert.equal(floorFor('packages/schematics/build.ts'), null);
 });

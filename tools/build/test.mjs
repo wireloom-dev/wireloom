@@ -1,7 +1,7 @@
 // Every unit and component test with coverage, then the per-directory coverage floor.
 //   node tools/build/test.mjs             everything, one after the other
-//   node tools/build/test.mjs <part>      `primitives` or `rest`: they share no file, so they can run at the same time
-//   node tools/build/test.mjs coverage    the floor, after both parts
+//   node tools/build/test.mjs <part>      `primitives`, `rest` or `extensions`: they share no file, so they can run at the same time
+//   node tools/build/test.mjs coverage    the floor, after the other parts
 import { cpSync, existsSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { bin, root, run } from './run.mjs';
@@ -31,8 +31,9 @@ const parts = {
     // Against the built packages, as an application. Examples are not measured.
     run(bin('ng test examples'));
   },
+  extensions: () => testProject('extensions'),
   coverage() {
-    const reports = ['primitives', 'core'].flatMap((project) =>
+    const reports = ['primitives', 'core', 'extensions'].flatMap((project) =>
       Object.keys(targets).map((target) => report(project, target)),
     );
     const missing = reports.filter((file) => !existsSync(file));

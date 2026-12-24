@@ -11,7 +11,7 @@
 | Who | any agent |
 | Kind | kernel |
 | Depends on | [WP-001](WP-001-contracts.md) contracts, [WP-020](WP-020-kernel-geometry.md) kernel-geometry, [WP-021](WP-021-kernel-graph.md) kernel-graph |
-| Unblocks | [WP-195](WP-195-agent-tools.md) |
+| Unblocks | [WP-195](WP-195-agent-tools.md), [WP-400](WP-400-extensions-bootstrap.md) |
 
 ## Goal
 

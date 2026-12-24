@@ -207,6 +207,10 @@ const edge = object(
         borderRadius: size('For smoothstep paths: the radius of the corners.'),
         stepPosition: number('For step paths: where the middle part is, from 0 at the source to 1 at the target.'),
         curvature: number('For bezier paths: how much the line bends.'),
+        points: {
+          ...list(xyPosition, 'Where the line goes between its two ends. The built-in types ignore it.'),
+          maxItems: 1000,
+        },
       },
       [],
       'Settings of the built-in path of the type.',

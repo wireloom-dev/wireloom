@@ -60,7 +60,15 @@ Note: The upstream SaveRestore example stores the result of `toObject()` in brow
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/plugins/export/**`
+- `apps/examples/src/app/examples/export/**`
+- `e2e/examples/export.spec.ts`
+- `docs/guides/plugins/export.md`
+- `apps/docs/src/samples/plugins/export/**`
 - `packages/plugins/persistence/**`
+- `apps/examples/src/app/examples/persistence/**`
+- `e2e/examples/persistence.spec.ts`
+- `docs/guides/plugins/persistence.md`
+- `apps/docs/src/samples/plugins/persistence/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-407*`, `plan/icr/WP-407*`, `docs/adr/proposed/WP-407*`, `.changeset/WP-407*`, `e2e/parity/passing/WP-407*`.
 
@@ -82,6 +90,11 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 - [`examples/vue/src/Screenshot`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/vue/src/Screenshot)
 - [`examples/react/src/examples/SaveRestore`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/examples/react/src/examples/SaveRestore)
+
+## Notes and pitfalls
+
+- Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
+- A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
 
 ## Start and finish
 
