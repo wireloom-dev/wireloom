@@ -28,5 +28,6 @@ export function suite(name: string, config: PlaywrightTestConfig = {}): Playwrig
  */
 export function port(base: number): string {
   const workPackage = /[\\/]\.worktrees[\\/]WP-(\d{3})(?=[\\/]|$)/.exec(process.cwd())?.[1];
-  return String(base + Number(workPackage ?? 0) * 10);
+  // Far from the ports browsers refuse to open, such as 6000.
+  return String(workPackage ? base + 10_000 + Number(workPackage) * 10 : base);
 }

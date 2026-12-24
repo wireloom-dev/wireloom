@@ -41,7 +41,8 @@ describe('<wire-loom>', () => {
       '      viewport-portal',
       '  div',
       'b',
-      'attribution panel',
+      'attribution panel bottom right',
+      '  a',
       'div',
     ]);
   });
