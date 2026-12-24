@@ -4,6 +4,112 @@
 
 ```ts
 
+import { FlowRuntime } from '@wireloom/primitives';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/primitives';
+import { Signal } from '@angular/core';
+import { TemplateRef } from '@angular/core';
+import { XYPosition } from '@wireloom/primitives';
+
+// @public
+export interface DndInsertOptions extends NodeSourceItem {
+    readonly position?: XYPosition;
+}
+
+// @public
+export type NodeSourceItem = Partial<Omit<Node_2, 'id' | 'position'>>;
+
+// @public
+export interface NodeSourcePreviewContext {
+    readonly $implicit: NodeSourceItem;
+    readonly over: boolean;
+}
+
+// @public
+export class WlDropZone {
+    constructor();
+    accepts(type: string | undefined): boolean;
+    // @internal
+    drop(item: DndInsertOptions, client: XYPosition): Promise<string | null>;
+    readonly dropZoneAnnouncement: InputSignal<string>;
+    readonly dropZoneDisabled: InputSignalWithTransform<boolean, unknown>;
+    readonly dropZoneTypes: InputSignal<readonly string[] | undefined>;
+    // @internal
+    readonly element: HTMLElement;
+    // @internal
+    hover(over: boolean): void;
+    readonly over: Signal<boolean>;
+    // @internal
+    readonly runtime: FlowRuntime;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlDropZone, "[wlDropZone]", ["wlDropZone"], {
+        "dropZoneTypes": {
+            "alias": "dropZoneTypes";
+            "required": false;
+            "isSignal": true;
+        };
+        "dropZoneDisabled": {
+            "alias": "dropZoneDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "dropZoneAnnouncement": {
+            "alias": "dropZoneAnnouncement";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlDropZone, never>;
+}
+
+// @public
+export class WlNodeSource {
+    constructor();
+    protected abandon(event: PointerEvent): void;
+    protected click(event: MouseEvent): void;
+    readonly dragging: Signal<boolean>;
+    insert(): Promise<string | null>;
+    protected key(event: KeyboardEvent): void;
+    protected menu(event: Event): void;
+    protected move(event: PointerEvent): void;
+    readonly nodeSourcePreview: InputSignal<TemplateRef<NodeSourcePreviewContext> | undefined>;
+    readonly nodeSourceTarget: InputSignal<WlDropZone | undefined>;
+    readonly nodeSourceTouchAction: InputSignal<string>;
+    protected press(event: PointerEvent): void;
+    protected release(event: PointerEvent): void;
+    protected readonly role: string | null;
+    protected readonly tabindex: string | null;
+    readonly wlNodeSource: InputSignal<string | Partial<Omit<Node_2, "id" | "position">>>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodeSource, "[wlNodeSource]", ["wlNodeSource"], {
+        "wlNodeSource": {
+            "alias": "wlNodeSource";
+            "required": true;
+            "isSignal": true;
+        };
+        "nodeSourceTarget": {
+            "alias": "nodeSourceTarget";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeSourcePreview": {
+            "alias": "nodeSourcePreview";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeSourceTouchAction": {
+            "alias": "nodeSourceTouchAction";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNodeSource, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

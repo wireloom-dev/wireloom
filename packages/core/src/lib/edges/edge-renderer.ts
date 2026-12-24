@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
 import { EdgesState, SpatialService, WlEdgeLayer } from '@wireloom/primitives';
 import { listsOf, without } from '../nodes/shown-ids';
-import { EdgeLooks } from './edge-looks';
+import { EdgeSurroundings } from './edge-surroundings';
 import { EdgeWrapper } from './edge-wrapper';
 import { MarkerDefinitions } from './marker-definitions';
 import { ReconnectHover } from './reconnect-hover';
@@ -22,7 +22,7 @@ import { ReconnectHover } from './reconnect-hover';
   `,
   encapsulation: ViewEncapsulation.None,
   hostDirectives: [WlEdgeLayer],
-  providers: [EdgeLooks, ReconnectHover],
+  providers: [EdgeSurroundings, ReconnectHover],
   host: { class: 'angular-flow__edges' },
 })
 export class EdgeRenderer {
@@ -38,12 +38,12 @@ export class EdgeRenderer {
   protected readonly lists = listsOf(this.ids);
 
   constructor() {
-    const looks = inject(EdgeLooks);
+    const around = inject(EdgeSurroundings);
     // Only the path of a type can be drawn by something else than Angular.
     const plain = computed(() =>
       this.visible().filter((id) => {
         const edge = this.edges.edge(id);
-        return edge && !edge.hidden && !looks.of(edge.type).view;
+        return edge && !edge.hidden && !around.look(edge.type).view;
       }),
     );
     this.layer.offer(plain);

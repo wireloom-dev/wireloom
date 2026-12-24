@@ -32,7 +32,7 @@ import {
 } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
 import { EdgeLabel } from '../portals';
-import type { EdgeTypes } from '../types/type-registry';
+import { EdgeTypeRegistry, type EdgeTypes } from '../types/type-registry';
 import {
   BaseEdge,
   BezierEdge,
@@ -464,6 +464,16 @@ describe('the stacking order', () => {
     await fixture.whenStable();
     expect(order()[0]).toBe('1000');
   });
+
+  it('is not worked out for an edge that is not drawn', async () => {
+    const { show } = await setup();
+    const zIndex = vi.spyOn(runtime.edges, 'zIndex');
+    await show({ id: 'e' }, { id: 'hidden', hidden: true }, { id: 'nowhere', target: 'nobody' });
+    expect([...new Set(zIndex.mock.calls.flat())]).not.toContain('hidden');
+    expect([...new Set(zIndex.mock.calls.flat())]).not.toContain('nowhere');
+    await show({ id: 'e' }, { id: 'hidden' });
+    expect(zIndex).toHaveBeenCalledWith('hidden');
+  });
 });
 
 describe('a custom edge', () => {
@@ -536,6 +546,16 @@ describe('what runs again', () => {
     expect(all('.angular-flow__edge').slice(0, -1)).toEqual(before.filter((_, i) => i !== 3));
   });
 
+  it('looks a type up once for all its edges', async () => {
+    const { component, fixture } = await setup();
+    const resolve = vi.spyOn(EdgeTypeRegistry.prototype, 'resolve');
+    const nodes = gridNodes(30);
+    component.nodes.set(nodes);
+    component.edges.set(chainEdges(nodes).map((edge) => ({ ...edge, type: 'counting' })));
+    await fixture.whenStable();
+    expect(resolve.mock.calls).toEqual([['counting']]);
+  });
+
   it('is nothing in a view that reads only the data', async () => {
     const { fixture, group } = await setup({ type: 'still', data: { title: 'same' } });
     renders.take();
@@ -564,6 +584,18 @@ describe('what a plain edge costs', () => {
     runtime.nodes.updateNode('a', { position: { x: 9, y: 9 } });
     await fixture.whenStable();
     expect(names()).toEqual([]);
+  });
+
+  it('is one write of the path of each edge at a node that moves, and none of the others', async () => {
+    const { all, fixture, show } = await setup();
+    await show({}, {}, { source: 'b', target: 'c' });
+    const written = vi.spyOn(Element.prototype, 'setAttribute');
+    // The spy of the test before is the same one.
+    written.mockClear();
+    runtime.nodes.updateNode('a', { position: { x: 9, y: 9 } });
+    await fixture.whenStable();
+    const lines = written.mock.contexts.filter((_, i) => written.mock.calls[i]?.[0] === 'd');
+    expect(lines).toEqual([...all('[data-id="e0"] path'), ...all('[data-id="e1"] path')]);
   });
 });
 

@@ -2,8 +2,15 @@ import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import type { Node } from '@wireloom/kernel';
 import { FlowDiagnostics, FLOW_OVERRIDES, WlHandle, WlNodeView } from '@wireloom/primitives';
-import { provideFake, render, renderOnServer, testNode } from '../../../../primitives/src/lib/testing-internal';
+import {
+  gridNodes,
+  provideFake,
+  render,
+  renderOnServer,
+  testNode,
+} from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
+import { NodeTypeRegistry } from '../types/type-registry';
 import { NodeWrapper } from './node-wrapper';
 
 @Component({
@@ -113,6 +120,20 @@ describe('the element of a node', () => {
     expect(classes()).not.toContain('angular-flow__node-group');
   });
 
+  it('does not work the classes and attributes out again for a node that only moves', async () => {
+    const { classes, show } = await page();
+    const split = vi.fn(() => ['mine']);
+    const name = { split } as unknown as string;
+    await show(testNode('a', 0, 0, { class: name }));
+    expect(split).toHaveBeenCalledTimes(1);
+    await show(testNode('a', 5, 5, { class: name, selected: true, measured: { width: 9, height: 9 } }));
+    expect(split).toHaveBeenCalledTimes(1);
+    await show(testNode('a', 5, 5, { class: name, draggable: false }));
+    expect(split).toHaveBeenCalledTimes(2);
+    expect(classes()).toContain('mine');
+    expect(classes()).not.toContain('nopan');
+  });
+
   it('asks the node first and the option second', async () => {
     const { attributes, classes, component, fixture, show } = await page();
     component.on.set(false);
@@ -192,6 +213,14 @@ describe('the built-in types', () => {
     expect(content()).toBe('7 (source bottom)');
     await show(testNode('a', 0, 0, { sourcePosition: 'right', targetPosition: 'left', connectable: false }));
     expect(content()).toBe('(target left off) a (source right off)');
+  });
+
+  it('are looked up once for all nodes of a type', async () => {
+    const resolve = vi.spyOn(NodeTypeRegistry.prototype, 'resolve');
+    const { show } = await page();
+    resolve.mockClear();
+    await show(...gridNodes(20).map((node, i) => ({ ...node, type: i % 2 ? 'input' : 'output' })));
+    expect(resolve.mock.calls.map(([type]) => type).sort()).toEqual(['input', 'output']);
   });
 
   it('fall back to default for a type nobody has registered, and say so', async () => {

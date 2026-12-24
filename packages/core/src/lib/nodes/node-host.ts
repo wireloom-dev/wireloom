@@ -12,7 +12,7 @@ import {
   type Signal,
   type Type,
 } from '@angular/core';
-import { FlowDiagnostics, NODE_CONTEXT, type NodeContext, type NodeProps } from '@wireloom/primitives';
+import { FlowDiagnostics, WlNodeView, type NodeContext, type NodeProps } from '@wireloom/primitives';
 
 declare const ngDevMode: unknown;
 
@@ -88,7 +88,7 @@ for (const name of names) {
 export class NodeHost implements OnChanges {
   private readonly container = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
-  private readonly context = inject(NODE_CONTEXT);
+  private readonly view = inject(WlNodeView);
 
   /** What to show. */
   readonly wlKitNodeHost = input.required<TemplateRef<unknown> | Type<unknown>>();
@@ -114,12 +114,14 @@ export class NodeHost implements OnChanges {
     this.container.clear();
     const look = this.wlKitNodeHost();
     if (look instanceof TemplateRef) {
-      this.container.createEmbeddedView(look, new TemplateContext(this.context), { injector: this.injector });
+      this.container.createEmbeddedView(look, new TemplateContext(this.view.context), { injector: this.injector });
       return;
     }
-    const signals: Readonly<Record<keyof NodeProps, Signal<unknown>>> = this.context;
-    this.container.createComponent(look, {
-      bindings: inputsOf(look).bound.map((name) => inputBinding(name, signals[name])),
+    // The context is made only for a component that declares an input.
+    const bindings = inputsOf(look).bound.map((name) => {
+      const signals: Readonly<Record<keyof NodeProps, Signal<unknown>>> = this.view.context;
+      return inputBinding(name, signals[name]);
     });
+    this.container.createComponent(look, { bindings });
   }
 }

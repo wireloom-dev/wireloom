@@ -1,0 +1,29 @@
+.dnd-page {
+  display: flex;
+  height: 100%;
+}
+
+.dnd-page > wire-loom {
+  flex: 1;
+  min-width: 0;
+}
+
+.dnd-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 12px;
+  width: 140px;
+  border-right: 1px solid #ccc;
+}
+
+.dnd-palette button {
+  flex: none;
+  padding: 10px;
+}
+
+.dnd-palette + wire-loom[data-wl-drop-over] {
+  outline: 2px dashed #555;
+  outline-offset: -4px;
+}

@@ -318,6 +318,21 @@ describe('the stacking order', () => {
     expect(edges.zIndex('own')).toBe(7);
   });
 
+  it('does not follow a node whose stacking order does not count', () => {
+    const { edges, nodes } = setup({ options: { zIndexMode, elevateEdgesOnSelect } });
+    nodes.setNodes([testNode('group', 0, 0), testNode('child', 0, 0, { parentId: 'group' }), testNode('n', 0, 0)]);
+    edges.setEdges([
+      { id: 'plain', source: 'group', target: 'n' },
+      { id: 'inside', source: 'child', target: 'n' },
+    ]);
+    nodes.takeAsked();
+    edges.zIndex('plain');
+    expect(nodes.takeAsked()).toEqual([]);
+    edges.zIndex('inside');
+    // Its group places it.
+    expect(nodes.takeAsked()).toEqual(['child', 'group']);
+  });
+
   it('is raised above a selected node only with elevation', () => {
     const { nodes, edges } = flow();
     nodes.updateNode('raised', { selected: true });

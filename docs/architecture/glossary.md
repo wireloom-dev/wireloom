@@ -77,6 +77,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `HandleRegistry` | Handle descriptors by node, type and id. |
 | `FlowClock` | Frames and timers: `BrowserClock`, `ServerClock`, `ManualClock`. |
 | `FlowMeasurer` | Node sizes and handle bounds, read in one batch per frame. |
+| `FlowWriter` | Writes the elements of nodes and edges, in one pass for the whole flow: `write(kind, id, fn)`, `follow(kind, signal)`. |
 | `SpatialService` | The spatial indexes kept in step with the stores; visible ids and queries. |
 | `FitViewController` | Fit view, initially and on demand. |
 | `NodeIntersections` | Which nodes overlap a node or a rectangle. |
@@ -120,7 +121,7 @@ Selectors are attributes; classes carry the `Wl` prefix (`WlNode`); `exportAs` e
 | `wlViewport` | The transformed layer. The only writer of the viewport transform. |
 | `wlPane` | The background surface that receives pan, marquee and pane clicks. |
 | `wlNode` | A node. `[id]`, `[(position)]`, `[(selected)]`, …; provides the node context. |
-| `wlNodeView` | An element for a node that is in the flow already, from an array or `addNodes()`. Only `[id]`; it defines nothing and provides the same context. |
+| `wlNodeView` | An element for a node that is in the flow already, from an array or `addNodes()`. Only `[id]`; it defines nothing and provides the same context. `alsoWrite(fn)` adds to what is written to the element when the node changes. |
 | `wlDragHandle` | Restricts where a node can be dragged from. |
 | `wlHandle` | A handle on any element. |
 | `wlEdgeLayer`, `wlEdge` | The edge layer and one edge. `#edge="wlEdge"` exposes `endpoints()`, `path()`, `labelPosition()`. `#layer="wlEdgeLayer"` has `offer(ids)`, the edges a renderer may draw instead of SVG, and `drawn()`, the ids of those it draws now. |
@@ -213,6 +214,17 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `WlHelperLines`, `[wlHelperLines]`, `#x="wlHelperLines"` | The directive that lines nodes up while they are dragged or resized. Inputs `helperLinesTolerance`, `helperLinesReach`, `helperLinesOffKey`. |
 | **guide** (helper lines) | A line through edges or centres that are in line, or a gap that is as wide as another one. |
 | `--wl-helper-lines-color` | The colour of the guides. |
+| `WlEditableEdges`, `[wlEditableEdges]` | The directive for edges with control points the user can edit. Inputs `editableEdgeTypes`, `canEditEdge`, `edgePointLabels`. The gesture is named `edge-point`. |
+| `editableEdgePaths` | The edge types `editable-linear`, `editable-catmull-rom` and `editable-bezier`, for `withEdgePaths()`. |
+| `linearPath`, `catmullRomPath`, `bezierPath` | The path functions behind them. |
+| `carryPoints`, `EdgeEnds` | The rule for control points when an end of their edge moves, and the ends. |
+| `EdgePointLabels` | The texts of the controls. |
+| `AddEdgePoint`, `EdgePointRef` | The inputs of the commands `edgePoint.add`, `edgePoint.move` and `edgePoint.remove`. |
+| `WlNodeSource`, `[wlNodeSource]` | A palette item. Inputs `nodeSourceTarget`, `nodeSourcePreview`, `nodeSourceTouchAction`; `insert()`, `dragging`. |
+| `WlDropZone`, `[wlDropZone]`, `#x="wlDropZone"` | Where items can be dropped. Inputs `dropZoneTypes`, `dropZoneDisabled`, `dropZoneAnnouncement`; `over`, `accepts()`. |
+| `NodeSourceItem` | A node without its position and, unless given, without an id. |
+| `DndInsertOptions` | The input of the command `dnd.insert`: a `NodeSourceItem` and a `position`. |
+| `NodeSourcePreviewContext` | What the preview template gets: the item and `over`. |
 
 ## Edge routing (`@wireloom/routing`)
 
@@ -250,7 +262,7 @@ Exported by `@wireloom/primitives/testing`, and by `@wireloom/core/testing`, whi
 
 ## Commands
 
-`viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch` (add, update and remove in one step), `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`.
+`viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch` (add, update and remove in one step), `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`, `edgePoint.add`, `edgePoint.move`, `edgePoint.remove`, `edgePoint.focus`, `dnd.insert`.
 
 ## Agents
 

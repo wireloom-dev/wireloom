@@ -3,19 +3,22 @@ import {
   Directive,
   ElementRef,
   Injector,
-  effect,
+  computed,
   inject,
   input,
   runInInjectionContext,
-  untracked,
+  type DoCheck,
   type OnInit,
   type Provider,
+  type Signal,
 } from '@angular/core';
 import type { Node } from '@wireloom/kernel';
-import { ElementRegistry, FlowMeasurer, FlowOptions, NodesState } from '../contracts';
+import { ElementRegistry, FlowMeasurer, FlowOptions, FlowWriter, NodesState } from '../contracts';
 import { NODE_BEHAVIORS, NODE_CONTEXT, NODE_ID } from '../tokens';
 import type { NodeContext, Unregister } from '../types';
 import { injectExtensions } from '../utils/extensions';
+import { FLOW_SERVICES } from '../utils/flow-services';
+import { announceNodeId } from '../utils/node-followers';
 import { HostWriter } from './host-writer';
 import { createNodeContext } from './node-context';
 import { createStyleReader } from './node-style';
@@ -23,6 +26,29 @@ import { createStyleReader } from './node-style';
 /** Whether nothing has changed that may put the handles somewhere else. */
 const hasSameLook = (a: Node, b: Node): boolean =>
   a === b || (a.type === b.type && a.sourcePosition === b.sourcePosition && a.targetPosition === b.targetPosition);
+
+interface Interaction {
+  readonly draggable: boolean;
+  readonly selectable: boolean;
+  readonly connectable: boolean;
+}
+
+const interactions = new WeakMap<FlowOptions, Signal<Interaction>>();
+
+/** What the nodes of a flow can do that do not say it themselves: one signal for all of them. */
+function interactionOf(options: FlowOptions, writer: FlowWriter): Signal<Interaction> {
+  let interaction = interactions.get(options);
+  if (!interaction) {
+    interaction = computed(() => ({
+      draggable: options.get('nodesDraggable')(),
+      selectable: options.get('elementsSelectable')(),
+      connectable: options.get('nodesConnectable')(),
+    }));
+    interactions.set(options, interaction);
+    writer.follow('node', interaction);
+  }
+  return interaction;
+}
 
 /** What everything inside the element of a node can inject. Angular does not inherit providers. */
 export const nodeProviders: Provider[] = [
@@ -53,9 +79,12 @@ export const nodeProviders: Provider[] = [
   host: { class: 'wl-node' },
   providers: nodeProviders,
 })
-export class WlNodeView implements OnInit {
-  private readonly nodes = inject(NodesState);
-  private readonly options = inject(FlowOptions);
+export class WlNodeView implements OnInit, DoCheck {
+  private readonly flow = inject(FLOW_SERVICES);
+  private readonly nodes = this.flow.get(NodesState);
+  private readonly options = this.flow.get(FlowOptions);
+  private readonly writer = this.flow.get(FlowWriter);
+  private readonly interaction = interactionOf(this.options, this.writer);
   private readonly injector = inject(Injector);
   private readonly behaviors = injectExtensions(NODE_BEHAVIORS);
 
@@ -63,6 +92,9 @@ export class WlNodeView implements OnInit {
   readonly id = input.required<string>();
 
   private ownContext: NodeContext | undefined;
+  /** Everything that is written to the element, in order. */
+  private readonly writes: (() => void)[] = [];
+  private shown: { readonly id: string; readonly end: Unregister } | undefined;
 
   /** What the flow knows about the node, one signal per property. `injectNodeContext()` returns it inside the node. */
   get context(): NodeContext {
@@ -72,12 +104,16 @@ export class WlNodeView implements OnInit {
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const destroyRef = inject(DestroyRef);
-    const elements = inject(ElementRegistry);
+    const elements = this.flow.get(ElementRegistry);
     destroyRef.onDestroy(elements.register(element, () => ({ kind: 'node', id: this.id() })));
     // A press on a node that can be dragged is never a press on the pane, wherever it lands inside the node.
     destroyRef.onDestroy(elements.registerBoundary(element, 'nopan', () => this.isDraggable()));
 
-    this.follow(element);
+    const end = this.follow(element);
+    destroyRef.onDestroy(() => {
+      this.shown?.end();
+      end();
+    });
   }
 
   /** Runs what `provideNodeBehavior()` has registered, once the node has its id. */
@@ -85,51 +121,79 @@ export class WlNodeView implements OnInit {
     for (const behavior of this.behaviors) runInInjectionContext(this.injector, behavior);
   }
 
+  /** Shows another node when the id is another one. Not `ngOnChanges`, for which Angular notes every input of every node. */
+  ngDoCheck(): void {
+    if (this.shown?.id !== this.id()) this.show();
+  }
+
+  /**
+   * Adds to what is written to the element of the node: a function that runs when the element is made, and again
+   * when the node, its place, its size or an option of all nodes has changed. For a directive or a component on the
+   * same element, in its constructor. It costs less than an `effect`, because one pass writes all nodes of the flow.
+   *
+   * @param write - reads the node and writes to the element. It runs outside of a reactive context.
+   */
+  alsoWrite(write: () => void): void {
+    this.writes.push(write);
+  }
+
+  private show(): void {
+    const id = this.id();
+    this.shown?.end();
+    const end = this.writer.write('node', id, () => {
+      for (const write of this.writes) write();
+    });
+    this.shown = { id, end };
+  }
+
   /**
    * Writes the state of the node to its element, has the element measured, and measured again when the handles may
-   * be somewhere else. One effect, because each costs every node of the flow.
+   * be somewhere else.
+   *
+   * @returns ends the measurements
    */
-  private follow(element: HTMLElement): void {
-    const measurer = inject(FlowMeasurer);
+  private follow(element: HTMLElement): Unregister {
+    const measurer = this.flow.get(FlowMeasurer);
     const writer = new HostWriter();
     const styleOf = createStyleReader();
-    const selectable = this.options.get('elementsSelectable');
-    const connectable = this.options.get('nodesConnectable');
+    const { interaction } = this;
+    const announce = announceNodeId(this.id);
 
     let observed: { readonly id: string; readonly end: Unregister } | undefined;
     let before: { readonly node: Node; readonly known: boolean } | undefined;
-    inject(DestroyRef).onDestroy(() => observed?.end());
 
-    effect(() => {
+    this.alsoWrite(() => {
       const id = this.id();
       const node = this.nodes.node(id);
       const geometry = this.nodes.geometry(id);
       const known = this.nodes.measured(id) !== undefined;
 
       writer.writeStyles(styleOf(node, geometry, known));
+      const { draggable, selectable, connectable } = interaction();
       const classes: string[] = [];
       if (node?.selected) classes.push('selected');
       if (node?.dragging) classes.push('dragging');
-      if (this.isDraggable()) classes.push('draggable');
-      if (node?.selectable ?? selectable()) classes.push('selectable');
-      if (node?.connectable ?? connectable()) classes.push('connectable');
+      if (node?.draggable ?? draggable) classes.push('draggable');
+      if (node?.selectable ?? selectable) classes.push('selectable');
+      if (node?.connectable ?? connectable) classes.push('connectable');
       if (geometry?.isParent) classes.push('parent');
       writer.writeClasses(classes);
 
-      untracked(() => {
-        if (observed?.id !== id) {
-          observed?.end();
-          observed = { id, end: measurer.observeNode(id, element) };
-        }
-        if (!node) return;
-        // A node that was removed and added again under its id has lost its measurement, not its element.
-        if (before && (!hasSameLook(before.node, node) || (before.known && !known))) measurer.request([id]);
-        before = { node, known };
-      });
+      if (observed?.id !== id) {
+        const isAnother = observed !== undefined;
+        observed?.end();
+        observed = { id, end: measurer.observeNode(id, element) };
+        if (isAnother) announce();
+      }
+      if (!node) return;
+      // A node that was removed and added again under its id has lost its measurement, not its element.
+      if (before && (!hasSameLook(before.node, node) || (before.known && !known))) measurer.request([id]);
+      before = { node, known };
     });
+    return () => observed?.end();
   }
 
   private isDraggable(): boolean {
-    return this.nodes.node(this.id())?.draggable ?? this.options.get('nodesDraggable')();
+    return this.nodes.node(this.id())?.draggable ?? this.interaction().draggable;
   }
 }

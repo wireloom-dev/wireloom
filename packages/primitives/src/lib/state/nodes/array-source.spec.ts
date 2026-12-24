@@ -367,6 +367,19 @@ describe('an array nobody has delivered (US-101-06)', () => {
     expect(read(state)).toBeDefined();
   });
 
+  it('is not looked for again by each read', () => {
+    const { state } = createNodes(gridNodes(1));
+    const nodes = signal<Node[]>([testNode('a', 1, 1)]);
+    const value = vi.fn(nodes);
+    state.connectArray({ value: Object.assign(value, nodes), initial: signal(undefined), write: () => undefined });
+    expect(moved(state.node('a'))).toBe(1);
+    value.mockClear();
+    for (let reads = 0; reads < 100; reads += 1) state.node('a');
+    expect(value).not.toHaveBeenCalled();
+    nodes.set([testNode('a', 2, 2)]);
+    expect(moved(state.node('a'))).toBe(2);
+  });
+
   it('is not taken over inside a computed, which sees it after the pass', () => {
     const { state, array } = createNodes(gridNodes(1));
     const first = computed(() => state.list()[0]?.id);

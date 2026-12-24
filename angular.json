@@ -250,6 +250,7 @@
             "coverageInclude": ["packages/primitives/**/*.ts"],
             "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
             "include": ["**/*.spec.ts"],
+            "isolate": true,
             "exclude": ["**/*.browser.spec.ts"]
           }
         },
@@ -318,6 +319,7 @@
             "coverageInclude": ["packages/core/**/*.ts"],
             "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
             "include": ["**/*.spec.ts"],
+            "isolate": true,
             "exclude": ["**/*.browser.spec.ts"]
           }
         },
@@ -690,6 +692,7 @@
             "coverageInclude": ["packages/{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.ts"],
             "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
             "include": ["{plugins,layout,routing,renderers,compute,collab,devtools,elements}/**/*.spec.ts"],
+            "isolate": true,
             "exclude": ["**/*.browser.spec.ts"]
           }
         },

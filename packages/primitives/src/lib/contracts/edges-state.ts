@@ -35,6 +35,8 @@ export abstract class EdgesState {
   abstract readonly arrayConnected: Signal<boolean>;
   /** Counts the changes to end points and to the set of edges. For the spatial index. */
   abstract readonly geometryEpoch: Signal<number>;
+  /** Has another value after everything that may change how an edge is drawn, but for its nodes. For the `FlowWriter`. */
+  abstract readonly writeEpoch: Signal<unknown>;
 
   /**
    * An edge with the default options filled in.
@@ -121,6 +123,13 @@ export abstract class EdgesState {
    *   node that has an edge is looked at. A caller passes them always or never.
    */
   abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
+  /**
+   * The ids of the edges that may have to be drawn differently since the last call. For the `FlowWriter` only.
+   * While a draft of `transact()` is there it returns nothing.
+   *
+   * @param nodes - what `NodesState.takeWrites()` has said
+   */
+  abstract takeWrites(nodes: ReadonlyMap<string, number>): Iterable<string>;
   /**
    * Fills the state from an array and writes changes back to it.
    *

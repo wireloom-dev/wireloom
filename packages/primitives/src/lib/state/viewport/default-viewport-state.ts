@@ -53,7 +53,7 @@ const isKnown = ({ width, height }: Dimensions): boolean => width > 0 && height 
 /** What the default viewport is made of. */
 interface DefaultSource {
   readonly connection: ViewportSource | null;
-  readonly size: Dimensions;
+  readonly measured: Dimensions;
   readonly viewport: Viewport;
 }
 
@@ -79,7 +79,18 @@ export class DefaultViewportState extends ViewportState {
   private readonly maxZoom = this.options.get('maxZoom');
   private readonly translateExtent = this.options.get('translateExtent');
 
-  override readonly size = signal(unknownSize);
+  private readonly width = this.options.get('width');
+  private readonly height = this.options.get('height');
+  private readonly measured = signal(unknownSize);
+  /**
+   * What was measured, and until then what the options say. Worked out when it is read and not written by an
+   * effect: below a provider that would run before the flow has its inputs, and the first pass in the browser
+   * would render another part of the flow than the server did.
+   */
+  override readonly size = computed(() => {
+    const [measured, width, height] = [this.measured(), this.width(), this.height()];
+    return isKnown(measured) || width === undefined || height === undefined ? measured : { width, height };
+  });
   private readonly limits = computed((): ViewportConstraints => ({
     size: this.size(),
     minZoom: this.minZoom(),
@@ -104,17 +115,17 @@ export class DefaultViewportState extends ViewportState {
       ? getFirstFit(this.nodes(), this.limits(), this.fitViewOptions())
       : null,
   );
-  /** The default viewport within the limits. As upstream it is not read again once the container has a size. */
+  /** The default viewport within the limits. As upstream it is not read again once the container is measured. */
   private readonly initial = linkedSignal<DefaultSource, { readonly viewport: Viewport; readonly final: boolean }>({
     source: () => {
       const { size, minZoom, maxZoom, translateExtent } = this.limits();
       const viewport = constrain(this.defaultViewport(), size, minZoom, maxZoom, translateExtent);
-      return { connection: this.source(), size, viewport };
+      return { connection: this.source(), measured: this.measured(), viewport };
     },
-    computation: ({ connection, size, viewport }, previous) =>
+    computation: ({ connection, measured, viewport }, previous) =>
       previous?.value.final && previous.source.connection === connection
         ? previous.value
-        : { viewport, final: isKnown(size) },
+        : { viewport, final: isKnown(measured) },
   });
   private readonly fitted = signal(false);
 
@@ -228,7 +239,7 @@ export class DefaultViewportState extends ViewportState {
   }
 
   override setSize(size: Dimensions): void {
-    this.size.set(size);
+    this.measured.set(size);
   }
 
   override markInitialized(): void {
@@ -263,7 +274,7 @@ export class DefaultViewportState extends ViewportState {
     this.source.set(null);
     this.own.set(undefined);
     this.moved.set(false);
-    this.size.set(unknownSize);
+    this.measured.set(unknownSize);
     this.fitted.set(false);
     this.interpolate = undefined;
   }

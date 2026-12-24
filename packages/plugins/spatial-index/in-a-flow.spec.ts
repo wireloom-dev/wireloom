@@ -66,5 +66,6 @@ describe.each(factories)('a flow with %s', (_, factory) => {
     expect(first.nodes.length).toBeGreaterThan(10);
     expect(first.nodes.length).toBeLessThan(100);
     expect([first.edges.length, first.at.length, first.handles.length]).not.toContain(0);
-  });
+    // Two large flows in jsdom: 1 s alone, more than 5 s beside other builds. It is no test of speed.
+  }, 20_000);
 });

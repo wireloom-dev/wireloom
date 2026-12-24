@@ -41,8 +41,9 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0029](0029-press-without-resize.md) | A press on a resize control that changes nothing writes nothing | Accepted |
 | [0030](0030-conformance-deviations.md) | Where the same input leads to something else than in React Flow | Accepted |
 | [0031](0031-when-both-write.md) | When the application and the flow both write an array, neither write is lost | Accepted |
+| [0032](0032-one-writer-per-flow.md) | One writer per flow writes the elements of nodes and edges | Accepted |
 
-Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0031 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
+Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0032 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 
 ## Proposing a decision
 

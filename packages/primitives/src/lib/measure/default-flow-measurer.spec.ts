@@ -22,7 +22,6 @@ import {
   createFlowInjector,
   provideFake,
   render,
-  renderOnServer,
   testNode,
 } from '../testing-internal';
 import { FLOW_OVERRIDES } from '../tokens';
@@ -413,36 +412,9 @@ describe('DefaultFlowMeasurer', () => {
       expect(state.geometry('initial')?.dimensions).toEqual({ width: 70, height: 30 });
       expect(state.handles('sized')?.source).toMatchObject([{ x: 49, y: 38, width: 2, height: 2 }]);
     });
-
-    it('takes the size of the container from the inputs of the flow', async () => {
-      const sizes: Dimensions[] = [];
-
-      @Component({
-        selector: 'app-page',
-        imports: [WlFlow],
-        template: `<div wlFlow [width]="800" [height]="600"></div>
-          <div wlFlow [width]="800"></div>`,
-      })
-      class Page {}
-
-      const html = await renderOnServer(Page, [
-        {
-          provide: FLOW_OVERRIDES,
-          useValue: [
-            {
-              provide: ViewportState,
-              useFactory: () =>
-                Object.assign(new FakeViewportState(), { setSize: (size: Dimensions) => sizes.push(size) }),
-            },
-          ],
-        },
-      ]);
-      expect(html).toContain('wl-flow');
-      expect(sizes).toEqual([{ width: 800, height: 600 }]);
-    });
   });
 
-  it('uses the inputs until the container is measured, and not after that', async () => {
+  it('writes the size of the container once it is measured, and leaves the inputs to the viewport', async () => {
     const sizes: Dimensions[] = [];
 
     @Component({ imports: [WlFlow], template: '<div wlFlow [width]="width()" [height]="600"></div>' })
@@ -464,14 +436,14 @@ describe('DefaultFlowMeasurer', () => {
         ],
       },
     ]);
-    expect(sizes).toEqual([{ width: 800, height: 600 }]);
+    expect(sizes).toEqual([]);
     Object.defineProperty(element('.wl-flow'), 'offsetWidth', { value: 300 });
     Object.defineProperty(element('.wl-flow'), 'offsetHeight', { value: 200 });
     clock.tick();
     await fixture.whenStable();
-    expect(sizes.at(-1)).toEqual({ width: 300, height: 200 });
+    expect(sizes).toEqual([{ width: 300, height: 200 }]);
     component.width.set(900);
     await fixture.whenStable();
-    expect(sizes).toHaveLength(2);
+    expect(sizes).toHaveLength(1);
   });
 });

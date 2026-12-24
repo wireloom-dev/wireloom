@@ -31,6 +31,7 @@ import type {
   UpdateOptions,
 } from '../../types';
 import { injectLazy } from '../../utils/inject-lazy';
+import { isFollowed } from '../../utils/is-followed';
 import { shallowEqual } from '../../utils/shallow-equal';
 import { ArrayLink } from './array-link';
 import { ConnectionIndex, type ConnectionPlace } from './connection-index';
@@ -48,6 +49,17 @@ interface EdgeFacts {
   atHidden?: Signal<boolean>;
   endpoints?: Signal<EdgeEndpoints | undefined>;
   zIndex?: Signal<number>;
+  /** The end points that were worked out last. */
+  known?: EdgeEndpoints | undefined;
+}
+
+/** What one reader of the changes has not heard of. */
+interface ChangeLog {
+  ids: Set<string>;
+  /** What all edges have in common, as the reader has last seen it. */
+  common?: unknown;
+  /** The edges of directives, whose writes nobody sees. */
+  declared: readonly Edge[];
 }
 
 /** What was last known about a node at the end of an edge. */
@@ -105,14 +117,15 @@ export class DefaultEdgesState extends EdgesState {
     source: () => [this.connectionMode(), this.declared.connecting()],
     computation: (_, previous) => (previous?.value ?? -1) + 1,
   });
-  private changed = new Set<string>();
-  /** What {@link DefaultEdgesState.takeChangedIds} saw the last time. */
-  private taken = {
-    mode: untracked(this.connectionMode),
-    declared: [] as readonly Edge[],
-    nodesEpoch: -1,
-    nodes: new Map<string, NodeMark>(),
-  };
+  /** For {@link DefaultEdgesState.takeChangedIds} and for {@link DefaultEdgesState.takeWrites}. */
+  private readonly ends: ChangeLog = { ids: new Set(), declared: [] };
+  private readonly looks: ChangeLog = { ids: new Set(), declared: [] };
+  /** Counts how often something came into {@link DefaultEdgesState.looks} after it was read. */
+  private readonly looked = signal(0);
+  /** What the ends of the nodes were for somebody who does not say which nodes have changed. */
+  private marks = { epoch: -1, nodes: new Map<string, NodeMark>() };
+  /** What the look of every edge depends on, beyond the edge and its nodes. */
+  private readonly common = computed(() => [this.defaults(), this.connectionMode(), this.stacking()]);
 
   override readonly ids = computed(() => {
     const declared = this.declared.ids();
@@ -145,6 +158,7 @@ export class DefaultEdgesState extends EdgesState {
     { equal: (a, b) => sameItems(a, b, shallowEqual) },
   );
   override readonly arrayConnected = this.link.connected;
+  override readonly writeEpoch = computed(() => [this.looked(), this.common(), this.declared.edges()]);
   override readonly geometryEpoch = computed(() => this.writes() + this.otherChanges() + this.nodes.geometryEpoch());
 
   override edge(id: string): Edge | undefined {
@@ -162,43 +176,24 @@ export class DefaultEdgesState extends EdgesState {
     this.link.pull();
     const facts = this.factsOf(id);
     if (!facts) return undefined;
-    facts.endpoints ??= computed(
-      () => {
-        const edge = this.raw(id);
+    if (isFollowed()) {
+      facts.endpoints ??= computed(() => {
         // As upstream, an edge is not drawn to a hidden node. A signal of its own, so that a node which
         // only moves or is selected costs nothing here.
         facts.atHidden ??= computed(() => this.isAtHidden(id));
-        if (!edge || facts.atHidden()) return undefined;
-        const { endpoints, code } = this.resolve(edge);
-        if (code !== undefined || (ngDevMode && !endpoints && this.missingNode(edge))) this.problems.suspect(id);
-        return endpoints ?? undefined;
-      },
-      { equal: shallowEqual },
-    );
-    return facts.endpoints();
+        return facts.atHidden() ? undefined : this.endpointsNow(id, facts);
+      });
+    }
+    if (facts.endpoints) return facts.endpoints();
+    return this.isAtHidden(id) ? undefined : this.endpointsNow(id, facts);
   }
 
   override zIndex(id: string): number {
     this.link.pull();
     const facts = this.factsOf(id);
     if (!facts) return 0;
-    facts.zIndex ??= computed(() => {
-      const { source = '', target = '', selected = false, zIndex = 0 } = this.edge(id) ?? {};
-      const zIndexMode = this.options.get('zIndexMode')();
-      // The nodes are not asked when they do not count.
-      if (zIndexMode === 'manual') return zIndex;
-      const [sourceNode, targetNode] = [this.stackedNode(source), this.stackedNode(target)];
-      if (!sourceNode || !targetNode) return zIndex;
-      return getElevatedEdgeZIndex({
-        sourceNode,
-        targetNode,
-        selected,
-        zIndex,
-        elevateOnSelect: this.options.get('elevateEdgesOnSelect')(),
-        zIndexMode,
-      });
-    });
-    return facts.zIndex();
+    if (isFollowed()) facts.zIndex ??= computed(() => this.zIndexNow(id));
+    return facts.zIndex ? facts.zIndex() : this.zIndexNow(id);
   }
 
   override connections(query: NodeConnectionsQuery): readonly NodeConnection[] {
@@ -268,6 +263,8 @@ export class DefaultEdgesState extends EdgesState {
     return () => {
       if (!this.drafting) return;
       this.fill(before);
+      // Nobody was told during the draft what there was to draw before it.
+      bump(this.looked);
       this.declared.hide(false);
       this.drafting = false;
       this.link.pull();
@@ -281,27 +278,52 @@ export class DefaultEdgesState extends EdgesState {
    *   node that has an edge is looked at.
    */
   override takeChangedIds(nodeIds?: readonly string[]): readonly string[] {
+    return untracked(() => [
+      ...this.take(
+        this.ends,
+        this.connectionMode(),
+        this.declared.connecting(),
+        sameEnds,
+        nodeIds ?? this.changedNodes(),
+      ),
+    ]);
+  }
+
+  override takeWrites(nodes: ReadonlyMap<string, number>): Iterable<string> {
+    // A draft is not drawn.
+    if (this.drafting) return [];
+    this.link.pull();
     return untracked(() => {
-      const changed = this.changed;
-      this.changed = new Set();
-      const mode = this.connectionMode();
-      const declared = this.declared.connecting();
-      if (mode !== this.taken.mode) for (const id of this.ids()) changed.add(id);
-      if (declared !== this.taken.declared) {
-        const gone = new Map(this.taken.declared.map((edge) => [edge.id, edge]));
-        for (const edge of declared) {
-          const known = gone.get(edge.id);
-          if (!known || !sameEnds(known, edge)) changed.add(edge.id);
-          gone.delete(edge.id);
-        }
-        for (const id of gone.keys()) changed.add(id);
-      }
-      this.taken = { ...this.taken, mode, declared };
-      for (const node of nodeIds ?? this.changedNodes()) {
-        for (const index of [this.index, this.declared.index()]) for (const id of index.edgesAt(node)) changed.add(id);
-      }
-      return [...changed];
+      const moved = [...nodes.keys()].filter((id) => nodes.get(id));
+      return this.take(this.looks, this.common(), this.declared.edges(), Object.is, moved);
     });
+  }
+
+  private take(
+    log: ChangeLog,
+    common: unknown,
+    declared: readonly Edge[],
+    isSame: (a: Edge, b: Edge) => boolean,
+    nodes: Iterable<string>,
+  ): Set<string> {
+    const { ids } = log;
+    log.ids = new Set();
+    if ((log.common ??= common) !== common) for (const id of this.ids()) ids.add(id);
+    if (declared !== log.declared) {
+      const gone = new Map(log.declared.map((edge) => [edge.id, edge]));
+      for (const edge of declared) {
+        const known = gone.get(edge.id);
+        if (!known || !isSame(known, edge)) ids.add(edge.id);
+        gone.delete(edge.id);
+      }
+      for (const id of gone.keys()) ids.add(id);
+    }
+    log.common = common;
+    log.declared = declared;
+    for (const node of nodes) {
+      for (const index of [this.index, this.declared.index()]) for (const id of index.edgesAt(node)) ids.add(id);
+    }
+    return ids;
   }
 
   override connectArray(source: ArraySource<Edge>): ArrayBinding {
@@ -362,6 +384,11 @@ export class DefaultEdgesState extends EdgesState {
   /** Writes one edge and the indexes. Returns whether its ends have changed. */
   private write(id: string, before: Edge | undefined, after: Edge | undefined): boolean {
     if (before === after) return false;
+    // What a draft changes is taken back.
+    if (!this.drafting) {
+      if (this.looks.ids.size === 0) bump(this.looked);
+      this.looks.ids.add(id);
+    }
     this.index.write(before, after);
     if (after?.selected !== before?.selected) {
       if (after?.selected) this.selected.add(id);
@@ -380,7 +407,7 @@ export class DefaultEdgesState extends EdgesState {
     } else if (cell) cell.set(after);
     else this.cells.set(id, signal<Edge | undefined>(after));
     const moved = !before || !after || !sameEnds(before, after);
-    if (moved) this.changed.add(id);
+    if (moved) this.ends.ids.add(id);
     return moved;
   }
 
@@ -429,13 +456,35 @@ export class DefaultEdgesState extends EdgesState {
     return facts;
   }
 
+  private endpointsNow(id: string, facts: EdgeFacts): EdgeEndpoints | undefined {
+    const edge = this.raw(id);
+    if (!edge) return undefined;
+    const { endpoints, code } = this.resolve(edge);
+    if (code !== undefined || (ngDevMode && !endpoints && this.missingNode(edge))) this.problems.suspect(id);
+    // The object stays the same as long as its content does.
+    if (!endpoints || !facts.known || !shallowEqual(endpoints, facts.known)) facts.known = endpoints ?? undefined;
+    return facts.known;
+  }
+
+  private zIndexNow(id: string): number {
+    const { source = '', target = '', selected = false, zIndex = 0 } = this.edge(id) ?? {};
+    const { zIndexMode, elevateOnSelect } = this.stacking();
+    // The nodes are not asked when they do not count.
+    if (zIndexMode === 'manual') return zIndex;
+    const sourceNode = this.stackedNode(source, elevateOnSelect);
+    const targetNode = this.stackedNode(target, elevateOnSelect);
+    if (!sourceNode || !targetNode) return zIndex;
+    return getElevatedEdgeZIndex({ sourceNode, targetNode, selected, zIndex, elevateOnSelect, zIndexMode });
+  }
+
   private resolve(edge: Edge): EdgeEndpointsResult {
-    const source = this.nodes.geometry(edge.source);
-    const target = this.nodes.geometry(edge.target);
-    if (!source || !target) return { endpoints: null };
+    // First what is missing until the nodes are measured.
     const from = this.nodes.handles(edge.source);
     const to = this.nodes.handles(edge.target);
     if (!from || !to) return { endpoints: null };
+    const source = this.nodes.geometry(edge.source);
+    const target = this.nodes.geometry(edge.target);
+    if (!source || !target) return { endpoints: null };
     return resolveEdgeEndpoints(edge, source, target, { source: from, target: to }, this.connectionMode());
   }
 
@@ -466,11 +515,19 @@ export class DefaultEdgesState extends EdgesState {
     });
   }
 
+  private readonly stacking = computed(() => ({
+    zIndexMode: this.options.get('zIndexMode')(),
+    elevateOnSelect: this.options.get('elevateEdgesOnSelect')(),
+  }));
+
   /** What the stacking order of an edge depends on at one of its nodes. A copy of the node would cost every edge two. */
-  private stackedNode(id: string): EdgeZIndexNode | undefined {
+  private stackedNode(id: string, elevateOnSelect: boolean): EdgeZIndexNode | undefined {
     const node = this.nodes.node(id);
-    const geometry = node && this.nodes.geometry(id);
-    return geometry && { parentId: node.parentId ?? '', selected: node.selected ?? false, internals: geometry };
+    if (!node) return undefined;
+    const { parentId = '', selected = false } = node;
+    // The order of any other node does not count, and following it would cost every edge.
+    const internals = parentId || (elevateOnSelect && selected) ? this.nodes.geometry(id) : { z: 0 };
+    return internals && { parentId, selected, internals };
   }
 
   private connectionsAt(place: ConnectionPlace, { nodeId, type, handleId }: NodeConnectionsQuery): NodeConnection[] {
@@ -505,17 +562,17 @@ export class DefaultEdgesState extends EdgesState {
   /** The nodes with an edge whose geometry or handles are others than the last time. */
   private changedNodes(): string[] {
     const nodesEpoch = this.nodes.geometryEpoch();
-    if (nodesEpoch === this.taken.nodesEpoch) return [];
+    if (nodesEpoch === this.marks.epoch) return [];
     const nodes = new Map<string, NodeMark>();
     const changed: string[] = [];
     for (const index of [this.index, this.declared.index()]) {
       for (const id of index.nodeIds()) {
         const mark = { geometry: this.nodes.geometry(id), handles: this.nodes.handles(id) };
-        if (!shallowEqual(mark, this.taken.nodes.get(id))) changed.push(id);
+        if (!shallowEqual(mark, this.marks.nodes.get(id))) changed.push(id);
         nodes.set(id, mark);
       }
     }
-    this.taken = { ...this.taken, nodesEpoch, nodes };
+    this.marks = { epoch: nodesEpoch, nodes };
     return changed;
   }
 }

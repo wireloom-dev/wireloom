@@ -1,10 +1,9 @@
-import { DestroyRef, Injector, afterNextRender, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender, inject, untracked } from '@angular/core';
 import { errorMessages, type Dimensions, type NodeChange, type Rect } from '@wireloom/kernel';
 import {
   FlowClock,
   FlowDiagnostics,
   FlowMeasurer,
-  FlowOptions,
   FlowTransactions,
   HandleRegistry,
   NodesState,
@@ -65,15 +64,6 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
     onServer(() => {
       this.observeNode = this.observeContainer = () => noop;
       this.request = noop;
-    });
-    const options = inject(FlowOptions);
-    const width = options.get('width');
-    const height = options.get('height');
-    // The inputs are set after the flow has started, and the viewport takes its size from here only.
-    effect(() => {
-      const size = { width: width(), height: height() };
-      if (size.width === undefined || size.height === undefined || this.container?.size) return;
-      this.writeContainerSize(size as Dimensions);
     });
     inject(DestroyRef).onDestroy(() => {
       this.cancel?.();

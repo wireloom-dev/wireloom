@@ -41,14 +41,10 @@ export function readHandles(node: Element, handles: readonly HandleDescriptor[],
     .sort((a, b) => (a.element.compareDocumentPosition(b.element) & FOLLOWING ? -1 : 1))
     .map(({ id, type, nodeId, position, element }): HandleBounds => {
       const { left, top } = element.getBoundingClientRect();
-      return {
-        id,
-        type,
-        nodeId,
-        position: position(),
-        ...pointToRendererPoint({ x: left, y: top }, [corner.left, corner.top, zoom]),
-        ...readSize(element, zoom),
-      };
+      // Field by field: a bundler for older browsers turns each spread into a loop.
+      const { x, y } = pointToRendererPoint({ x: left, y: top }, [corner.left, corner.top, zoom]);
+      const { width, height } = readSize(element, zoom);
+      return { id, type, nodeId, position: position(), x, y, width, height };
     });
   const ofType = (type: HandleBounds['type']): HandleBounds[] | null => {
     const found = bounds.filter((handle) => handle.type === type);

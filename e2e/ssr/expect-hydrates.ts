@@ -2,6 +2,7 @@
 // over, and tells
 //   - everything the page prints as an error or a warning, and every exception,
 //   - every element of the server that is not on the page any more, and every one that came in addition,
+//   - every node and edge that is in its flow more than once,
 //   - every element that was seen in more than one place or colour,
 //   - every element that was without a class of the server for a moment, during which the browser may paint.
 //
@@ -18,6 +19,8 @@ export interface Hydration {
   readonly replaced: string[];
   /** Elements the server did not send. */
   readonly added: string[];
+  /** Nodes and edges that are in their flow more than once: the one of the server stayed, and there is a new one. */
+  readonly twice: string[];
   /** Elements that ended in another place, size or colour than they were first seen in, with both. */
   readonly jumped: string[];
   /** Elements that lost classes and got them back, with the classes. */
@@ -175,9 +178,17 @@ export function compare(page: Page): Promise<Omit<Hydration, 'problems'>> {
       return [id && `${id}:`, element.localName, own].filter(Boolean).join(' ');
     };
     const known = new Set(elements);
+    const twice = [...document.querySelectorAll('.wl-flow')].flatMap((flow) => {
+      const all = [...flow.querySelectorAll('.wl-node[data-id], .wl-edge[data-id]')].filter(
+        (element) => element.closest('.wl-flow') === flow,
+      );
+      const names = all.map(name);
+      return names.filter((one, at) => names.indexOf(one) !== at);
+    });
     return {
       replaced: elements.filter((element) => !element.isConnected).map(name),
       added: [...document.querySelectorAll('body *:not(script)')].filter((element) => !known.has(element)).map(name),
+      twice,
       jumped: [...looks]
         .filter(([, seen]) => {
           const [first = [], last = []] = [seen[0], seen.at(-1)].map((look) => look?.split(' '));
@@ -198,9 +209,14 @@ export async function hydrate(page: Page, url: string, heeds = isProblem): Promi
   const problems = listen(page, heeds);
   await open(page, url);
   // Angular removes each `ngh` annotation when it claims the element; a failure ends the wait too.
+  const left = () =>
+    page.locator('[ngh]').evaluateAll((all) => all.map((element) => (element.cloneNode() as Element).outerHTML));
   await expect
-    .poll(async () => (await page.locator('[ngh]').count()) === 0 || (await problems()).length > 0, { timeout: 15_000 })
-    .toBe(true);
+    .poll(async () => ((await problems()).length > 0 ? [] : left()), {
+      message: 'elements of the server that Angular has not taken over',
+      timeout: 15_000,
+    })
+    .toEqual([]);
   await settle(page);
   return { problems: await problems(), ...(await compare(page)) };
 }
@@ -210,6 +226,6 @@ const isHydrationProblem = (message: ConsoleMessage): boolean =>
 
 /** For the pages of another suite: fails on an error, on a warning about hydration and on a replaced element. */
 export async function expectHydrates(page: Page, url: string): Promise<void> {
-  const { problems, replaced } = await hydrate(page, url, isHydrationProblem);
-  expect({ problems, replaced }).toEqual({ problems: [], replaced: [] });
+  const { problems, replaced, twice } = await hydrate(page, url, isHydrationProblem);
+  expect({ problems, replaced, twice }).toEqual({ problems: [], replaced: [], twice: [] });
 }

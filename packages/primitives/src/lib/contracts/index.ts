@@ -14,6 +14,7 @@ export * from './flow-measurer';
 export * from './flow-options';
 export * from './flow-tools';
 export * from './flow-transactions';
+export * from './flow-writer';
 export * from './handle-registry';
 export * from './input-pipeline';
 export * from './interaction-state';

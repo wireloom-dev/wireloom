@@ -99,7 +99,7 @@ describe('provideFlowScope', () => {
     await TestBed.createComponent(Page).whenStable();
     const { runtime, nodes } = probe('alone');
     expect(runtime?.nodes).toBe(nodes);
-    expect(Object.keys(runtime ?? {})).toHaveLength(26);
+    expect(Object.keys(runtime ?? {})).toHaveLength(27);
   });
 
   it('starts behaviours in the injection context of the flow, outer levels first', async () => {

@@ -28,6 +28,7 @@ import { provideTransactions } from '../state/transactions/provide';
 import { provideViewport } from '../state/viewport/provide';
 import { provideTools } from '../tools/provide';
 import { provideViewportGestures } from '../viewport/provide';
+import { provideWriter } from '../writer/provide';
 
 /**
  * What every feature adds to a flow. A feature registers its service, its gestures and commands
@@ -47,6 +48,7 @@ export function provideFeatures(): Provider[] {
     provideEdges(),
     provideViewport(),
     provideMeasure(),
+    provideWriter(),
     provideSpatial(),
     provideCommands(),
     provideKeyboard(),

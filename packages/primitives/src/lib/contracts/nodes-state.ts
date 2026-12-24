@@ -59,6 +59,8 @@ export abstract class NodesState {
   abstract readonly arrayConnected: Signal<boolean>;
   /** Counts the changes to geometry, to handles, to `dragging` and to the set of nodes. For the spatial index. */
   abstract readonly geometryEpoch: Signal<number>;
+  /** Has another value after everything that may change how a node is drawn. For the `FlowWriter`. */
+  abstract readonly writeEpoch: Signal<unknown>;
 
   /**
    * The data of a node, as the application has it.
@@ -176,6 +178,11 @@ export abstract class NodesState {
    * came or went since the last call. For the `SpatialService` only.
    */
   abstract takeChangedIds(): readonly string[];
+  /**
+   * The nodes that may have to be drawn differently since the last call, by id. The number is 0 when its edges
+   * stay as they are. For the `FlowWriter` only. While a draft of `transact()` is there it returns nothing.
+   */
+  abstract takeWrites(): ReadonlyMap<string, number>;
   /**
    * Fills the state from an array and writes changes back to it.
    *

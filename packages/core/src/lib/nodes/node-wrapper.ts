@@ -1,30 +1,11 @@
-import {
-  Component,
-  ElementRef,
-  Renderer2,
-  ViewEncapsulation,
-  computed,
-  effect,
-  inject,
-  untracked,
-} from '@angular/core';
+import { Component, ElementRef, Renderer2, ViewEncapsulation, inject, signal } from '@angular/core';
 import { errorMessages, type Node } from '@wireloom/kernel';
-import {
-  FLOW_ID,
-  FlowDiagnostics,
-  FlowOptions,
-  NODE_CONTEXT,
-  NODE_ID,
-  NodesState,
-  WlNodeView,
-  shallowEqual,
-} from '@wireloom/primitives';
+import { WlNodeView, type NodeContext } from '@wireloom/primitives';
 import { Handle } from '../handle';
 import { createAttributeWriter, type AttributeValues } from '../handle/attribute-writer';
-import { NodeTypeRegistry } from '../types/type-registry';
 import { toAttributes } from './node-attributes';
 import { NodeHost } from './node-host';
-import { lookOf } from './node-look';
+import { NodeSurroundings } from './node-surroundings';
 
 /*
  * The classes and attributes are those of upstream's NodeWrapper, packages/react/src/components/NodeWrapper/index.tsx
@@ -34,16 +15,16 @@ import { lookOf } from './node-look';
 /**
  * The element of one node: `wlNodeView` with the classes and the attributes of upstream, around the look of its type.
  *
- * What changes with the node is written by an effect and not by `host` bindings, which belong to the view of the
- * list: there, every change of one node would run all of them.
+ * What changes with the node is written with the rest of `wlNodeView` and not by `host` bindings, which belong to the
+ * view of the list: there, every change of one node would run all of them.
  */
 @Component({
   selector: 'div[wlKitNode]',
   imports: [Handle, NodeHost],
   template: `
-    @if (look().custom; as custom) {
-      <ng-container [wlKitNodeHost]="custom" />
-    } @else {
+    <!-- A container and not a block, because each block costs every node a view. -->
+    <ng-container [wlKitNodeHost]="look().custom ?? builtIn" />
+    <ng-template #builtIn>
       @let type = look().type;
       @if (type === 'default' || type === 'output') {
         <wl-handle type="target" [position]="node.targetPosition() ?? 'top'" [connectable]="node.isConnectable()" />
@@ -54,60 +35,80 @@ import { lookOf } from './node-look';
       @if (type === 'default' || type === 'input') {
         <wl-handle type="source" [position]="node.sourcePosition() ?? 'bottom'" [connectable]="node.isConnectable()" />
       }
-    }
+    </ng-template>
   `,
   encapsulation: ViewEncapsulation.None,
   hostDirectives: [{ directive: WlNodeView, inputs: ['id'] }],
   host: { class: 'angular-flow__node' },
 })
 export class NodeWrapper {
-  private readonly id = inject(NODE_ID);
-  private readonly nodes = inject(NodesState);
-  private readonly options = inject(FlowOptions);
-  private readonly flowId = inject(FLOW_ID);
+  private readonly view = inject(WlNodeView);
+  private readonly around = inject(NodeSurroundings);
 
-  protected readonly node = inject(NODE_CONTEXT);
+  protected readonly look = signal(this.around.look('default'));
 
-  private readonly types = inject(NodeTypeRegistry);
-  protected readonly look = computed(() => lookOf(this.node.type() ?? 'default', this.types), { equal: shallowEqual });
+  /** Made only for a look that reads it. */
+  protected get node(): NodeContext {
+    return this.view.context;
+  }
 
   constructor() {
     const write = createAttributeWriter(inject<ElementRef<HTMLElement>>(ElementRef).nativeElement, inject(Renderer2));
-    const diagnostics = inject(FlowDiagnostics);
-    effect(() => {
-      const id = this.id();
-      const node = this.nodes.node(id);
-      const { type, unknown } = this.look();
-      write(this.classes(node, type), this.attributes(id, node));
-      if (unknown === undefined) return;
-      untracked(() => {
-        diagnostics.report('003', errorMessages.error003(unknown));
-      });
+    const { nodes, diagnostics } = this.around;
+    let type = 'default';
+    let written: readonly unknown[] = [];
+    this.view.alsoWrite(() => {
+      const id = this.view.id();
+      const node = nodes.node(id);
+      // A node that goes keeps its look, because its view is still there. An empty name is no name, as upstream.
+      if (node) type = node.type === undefined || node.type === '' ? 'default' : node.type;
+      const look = this.around.look(type);
+      const settings = this.around.settings();
+      // Another object with another position or size is the usual change, and nothing of it is written here.
+      const next = [id, look, settings, ...ingredientsOf(node)];
+      if (!node?.domAttributes && next.every((value, i) => value === written[i])) return;
+      written = next;
+      this.look.set(look);
+      write(classesOf(node, look.type, settings), attributesOf(id, node, settings));
+      if (look.unknown !== undefined) diagnostics.report('003', errorMessages.error003(look.unknown));
     });
   }
+}
 
-  private classes(node: Node | undefined, type: string): string[] {
-    const names = [`angular-flow__node-${type}`];
-    const add = (text: string | undefined): void => {
-      if (text) for (const name of text.split(/\s+/)) if (name && !names.includes(name)) names.push(name);
-    };
-    add(node?.class);
-    add(node?.className);
-    if (node?.draggable ?? this.options.get('nodesDraggable')()) add(this.options.get('noPanClass')());
-    return names;
-  }
+type Settings = ReturnType<NodeSurroundings['settings']>;
 
-  private attributes(id: string, node: Node | undefined): AttributeValues {
-    const isFocusable = node?.focusable ?? this.options.get('nodesFocusable')();
-    const attributes: AttributeValues = {
-      'data-id': id,
-      'data-testid': `wl__node-${id}`,
-      'aria-roledescription': 'node',
-      tabindex: isFocusable ? '0' : null,
-      role: node?.ariaRole ?? (isFocusable ? 'group' : null),
-      'aria-describedby': this.options.get('disableKeyboardA11y')() ? null : `angular-flow__node-desc-${this.flowId()}`,
-      'aria-label': node?.ariaLabel ?? null,
-    };
-    return node?.domAttributes ? Object.assign(attributes, toAttributes(node.domAttributes)) : attributes;
-  }
+/** The fields of a node the classes and attributes are made of. */
+const ingredientsOf = (node: Node | undefined): readonly unknown[] => [
+  node?.class,
+  node?.className,
+  node?.draggable,
+  node?.focusable,
+  node?.ariaRole,
+  node?.ariaLabel,
+  node?.domAttributes,
+];
+
+function classesOf(node: Node | undefined, type: string, { draggable, noPanClass }: Settings): string[] {
+  const names = [`angular-flow__node-${type}`];
+  const add = (text: string | undefined): void => {
+    if (text) for (const name of text.split(/\s+/)) if (name && !names.includes(name)) names.push(name);
+  };
+  add(node?.class);
+  add(node?.className);
+  if (node?.draggable ?? draggable) add(noPanClass);
+  return names;
+}
+
+function attributesOf(id: string, node: Node | undefined, { focusable, describedBy }: Settings): AttributeValues {
+  const isFocusable = node?.focusable ?? focusable;
+  const attributes: AttributeValues = {
+    'data-id': id,
+    'data-testid': `wl__node-${id}`,
+    'aria-roledescription': 'node',
+    tabindex: isFocusable ? '0' : null,
+    role: node?.ariaRole ?? (isFocusable ? 'group' : null),
+    'aria-describedby': describedBy,
+    'aria-label': node?.ariaLabel ?? null,
+  };
+  return node?.domAttributes ? Object.assign(attributes, toAttributes(node.domAttributes)) : attributes;
 }

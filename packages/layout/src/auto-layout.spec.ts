@@ -318,7 +318,8 @@ describe('which nodes', () => {
     await flow.advance(16);
     expect(await second).toBe(true);
     expect(engine.asked).toHaveLength(1);
-  });
+    // A thousand nodes in jsdom: 2 s alone, more than 5 s beside other builds. It is no test of speed.
+  }, 20_000);
 
   it('stops waiting when it is taken back', async () => {
     const { page, engine, settle } = await open(Plain, { duration: 0 });

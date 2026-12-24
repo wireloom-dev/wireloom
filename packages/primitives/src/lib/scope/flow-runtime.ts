@@ -16,6 +16,7 @@ import {
   FlowOptions,
   FlowTools,
   FlowTransactions,
+  FlowWriter,
   HandleRegistry,
   InputPipeline,
   InteractionState,
@@ -58,6 +59,7 @@ export const flowContracts = {
   deletion: FlowDeletion,
   intersections: NodeIntersections,
   directives: DirectiveSources,
+  writer: FlowWriter,
 } as const;
 
 /** The services of a flow as one object. Each is also injectable by its class. */
@@ -114,6 +116,8 @@ export interface FlowRuntime {
   readonly intersections: NodeIntersections;
   /** Nodes and edges written in a template. */
   readonly directives: DirectiveSources;
+  /** What writes the elements of nodes and edges. */
+  readonly writer: FlowWriter;
 }
 
 /**

@@ -98,6 +98,10 @@ export class DefaultNodesState extends NodesState {
   private readonly plain = new Lookup(this.nodes.ids, (id) => this.nodes.node(id));
 
   private readonly bindings = signal<readonly Binding[]>([]);
+  /** Another object when an array may have come in. Every read asks, so it has to cost one signal. */
+  private readonly offers = computed(() => this.bindings().map(({ source }) => source.value() ?? source.initial()));
+  /** The {@link offers} that hold nothing new. */
+  private settled: unknown;
   /** The binding that filled the state last. */
   private owner: Binding | undefined;
   /** The array that was written back last. When it comes in again there is nothing to do. */
@@ -115,6 +119,7 @@ export class DefaultNodesState extends NodesState {
   override readonly nodesInitialized = this.nodes.initialized;
   override readonly arrayConnected = computed(() => this.bindings().length > 0);
   override readonly geometryEpoch = this.nodes.geometryEpoch;
+  override readonly writeEpoch = this.nodes.writeEpoch;
   /** Counts how often all nodes of the array have been measured, also when it was never false in between for a reader. */
   readonly completions = this.nodes.completions.asReadonly();
 
@@ -279,6 +284,11 @@ export class DefaultNodesState extends NodesState {
     return this.nodes.takeChangedIds();
   }
 
+  override takeWrites(): ReadonlyMap<string, number> {
+    this.takePending();
+    return this.nodes.takeWrites();
+  }
+
   override connectArray(source: ArraySource<Node>): ArrayBinding {
     const binding: Binding = { source, seen: undefined, started: false };
     this.bindings.update((bindings) => [...bindings, binding]);
@@ -350,11 +360,13 @@ export class DefaultNodesState extends NodesState {
   }
 
   /**
-   * Takes over arrays the application has passed and nobody has delivered. Costs a comparison per
-   * array when there are none. A `computed` or a template must not write, so it sees the state as it is.
+   * Takes over arrays the application has passed and nobody has delivered. Costs the read of one signal
+   * when there are none. A `computed` or a template must not write, so it sees the state as it is.
    */
   private takePending(): void {
     if (this.drafting) return;
+    const offers = untracked(this.offers);
+    if (offers === this.settled) return;
     for (const binding of untracked(this.bindings)) {
       if (untracked(() => offered(binding)) === undefined) continue;
       try {
@@ -364,6 +376,7 @@ export class DefaultNodesState extends NodesState {
       }
       this.take(binding);
     }
+    this.settled = offers;
   }
 
   private take(binding: Binding): void {

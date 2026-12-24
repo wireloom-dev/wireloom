@@ -12,7 +12,7 @@ test('the registry has pages', () => {
 for (const name of EXAMPLES) {
   test(`/${name}: its nodes come from the server, and it hydrates in place and in silence`, async ({ page }) => {
     const output = listen(page, () => true);
-    const { problems, replaced } = await hydrate(page, `${developmentUrl}/${name}`);
+    const { problems, replaced, twice } = await hydrate(page, `${developmentUrl}/${name}`);
     const nodes = await page.evaluate(() => {
       const isNode = (element: Element) => element.matches('.wl-node');
       return {
@@ -22,7 +22,7 @@ for (const name of EXAMPLES) {
     });
     expectFindings(
       [
-        ...findingsOf({ problems, replaced }),
+        ...findingsOf({ problems, replaced, twice }),
         ...(await output()).filter((one) => !problems.includes(one)).map((one) => `prints: ${one}`),
         // A page without nodes, or with hidden ones only, has none in both.
         ...(nodes.sent === nodes.now ? [] : [`${String(nodes.sent)} nodes from the server, ${String(nodes.now)} now`]),

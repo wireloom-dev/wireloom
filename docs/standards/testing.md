@@ -28,6 +28,7 @@ Choose the lowest layer that can observe the behaviour. Most behaviour of this l
 - **A test must be able to fail.** For a bug fix, the test is written first and seen failing.
 - **No arbitrary waits.** Wait for a condition (`expect.poll`, locator assertions, `whenStable`). A `setTimeout` in a test is a defect.
 - **Time is the manual clock.** Anything driven by time (transitions, auto-pan, long press, batched measurement) is tested with a `ManualClock`. Fake timers are not needed and not used for library code.
+- **Each test file has a page of its own** (`isolate` in `angular.json`), in jsdom too. Loading `@angular/platform-server` puts the whole process into server mode and nothing takes that back, so without it a file fails or passes by what has run before it. Within a file, keep server renders apart from tests of a flow in the page.
 - **Gestures are tested with the sample driver** in jsdom, and once in a real browser with real input. The two must agree.
 - **No shared mutable state** between tests; no test depends on execution order.
 - **No skipped or focused tests** on `main`. A test that cannot pass yet is not committed; the gap goes into the report.

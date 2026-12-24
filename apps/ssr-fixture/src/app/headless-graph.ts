@@ -4,7 +4,7 @@ import type { NodeHandle } from '@wireloom/core';
 const [width, height] = [140, 50];
 
 /** Where the stylesheet puts the handles of the headless nodes, see `.dot`. */
-const handles: NodeHandle[] = [
+export const handles: NodeHandle[] = [
   { type: 'target', position: 'left', x: -5, y: 20, width: 10, height: 10 },
   { type: 'source', position: 'right', x: width - 5, y: 20, width: 10, height: 10 },
 ];

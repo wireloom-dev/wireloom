@@ -1,7 +1,23 @@
 import type { Routes } from '@angular/router';
 // The registry that `pnpm examples:generate` writes from the directories of the examples.
 import { routes as exampleRoutes } from '../../../examples/src/app/app.routes';
+import type { Culled } from './pages/culled';
 import { Start } from './pages/start';
+
+const viewport = { x: -500, y: -200, zoom: 1 };
+
+/** The flows that are larger than their container, each at `culled-<name>`. */
+const culled: Record<string, Culled> = {
+  sized: { sized: true },
+  measured: {},
+  viewport: { sized: true, viewport },
+  'measured-viewport': { viewport },
+  bound: { sized: true, bound: viewport },
+  fit: { sized: true, fitView: true },
+  'measured-fit': { fitView: true },
+  custom: { sized: true, custom: true },
+  parts: { sized: true, parts: true },
+};
 
 /** The pages of the suite in e2e/ssr. */
 const pages: Routes = [
@@ -28,6 +44,15 @@ const pages: Routes = [
   { path: 'two-flows', loadComponent: () => import('./pages/two-flows').then((m) => m.TwoFlows) },
   { path: 'deferred', loadComponent: () => import('./pages/deferred').then((m) => m.Deferred) },
   { path: 'deferred-portal', loadComponent: () => import('./pages/deferred-portal').then((m) => m.DeferredPortal) },
+  ...Object.entries(culled).flatMap(([name, data]) => [
+    { path: `culled-${name}`, data, loadComponent: () => import('./pages/culled').then((m) => m.CulledPage) },
+    { path: `provided-${name}`, data, loadComponent: () => import('./pages/culled').then((m) => m.ProvidedPage) },
+  ]),
+  ...['headless', 'declared'].map((name) => ({
+    path: `culled-${name}`,
+    data: { declared: name === 'declared' },
+    loadComponent: () => import('./pages/culled-headless').then((m) => m.CulledHeadless),
+  })),
   { path: 'large', loadComponent: () => import('./pages/large').then((m) => m.Large) },
 ];
 

@@ -4,6 +4,88 @@
 
 ```ts
 
+import { Edge } from '@wireloom/kernel';
+import { EdgeEndpoints } from '@wireloom/kernel';
+import { EdgePathFn } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export interface AddEdgePoint {
+    edge: string;
+    index?: number;
+    position?: XYPosition;
+}
+
+// @public
+export const bezierPath: EdgePathFn;
+
+// @public
+export function carryPoints(points: readonly Readonly<XYPosition>[], before: EdgeEnds, after: EdgeEnds): readonly Readonly<XYPosition>[];
+
+// @public
+export const catmullRomPath: EdgePathFn;
+
+// @public
+export type EdgeEnds = Pick<EdgeEndpoints, 'sourceX' | 'sourceY' | 'targetX' | 'targetY'>;
+
+// @public
+export interface EdgePointLabels {
+    readonly add: (number: number) => string;
+    readonly group: (edge: Edge) => string;
+    readonly help: string;
+    readonly moved: (number: number, position: Readonly<XYPosition>) => string;
+    readonly point: (number: number, count: number) => string;
+}
+
+// @public
+export interface EdgePointRef {
+    edge: string;
+    index: number;
+}
+
+// @public
+export const editableEdgePaths: Readonly<Record<'editable-linear' | 'editable-catmull-rom' | 'editable-bezier', EdgePathFn>>;
+
+// @public
+export const linearPath: EdgePathFn;
+
+// @public
+export class WlEditableEdges {
+    constructor();
+    readonly canEditEdge: InputSignal<((edge: Edge) => boolean) | undefined>;
+    readonly edgePointLabels: InputSignal<Partial<EdgePointLabels>>;
+    readonly editableEdgeTypes: InputSignal<readonly string[]>;
+    readonly wlEditableEdges: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlEditableEdges, "wire-loom[wlEditableEdges], [wlFlow][wlEditableEdges], wl-flow-provider[wlEditableEdges]", never, {
+        "wlEditableEdges": {
+            "alias": "wlEditableEdges";
+            "required": false;
+            "isSignal": true;
+        };
+        "editableEdgeTypes": {
+            "alias": "editableEdgeTypes";
+            "required": false;
+            "isSignal": true;
+        };
+        "canEditEdge": {
+            "alias": "canEditEdge";
+            "required": false;
+            "isSignal": true;
+        };
+        "edgePointLabels": {
+            "alias": "edgePointLabels";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlEditableEdges, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

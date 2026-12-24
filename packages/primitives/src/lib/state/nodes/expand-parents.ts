@@ -27,9 +27,10 @@ export const expandMeasuredParents: ChangeInterceptor = (changes, next, { origin
     if (node) family.set(id, node);
   };
   const children = measured.flatMap(({ id, dimensions }) => {
-    const node = nodes.internalNode(id);
-    if (!node?.expandParent || !node.parentId) return [];
-    const { parentId } = node;
+    // First the node as it is: most have no parent, and an internal node is made for each question.
+    const { expandParent, parentId } = nodes.node(id) ?? {};
+    const node = expandParent && parentId ? nodes.internalNode(id) : undefined;
+    if (!node || !parentId) return [];
     if (!family.has(parentId)) for (const member of [parentId, ...nodes.children(parentId)]) add(member);
     return [{ id, parentId, rect: nodeToRect({ ...node, measured: dimensions }, nodeOrigin) }];
   });

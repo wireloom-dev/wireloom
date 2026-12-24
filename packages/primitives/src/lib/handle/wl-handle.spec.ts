@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild, type Signal } from '@angular/core';
+import { Component, inject, input, signal, viewChild, type Signal } from '@angular/core';
 import {
   initialConnection,
   type ConnectionState as ConnectionValue,
@@ -13,7 +13,7 @@ import { WlFlow } from '../flow';
 import { WlNodeView } from '../node';
 import { ShownNodes, change } from '../node/shown-nodes.test-d';
 import { provideFake, render, renderOnServer, testNode } from '../testing-internal';
-import { FLOW_OVERRIDES } from '../tokens';
+import { FLOW_OVERRIDES, NODE_ID } from '../tokens';
 import type { FlowErrorEvent } from '../types';
 import { WlHandle } from './index';
 
@@ -207,6 +207,38 @@ describe('wlHandle', () => {
       }),
     ).toEqual(['request a']);
     expect(ids()).toEqual(['target other']);
+  });
+
+  it('goes to another node with its element, and with a node id of the application', async () => {
+    @Component({
+      selector: 'app-own-node',
+      providers: [{ provide: NODE_ID, useFactory: () => inject(OwnNode).name }],
+      template: '',
+    })
+    class OwnNode {
+      readonly name = input.required<string>();
+    }
+    @Component({
+      imports: [OwnNode, Probe, WlFlow, WlHandle, WlNodeView],
+      template: `
+        <div wlFlow>
+          <app-probe />
+          <section wlNodeView [id]="id()"><b wlHandle type="source"></b></section>
+          <app-own-node [name]="id() + '-own'"><b wlHandle type="target"></b></app-own-node>
+        </div>
+      `,
+    })
+    class Moving {
+      readonly id = signal('a');
+      readonly probe = viewChild.required(Probe);
+    }
+    const { component, fixture } = await render(Moving);
+    const { handles } = component.probe();
+    const found = () => ['a', 'b', 'a-own', 'b-own'].filter((id) => handles.handlesOf(id).length === 1);
+    expect(found()).toEqual(['a', 'a-own']);
+    component.id.set('b');
+    await fixture.whenStable();
+    expect(found()).toEqual(['b', 'b-own']);
   });
 
   it('takes an empty id for none, as upstream', async () => {

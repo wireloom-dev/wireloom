@@ -2,7 +2,7 @@
 
 How the library is put together and why. The goal behind every choice: **everything xyflow can do, built the way Angular 22 wants code written, flexible in Angular's own terms, and split so that many people can build it at once.**
 
-Names used here are defined in the [glossary](glossary.md). The contracts are frozen (WP-001); the measurements behind them are in [ADR-0019 to ADR-0026](../adr/README.md).
+Names used here are defined in the [glossary](glossary.md). The contracts are frozen (WP-001); the measurements behind them are in [ADR-0019 to ADR-0032](../adr/README.md).
 
 ## Why this is not a wrapper
 
@@ -21,7 +21,7 @@ So the decision of the project owner (2026-12-23, [ADR-0011](../adr/0011-angular
 ## Principles
 
 1. **Three layers.** A pure TypeScript kernel, headless Angular primitives, and an xyflow-compatible kit built only from the public API of the primitives ([ADR-0012](../adr/0012-three-layers.md)).
-2. **The signal graph is the dependency graph of the diagram.** One signal per entity; geometry and edge end points are derived per entity. A moving node invalidates that node and its edges, nothing else ([ADR-0013](../adr/0013-entity-signal-store.md)).
+2. **The signal graph is the dependency graph of the diagram.** One signal per entity; geometry and edge end points are derived per entity. A moving node invalidates that node and its edges, nothing else ([ADR-0013](../adr/0013-entity-signal-store.md)). One effect per flow writes the elements of what has changed ([ADR-0032](../adr/0032-one-writer-per-flow.md)).
 3. **One input pipeline, pluggable gestures.** A flow listens in one place. Interactions are gestures that compete for a pointer by declared rules; a new interaction is a provider ([ADR-0014](../adr/0014-input-pipeline-and-gestures.md)).
 4. **One write path.** Every change is a transaction that passes guards and interceptors, is offered to the application, is applied, and leaves its inverse. Everything a user can do is a named command ([ADR-0015](../adr/0015-commands-transactions-interceptors.md)).
 5. **Two authoring modes on one runtime.** Pass arrays like xyflow, or write nodes and edges in your own template with directives ([ADR-0016](../adr/0016-two-authoring-modes.md)).
@@ -150,6 +150,7 @@ One **scope** of services per flow, each behind an abstract class that is also i
 | `ViewportState` | The viewport signal and the container size | WP-103 |
 | `InputPipeline`, `ElementRegistry`, `InteractionState` | Listeners, targets, the gesture arbiter, the active gesture | WP-104 |
 | `FlowClock`, `FlowMeasurer` | Frames and timers; node sizes and handle bounds, read in one batch per frame | WP-105 |
+| `FlowWriter` | Writes the elements of the nodes and edges that have changed, in one pass per flow | |
 | `SpatialService` | Indexes kept in step with the stores; visible ids and queries | WP-106 |
 | `FlowCommands`, `Keymap` | Named commands, key bindings, key state | WP-107 |
 | `HandleRegistry` | Handle descriptors by node, type and id | WP-125 |
@@ -182,6 +183,7 @@ There is no central lookup map that every part reads. Each entity has its own si
 Rules that follow from how Angular schedules signals:
 
 - **One view per node and per edge.** A component view shares one reactive consumer with its `@for` and `@if` bodies, so the loop that renders nodes is not a reactivity boundary; the node's own view is.
+- **No effect per node or edge.** The states note which ids have changed, and `FlowWriter` writes their elements from one effect. What an application reads itself, `injectNodeContext()` for instance, is a signal, made when somebody reads it.
 - **No signal writes inside `computed` and none while a template executes.** The transaction is the only writer of entity state. Reads are consistent on the next line: `setNodes(x); getInternalNode(id)` needs no flush.
 - **Equality is deliberate.** Geometry and end points are immutable values with structural equality, so a recomputation that yields the same value refreshes nothing.
 - **Measured values are runtime state**, keyed by id. A new node object with the same id keeps its measurement; the application's array is never mutated.

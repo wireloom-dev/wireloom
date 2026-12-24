@@ -63,7 +63,7 @@ export function changeElement<T extends { id: string }>(
 
 /** A new element with the changes in it. The list holds no `remove`. */
 export function writeChanges<T extends { id: string }>(element: T, changes: readonly ElementChange<T>[]): T {
-  let next: Record<string, unknown> = { ...element };
+  let next: Record<string, unknown> = Object.assign({}, element);
   for (const change of changes) {
     if (change.type === 'replace') next = { ...change.item };
     else changeFields(next, change);
@@ -83,7 +83,7 @@ function changeFields<T>(element: Record<string, unknown>, change: ElementChange
     case 'dimensions': {
       const { dimensions, setAttributes, resizing } = change;
       if (dimensions !== undefined) {
-        element['measured'] = { ...dimensions };
+        element['measured'] = { width: dimensions.width, height: dimensions.height };
         if (setAttributes === true || setAttributes === 'width') element['width'] = dimensions.width;
         if (setAttributes === true || setAttributes === 'height') element['height'] = dimensions.height;
       }

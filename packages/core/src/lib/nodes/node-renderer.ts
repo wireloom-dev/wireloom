@@ -1,7 +1,8 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
 import { NodesState, SpatialService } from '@wireloom/primitives';
-import { listsOf, without } from './shown-ids';
+import { NodeSurroundings } from './node-surroundings';
 import { NodeWrapper } from './node-wrapper';
+import { listsOf, without } from './shown-ids';
 
 /**
  * The nodes, one `NodeWrapper` each. Upstream's `NodeRenderer`.
@@ -20,6 +21,7 @@ import { NodeWrapper } from './node-wrapper';
     }
   `,
   encapsulation: ViewEncapsulation.None,
+  providers: [NodeSurroundings],
   host: { class: 'angular-flow__nodes angular-flow__container' },
 })
 export class NodeRenderer {

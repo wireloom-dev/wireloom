@@ -22,6 +22,9 @@ abstract class TypeRegistry {
   );
   private readonly byName = computed(() => new Map(this.templates().map(({ name, template }) => [name, template])));
 
+  /** Has another value when a type may be drawn by something else. */
+  readonly epoch: Signal<unknown> = computed(() => [this.byName(), this.components()?.()]);
+
   /**
    * What draws a type.
    *

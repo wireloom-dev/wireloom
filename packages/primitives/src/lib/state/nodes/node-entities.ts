@@ -26,6 +26,7 @@ import {
 import type { NodeMeasurement } from '../../contracts';
 import type { EntitySource, Unregister } from '../../types';
 import { sameItems, sameSize } from '../../utils/equality';
+import { isFollowed } from '../../utils/is-followed';
 import { shallowEqual } from '../../utils/shallow-equal';
 import { sameHandleBounds, toHandleBounds } from './handle-bounds';
 import { IdSet } from './ids';
@@ -63,6 +64,24 @@ interface Journal {
   readonly nodes: readonly Node[];
   readonly selected: readonly string[];
   readonly hidden: readonly string[];
+}
+
+/** How far a change goes: the node looks different, its edges do as well, or it is somewhere else. */
+const enum Reach {
+  Look,
+  Edges,
+  Place,
+}
+
+/** What one reader of the changes has not heard of. */
+interface ChangeLog {
+  /** The least that the reader asks for. */
+  readonly least: Reach;
+  ids: Map<string, Reach>;
+  /** What all nodes have in common, as the reader has last seen it. */
+  common?: unknown;
+  /** The same for the nodes of directives, whose writes nobody sees. */
+  readonly directives: Map<string, { readonly node: Node; readonly size: Dimensions | undefined }>;
 }
 
 const NOTHING: readonly never[] = [];
@@ -124,12 +143,13 @@ export class NodeEntities {
   private stale = new Set<string>();
   private reshaped = false;
   /** Where each id is in {@link nodes}, made when it is needed. */
-  private places: Map<string, number> | undefined;
+  private indexes: Map<string, number> | undefined;
 
-  /** What a reader of {@link takeChangedIds} has not heard of. */
-  private changed = new Set<string>();
-  private readonly takenOptions: { origin?: NodeOrigin; extent?: CoordinateExtent } = {};
-  private readonly takenDirectives = new Map<string, { readonly node: Node; readonly size: Dimensions | undefined }>();
+  /** For {@link takeChangedIds} and for {@link takeWrites}. */
+  private readonly places: ChangeLog = { least: Reach.Place, ids: new Map(), directives: new Map() };
+  private readonly looks: ChangeLog = { least: Reach.Look, ids: new Map(), directives: new Map() };
+  /** Counts how often something came into {@link looks} after it was read. */
+  private readonly looked = signal(0);
 
   /** The directives by id, in the order they came. The first one of an id defines the node. */
   private readonly claims = new Map<string, EntitySource<Node>[]>();
@@ -219,6 +239,32 @@ export class NodeEntities {
     return this.epochs;
   });
 
+  /** What the place of every node depends on, beyond the nodes. */
+  private readonly placing = computed(() => [this.options.nodeOrigin(), this.options.nodeExtent()]);
+
+  /** What the look of every node depends on, beyond the node itself. One signal, because each costs every node a read. */
+  private readonly common = computed(
+    () =>
+      [
+        this.shared(),
+        this.shared().options.zIndexMode === 'auto' ? this.rootParents() : undefined,
+        // They change when a directive with a parent comes or goes, which is too rare to ask which ones.
+        this.directiveChildren(),
+      ] as const,
+    { equal: sameItems },
+  );
+
+  /** Another object after everything {@link takeWrites} has something to say about. */
+  readonly writeEpoch = computed(() => {
+    this.looked();
+    this.common();
+    for (const id of this.directiveIds()) {
+      this.node(id);
+      this.size(id);
+    }
+    return {};
+  });
+
   readonly list = computed((): readonly Node[] => {
     this.version();
     const directives = this.directiveIds();
@@ -241,7 +287,9 @@ export class NodeEntities {
 
   geometry(id: string): NodeGeometry | undefined {
     const slot = this.follow(id);
-    return slot && (slot.geometry ??= this.geometryOf(slot))();
+    if (!slot) return undefined;
+    if (isFollowed()) slot.geometry ??= computed(() => this.geometryNow(slot));
+    return slot.geometry ? slot.geometry() : this.geometryNow(slot);
   }
 
   measured(id: string): Dimensions | undefined {
@@ -280,9 +328,9 @@ export class NodeEntities {
   arrayNodes(): readonly Node[] {
     if (this.reshaped) {
       this.nodes = this.arrayIds().flatMap((id) => nodeIn(this.slots.get(id)) ?? []);
-      this.places = undefined;
+      this.indexes = undefined;
     } else if (this.stale.size > 0) {
-      const places = (this.places ??= new Map(this.arrayIds().map((id, index) => [id, index])));
+      const places = (this.indexes ??= new Map(this.arrayIds().map((id, index) => [id, index])));
       const nodes = [...this.nodes];
       for (const id of this.stale) {
         const index = places.get(id);
@@ -400,16 +448,17 @@ export class NodeEntities {
       const size = slot.size && untracked(slot.size);
       if (dimensions && !sameSize(size, dimensions)) {
         if (!sameSize(getNodeDimensions(withSize(node, size)), dimensions)) {
-          this.changed.add(id);
           moved = true;
+          this.log(id, Reach.Place);
         }
         sizeOf(slot).set({ width: dimensions.width, height: dimensions.height });
         if (!slot.source) this.waiting.delete(id);
+        this.log(id, Reach.Edges);
       }
       if (handles && !sameHandleBounds(slot.bounds && untracked(slot.bounds), handles)) {
-        this.changed.add(id);
         moved = true;
         boundsOf(slot).set(handles);
+        this.log(id, Reach.Place);
       }
     }
     this.publish(ready, moved);
@@ -485,8 +534,10 @@ export class NodeEntities {
       }
       this.selected.restore(journal.selected);
       this.hidden.restore(journal.hidden);
+      // Nobody was told during the draft what there was to draw before it.
+      this.looked.update(increment);
       this.nodes = journal.nodes;
-      this.places = undefined;
+      this.indexes = undefined;
       this.reshaped = false;
       this.stale.clear();
     };
@@ -494,31 +545,59 @@ export class NodeEntities {
 
   /** The nodes that moved, changed their size, came or went since the last call, with everything below them. */
   takeChangedIds(): readonly string[] {
-    const ids = this.changed;
-    this.changed = new Set();
-    const [origin, extent] = [untracked(this.options.nodeOrigin), untracked(this.options.nodeExtent)];
-    const { takenOptions } = this;
-    if (takenOptions.origin && (takenOptions.origin !== origin || takenOptions.extent !== extent)) {
-      for (const id of untracked(this.ids)) ids.add(id);
-    }
-    Object.assign(takenOptions, { origin, extent });
+    return [...this.take(this.places, this.placing).keys()];
+  }
 
-    for (const id of untracked(this.directiveIds)) {
-      const slot = this.slots.get(id);
-      const node = nodeIn(slot);
-      const size = slot?.size && untracked(slot.size);
-      const taken = this.takenDirectives.get(id);
-      if (!node || (taken?.node === node && sameSize(taken.size, size))) continue;
-      if (!taken || !sameSize(taken.size, size) || differs(taken.node, node)) ids.add(id);
-      this.takenDirectives.set(id, { node, size });
+  /**
+   * The nodes that are to be drawn again since the last call, and whether their edges are too. A draft is not drawn:
+   * it says nothing.
+   */
+  takeWrites(): ReadonlyMap<string, number> {
+    return this.journal ? new Map<string, number>() : this.take(this.looks, this.common);
+  }
+
+  private take(log: ChangeLog, commonOf: Signal<unknown>): ReadonlyMap<string, Reach> {
+    const { ids, directives } = log;
+    log.ids = new Map();
+    untracked(() => {
+      const common = commonOf();
+      if ((log.common ??= common) !== common) for (const id of this.ids()) ids.set(id, Reach.Place);
+      log.common = common;
+      for (const id of this.directiveIds()) {
+        const slot = this.slots.get(id);
+        const node = nodeIn(slot);
+        const size = slot?.size?.();
+        const before = directives.get(id);
+        const isSized = sameSize(before?.size, size);
+        if (!node || (before?.node === node && isSized)) continue;
+        directives.set(id, { node, size });
+        const reach = before && isSized ? reachOf(before.node, node) : Reach.Place;
+        if (reach >= log.least) ids.set(id, furthest(reach, ids.get(id)));
+      }
+      // A map yields what is added to it during the loop. What is below a node moves and is raised with it.
+      for (const [id, reach] of ids) {
+        if (reach === Reach.Look) continue;
+        for (const child of this.childrenNow(id)) {
+          if (ids.get(child)) continue;
+          ids.delete(child);
+          ids.set(child, reach);
+        }
+      }
+    });
+    return ids;
+  }
+
+  private log(id: string, reach: Reach): void {
+    if (this.looks.ids.size === 0) this.looked.update(increment);
+    // What a draft changes is taken back.
+    for (const { least, ids } of this.journal ? [this.places] : [this.places, this.looks]) {
+      if (reach >= least) ids.set(id, furthest(reach, ids.get(id)));
     }
-    const directives = untracked(this.directiveChildren);
-    // A set yields what is added to it during the loop.
-    for (const id of ids) {
-      for (const child of this.childIndex.get(id) ?? []) ids.add(child);
-      for (const child of directives.get(id) ?? []) ids.add(child);
-    }
-    return [...ids];
+  }
+
+  /** The children, also of a node that has gone. Nobody can follow them. */
+  private childrenNow(id: string): readonly string[] {
+    return join([...(this.childIndex.get(id) ?? NOTHING)], this.directiveChildren().get(id) ?? NOTHING);
   }
 
   /** The slot of an id. A reader of an unknown one hears when it comes. */
@@ -561,26 +640,51 @@ export class NodeEntities {
     return slot.flags();
   }
 
-  private geometryOf({ id }: NodeSlot): Signal<NodeGeometry | undefined> {
-    const { nodeOrigin, nodeExtent, elevateNodesOnSelect, zIndexMode } = this.options;
-    let previous: NodeGeometry | undefined;
-    return computed(() => {
-      const node = this.node(id);
-      if (!node) return undefined;
-      const { parentId } = node;
-      const mode = zIndexMode();
-      const isRoot = !parentId || this.loops().has(id) || this.directiveLoops().has(id);
-      previous = resolveNodeGeometry(withSize(node, this.size(id)), isRoot ? undefined : this.geometry(parentId), {
-        nodeOrigin: nodeOrigin(),
-        nodeExtent: nodeExtent(),
-        elevateNodesOnSelect: elevateNodesOnSelect(),
-        zIndexMode: mode,
-        rootParentIndex: mode === 'auto' && !parentId ? this.rootParents().get(id) : undefined,
-        isParent: this.children(id).length > 0,
-        previous,
-      });
-      return previous;
+  /** What the geometry of every node depends on. One signal, because each costs every node a link. */
+  private readonly shared = computed(() => ({
+    options: {
+      nodeOrigin: this.options.nodeOrigin(),
+      nodeExtent: this.options.nodeExtent(),
+      elevateNodesOnSelect: this.options.elevateNodesOnSelect(),
+      zIndexMode: this.options.zIndexMode(),
+    },
+    loops: this.loops(),
+    directiveLoops: this.directiveLoops(),
+  }));
+
+  /** Works a geometry out, unless nothing it is made of has changed. */
+  private geometryNow(slot: NodeSlot): NodeGeometry | undefined {
+    const { id, known } = slot;
+    const node = this.node(id);
+    if (!node) return undefined;
+    const { parentId } = node;
+    const common = this.common();
+    const [{ options, loops, directiveLoops }, rootParents, directiveChildren] = common;
+    const isRoot = !parentId || loops.has(id) || directiveLoops.has(id);
+    const size = this.size(id);
+    const parent = isRoot ? undefined : this.geometry(parentId);
+    // For somebody who does not follow it, no signal is made.
+    const isParent = isFollowed() ? this.children(id).length > 0 : this.childIndex.has(id) || directiveChildren.has(id);
+    if (
+      known?.node === node &&
+      known.size === size &&
+      known.parent === parent &&
+      known.isParent === isParent &&
+      known.common === common
+    ) {
+      return known.geometry;
+    }
+    const geometry = resolveNodeGeometry(withSize(node, size), parent, {
+      nodeOrigin: options.nodeOrigin,
+      nodeExtent: options.nodeExtent,
+      elevateNodesOnSelect: options.elevateNodesOnSelect,
+      zIndexMode: options.zIndexMode,
+      rootParentIndex: parentId ? undefined : rootParents?.get(id),
+      isParent,
+      previous: known?.geometry,
     });
+    slot.known = { geometry, node, size, parent, isParent, common };
+    return geometry;
   }
 
   /** The handles of the data. They are the same object until the application passes others. */
@@ -628,10 +732,9 @@ export class NodeEntities {
         if (!next) for (const child of this.childIndex.get(id) ?? []) hanging.add(child);
       }
       if (next && isParentless(next) && !(before && isParentless(before))) parentless = true;
-      if (!before || !next || differs(before, next)) {
-        this.changed.add(id);
-        moved = true;
-      }
+      const reach = before && next ? reachOf(before, next) : Reach.Place;
+      moved ||= reach === Reach.Place;
+      this.log(id, reach);
       this.stale.add(id);
     }
     if (left.length > 0 || joined.length > 0) this.rehang(joined, left);
@@ -666,7 +769,10 @@ export class NodeEntities {
       if (this.journal && !this.journal.children.has(id)) this.journal.children.set(id, this.childIndex.get(id));
     }
     updateChildIndex(this.childIndex, joined, left);
-    for (const id of parents) this.slots.get(id)?.children?.set(getChildIds(id, this.childIndex));
+    for (const id of parents) {
+      this.slots.get(id)?.children?.set(getChildIds(id, this.childIndex));
+      this.log(id, Reach.Edges);
+    }
     this.hierarchy.update(increment);
   }
 
@@ -726,6 +832,10 @@ export class NodeEntities {
     }
   }
 
+  private forget(id: string): void {
+    for (const { directives } of [this.places, this.looks]) directives.delete(id);
+  }
+
   private define(slot: NodeSlot, source: EntitySource<Node>): void {
     slot.source = source;
     slot.cell.set(source.read);
@@ -734,7 +844,7 @@ export class NodeEntities {
   /** The array takes a node over from a directive, which waits from now on. */
   private release(slot: NodeSlot): void {
     slot.source = undefined;
-    this.takenDirectives.delete(slot.id);
+    this.forget(slot.id);
     this.claimed.update(increment);
   }
 
@@ -750,8 +860,8 @@ export class NodeEntities {
         this.slots.delete(id);
         slot.cell.set(undefined);
       }
-      this.takenDirectives.delete(id);
-      this.changed.add(id);
+      this.forget(id);
+      this.log(id, Reach.Place);
       this.moves.update(increment);
     }
     this.claimed.update(increment);
@@ -786,7 +896,15 @@ const increment = (count: number): number => count + 1;
 const join = (a: readonly string[], b: readonly string[]): readonly string[] =>
   b.length === 0 ? a : a.length === 0 ? b : [...a, ...b];
 
-const differs = (a: Node, b: Node): boolean => geometryFields.some((field) => !Object.is(a[field], b[field]));
+const furthest = (a: Reach, b: Reach = Reach.Look): Reach => (a > b ? a : b);
+
+/** The edges at a node may be above or below others when it is selected. */
+const reachOf = (a: Node, b: Node): Reach =>
+  geometryFields.some((field) => !Object.is(a[field], b[field]))
+    ? Reach.Place
+    : a.selected === b.selected
+      ? Reach.Look
+      : Reach.Edges;
 
 const loopsIn = (issues: readonly GraphIssue[]): ReadonlySet<string> => {
   const ids = issues.flatMap((issue) => (issue.code === '103' ? issue.ids : []));

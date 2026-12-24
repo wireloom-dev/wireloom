@@ -37,6 +37,10 @@ export class ArrayLink {
   private readonly arrays = inject(WriteBack);
   private readonly injector = inject(Injector);
   private readonly bindings = signal<readonly Binding[]>([]);
+  /** Another object when an array may have come in. Every read asks, so it has to cost one signal. */
+  private readonly offers = computed(() => this.bindings().map((binding) => binding.offer()));
+  /** The {@link offers} that hold nothing new. */
+  private settled: unknown;
   /** The binding whose array fills the state. */
   private active: Binding | undefined;
   /** What was changed and the application has not been given. An array that comes in gets it on top. */
@@ -100,14 +104,19 @@ export class ArrayLink {
    * template must not write signals: they see the edges as they are, and change when the array is taken.
    */
   pull(): void {
+    if (this.list.drafting()) return;
+    const offers = untracked(this.offers);
+    if (offers === this.settled) return;
     const pending = untracked(this.bindings).filter((binding) => binding.pending());
-    if (pending.length === 0) return;
-    try {
-      assertNotInReactiveContext(ArrayLink);
-    } catch {
-      return;
+    if (pending.length > 0) {
+      try {
+        assertNotInReactiveContext(ArrayLink);
+      } catch {
+        return;
+      }
+      for (const binding of pending) binding.sync();
     }
-    for (const binding of pending) binding.sync();
+    this.settled = offers;
   }
 
   /**
@@ -211,6 +220,11 @@ class Binding {
   start(): void {
     this.sync();
     this.started = true;
+  }
+
+  /** What there is to look at. Reads signals. */
+  offer(): readonly Edge[] | undefined {
+    return this.source.value() ?? this.source.initial();
   }
 
   /** Whether there is an array to take over. */

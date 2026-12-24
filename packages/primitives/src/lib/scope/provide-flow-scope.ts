@@ -1,5 +1,6 @@
 import { DestroyRef, ElementRef, Injector, inject, type Provider, type ProviderToken } from '@angular/core';
 import { EDGE_CONTEXT, FLOW_ID, FLOW_INSTANCE, NODE_CONTEXT, NODE_ID } from '../tokens';
+import { FLOW_SERVICES } from '../utils/flow-services';
 import { flowContracts } from './flow-runtime';
 import { FlowScope } from './flow-scope';
 import { reportIgnoredExtensions } from './ignored-extensions';
@@ -54,6 +55,7 @@ export function provideFlowScope(options: { readonly adopt: boolean }): Provider
     { provide: FlowScope, useFactory: options.adopt ? adoptScope : createScope },
     ...Object.values(flowContracts).map((contract) => fromScope(contract as ProviderToken<unknown>)),
     fromScope(FLOW_INSTANCE),
+    { provide: FLOW_SERVICES, useFactory: () => inject(FlowScope).injector },
     { provide: FLOW_ID, useFactory: () => inject(FlowScope).injector.get(flowContracts.options).get('id') },
   ];
 }

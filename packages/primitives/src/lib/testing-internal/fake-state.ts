@@ -65,6 +65,7 @@ export class FakeNodesState extends NodesState {
   /** True, because the fakes keep what is added. */
   override readonly arrayConnected = signal(true);
   override readonly geometryEpoch = this.epoch.asReadonly();
+  override readonly writeEpoch = this.geometryEpoch;
 
   override node(id: string): Node | undefined {
     return this.nodes().find((node) => node.id === id);
@@ -172,6 +173,9 @@ export class FakeNodesState extends NodesState {
     this.changed = new Set();
     return ids;
   }
+  override takeWrites(): ReadonlyMap<string, number> {
+    return new Map(this.ids().map((id) => [id, 1]));
+  }
   override connectArray(source: ArraySource<Node>): ArrayBinding {
     this.write([...(source.value() ?? source.initial() ?? [])]);
     return noArray;
@@ -206,6 +210,7 @@ export class FakeEdgesState extends EdgesState {
   /** True, because the fakes keep what is added. */
   override readonly arrayConnected = signal(true);
   override readonly geometryEpoch = computed(() => this.epoch() + this.nodes.geometryEpoch());
+  override readonly writeEpoch = this.geometryEpoch;
 
   override edge(id: string): Edge | undefined {
     return this.edges().find((edge) => edge.id === id);
@@ -263,6 +268,9 @@ export class FakeEdgesState extends EdgesState {
     };
   }
   override takeChangedIds(): readonly string[] {
+    return this.ids();
+  }
+  override takeWrites(): readonly string[] {
     return this.ids();
   }
   override connectArray(source: ArraySource<Edge>): ArrayBinding {

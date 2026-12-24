@@ -1,8 +1,18 @@
-import { computed, runInInjectionContext, signal, type Injector, type WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  runInInjectionContext,
+  signal,
+  type Injector,
+  type WritableSignal,
+} from '@angular/core';
 import type { CoordinateExtent, Viewport } from '@wireloom/kernel';
 import { ManualClock } from '../../clock';
 import { FlowClock, FlowEvents, FlowMeasurer, FlowOptions, ViewportState } from '../../contracts';
-import { createFlowInjector, provideFake } from '../../testing-internal';
+import { WlFlow } from '../../flow';
+import { provideFlow } from '../../scope';
+import { createFlowInjector, provideFake, render, renderOnServer } from '../../testing-internal';
 import type { FlowOptionSource } from '../../types';
 import { DefaultViewportState } from './default-viewport-state';
 import { injectOnViewportChange, injectViewport, injectViewportInitialized } from './index';
@@ -73,6 +83,60 @@ describe('the first viewport', () => {
     state.setSize({ width: 0, height: 0 });
     expect(ready()).toBe(false);
     expect(setup().state.initialized()).toBe(true);
+  });
+});
+
+describe('the size of the container', () => {
+  it('is the one of the options until it is measured, and not after that', () => {
+    const width = signal<number | undefined>(undefined);
+    const { state } = setup({ width, height: signal(400) });
+    state.setSize({ width: 0, height: 0 });
+    // Half a size is none.
+    expect(state.size()).toEqual({ width: 0, height: 0 });
+    width.set(700);
+    expect(state.size()).toEqual({ width: 700, height: 400 });
+    state.setSize({ width: 300, height: 200 });
+    width.set(900);
+    expect(state.size()).toEqual({ width: 300, height: 200 });
+    // The next flow of a provider starts anew.
+    state.reset();
+    expect(state.size()).toEqual({ width: 900, height: 400 });
+  });
+
+  /** What the parts of a flow see, in the order they ask. */
+  let seen: string[];
+
+  @Component({ selector: 'app-part', template: '{{ look() }}' })
+  class Part {
+    private readonly state = inject(ViewportState);
+    constructor() {
+      this.look();
+    }
+    protected look(): string {
+      const { x, y } = this.state.viewport();
+      const { width, height } = this.state.size();
+      seen.push([width, height, x, y].join(' '));
+      return '';
+    }
+  }
+
+  // What belongs to the flow is made with the provider, so its effects would run before the flow has its inputs.
+  @Component({
+    selector: 'app-page',
+    imports: [Part, WlFlow],
+    providers: [provideFlow()],
+    template: `<div wlFlow width="700" height="400" [defaultViewport]="{ x: 5, y: 6, zoom: 1 }"><app-part /></div>`,
+  })
+  class Page {}
+
+  it('is there in the first pass, on the server and in the browser, with the viewport of the inputs', async () => {
+    for (const start of [() => renderOnServer(Page), () => render(Page)]) {
+      seen = [];
+      await start();
+      // While the elements are made the binding is not set yet. What is seen then does not stay.
+      expect(seen.slice(0, 2)).toEqual(['700 400 0 0', '700 400 5 6']);
+      expect(new Set(seen.slice(1))).toEqual(new Set(['700 400 5 6']));
+    }
   });
 });
 

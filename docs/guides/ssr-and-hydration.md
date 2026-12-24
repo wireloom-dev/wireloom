@@ -12,6 +12,8 @@ A flow renders on the server and hydrates with no extra API. What the server can
 
 Without them the flow still renders and hydrates. A node of unknown size is hidden until the browser has measured it.
 
+With `onlyRenderVisibleElements` the server sends what is in view, and for that it needs the size of the flow. Without `[width]` and `[height]` nothing is in view: the server sends no edges, and only the nodes without `handles`. The browser adds the rest once it has measured the flow.
+
 ::sample server-flow.ts
 
 ## Rules for your nodes

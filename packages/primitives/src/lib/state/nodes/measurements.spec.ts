@@ -338,6 +338,15 @@ describe('expandParent (US-101-03)', () => {
     expect(state.geometry('other')?.positionAbsolute).toEqual(before);
   });
 
+  it('asks for the internal node only of a node that may grow its parent', () => {
+    const harness = createNodes(family());
+    const internalNode = vi.spyOn(harness.state, 'internalNode');
+    measure(harness, measurement('parent', 100, 100), measurement('other', 30, 30));
+    expect(internalNode).not.toHaveBeenCalled();
+    measure(harness, measurement('child', 30, 30));
+    expect(internalNode).toHaveBeenCalledWith('child');
+  });
+
   it('does nothing without the flag, for a child that fits, and for a resize', () => {
     const harness = createNodes(family());
     const { state, transactions } = harness;

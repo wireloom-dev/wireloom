@@ -105,8 +105,26 @@ export const SIZED_PAGES: readonly FixturePage[] = [
 /** The pages that say no size: only a browser can show them. */
 export const MEASURED_PAGES = ['measured', 'measured-toolbar', 'headless-measured'] as const;
 
+/** Each of these flows is there by itself and below a provider. */
+const both = (name: string): string[] => [`culled-${name}`, `provided-${name}`];
+
+/** Flows larger than their container that render only what is in view, see `culled` in the routes of the fixture. */
+export const CULLED_PAGES: readonly string[] = [
+  ...['sized', 'viewport', 'bound', 'fit', 'custom', 'parts'].flatMap(both),
+  'culled-headless',
+  'culled-declared',
+];
+/** The same without a size of the container. The browser adds what is in view once it has measured. */
+export const CULLED_MEASURED_PAGES: readonly string[] = ['measured', 'measured-viewport', 'measured-fit'].flatMap(both);
+
 /** Every page of the fixture that is one flow or more and hydrates at once, and the start page. */
-export const PAGES: readonly string[] = ['', ...SIZED_PAGES.map(({ name }) => name), ...MEASURED_PAGES];
+export const PAGES: readonly string[] = [
+  '',
+  ...SIZED_PAGES.map(({ name }) => name),
+  ...MEASURED_PAGES,
+  ...CULLED_PAGES,
+  ...CULLED_MEASURED_PAGES,
+];
 
 /** The registry `pnpm examples:generate` writes, from which the fixture has its routes to the example pages too. */
 const registry = fileURLToPath(new URL('../../apps/examples/src/app/examples.generated.ts', import.meta.url));

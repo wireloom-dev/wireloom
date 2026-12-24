@@ -18,6 +18,17 @@ export interface Flags {
   readonly waiting: boolean;
 }
 
+/** A geometry and what it was made of. With the same ingredients it is the same. */
+export interface KnownGeometry {
+  readonly geometry: NodeGeometry;
+  readonly node: Node;
+  readonly size: Dimensions | undefined;
+  readonly parent: NodeGeometry | undefined;
+  readonly isParent: boolean;
+  /** What all nodes have in common. */
+  readonly common: unknown;
+}
+
 /**
  * Everything there is about one id, as long as the node exists. What is optional is made when it is
  * first needed, so a node nobody looks at is one signal.
@@ -34,6 +45,8 @@ export interface NodeSlot {
   /** The children that come from the array. */
   children?: WritableSignal<readonly string[]>;
   geometry?: Signal<NodeGeometry | undefined>;
+  /** The geometry that was worked out last, with what it was made of. */
+  known?: KnownGeometry;
   declaredBounds?: Signal<NodeHandleBounds | undefined>;
   internal?: Signal<InternalNode | undefined>;
   place?: Signal<Place>;
@@ -68,7 +81,7 @@ export function carriedSize({ measured }: Node): Dimensions | undefined {
 
 /** The node with what the browser measured, which wins over what the object says. */
 export const withSize = (node: Node, size: Dimensions | undefined): Node =>
-  !size || sameSize(node.measured, size) ? node : { ...node, measured: size };
+  !size || sameSize(node.measured, size) ? node : Object.assign({}, node, { measured: size });
 
 /**
  * The size to go on with after a new object came, given the size so far. An object that sets `width` or

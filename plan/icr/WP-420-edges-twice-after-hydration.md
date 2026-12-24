@@ -1,6 +1,6 @@
 # WP-420: edges are in the page twice after hydration with `onlyRenderVisibleElements`
 
-Status: accepted
+Status: done
 Requested by: agent-420 on 2026-12-24
 Blocks: nothing, the example page of WP-420 goes around it
 
@@ -30,3 +30,5 @@ The example page starts with one group that is all in view and without `handles`
 ## Outcome
 
 Accepted. It is repaired on a branch of its own, `fix/edges-after-hydration`, with a page in `apps/ssr-fixture` first.
+
+Done. It needs `provideFlow()` on a component above the flow: there an effect wrote the size before the flow had its inputs, so the first pass in the browser saw 0 by 0, and `listsOf` then gave the list another object, which left the elements of the server in the page. Nodes were doubled too. `ViewportState.size` is worked out from the options until the flow is measured, and a list that was empty keeps its object. Twenty pages in `apps/ssr-fixture` have these options together, and every page is checked for a node or an edge that is there twice.

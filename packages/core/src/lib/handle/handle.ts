@@ -4,6 +4,7 @@ import {
   Injector,
   Renderer2,
   ViewEncapsulation,
+  computed,
   effect,
   inject,
   output,
@@ -13,7 +14,7 @@ import {
   type Signal,
 } from '@angular/core';
 import type { Connection, HandleType, Position } from '@wireloom/kernel';
-import { FLOW_ID, FlowOptions, NODE_ID, WlHandle, injectNodeConnections } from '@wireloom/primitives';
+import { FlowOptions, NODE_ID, WlHandle, injectNodeConnections } from '@wireloom/primitives';
 import { createAttributeWriter } from './attribute-writer';
 
 /*
@@ -58,8 +59,7 @@ export class Handle {
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     const write = createAttributeWriter(element, inject(Renderer2));
-    const flowId = inject(FLOW_ID);
-    const noPanClass = inject(FlowOptions).get('noPanClass');
+    const settings = settingsOf(inject(FlowOptions));
     // An effect: `host` bindings would run the view of the node when a connection comes and goes. One, because
     // every effect costs each handle of the flow, and what is written is compared anyway.
     effect(() => {
@@ -67,11 +67,12 @@ export class Handle {
       const id = this.handle.id();
       const position = this.handle.position();
       const nodeId = this.nodeId?.() ?? null;
-      write(this.classes(type, position, noPanClass()), {
+      const { flowId, noPanClasses } = settings();
+      write(this.classes(type, position, noPanClasses), {
         'data-handleid': id,
         'data-nodeid': nodeId,
         'data-handlepos': position,
-        'data-id': `${flowId()}-${String(nodeId)}-${String(id)}-${type}`,
+        'data-id': `${flowId}-${String(nodeId)}-${String(id)}-${type}`,
       });
     });
 
@@ -94,12 +95,10 @@ export class Handle {
     onListen(this.disconnect, follow);
   }
 
-  private classes(type: HandleType, position: Position, noPanClass: string): string[] {
+  private classes(type: HandleType, position: Position, noPanClasses: readonly string[]): string[] {
     const { connectable, connectableStart, connectableEnd } = this.handle;
     const { connectingFrom, connectingTo, valid, clickConnecting, connectionIndicator } = this.handle.connection();
-    const names = [`angular-flow__handle-${position}`];
-    for (const name of noPanClass.split(/\s+/)) if (name) names.push(name);
-    names.push(type);
+    const names = [`angular-flow__handle-${position}`, ...noPanClasses, type];
     if (connectable()) names.push('connectable');
     if (connectableStart()) names.push('connectablestart');
     if (connectableEnd()) names.push('connectableend');
@@ -124,6 +123,26 @@ export class Handle {
       },
     });
   }
+}
+
+interface HandleSettings {
+  readonly flowId: string;
+  readonly noPanClasses: readonly string[];
+}
+
+const known = new WeakMap<FlowOptions, Signal<HandleSettings>>();
+
+/** What all handles of a flow write: one signal for all of them. */
+function settingsOf(options: FlowOptions): Signal<HandleSettings> {
+  let settings = known.get(options);
+  if (!settings) {
+    settings = computed(() => ({
+      flowId: options.get('id')(),
+      noPanClasses: options.get('noPanClass')().split(/\s+/).filter(Boolean),
+    }));
+    known.set(options, settings);
+  }
+  return settings;
 }
 
 /**

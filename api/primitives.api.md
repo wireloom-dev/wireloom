@@ -16,6 +16,7 @@ import { ControlPosition } from '@wireloom/kernel';
 import { CoordinateExtent } from '@wireloom/kernel';
 import { DefaultEdgeOptions } from '@wireloom/kernel';
 import { Dimensions } from '@wireloom/kernel';
+import { DoCheck } from '@angular/core';
 import { DragModifier } from '@wireloom/kernel';
 import { Edge } from '@wireloom/kernel';
 import { EdgeChange } from '@wireloom/kernel';
@@ -326,8 +327,10 @@ export abstract class EdgesState {
     abstract readonly selectedIds: Signal<readonly string[]>;
     abstract setEdges(edges: ListUpdate<Edge>): void;
     abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
+    abstract takeWrites(nodes: ReadonlyMap<string, number>): Iterable<string>;
     abstract updateEdge(id: string, update: ElementUpdate<Edge>, options?: UpdateOptions): void;
     abstract updateEdgeData(id: string, update: ElementUpdate<Edge, Partial<NonNullable<Edge['data']>>>, options?: UpdateOptions): void;
+    abstract readonly writeEpoch: Signal<unknown>;
     abstract zIndex(id: string): number;
 }
 
@@ -1056,6 +1059,7 @@ export interface FlowRuntime {
     readonly tools: FlowTools;
     readonly transactions: FlowTransactions;
     readonly viewport: ViewportState;
+    readonly writer: FlowWriter;
 }
 
 // @public
@@ -1116,6 +1120,12 @@ export abstract class FlowTransactions {
     abstract isLive(id: string): boolean;
     abstract openMeta(): TransactionMeta | undefined;
     abstract transact<Result>(fn: () => Result, meta?: Partial<TransactionMeta>): Result;
+}
+
+// @public
+export abstract class FlowWriter {
+    abstract follow(kind: 'node' | 'edge', source: Signal<unknown>): Unregister;
+    abstract write(kind: 'node' | 'edge', id: string, write: () => void): Unregister;
 }
 
 // @public
@@ -1529,8 +1539,10 @@ export abstract class NodesState {
     abstract setMeasurements(measurements: readonly NodeMeasurement[]): void;
     abstract setNodes(nodes: ListUpdate<Node_2>): void;
     abstract takeChangedIds(): readonly string[];
+    abstract takeWrites(): ReadonlyMap<string, number>;
     abstract updateNode(id: string, update: ElementUpdate<Node_2>, options?: UpdateOptions): void;
     abstract updateNodeData(id: string, update: ElementUpdate<Node_2, Partial<Node_2['data']>>, options?: UpdateOptions): void;
+    abstract readonly writeEpoch: Signal<unknown>;
 }
 
 // @public
@@ -2083,10 +2095,10 @@ export class WlEdgeLayer {
 export class WlEdgeView {
     constructor();
     get context(): EdgeContext;
-    readonly endpoints: Signal<EdgeEndpoints | undefined>;
+    get endpoints(): Signal<EdgeEndpoints | undefined>;
     readonly id: InputSignal<string>;
-    readonly labelPosition: Signal<XYPosition>;
-    readonly path: Signal<string>;
+    get labelPosition(): Signal<XYPosition>;
+    get path(): Signal<string>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeView, "[wlEdgeView]", ["wlEdgeView"], {
         "id": {
@@ -2651,7 +2663,7 @@ export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
 }
 
 // @public
-export class WlHandle {
+export class WlHandle implements OnInit, OnChanges {
     constructor();
     readonly connectable: InputSignalWithTransform<boolean, unknown>;
     readonly connectableEnd: InputSignalWithTransform<boolean, unknown>;
@@ -2659,6 +2671,8 @@ export class WlHandle {
     readonly connection: Signal<HandleConnection>;
     readonly id: InputSignalWithTransform<string | null, string | null | undefined>;
     readonly isValidConnection: InputSignal<IsValidConnection<Edge> | undefined>;
+    ngOnChanges(): void;
+    ngOnInit(): void;
     readonly position: InputSignal<Position>;
     readonly type: InputSignal<HandleType>;
     // (undocumented)
@@ -2884,10 +2898,12 @@ export class WlNodesSelection {
 }
 
 // @public
-export class WlNodeView implements OnInit {
+export class WlNodeView implements OnInit, DoCheck {
     constructor();
+    alsoWrite(write: () => void): void;
     get context(): NodeContext;
     readonly id: InputSignal<string>;
+    ngDoCheck(): void;
     ngOnInit(): void;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodeView, "[wlNodeView]", ["wlNodeView"], {

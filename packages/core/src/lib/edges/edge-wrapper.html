@@ -1,45 +1,53 @@
-@if (shown(); as edge) {
-  <svg:g wlEdgeView [id]="id()" [attr.class]="classes()" [wlKitAttributes]="attributes()" #line="wlEdgeView">
-    <!-- What g[wlBaseEdge] draws, without an element and a view of its own: most edges are this. -->
-    @if (plainWidth(edge); as width) {
+@if (drawing(); as drawing) {
+  @let look = drawing.of;
+  <svg:g wlEdgeView [id]="id()" [attr.class]="classes(look)" [wlKitAttributes]="look.attributes">
+    <!-- What g[wlBaseEdge] draws, without an element and a view of its own. Most edges are this, and only this,
+      because each block costs every edge a container. -->
+    @if (look.isPlain) {
       <svg:path
         class="angular-flow__edge-path"
         fill="none"
-        [attr.d]="line.path()"
-        [style]="style()"
-        [attr.marker-start]="line.context.markerStart()"
-        [attr.marker-end]="line.context.markerEnd()"
+        [attr.d]="drawing.path"
+        [style]="look.style"
+        [attr.marker-start]="look.markerStart"
+        [attr.marker-end]="look.markerEnd"
       />
       <svg:path
         class="angular-flow__edge-interaction"
         fill="none"
         stroke-opacity="0"
-        [attr.d]="line.path()"
-        [attr.stroke-width]="width"
+        [attr.d]="drawing.path"
+        [attr.stroke-width]="look.width"
       />
-    }
-    <!-- Everything else in one block: each block and each branch costs every edge a container. -->
-    @if (hasMore(edge)) {
+    } @else {
+      @let edge = look.edge;
       @if (reconnecting()) {
         <!-- The connection line stands for the edge, as upstream. -->
-      } @else if (look().view; as view) {
+      } @else if (look.look.view; as view) {
         <ng-container [wlKitEdgeView]="view" />
       } @else {
-        @if (!plainWidth(edge)) {
+        <svg:path
+          class="angular-flow__edge-path"
+          fill="none"
+          [attr.d]="drawing.path"
+          [style]="look.style"
+          [attr.marker-start]="look.markerStart"
+          [attr.marker-end]="look.markerEnd"
+        />
+        @if (look.width) {
           <svg:path
-            class="angular-flow__edge-path"
+            class="angular-flow__edge-interaction"
             fill="none"
-            [attr.d]="line.path()"
-            [style]="style()"
-            [attr.marker-start]="line.context.markerStart()"
-            [attr.marker-end]="line.context.markerEnd()"
+            stroke-opacity="0"
+            [attr.d]="drawing.path"
+            [attr.stroke-width]="look.width"
           />
         }
         @if (edge.label) {
           <svg:g
             wlEdgeText
-            [x]="line.labelPosition().x"
-            [y]="line.labelPosition().y"
+            [x]="drawing.labelX"
+            [y]="drawing.labelY"
             [label]="edge.label"
             [labelStyle]="edge.labelStyle"
             [labelShowBg]="edge.labelShowBg"
@@ -49,7 +57,7 @@
           />
         }
       }
-      @for (anchor of anchors(); track anchor.type) {
+      @for (anchor of anchors(drawing); track anchor.type) {
         <svg:circle
           wlReconnectAnchor
           stroke="transparent"
