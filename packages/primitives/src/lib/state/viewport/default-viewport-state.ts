@@ -13,12 +13,18 @@ import {
 } from '@angular/core';
 import {
   constrain,
+  defaults,
+  getViewportForBounds,
+  getViewportForCenter,
   pointToRendererPoint,
   rendererPointToPoint,
   scaleBy,
   scaleTo,
   translateBy,
   type Dimensions,
+  type FitBoundsOptions,
+  type Rect,
+  type SetCenterOptions,
   type Viewport,
   type ViewportConstraints,
   type ViewportHelperFunctionOptions,
@@ -29,13 +35,14 @@ import {
   FlowEvents,
   FlowMeasurer,
   FlowOptions,
+  NodesState,
   ViewportState,
   type ViewportMovement,
   type ViewportSource,
 } from '../../contracts';
 import type { ScreenToFlowOptions, Unregister } from '../../types';
 import { injectLazy } from '../../utils/inject-lazy';
-import { notImplemented } from '../../utils/not-implemented';
+import { getFirstFit } from './first-fit';
 import { Transitions, type Target, type TransitionOptions } from './transitions';
 
 const unknownSize: Dimensions = { width: 0, height: 0 };
@@ -66,6 +73,8 @@ export class DefaultViewportState extends ViewportState {
   private readonly defaultViewport = this.options.get('defaultViewport');
   private readonly controlled = this.options.get('controlled');
   private readonly fitView = this.options.get('fitView');
+  private readonly fitViewOptions = this.options.get('fitViewOptions');
+  private readonly nodes = injectLazy(NodesState);
   private readonly minZoom = this.options.get('minZoom');
   private readonly maxZoom = this.options.get('maxZoom');
   private readonly translateExtent = this.options.get('translateExtent');
@@ -80,11 +89,21 @@ export class DefaultViewportState extends ViewportState {
 
   private readonly source = signal<ViewportSource | null>(null);
   private readonly bound = computed(() => this.source()?.value());
+  /** The viewport of a parent that decides itself. */
+  private readonly held = computed(() => (this.controlled() ? this.bound() : undefined));
   /** Where the flow has moved to since the application last passed a viewport. */
-  private readonly own = linkedSignal<{ readonly bound: Viewport | undefined }, Viewport | undefined>({
+  private readonly own = linkedSignal<unknown, Viewport | undefined>({
     source: () => ({ connection: this.source(), bound: this.bound() }),
-    computation: ({ bound }) => bound,
+    computation: () => undefined,
   });
+  /** Whether the flow has moved at all. */
+  private readonly moved = signal(false);
+  /** Where `fitView` puts the flow until something moves it. It wins over a bound viewport, as the fit itself will. */
+  private readonly firstFit = computed(() =>
+    this.fitView() && !this.moved() && !this.held() && isKnown(this.size())
+      ? getFirstFit(this.nodes(), this.limits(), this.fitViewOptions())
+      : null,
+  );
   /** The default viewport within the limits. As upstream it is not read again once the container has a size. */
   private readonly initial = linkedSignal<DefaultSource, { readonly viewport: Viewport; readonly final: boolean }>({
     source: () => {
@@ -100,7 +119,7 @@ export class DefaultViewportState extends ViewportState {
   private readonly fitted = signal(false);
 
   override readonly viewport = computed(
-    () => (this.controlled() ? this.bound() : undefined) ?? this.own() ?? this.initial().viewport,
+    () => this.held() ?? this.own() ?? this.firstFit() ?? this.bound() ?? this.initial().viewport,
   );
   override readonly initialized = computed(() => isKnown(this.size()) && (this.fitted() || !this.fitView()));
   private readonly transform = computed(() => {
@@ -151,11 +170,15 @@ export class DefaultViewportState extends ViewportState {
   override zoomTo(zoom: number, options?: ViewportHelperFunctionOptions): Promise<boolean> {
     return this.moveTo((from) => scaleTo(from, zoom, untracked(this.limits)), options);
   }
-  override setCenter(): Promise<boolean> {
-    return notImplemented('WP-160');
+  override setCenter(x: number, y: number, options: SetCenterOptions = {}): Promise<boolean> {
+    const { size, maxZoom } = untracked(this.limits);
+    return this.showIn(size, getViewportForCenter({ x, y }, options.zoom ?? maxZoom, size), options);
   }
-  override fitBounds(): Promise<boolean> {
-    return notImplemented('WP-160');
+  override fitBounds(bounds: Rect, options: FitBoundsOptions = {}): Promise<boolean> {
+    const { size, minZoom, maxZoom } = untracked(this.limits);
+    const padding = options.padding ?? defaults.fitViewPadding;
+    const target = getViewportForBounds(bounds, size.width, size.height, minZoom, maxZoom, padding);
+    return this.showIn(size, target, options);
   }
 
   override panBy(delta: Readonly<XYPosition>): XYPosition {
@@ -239,6 +262,7 @@ export class DefaultViewportState extends ViewportState {
     this.stopSilently();
     this.source.set(null);
     this.own.set(undefined);
+    this.moved.set(false);
     this.size.set(unknownSize);
     this.fitted.set(false);
     this.interpolate = undefined;
@@ -255,6 +279,11 @@ export class DefaultViewportState extends ViewportState {
     return untracked(this.viewport);
   }
 
+  /** Shows what was worked out for a size. As upstream, nothing happens until there is one. */
+  private showIn(size: Dimensions, target: Viewport, options: ViewportHelperFunctionOptions): Promise<boolean> {
+    return isKnown(size) ? this.setViewport(target, options) : Promise.resolve(false);
+  }
+
   /** A move by the program, or with an event by a double click. */
   private moveTo(target: Target, options: TransitionOptions = {}): Promise<boolean> {
     const { duration = 0, event = null } = options;
@@ -266,7 +295,8 @@ export class DefaultViewportState extends ViewportState {
     this.transitions.stop();
     const from = this.now();
     const to = target(from);
-    if (!isSame(from, to)) {
+    // The application has not heard of the first fit, so arriving there is a move.
+    if (!isSame(from, to) || untracked(this.firstFit)) {
       const move = {};
       this.begin(move, event);
       this.show(to, event);
@@ -296,8 +326,9 @@ export class DefaultViewportState extends ViewportState {
     const source = untracked(this.source);
     const bound = untracked(this.bound);
     this.shown = { viewport, bound };
-    if (!bound || !untracked(this.controlled)) {
+    if (!untracked(this.held)) {
       this.own.set(viewport);
+      this.moved.set(true);
       this.write(untracked(this.transform));
     }
     source?.write(viewport);

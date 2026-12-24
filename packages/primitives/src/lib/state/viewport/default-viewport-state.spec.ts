@@ -2,7 +2,7 @@ import { computed, runInInjectionContext, signal, type Injector, type WritableSi
 import type { CoordinateExtent, Viewport } from '@wireloom/kernel';
 import { ManualClock } from '../../clock';
 import { FlowClock, FlowEvents, FlowMeasurer, FlowOptions, ViewportState } from '../../contracts';
-import { createFlowInjector, expectNotImplemented, provideFake } from '../../testing-internal';
+import { createFlowInjector, provideFake } from '../../testing-internal';
 import type { FlowOptionSource } from '../../types';
 import { DefaultViewportState } from './default-viewport-state';
 import { injectOnViewportChange, injectViewport, injectViewportInitialized } from './index';
@@ -205,9 +205,53 @@ describe('moves by the program', () => {
     ]);
   });
 
-  it('leaves fitBounds and setCenter to WP-160', () => {
-    const { state } = setup();
-    expectNotImplemented('WP-160', [() => state.setCenter(), () => state.fitBounds()]);
+  it('shows a point in the centre, at the largest zoom unless told otherwise', async () => {
+    const { state, clock, log } = setup({ maxZoom: signal(3) });
+    expect(await state.setCenter(100, 50, { zoom: 2 })).toBe(true);
+    expect(state.viewport()).toEqual({ x: 200, y: 200, zoom: 2 });
+    void state.setCenter(100, 50);
+    expect(state.viewport()).toEqual({ x: 100, y: 150, zoom: 3 });
+    // As upstream, the limits are for the user.
+    void state.setCenter(0, 0, { zoom: 9 });
+    expect(state.viewport()).toEqual({ x: 400, y: 300, zoom: 9 });
+    log.length = 0;
+    const animated = watch(state.setCenter(0, 0, { zoom: 1, duration: 100 }));
+    clock.advance(50);
+    await settled();
+    expect(animated.result).toBeUndefined();
+    clock.advance(50);
+    await settled();
+    expect(animated.result).toBe(true);
+    expect(state.viewport()).toEqual({ x: 400, y: 300, zoom: 1 });
+    expect([log[0]?.split(' ')[0], log.at(-1)]).toEqual(['moveStart', 'moveEnd 400,300,1 none']);
+  });
+
+  it('shows a rectangle, with the padding of upstream and within the limits', async () => {
+    const { state } = setup({ minZoom: signal(0.5), maxZoom: signal(2) });
+    const bounds = { x: 100, y: 100, width: 1000, height: 100 };
+    expect(await state.fitBounds(bounds)).toBe(true);
+    // 5% of 800 pixels are free on each side.
+    expect(state.viewport().zoom).toBeCloseTo(0.72, 10);
+    expect(state.viewport().x).toBeCloseTo(400 - 600 * 0.72, 10);
+    expect(state.viewport().y).toBeCloseTo(300 - 150 * 0.72, 10);
+    void state.fitBounds(bounds, { padding: 0 });
+    expect(state.viewport()).toEqual({ x: -80, y: 180, zoom: 0.8 });
+    void state.fitBounds({ ...bounds, width: 1 });
+    expect(state.viewport().zoom).toBe(2);
+    void state.fitBounds({ ...bounds, width: 1e5 });
+    expect(state.viewport().zoom).toBe(0.5);
+    const interrupted = watch(state.fitBounds(bounds, { duration: 100 }));
+    state.stop();
+    await settled();
+    expect(interrupted.result).toBe(false);
+  });
+
+  it('shows no point and no rectangle before the container has a size', async () => {
+    const { state, log } = setup();
+    state.setSize({ width: 0, height: 0 });
+    expect(await state.setCenter(1, 1)).toBe(false);
+    expect(await state.fitBounds({ x: 0, y: 0, width: 1, height: 1 })).toBe(false);
+    expect(log).toEqual([]);
   });
 });
 
