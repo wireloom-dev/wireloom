@@ -77,6 +77,8 @@ Deliberate differences. Each has a reason that comes from Angular or from the de
 | `edgesReconnectable` defaults to `true`; anchors appear only when `onReconnect` is passed | `edgesReconnectable` defaults to `false` | Same reason: the option is the switch, because the listener cannot be seen. |
 | React queues programmatic `setNodes` calls and applies them together | No implicit batching: each call is one transaction; `flow.transact(fn)` groups | State is readable on the next line, on the server too ([ADR-0015](../adr/0015-commands-transactions-interceptors.md)). |
 | React adds the new edge only when uncontrolled; Svelte always; Vue never | The edge is added in two-way, one-way and default mode, never in controlled mode | One rule, tied to the explicit state mode. |
+| A second marquee whose first frame finds the same nodes as the last frame of the one before selects nothing (React) | Every marquee starts from an empty selection | Upstream clears the selection and then compares with a set it kept from the previous marquee. |
+| A marquee whose pointer is cancelled keeps following the pointer (React) | It ends and the selection from before comes back | A gesture that is cancelled undoes what it did. |
 | Experimental change middlewares, one for nodes and one for edges | Change interceptors that see both in one transaction | History and collaboration need the whole transaction. |
 | `useStore`, `useStoreApi` | `injectFlowRuntime()` and the contracts, read with `computed` | There is no store object; the runtime is a set of injectable services. |
 | The pan to a focused node uses the node's relative position (React) | It uses the absolute position | The relative position is wrong for child nodes; Vue Flow already uses the absolute one. |

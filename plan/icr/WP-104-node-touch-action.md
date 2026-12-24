@@ -1,6 +1,6 @@
 # WP-104: a finger on a node must reach the flow
 
-Status: open
+Status: accepted
 Requested by: agent-104 on 2026-12-23
 Blocks: the last criterion of US-104-02 (`touch-action` is suppressed where a gesture can start) for nodes
 
@@ -29,3 +29,5 @@ Blocks: the last criterion of US-104-02 (`touch-action` is suppressed where a ge
 Nothing waits. The pipeline ends the gesture cleanly when the browser takes the pointer, which is tested.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. The kit needs nothing: its nodes are inside the pane, whose `touch-action` counts for them.

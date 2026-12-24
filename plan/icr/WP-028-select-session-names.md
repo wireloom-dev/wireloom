@@ -1,6 +1,6 @@
 # WP-028: names of the select session, and two decisions about what it selects
 
-Status: open
+Status: accepted
 Requested by: agent-028 on 2026-12-23
 Blocks: nothing. WP-140 uses the names.
 
@@ -31,3 +31,5 @@ the rectangle.
 Everything is implemented under these names. `selectAll` follows the story as written and includes hidden elements.
 
 ## Outcome
+
+Accepted 2026-12-23. Point 3: select all leaves out hidden elements. The story says so now, and `selectAll` has the condition and a test.

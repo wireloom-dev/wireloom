@@ -550,6 +550,40 @@ export type Dimensions = {
 export type DomAttributes = Record<string, string | number | boolean | null | undefined>;
 
 // @public
+export type DragEffect = ChangesEffect | AutoPanEffect | DragSessionEvent;
+
+// @public
+export type DragEventNodes = Readonly<{
+    node: Node_2;
+    nodes: Node_2[];
+}>;
+
+// @public
+export type DragGeometry = MoveNodesGeometry & Readonly<{
+    size: Readonly<Dimensions>;
+}>;
+
+// @public
+export type DragInput = Readonly<{
+    sample: PointerSample;
+    nodeId: string | null;
+}>;
+
+// @public
+export type DragItem = Readonly<{
+    id: string;
+    position: Readonly<XYPosition>;
+    positionAbsolute: Readonly<XYPosition>;
+    distance: Readonly<XYPosition>;
+    start: Readonly<{
+        position: Readonly<XYPosition>;
+        positionAbsolute: Readonly<XYPosition>;
+    }>;
+    extent?: 'parent' | CoordinateExtent | null | undefined;
+    measured: Readonly<Dimensions>;
+}>;
+
+// @public
 export type DragModifier = (positions: ReadonlyMap<string, Readonly<XYPosition>>, context: DragModifierContext) => ReadonlyMap<string, Readonly<XYPosition>>;
 
 // @public
@@ -561,6 +595,27 @@ export type DragModifierContext = Readonly<{
 }>;
 
 // @public
+export type DragOptions = MoveNodesOptions & Readonly<{
+    nodeDragThreshold: number;
+    multiSelectionActive: boolean;
+    autoPanOnNodeDrag: boolean;
+    autoPanSpeed: number;
+}>;
+
+// @public
+export type DragProgress = Readonly<{
+    items: readonly DragItem[];
+    container: Readonly<XYPosition>;
+    pointer: Readonly<XYPosition>;
+    moved: boolean;
+    autoPan: Readonly<XYPosition> | null;
+    expanded: Readonly<{
+        before: ReadonlyMap<string, Node_2>;
+        changes: ReadonlyMap<string, PositionChange | DimensionChange>;
+    }>;
+}>;
+
+// @public
 export type DragSelectionOptions = Readonly<{
     elementsSelectable: boolean;
     multiSelectionActive: boolean;
@@ -568,10 +623,22 @@ export type DragSelectionOptions = Readonly<{
 }>;
 
 // @public
-export const dragSession: SessionProtocol<unknown, DragState, unknown, unknown>;
+export const dragSession: SessionProtocol<DragInput, DragState, DragGeometry, DragOptions, DragEffect, PointerSample>;
 
 // @public
-export type DragState = SessionState;
+export type DragSessionEvent = EventEffect<'nodeDragStart' | 'nodeDrag' | 'nodeDragStop', DragEventNodes> | EventEffect<'selectionDragStart' | 'selectionDrag' | 'selectionDragStop', Pick<DragEventNodes, 'nodes'>>;
+
+// @public
+export type DragState = Readonly<{
+    nodeId: string | null;
+    press: PointerSample;
+}> & Readonly<{
+    status: 'active';
+    drag: DragProgress;
+} | {
+    status: 'pending' | 'ended' | 'cancelled';
+    drag: null;
+}>;
 
 // @public
 export function easeCubicInOut(t: number): number;
@@ -1344,7 +1411,24 @@ export type ModifierKeys = Readonly<{
 }>;
 
 // @public
-export const moveNodes: (nodes: ReadonlyMap<string, InternalNode>, delta: XYPosition, options: unknown) => NodeChange[];
+export function moveNodes(nodeIds: Iterable<string>, delta: Readonly<XYPosition>, context: SessionContext<MoveNodesGeometry, MoveNodesOptions>): NodeChange[];
+
+// @public
+export type MoveNodesGeometry = Readonly<{
+    nodes: ReadonlyMap<string, InternalNode>;
+    children: (parentId: string) => Iterable<string>;
+}>;
+
+// @public
+export type MoveNodesOptions = Readonly<{
+    nodesDraggable: boolean;
+    snapToGrid: boolean;
+    snapGrid: Readonly<SnapGrid>;
+    nodeExtent: CoordinateExtent;
+    nodeOrigin: Readonly<NodeOrigin>;
+    modifiers?: readonly DragModifier[] | undefined;
+    onError?: OnError | undefined;
+}>;
 
 // @public
 export type NoConnection = {
@@ -1862,6 +1946,7 @@ export type SelectableElement = Readonly<{
     id: string;
     selected?: boolean | undefined;
     selectable?: boolean | undefined;
+    hidden?: boolean | undefined;
 }>;
 
 // @public
@@ -2035,7 +2120,7 @@ export function snapPosition(position: Readonly<XYPosition>, snapGrid?: Readonly
 export function snapPositionInto<Target extends XYPosition>(target: Target, position: Readonly<XYPosition>, snapGrid?: Readonly<SnapGrid>): Target;
 
 // @public
-export const snapToGridModifier: (snapGrid: SnapGrid) => DragModifier;
+export function snapToGridModifier(snapGrid: Readonly<SnapGrid>): DragModifier;
 
 // @public
 export type SpatialEntry<T> = Readonly<{

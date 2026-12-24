@@ -1,6 +1,6 @@
 # WP-104: `recognize` is asked for a press only
 
-Status: open
+Status: accepted
 Requested by: agent-104 on 2026-12-23
 Blocks: nothing; the text of a contract and the pipeline differ until it is answered
 
@@ -35,3 +35,5 @@ ADR-0025 and the prototype ask for a press only, and no work package needs more:
 The arbiter asks for `down` samples only.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

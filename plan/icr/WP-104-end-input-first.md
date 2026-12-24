@@ -1,6 +1,6 @@
 # WP-104: end the input of a flow before its services
 
-Status: open
+Status: accepted
 Requested by: agent-104 on 2026-12-23
 Blocks: US-104-09 for gestures that look a service up lazily: "a gesture is cancelled when the flow is destroyed" and "a cancelled gesture rolls back its live transaction"
 
@@ -45,3 +45,5 @@ Confirmed with a test: a gesture with `injectLazy(FlowTransactions)`, a press, `
 The pipeline cancels its sessions when the scope ends, which is tested. Gestures should inject `FlowTransactions` with `inject()`.
 
 ## Outcome
+
+Accepted 2026-12-23, as `FlowScope.beforeRelease`. It runs in `release()`, so it also holds for a flow under a `<wl-flow-provider>`, whose services stay. Tested in `default-input-pipeline.browser.spec.ts`.

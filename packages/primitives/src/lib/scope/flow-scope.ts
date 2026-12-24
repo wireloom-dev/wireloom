@@ -1,6 +1,8 @@
 import { ElementRef, Injector, runInInjectionContext } from '@angular/core';
 import { FLOW_BEHAVIORS, FLOW_OVERRIDES } from '../tokens';
+import type { Unregister } from '../types';
 import { injectExtensions } from '../utils/extensions';
+import { noop } from '../utils/noop';
 import { provideFeatures } from './feature-providers';
 
 type OwnedInjector = Injector & { destroy(): void };
@@ -14,6 +16,12 @@ export class FlowScope {
   readonly injector: Injector;
   /** The injection context of the behaviours. It ends with the flow, the services may outlive it in a provider. */
   private run: OwnedInjector | null = null;
+
+  /**
+   * Runs first when the flow ends, while every service still works: the input cancels its gestures,
+   * and a cancelled gesture rolls back what it wrote.
+   */
+  beforeRelease: Unregister = noop;
 
   constructor(parent: Injector) {
     this.injector = Injector.create({
@@ -44,6 +52,8 @@ export class FlowScope {
    * service with state of its own resets it in the `DestroyRef` of a behaviour.
    */
   release(): void {
+    this.beforeRelease();
+    this.beforeRelease = noop;
     this.run?.destroy();
     this.run = null;
   }

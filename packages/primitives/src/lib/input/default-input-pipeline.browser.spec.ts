@@ -9,6 +9,7 @@ import {
   createComponent,
   inject,
   input,
+  runInInjectionContext,
   signal,
   ApplicationRef,
   EnvironmentInjector,
@@ -17,10 +18,17 @@ import {
 import { TestBed } from '@angular/core/testing';
 import { cdp } from 'vitest/browser';
 import { provideWireloom, withClock, withGestures, withDefaults } from '../config';
-import { EdgesState, ElementRegistry, InputPipeline, InteractionState, NodesState } from '../contracts';
+import {
+  EdgesState,
+  ElementRegistry,
+  FlowTransactions,
+  InputPipeline,
+  InteractionState,
+  NodesState,
+} from '../contracts';
 import { WlFlow } from '../flow';
 import { FakeClock, FakeEdgesState, FakeNodesState, SampleDriver, targetOf, testNode } from '../testing-internal';
-import { FlowProvider } from '../scope';
+import { FlowScope } from '../scope/flow-scope';
 import { FLOW_OVERRIDES } from '../tokens';
 import {
   gesturePriorities,
@@ -31,6 +39,7 @@ import {
   type PointerSample,
   type WheelSample,
 } from '../types';
+import { injectLazy } from '../utils/inject-lazy';
 import { WlNoDrag, WlNoPan } from './index';
 
 let log: string[] = [];
@@ -74,6 +83,29 @@ class Drag implements FlowGesture {
   recognize({ target }: PointerSample): GestureClaim | null {
     const { owner } = target;
     return owner?.kind === 'node' ? { threshold: { distance: 1 }, start: () => session(`drag ${owner.id}`) } : null;
+  }
+}
+
+/** Moves node `a` in a live transaction, with a service it looks up when it needs it. */
+class Move implements FlowGesture {
+  readonly name = 'move';
+  readonly priority = gesturePriorities['node-drag'] + 1;
+  private readonly transactions = injectLazy(FlowTransactions);
+  recognize(): GestureClaim {
+    return {
+      threshold: { distance: 1 },
+      start: () => {
+        const live = this.transactions().begin({ gesture: 'node-drag' });
+        return {
+          move: ({ flow }) => live.update({ nodeChanges: [{ type: 'position', id: 'a', position: flow }] }),
+          end: () => live.commit(),
+          cancel: () => {
+            log.push(`cancelled, live: ${this.transactions().isLive('a').toString()}`);
+            live.rollback();
+          },
+        };
+      },
+    };
   }
 }
 
@@ -128,13 +160,12 @@ class Shadow extends Page {}
 class Scaled {}
 @Component({
   selector: 'app-nested',
-  imports: [Plain, WlFlow, FlowProvider, Part],
+  imports: [Plain, WlFlow, Part],
   template: `
     <div wlFlow style="position: relative; width: 600px; height: 500px">
       <div style="position: absolute; inset: 0" [appPart]="{ kind: 'pane' }"></div>
       <div style="position: absolute; padding: 40px; background: #ddd" [appPart]="{ kind: 'node', id: 'host' }">
-        <!-- The provider goes with plan/icr/WP-104-nested-scope.md: without it both flows are one. -->
-        <wl-flow-provider><app-plain /></wl-flow-provider>
+        <app-plain />
       </div>
     </div>
   `,
@@ -491,6 +522,24 @@ describe('a gesture that is cut short', () => {
     expect(log.at(-1)).toBe('drag b cancel');
     expect(state.active()).toEqual([]);
     expect(listeners()).toEqual({});
+  });
+});
+
+describe('a flow that ends during a gesture', () => {
+  it('takes back what the gesture wrote, while the services still work', async () => {
+    const { fixture, root, pipeline, nodes } = await show(Plain);
+    const [flow] = fixture.debugElement.queryAll(({ nativeElement }) => nativeElement === root);
+    const scope = flow?.injector.get(FlowScope);
+    if (!scope) throw new Error('The flow has no scope.');
+    pipeline.addGesture(runInInjectionContext(scope.injector, () => new Move()));
+    const mouse = hand(root);
+    await mouse.move(30, 70);
+    await mouse.down();
+    await mouse.move(90, 90);
+    expect(nodes.node('a')?.position).not.toEqual({ x: 20, y: 20 });
+    fixture.destroy();
+    expect(log).toEqual(['cancelled, live: true']);
+    expect(nodes.node('a')?.position).toEqual({ x: 20, y: 20 });
   });
 });
 

@@ -757,7 +757,7 @@ export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
     // Runs in the browser only.
     afterNextRender(() => {
       destroyRef.onDestroy(injector.get(FlowMeasurer).observeContainer(element));
-      destroyRef.onDestroy(injector.get(InputPipeline).attach(element));
+      this.scope.beforeRelease = injector.get(InputPipeline).attach(element);
     });
   }
 }

@@ -95,7 +95,7 @@ Note: Upstream tests every node on every pointer move.
 
 *parity* · As a keyboard user, I want select all and clear as pure functions that honour `selectable` and `elementsSelectable`, so that a shortcut never selects what the application locked.
 
-- Select all returns selection changes for every node and edge that is selectable; clear returns changes for everything that is selected.
+- Select all returns selection changes for every node and edge that is selectable and not hidden; clear returns changes for everything that is selected.
 - The `selectable` field of an element wins over `elementsSelectable` of the flow, as upstream.
 - When nothing would change, the result is empty.
 

@@ -42,6 +42,7 @@ export type SelectableElement = Readonly<{
   id: string;
   selected?: boolean | undefined;
   selectable?: boolean | undefined;
+  hidden?: boolean | undefined;
 }>;
 
 const nothing: SelectionChanges = { nodeChanges: [], edgeChanges: [] };
@@ -98,6 +99,7 @@ export function clearSelection(selected: SelectedIds): SelectionChanges {
 
 /**
  * The changes that select every node and edge that can be selected. What is already selected stays.
+ * Hidden elements are left out: nobody could click them, and a delete would remove what nobody sees.
  *
  * @param nodes - every node
  * @param edges - every edge, with the default options filled in
@@ -111,7 +113,7 @@ export function selectAll(
   const select = (elements: Iterable<SelectableElement>): SelectionChange[] => {
     const changes: SelectionChange[] = [];
     for (const element of elements) {
-      if (!element.selected && isSelectable(element, elementsSelectable))
+      if (!element.selected && !element.hidden && isSelectable(element, elementsSelectable))
         changes.push(selectionChange(element.id, true));
     }
     return changes;

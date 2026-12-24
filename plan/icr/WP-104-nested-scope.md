@@ -1,6 +1,6 @@
 # WP-104: a flow inside a node of another flow must have services of its own
 
-Status: open
+Status: accepted
 Requested by: agent-104 on 2026-12-23
 Blocks: US-104-10 for the plain case, a flow nested in a node without a provider between them
 
@@ -37,3 +37,5 @@ And a test in `flow-scope.spec.ts`: two nested `wlFlow` elements have different 
 The pipeline handles nested flows, and the browser test covers them with a `<wl-flow-provider>` between the two. The provider in that test (`default-input-pipeline.browser.spec.ts`, component `Nested`) can go with this change.
 
 ## Outcome
+
+Already on main with WP-100, which found the same: a flow claims the scope it makes. The provider in the browser test is gone.

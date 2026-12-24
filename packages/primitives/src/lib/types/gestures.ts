@@ -130,8 +130,8 @@ export interface FlowGesture {
   /** The gestures that may take the pointer while this one runs. */
   readonly yieldsTo?: readonly string[];
   /**
-   * Whether the gesture wants a pointer. Asked for every `down`, and for a `move` of a pointer
-   * nobody owns. It must not change anything.
+   * Whether the gesture wants a pointer. Asked once, when the pointer goes down. It must not change
+   * anything.
    *
    * @param sample - the pointer
    * @param context - the other pointers and gestures

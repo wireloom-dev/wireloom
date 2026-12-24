@@ -150,6 +150,14 @@ describe('select all, clear and replace', () => {
     expect(selectAll(nodes, edges, true)).toEqual({ nodeChanges: on('b', 'd'), edgeChanges: on('e') });
   });
 
+  it('leaves out what is hidden', () => {
+    const hidden = { hidden: true, selectable: true };
+    expect(selectAll([{ id: 'a', ...hidden }, { id: 'b' }], [{ id: 'e', ...hidden }], true)).toEqual({
+      nodeChanges: on('b'),
+      edgeChanges: [],
+    });
+  });
+
   it('lets the field of an element win over the option of the flow', () => {
     expect(selectAll(nodes, edges, false)).toEqual({ nodeChanges: on('d'), edgeChanges: [] });
     expect(isSelectable({ selectable: true }, false)).toBe(true);
