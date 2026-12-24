@@ -1,0 +1,3 @@
+nodes.spec.ts › Nodes › hidden=true hides the node
+nodes.spec.ts › Nodes › classes get applied
+nodes.spec.ts › Nodes › styles get applied

@@ -1,13 +1,35 @@
-import { Directive, inject, input, model, output } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  Injector,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  runInInjectionContext,
+  untracked,
+  type OnInit,
+} from '@angular/core';
 import type { Node, XYPosition } from '@wireloom/kernel';
-import { DirectiveSources } from '../contracts';
-import { ENTITY_ORIGIN, NODE_CONTEXT, NODE_ID } from '../tokens';
+import { DirectiveSources, ElementRegistry, FlowMeasurer, FlowOptions, NodesState } from '../contracts';
+import { ENTITY_ORIGIN, NODE_BEHAVIORS, NODE_CONTEXT, NODE_ID } from '../tokens';
 import type { BooleanInput, NodeContext, NumberInput } from '../types';
 import { toOptionalBoolean, toOptionalNumber } from '../utils/coerce';
+import { injectExtensions } from '../utils/extensions';
+import { HostWriter } from './host-writer';
 import { createNodeContext } from './node-context';
+import { createStyleReader } from './node-style';
 
 /**
  * Makes an element or a component a node: it is placed, dragged, selected and measured by the flow.
+ *
+ * It writes the transform, the stacking order, a fixed size and the `style` of the node to its element, and
+ * hides the element until the size of the node is known. For styling, the element has the classes `selected`,
+ * `dragging`, `draggable`, `selectable`, `connectable` and `parent` while they hold; nothing reads them.
+ *
+ * Needs `primitives.css`, or the stylesheet of the kit.
  *
  * @example
  * ```html
@@ -23,7 +45,12 @@ import { createNodeContext } from './node-context';
     { provide: NODE_CONTEXT, useFactory: () => inject(WlNode).context },
   ],
 })
-export class WlNode {
+export class WlNode implements OnInit {
+  private readonly nodes = inject(NodesState);
+  private readonly options = inject(FlowOptions);
+  private readonly injector = inject(Injector);
+  private readonly behaviors = injectExtensions(NODE_BEHAVIORS);
+
   /** The id. It must be unique in the flow. */
   readonly id = input.required<string>();
 
@@ -112,10 +139,76 @@ export class WlNode {
 
   /** What the flow knows about the node, one signal per property. `injectNodeContext()` returns it inside the node. */
   get context(): NodeContext {
-    return (this.ownContext ??= createNodeContext(this.id));
+    return (this.ownContext ??= createNodeContext(this.id, this.nodes, this.options));
   }
 
   constructor() {
     if (inject(ENTITY_ORIGIN) === 'directive') inject(DirectiveSources).defineNode(this);
+
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroyRef = inject(DestroyRef);
+    const elements = inject(ElementRegistry);
+    destroyRef.onDestroy(elements.register(element, () => ({ kind: 'node', id: this.id() })));
+    // A press on a node that can be dragged is never a press on the pane, wherever it lands inside the node.
+    destroyRef.onDestroy(elements.registerBoundary(element, 'nopan', () => this.isDraggable()));
+
+    this.followState();
+    this.followSize(element);
+  }
+
+  /** Runs what `provideNodeBehavior()` has registered, once the node has its id. */
+  ngOnInit(): void {
+    for (const behavior of this.behaviors) runInInjectionContext(this.injector, behavior);
+  }
+
+  /** Writes the state of the node to its element. */
+  private followState(): void {
+    const writer = new HostWriter();
+    const styleOf = createStyleReader();
+    const selectable = this.options.get('elementsSelectable');
+    const connectable = this.options.get('nodesConnectable');
+    effect(() => {
+      const id = this.id();
+      const node = this.nodes.node(id);
+      const geometry = this.nodes.geometry(id);
+      writer.writeStyles(styleOf(node, geometry, this.nodes.measured(id) !== undefined));
+      writer.writeClasses({
+        selected: node?.selected ?? false,
+        dragging: node?.dragging ?? false,
+        draggable: this.isDraggable(),
+        selectable: node?.selectable ?? selectable(),
+        connectable: node?.connectable ?? connectable(),
+        parent: geometry?.isParent ?? false,
+      });
+    });
+  }
+
+  /** Has the element measured, and measured again when the handles may be somewhere else. */
+  private followSize(element: HTMLElement): void {
+    const measurer = inject(FlowMeasurer);
+    effect((onCleanup) => {
+      const id = this.id();
+      onCleanup(untracked(() => measurer.observeNode(id, element)));
+    });
+
+    let before: { readonly look: string; readonly known: boolean } | undefined;
+    effect(() => {
+      const id = this.id();
+      const node = this.nodes.node(id);
+      if (!node) return;
+      const look = JSON.stringify([node.type, node.sourcePosition, node.targetPosition]);
+      // A node that was removed and added again under its id has lost its measurement, not its element.
+      const known = this.nodes.measured(id) !== undefined;
+      if (before && (before.look !== look || (before.known && !known))) {
+        untracked(() => {
+          measurer.request([id]);
+        });
+      }
+      before = { look, known };
+    });
+  }
+
+  private isDraggable(): boolean {
+    return this.nodes.node(this.id())?.draggable ?? this.options.get('nodesDraggable')();
   }
 }

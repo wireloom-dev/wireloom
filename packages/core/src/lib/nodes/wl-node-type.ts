@@ -6,6 +6,10 @@ import { NodeTypeRegistry } from '../types/type-registry';
 /**
  * The look of a node type as a template, inside the flow.
  *
+ * Angular runs a template whenever the component that declares it is refreshed, and a component that binds
+ * `[(nodes)]` is refreshed by every change of a node. For flows with many nodes, declare the templates in a small
+ * component of their own inside `<wire-loom>`, or register component classes with `[nodeTypes]`.
+ *
  * @example
  * ```html
  * <ng-template wlNodeType="task" [wlNodeTypeOf]="nodes()" let-node let-selected="selected">

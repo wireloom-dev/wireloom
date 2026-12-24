@@ -2584,7 +2584,7 @@ export class WlHandle {
 }
 
 // @public
-export class WlNode {
+export class WlNode implements OnInit {
     constructor();
     readonly ariaLabel: InputSignal<string | undefined>;
     readonly ariaRole: InputSignal<string | undefined>;
@@ -2604,6 +2604,7 @@ export class WlNode {
     readonly id: InputSignal<string>;
     readonly initialHeight: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly initialWidth: InputSignalWithTransform<number | undefined, NumberInput>;
+    ngOnInit(): void;
     readonly origin: InputSignal<NodeOrigin | undefined>;
     readonly parentId: InputSignal<string | undefined>;
     readonly position: ModelSignal<XYPosition>;
