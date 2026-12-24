@@ -1,6 +1,6 @@
 # WP-001: the brief asks for files outside the paths it lists
 
-Status: open
+Status: accepted
 Requested by: integrator on 2026-12-23
 Blocks: the ownership check, and with it a green `pnpm verify` on the branch
 
@@ -34,3 +34,6 @@ Add the paths above to `paths` of WP-001 in `plan/manifest/`, then `node tools/p
 The work is complete. The stages of `pnpm verify` that come after the ownership check were run one by one; the results are in the report.
 
 ## Outcome
+
+Accepted 2026-12-23: the paths are in the manifest. The deliverables asked for every one of these files.
+Not listed: `changes/` and the stylesheets. Those were single edits after WP-022 and WP-002 were merged, accepted here.

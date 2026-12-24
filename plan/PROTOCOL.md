@@ -118,6 +118,16 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 
 **Staging.** Stage files by name, never the whole tree.
 
+**Standing rules for a started agent.**
+
+- The lead has claimed the work package; the worktree `.worktrees/WP-xxx` exists. Work only there and run `pnpm install` first.
+- In Git Bash use `builtin cd` (a plain `cd` can trip the fnm hook) and run Node tooling from Bash, not PowerShell. Give log files names of your own.
+- No `Co-Authored-By` line in any commit. No push, no merge, no further agents.
+- Read the brief, its stories, the contracts you implement and the reports of the work packages you depend on; do not read more than that. Delete the `stubs.spec.ts` of a directory when you replace its stubs.
+- Run focused checks while you work. At the end rebase on `main`, run `pnpm verify` once, write the report, commit, stop every process you started.
+- If `api/*.md` conflicts in the rebase, regenerate it: `pnpm build:libs && pnpm api:update`.
+- The final answer has under 150 words: the result of verify, what is not met, open requests, and what the next work package has to know.
+
 **Isolation.** One git worktree per work package (`.worktrees/WP-xxx`, git-ignored). Agents must not share a working directory: an uncommitted file in a shared directory is the one collision this protocol cannot see.
 
 ## Git conventions

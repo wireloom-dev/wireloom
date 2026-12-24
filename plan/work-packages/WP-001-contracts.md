@@ -128,6 +128,26 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `packages/kernel/src/lib/model/**`
 - `packages/kernel/src/lib/interaction/session/**`
 - `packages/kernel/src/public-api.ts`
+- `packages/core/background/**`
+- `packages/core/controls/**`
+- `packages/core/minimap/**`
+- `packages/core/node-resizer/**`
+- `packages/core/node-toolbar/**`
+- `packages/core/edge-toolbar/**`
+- `packages/core/testing/**`
+- `packages/primitives/testing/**`
+- `packages/primitives/webmcp/**`
+- `packages/kernel/src/lib/keys/**`
+- `packages/kernel/src/lib/minimap/**`
+- `packages/kernel/src/lib/toolbars/**`
+- `packages/kernel/src/lib/interaction/drag/drag.ts`
+- `packages/kernel/src/lib/tools/tools.ts`
+- `packages/core/tsconfig.lib.json`
+- `packages/primitives/tsconfig.lib.json`
+- `apps/examples/**`
+- `apps/ssr-fixture/**`
+- `e2e/parity/empty.spec.ts`
+- `e2e/ssr/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-001*`, `plan/icr/WP-001*`, `docs/adr/proposed/WP-001*`, `.changeset/WP-001*`, `e2e/parity/passing/WP-001*`.
 

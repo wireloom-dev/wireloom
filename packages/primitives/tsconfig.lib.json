@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.dist.json",
   "compilerOptions": {
     "declaration": true,
+    "stableTypeOrdering": true,
     "types": []
   },
   "include": ["**/*.ts"],

@@ -2586,7 +2586,7 @@ export class WlNode {
     readonly draggable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly dragHandle: InputSignal<string | undefined>;
     readonly expandParent: InputSignalWithTransform<boolean | undefined, BooleanInput>;
-    readonly extent: InputSignal<CoordinateExtent | "parent" | null | undefined>;
+    readonly extent: InputSignal<"parent" | CoordinateExtent | null | undefined>;
     readonly focusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly handles: InputSignal<NodeHandle[] | undefined>;
     readonly height: InputSignalWithTransform<number | undefined, NumberInput>;

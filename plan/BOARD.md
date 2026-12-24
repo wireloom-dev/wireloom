@@ -37,7 +37,7 @@ Workspace, the kernel data model, the test oracle, risk spikes and frozen contra
 | [WP-017](work-packages/WP-017-spike-agent-interfaces.md) | Spike: agent tools, WebMCP, AG-UI and A2UI | M | agent | 4 | WP-000 | `spikes/017-agent-interfaces/**` |
 | [WP-002](work-packages/WP-002-styles.md) | Stylesheets and theming | M | agent | 6 | WP-000 | `packages/core/styles/**`<br>`packages/primitives/styles/**`<br>`tools/styles/**` |
 | [WP-004](work-packages/WP-004-upstream-sync.md) | Upstream tracking and vendored test suite | M | agent | 5 | WP-000 | `tools/upstream/**`<br>`upstream/**` |
-| [WP-001](work-packages/WP-001-contracts.md) | Frozen contracts, primitives shell and kit shell | XL | integrator | 9 | WP-000, WP-006, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017 | `packages/primitives/src/**`<br>`packages/core/src/**`<br>`packages/kernel/src/lib/model/**`<br>… 2 more |
+| [WP-001](work-packages/WP-001-contracts.md) | Frozen contracts, primitives shell and kit shell | XL | integrator | 9 | WP-000, WP-006, WP-010, WP-011, WP-012, WP-013, WP-014, WP-015, WP-016, WP-017 | `packages/primitives/src/**`<br>`packages/core/src/**`<br>`packages/kernel/src/lib/model/**`<br>… 22 more |
 | [WP-003](work-packages/WP-003-parity-harness.md) | Parity harness and examples shell | L | agent | 8 | WP-001, WP-002, WP-004 | `e2e/parity/**`<br>`apps/examples/src/app/generic-tests/**`<br>`apps/examples/src/app/shell/**`<br>… 2 more |
 
 ### Wave 1 · Engine kernel

@@ -10,6 +10,7 @@
     "rootDir": "./src",
     "outDir": "../../dist/kernel",
     "declaration": true,
+    "stableTypeOrdering": true,
     "sourceMap": true,
     "importHelpers": false,
     "skipLibCheck": false,

@@ -153,7 +153,7 @@ export abstract class BuiltInEdge {
     readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
     readonly markerEnd: InputSignal<string | undefined>;
     readonly markerStart: InputSignal<string | undefined>;
-    readonly pathOptions: InputSignal<SmoothStepPathOptions | BezierPathOptions | StepPathOptions | undefined>;
+    readonly pathOptions: InputSignal<BezierPathOptions | SmoothStepPathOptions | StepPathOptions | undefined>;
     readonly sourceHandleId: InputSignal<string | null | undefined>;
     readonly sourcePosition: InputSignal<Position>;
     readonly sourceX: InputSignal<number>;
@@ -536,7 +536,7 @@ export class StraightEdge extends BuiltInEdge {
 
 // @public
 export class ViewportPortal {
-    readonly target: InputSignal<"front" | "back">;
+    readonly target: InputSignal<"back" | "front">;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<ViewportPortal, "wl-viewport-portal", never, {
         "target": {

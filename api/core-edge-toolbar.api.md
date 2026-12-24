@@ -10,8 +10,8 @@ import { InputSignalWithTransform } from '@angular/core';
 
 // @public
 export class EdgeToolbar {
-    readonly alignX: InputSignal<"left" | "right" | "center">;
-    readonly alignY: InputSignal<"top" | "bottom" | "center">;
+    readonly alignX: InputSignal<"center" | "left" | "right">;
+    readonly alignY: InputSignal<"bottom" | "center" | "top">;
     readonly edgeId: InputSignal<string | undefined>;
     readonly isVisible: InputSignal<boolean | undefined>;
     readonly selectEdgeOnClick: InputSignalWithTransform<boolean, unknown>;
