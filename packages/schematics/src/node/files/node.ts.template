@@ -1,0 +1,41 @@
+import { Component, input } from '@angular/core';
+import { Handle, WlNoDrag, injectFlow, type Node } from '@wireloom/core';
+
+export type __className__Type = Node<{ label: string }, '__name__'>;
+
+/**
+ * A node type of its own. Declare the node properties it needs as inputs, and register it on the flow:
+ * `[nodeTypes]="{ '__name__': __className__ }"`.
+ */
+@Component({
+  selector: '__elementSelector__',
+  imports: [Handle, WlNoDrag],
+  template: `
+    <wl-handle type="target" position="top" />
+    <label>
+      Label
+      <input wlNoDrag #field type="text" [value]="data().label" (input)="rename(field.value)" />
+    </label>
+    <wl-handle type="source" position="bottom" />
+  `,
+  styles: `
+    :host {
+      display: block;
+      padding: 10px;
+      border: 1px solid;
+      border-radius: 6px;
+      background: Canvas;
+      color: CanvasText;
+    }
+  `,
+})
+export class __className__ {
+  readonly id = input.required<string>();
+  readonly data = input.required<__className__Type['data']>();
+
+  private readonly flow = injectFlow<__className__Type>();
+
+  protected rename(label: string): void {
+    this.flow.updateNodeData(this.id(), { label });
+  }
+}

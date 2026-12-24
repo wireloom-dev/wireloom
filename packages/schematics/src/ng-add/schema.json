@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "Wireloomngadd",
+  "title": "ng add @wireloom/core",
+  "type": "object",
+  "properties": {
+    "project": {
+      "type": "string",
+      "description": "The project to set up. Every application by default."
+    },
+    "starter": {
+      "type": "string",
+      "enum": ["none", "data-driven", "declarative"],
+      "default": "none",
+      "description": "Whether to generate a first flow, and in which style.",
+      "x-prompt": {
+        "message": "Generate a first flow?",
+        "type": "list",
+        "items": ["none", "data-driven", "declarative"]
+      }
+    },
+    "name": {
+      "type": "string",
+      "default": "flow",
+      "description": "The name of the first flow."
+    },
+    "path": {
+      "type": "string",
+      "format": "path",
+      "description": "The directory of the first flow.",
+      "visible": false
+    },
+    "skipInstall": {
+      "type": "boolean",
+      "description": "Do not run the package manager.",
+      "default": false
+    }
+  },
+  "additionalProperties": false
+}

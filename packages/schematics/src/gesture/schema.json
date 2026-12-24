@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "Wireloomgesture",
+  "title": "Gesture",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The name, with an optional directory: admin/color-picker.",
+      "$default": {
+        "$source": "argv",
+        "index": 0
+      },
+      "x-prompt": "What is the name?"
+    },
+    "path": {
+      "type": "string",
+      "format": "path",
+      "description": "The directory, from the workspace root. The current directory by default.",
+      "$default": {
+        "$source": "workingDirectory"
+      },
+      "visible": false
+    },
+    "project": {
+      "type": "string",
+      "description": "The project.",
+      "$default": {
+        "$source": "projectName"
+      }
+    },
+    "prefix": {
+      "type": "string",
+      "alias": "p",
+      "description": "The prefix of the selector. That of the project by default."
+    }
+  },
+  "required": ["name"],
+  "additionalProperties": false
+}

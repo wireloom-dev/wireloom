@@ -1,0 +1,113 @@
+import { Component, signal } from '@angular/core';
+import {
+  WlConnectionLine,
+  WlEdge,
+  WlEdgeLayer,
+  WlFlow,
+  WlHandle,
+  WlNode,
+  WlPane,
+  WlViewport,
+  type Connection,
+} from '@wireloom/core';
+
+/**
+ * Nodes and edges as elements of this template: the look is yours, the flow positions, selects and
+ * connects them. It needs `@wireloom/primitives/styles/primitives.css`, registered in the build.
+ */
+@Component({
+  selector: '__elementSelector__',
+  imports: [WlConnectionLine, WlEdge, WlEdgeLayer, WlFlow, WlHandle, WlNode, WlPane, WlViewport],
+  template: `
+    <div wlFlow fitView (connect)="link($event)">
+      <div wlPane></div>
+      <div wlViewport>
+        <svg wlEdgeLayer>
+          @for (edge of edges(); track edge.id) {
+            <svg:g
+              wlEdge
+              tabindex="0"
+              [id]="edge.id"
+              [source]="edge.source"
+              [target]="edge.target"
+              [class.selected]="view.selected()"
+              #view="wlEdge"
+            >
+              <svg:path [attr.d]="view.path()" />
+            </svg:g>
+          }
+          <g wlConnectionLine #line="wlConnectionLine"><path [attr.d]="line.path()" /></g>
+        </svg>
+        <div wlNode tabindex="0" id="start" [(position)]="start">
+          Start
+          <i wlHandle type="source" position="right"></i>
+        </div>
+        <div wlNode tabindex="0" id="finish" [(position)]="finish">
+          <i wlHandle type="target" position="left"></i>
+          Finish
+        </div>
+      </div>
+    </div>
+  `,
+  styles: `
+    :host {
+      display: block;
+      height: 500px;
+    }
+
+    .wl-node {
+      min-width: 120px;
+      padding: 10px 16px;
+      border: 1px solid;
+      border-radius: 6px;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    .wl-node.selected,
+    .wl-node:focus-visible,
+    .wl-edge:focus-visible {
+      outline: 2px solid Highlight;
+    }
+
+    .wl-handle {
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: CanvasText;
+      transform: translate(-50%, -50%);
+    }
+
+    .wl-handle[position='left'] {
+      left: 0;
+    }
+
+    .wl-handle[position='right'] {
+      left: 100%;
+    }
+
+    path {
+      fill: none;
+      stroke: GrayText;
+      stroke-width: 2;
+    }
+
+    .wl-edge.selected path {
+      stroke: Highlight;
+    }
+  `,
+})
+export class __className__ {
+  protected readonly start = signal({ x: 0, y: 0 });
+  protected readonly finish = signal({ x: 260, y: 80 });
+  protected readonly edges = signal([{ id: 'start-finish', source: 'start', target: 'finish' }]);
+
+  /** The flow says what the user has connected. The edge is there once the template has it. */
+  protected link({ source, target }: Connection): void {
+    const id = `${source}-${target}`;
+    if (this.edges().some((edge) => edge.id === id)) return;
+    this.edges.update((edges) => [...edges, { id, source, target }]);
+  }
+}

@@ -22,3 +22,4 @@ console.log('Built @wireloom/kernel');
 
 run(bin('ng build primitives'));
 run(bin('ng build core'));
+run('node packages/schematics/build.mjs');

@@ -1,0 +1,49 @@
+import { signal } from '@angular/core';
+import {
+  gesturePriorities,
+  injectFlow,
+  type FlowGesture,
+  type GestureClaim,
+  type PointerSample,
+  type XYPosition,
+} from '@wireloom/core';
+
+/**
+ * A gesture: drag on the pane with Alt held, and a node appears where the pointer comes up. Change what
+ * `recognize` claims and what the session does. Register it where the flow is:
+ * `providers: [provideFlowGesture(__className__)]`.
+ */
+export class __className__ implements FlowGesture {
+  readonly name = '__name__';
+  /** Above the marquee and the pan of the pane, so it gets the press first. */
+  readonly priority = gesturePriorities.marquee + 5;
+
+  /** Where the pointer is while the gesture runs, in flow coordinates. */
+  readonly position = signal<XYPosition | null>(null);
+
+  // One instance per flow, made in its injection context.
+  private readonly flow = injectFlow();
+
+  recognize(down: PointerSample): GestureClaim | null {
+    if (down.target.part.kind !== 'pane' || down.button !== 0 || !down.modifiers.alt) return null;
+    return {
+      threshold: { distance: 5 },
+      start: () => ({
+        move: (sample) => {
+          this.position.set(sample.flow);
+        },
+        end: (sample) => {
+          this.position.set(null);
+          this.flow.addNodes({
+            id: crypto.randomUUID(),
+            position: sample.flow,
+            data: { label: 'New node' },
+          });
+        },
+        cancel: () => {
+          this.position.set(null);
+        },
+      }),
+    };
+  }
+}

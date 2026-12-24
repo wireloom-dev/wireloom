@@ -1,0 +1,16 @@
+/* Schematics are CommonJS, which every version of the CLI can load. They import nothing but each other. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "moduleResolution": "bundler",
+    "verbatimModuleSyntax": false,
+    "isolatedModules": false,
+    "importHelpers": false,
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "../../dist/core/schematics",
+    "noEmit": false
+  },
+  "include": ["src/**/*.ts"]
+}

@@ -1,0 +1,36 @@
+import { Component, signal } from '@angular/core';
+import { Wireloom, type Edge, type Node } from '@wireloom/core';
+import { Background } from '@wireloom/core/background';
+import { Controls } from '@wireloom/core/controls';
+import { MiniMap } from '@wireloom/core/minimap';
+
+/**
+ * A flow from two arrays. The flow writes moves, selection and new connections back into the signals.
+ * The stylesheet `@wireloom/core/styles/style.css` is registered in the build of the application.
+ */
+@Component({
+  selector: '__elementSelector__',
+  imports: [Background, Controls, MiniMap, Wireloom],
+  template: `
+    <wire-loom fitView [(nodes)]="nodes" [(edges)]="edges">
+      <wl-background variant="dots" />
+      <wl-controls />
+      <wl-minimap />
+    </wire-loom>
+  `,
+  styles: `
+    :host {
+      display: block;
+      height: 500px;
+    }
+  `,
+})
+export class __className__ {
+  protected readonly nodes = signal<Node[]>([
+    { id: 'start', type: 'input', position: { x: 0, y: 0 }, data: { label: 'Start' } },
+    { id: 'finish', type: 'output', position: { x: 0, y: 150 }, data: { label: 'Finish' } },
+  ]);
+  protected readonly edges = signal<Edge[]>([
+    { id: 'start-finish', source: 'start', target: 'finish' },
+  ]);
+}

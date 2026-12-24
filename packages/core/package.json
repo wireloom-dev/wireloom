@@ -6,6 +6,13 @@
   "sideEffects": [
     "**/*.css"
   ],
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
+  },
+  "ng-update": {
+    "migrations": "./schematics/migrations.json"
+  },
   "peerDependencies": {
     "@angular/common": ">=22.2.0 <23.0.0",
     "@angular/core": ">=22.2.0 <23.0.0"

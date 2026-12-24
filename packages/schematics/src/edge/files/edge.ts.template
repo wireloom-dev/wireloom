@@ -1,0 +1,53 @@
+import { Component, computed } from '@angular/core';
+import {
+  BaseEdge,
+  EdgeLabel,
+  WlNoDrag,
+  WlNoPan,
+  getBezierPath,
+  injectEdgeContext,
+  injectFlow,
+} from '@wireloom/core';
+
+/**
+ * An edge type of its own, with a button on it that removes it. Register it on the flow:
+ * `[edgeTypes]="{ '__name__': __className__ }"`.
+ */
+@Component({
+  selector: 'g[__attributeSelector__]',
+  imports: [BaseEdge, EdgeLabel, WlNoDrag, WlNoPan],
+  template: `
+    <svg:g wlBaseEdge [path]="path().path" [markerEnd]="edge.markerEnd()" />
+    <wl-edge-label [x]="path().labelX" [y]="path().labelY">
+      <button wlNoDrag wlNoPan type="button" aria-label="Remove this edge" (click)="remove()">
+        &times;
+      </button>
+    </wl-edge-label>
+  `,
+  styles: `
+    button {
+      pointer-events: all;
+      cursor: pointer;
+    }
+  `,
+})
+export class __className__ {
+  protected readonly edge = injectEdgeContext();
+  private readonly flow = injectFlow();
+
+  protected readonly path = computed(() => {
+    const [path, labelX, labelY] = getBezierPath({
+      sourceX: this.edge.sourceX(),
+      sourceY: this.edge.sourceY(),
+      sourcePosition: this.edge.sourcePosition(),
+      targetX: this.edge.targetX(),
+      targetY: this.edge.targetY(),
+      targetPosition: this.edge.targetPosition(),
+    });
+    return { path, labelX, labelY };
+  });
+
+  protected remove(): void {
+    void this.flow.deleteElements({ edges: [{ id: this.edge.id() }] });
+  }
+}

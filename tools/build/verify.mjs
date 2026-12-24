@@ -43,6 +43,7 @@ const stages = [
     ['tests: kernel, kit and examples', 'node tools/build/test.mjs rest', HEAVY],
     // Runs what is in dist, which nothing in this stage writes.
     ['end to end', 'pnpm run e2e', HEAVY],
+    ['schematics', 'node --test "packages/schematics/test/*.test.mjs"', HEAVY],
     ['styles', 'pnpm run test:styles'],
     ['API goldens', 'pnpm run api:check'],
     ['size budget', 'pnpm run size'],
