@@ -198,6 +198,8 @@ export class FlowHarness {
    */
   async settle(): Promise<void> {
     this.application.tick();
+    // The second one is for what the flow tells only when the code that called it is through.
+    await Promise.resolve();
     await Promise.resolve();
     this.application.tick();
   }

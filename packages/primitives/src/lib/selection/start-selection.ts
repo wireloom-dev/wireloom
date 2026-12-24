@@ -16,6 +16,7 @@ import { blurDeselected } from '../utils/blur-deselected';
 import { inOrder } from '../utils/in-order';
 import { injectOptionReader } from '../utils/option-reader';
 import { shallowEqual } from '../utils/shallow-equal';
+import { WriteBack } from '../utils/write-back';
 
 /** Selects what is clicked. The rules are the ones of the kernel. */
 export function startClickSelection(): void {
@@ -71,6 +72,7 @@ export function startSelectionEvents(): void {
   const nodes = inject(NodesState);
   const edges = inject(EdgesState);
   const selection = inject(SelectionState);
+  const arrays = inject(WriteBack);
   const destroyRef = inject(DestroyRef);
 
   /** As upstream, in the order of the arrays and not in the one they were selected in. */
@@ -94,17 +96,22 @@ export function startSelectionEvents(): void {
   // Sets, because the order of the ids is no part of the selection.
   const nodeIds = computed(() => new Set(nodes.selectedIds()), { equal: shallowEqual });
   const edgeIds = computed(() => new Set(edges.selectedIds()), { equal: shallowEqual });
-  let told = false;
+  // A flow that starts with an empty selection has nothing to tell.
+  let told: readonly ReadonlySet<string>[] = [new Set(), new Set()];
+  const tell = (): void => {
+    const now = untracked(() => [nodeIds(), edgeIds()] as const);
+    if (destroyRef.destroyed || now.every((ids, index) => shallowEqual(ids, told[index]))) return;
+    told = now;
+    // The box does not come back with the next node that is selected.
+    if (now[0].size === 0) selection.setBoxActive(false);
+    events.emit('selectionChange', selected());
+  };
   // After the render, as upstream: it follows a write of the application like any other, and tells of a
   // node and an edge that change together once. It never runs on the server.
   afterRenderEffect(() => {
     // Both are read every time, or the effect would not run for the other one.
-    const [nodeCount, edgeCount] = [nodeIds().size, edgeIds().size];
-    // A flow that starts with an empty selection has nothing to tell.
-    told ||= nodeCount + edgeCount > 0;
-    if (!told) return;
-    // The box does not come back with the next node that is selected.
-    if (nodeCount === 0) selection.setBoxActive(false);
-    events.emit('selectionChange', selected());
+    nodeIds();
+    edgeIds();
+    arrays.tell(tell);
   });
 }

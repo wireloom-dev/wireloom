@@ -112,6 +112,8 @@ Deliberate differences. Each has a reason that comes from Angular or from the de
 
 In every mode `(nodeChanges)` fires first with a `NodeChangeset` the handler may filter or rewrite, so an application can intervene even in two-way mode. Mode 4 is what state libraries (NgRx SignalStore, a plain signal service) use; `changeset.applyTo(nodes)` does the work, and `nodesState(initial)` / `edgesState(initial)` give a writable signal with `apply(changeset)` for code outside a flow.
 
+**When both write.** The application and the flow may write the same array in the same handler, and neither write is lost. Before the flow writes, it renders the application, so that what you have written comes in, and makes its change on top; where both write the same field of the same element, the later write wins. Your array has the change of the flow when the call returns, so `flow.addNodes(node); save(nodes())` saves the new node. That holds in event handlers. Inside an effect, a render hook, `(selectionChange)` and `(init)`, and in a loop of many calls, your array follows with the next render instead, while the flow itself always has the change at once: read `flow.getNodes()` there. Many calls belong in `flow.transact(() => { … })`, which is one write ([ADR-0031](../adr/0031-when-both-write.md)).
+
 ## Custom nodes
 
 ```ts

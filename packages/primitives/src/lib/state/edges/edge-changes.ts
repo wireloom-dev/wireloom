@@ -1,6 +1,8 @@
 import {
   addChange,
+  applyEdgeChanges,
   dataChange,
+  orderElements,
   removeChange,
   selectionChange,
   type Edge,
@@ -10,6 +12,16 @@ import {
 import { sameItems } from '../../utils/equality';
 
 type Fields = Readonly<Record<string, unknown>>;
+
+/** The edges after changes, in the order that came with them. */
+export function applied(
+  edges: readonly Edge[],
+  changes: readonly EdgeChange[],
+  order?: readonly string[],
+): readonly Edge[] {
+  const after = changes.length > 0 ? applyEdgeChanges(edges, changes) : edges;
+  return order ? orderElements(after, order) : after;
+}
 
 /** The fields that differ: with their new value, or absent now. */
 export function differingFields(before: object, after: object): { changed: Record<string, unknown>; gone: string[] } {

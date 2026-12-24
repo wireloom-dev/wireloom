@@ -191,9 +191,9 @@ describe('selecting in <wire-loom>', () => {
   it.each(['#panel', '#node-toolbar', '#edge-toolbar', '#portal', '#content'])(
     'does not take a click on %s for one on the pane',
     async (selector) => {
-      const { component, drag, middleOf, told, ids } = await show();
+      const { component, fixture, drag, middleOf, told, ids } = await show();
       component.selection().select({ nodes: ['b'] });
-      await new Promise(requestAnimationFrame);
+      await fixture.whenStable();
       told();
       await drag(left, middleOf(selector));
       if (selector === '#edge-toolbar') expect(ids()).toEqual([[], ['ab']]);

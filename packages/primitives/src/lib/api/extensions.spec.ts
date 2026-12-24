@@ -80,6 +80,31 @@ describe('undo and redo with public API', () => {
     await flow.node('c').drag({ x: 5, y: 5 });
     expect(history().undone()).toEqual([]);
   });
+
+  it('leaves alone what the application has written meanwhile, also right before the step', async () => {
+    TestBed.configureTestingModule({ providers: [provideWireloomTesting()] });
+    const fixture = TestBed.createComponent(Editor);
+    const flow = FlowHarness.find(fixture);
+    await flow.settle();
+    const { nodes, history } = fixture.componentInstance;
+    const { commands } = flow.runtime;
+    const write = (label: string): void => {
+      nodes.update((all) => all?.map((node) => (node.id === 'b' ? { ...node, data: { label } } : node)));
+    };
+    await flow.node('a').drag({ x: 30, y: 40 });
+    const found = (id: string) => nodes()?.find((node) => node.id === id);
+
+    write('before undo');
+    commands.execute('history.undo');
+    expect([found('a')?.position, found('b')?.data]).toEqual([{ x: 0, y: 0 }, { label: 'before undo' }]);
+    write('before redo');
+    commands.execute('history.redo');
+    expect([found('a')?.position, found('b')?.data]).toEqual([{ x: 30, y: 40 }, { label: 'before redo' }]);
+    await flow.settle();
+    expect(found('b')?.data).toEqual({ label: 'before redo' });
+    // A write of the application is no step.
+    expect(history().done()).toHaveLength(1);
+  });
 });
 
 describe('a plugin of the flow', () => {

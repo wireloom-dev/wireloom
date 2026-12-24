@@ -276,6 +276,10 @@ it('host-directives: the grip drags its node, and the button in a node does not'
   expect(place('2')).toBe(start);
   await press('clicks 0');
   await expect.poll(() => node('2')?.textContent.trim()).toBe('clicks 1');
+  // The click selected the node as well, and neither write took the other one away.
+  expect(node('2')?.classList.contains('selected')).toBe(true);
+  await press('clicks 1');
+  await expect.poll(() => node('2')?.textContent.trim()).toBe('clicks 2');
   const grabbed = place('1');
   await drag(node('1')?.querySelector('app-grip'), 100);
   await expect.poll(() => place('1')).not.toBe(grabbed);

@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, signal } from '@angular/core';
-import { Wireloom, WlNodeType, injectFlow, provideFlow, type Node } from '@wireloom/core';
+import { Wireloom, WlNodeType, type Node } from '@wireloom/core';
 import { Grip, NodeButton } from './behaviours';
 
 const boxed = 'angular-flow__node-default';
@@ -11,7 +11,6 @@ const boxed = 'angular-flow__node-default';
 @Component({
   selector: 'app-composition-host-directives',
   imports: [Grip, NodeButton, Wireloom, WlNodeType],
-  providers: [provideFlow()],
   template: `
     <div class="composition composed-page">
       <wire-loom [(nodes)]="nodes">
@@ -54,15 +53,15 @@ const boxed = 'angular-flow__node-default';
   encapsulation: ViewEncapsulation.None,
 })
 export default class HostDirectives {
-  private readonly flow = injectFlow<Node<{ count: number }>>();
-
   protected readonly nodes = signal<Node<{ count: number }>[]>([
     { id: '1', type: 'composed', data: { count: 0 }, position: { x: 100, y: 100 }, className: boxed },
     { id: '2', type: 'plain', data: { count: 0 }, position: { x: 350, y: 100 }, className: boxed },
   ]);
 
-  // Through the flow: the press also selects the node, and both writes go the one way.
+  // The same click selects the node, which the flow writes to the same array. Both are kept.
   protected count(id: string): void {
-    this.flow.updateNodeData(id, ({ data }) => ({ count: data.count + 1 }));
+    this.nodes.update((nodes) =>
+      nodes.map((node) => (node.id === id ? { ...node, data: { count: node.data.count + 1 } } : node)),
+    );
   }
 }

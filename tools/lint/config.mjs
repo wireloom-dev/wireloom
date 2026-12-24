@@ -177,6 +177,22 @@ export default tseslint.config(
     rules: { 'wl/no-dom-behaviour': 'off' },
   },
   {
+    // The one place that renders: what the application has written behind a binding comes in no other way (ADR-0031).
+    files: ['packages/primitives/src/lib/utils/write-back.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [zone],
+          paths: [
+            { ...angularBans, importNames: angularBans.importNames.filter((name) => name !== 'ApplicationRef') },
+            commonBans,
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/primitives/webmcp/web-mcp-binding.ts'],
     rules: { 'no-restricted-syntax': ['error', ...library.filter((rule) => rule !== webMcp)] },
   },

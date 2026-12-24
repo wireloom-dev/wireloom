@@ -7,7 +7,6 @@ import {
   getConnectionLookupKey,
   getElevatedEdgeZIndex,
   isEdgeBase,
-  orderElements,
   resolveEdgeEndpoints,
   updateConnectionLookup,
   type Edge,
@@ -36,7 +35,7 @@ import { shallowEqual } from '../../utils/shallow-equal';
 import { ArrayLink } from './array-link';
 import { ConnectionIndex, type ConnectionPlace } from './connection-index';
 import { DeclaredEdges } from './declared-edges';
-import { changeTo, changesBetween, dataUpdate } from './edge-changes';
+import { applied, changeTo, changesBetween, dataUpdate } from './edge-changes';
 import { EdgeProblems, type EdgeProblem } from './edge-problems';
 import { sameItems } from '../../utils/equality';
 import { sameEnds } from './same';
@@ -217,14 +216,14 @@ export class DefaultEdgesState extends EdgesState {
   }
 
   override setEdges(edges: ListUpdate<Edge>): void {
-    this.link.pull();
+    this.link.arrive();
     const before = untracked(this.all);
     const after = this.unique(typeof edges === 'function' ? edges([...before]) : edges);
     this.transactions().commit(changesBetween(before, after));
   }
 
   override addEdges(edges: Edge | readonly Edge[]): void {
-    this.link.pull();
+    this.link.arrive();
     const before = untracked(this.all);
     const after = this.unique([...before, ...(Array.isArray(edges) ? (edges as readonly Edge[]) : [edges as Edge])]);
     // Behind the ones that are there; `after` has the new value of an id that exists, which is not added.
@@ -254,10 +253,9 @@ export class DefaultEdgesState extends EdgesState {
     const before = untracked(this.array);
     if (!this.drafting) this.writeDeclared(changes);
     if (this.drafting || untracked(this.arrayConnected)) {
-      const after = changes.length > 0 ? applyEdgeChanges(before, changes) : before;
-      this.fill(order ? orderElements(after, order) : after);
+      this.fill(applied(before, changes, order));
     }
-    if (!this.drafting) this.link.applied(changes, before);
+    if (!this.drafting) this.link.applied(changes, before, order);
   }
 
   override draft(): Unregister {
@@ -403,7 +401,7 @@ export class DefaultEdgesState extends EdgesState {
 
   /** Writes the change of one edge as a transaction. */
   private change(id: string, changeOf: (edge: Edge) => EdgeChange | undefined): void {
-    this.link.pull();
+    this.link.arrive();
     const edge = untracked(() => this.raw(id));
     const change = edge && changeOf(edge);
     if (change) this.transactions().commit({ edgeChanges: [change] });

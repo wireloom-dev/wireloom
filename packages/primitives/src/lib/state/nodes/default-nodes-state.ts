@@ -45,6 +45,7 @@ import type {
   UpdateOptions,
 } from '../../types';
 import { injectLazy } from '../../utils/inject-lazy';
+import { WriteBack } from '../../utils/write-back';
 import { Lookup } from './lookup';
 import { changeBetween, changesBetween, writtenFields } from './node-changes';
 import { NodeEntities } from './node-entities';
@@ -80,6 +81,7 @@ export class DefaultNodesState extends NodesState {
   private readonly transactions = injectLazy(FlowTransactions);
   private readonly diagnostics = injectLazy(FlowDiagnostics);
   private readonly clock = injectLazy(FlowClock);
+  private readonly arrays = inject(WriteBack);
 
   private readonly nodes = new NodeEntities(
     {
@@ -100,8 +102,8 @@ export class DefaultNodesState extends NodesState {
   private owner: Binding | undefined;
   /** The array that was written back last. When it comes in again there is nothing to do. */
   private written: readonly Node[] | undefined;
-  /** Whether a live transaction has changed something the array does not have yet. */
-  private unwritten = false;
+  /** What was changed and the application has not been given. An array that comes in gets it on top. */
+  private unwritten: Parameters<NodesState['apply']>[] = [];
   private cancelFrame: Unregister | undefined;
   /** The fields a live transaction has written, by node. */
   private readonly held = new Map<string, Set<string>>();
@@ -164,6 +166,7 @@ export class DefaultNodesState extends NodesState {
   }
 
   override setNodes(nodes: ListUpdate<Node>): void {
+    this.arrays.arrive();
     const before = untracked(() => this.list());
     const after = typeof nodes === 'function' ? nodes([...before]) : nodes;
     this.commit(
@@ -241,14 +244,17 @@ export class DefaultNodesState extends NodesState {
     untracked(() => {
       this.dropHeld();
       if (changes.length === 0 && !order) {
-        if (this.unwritten) this.writeBack();
+        this.arrays.write(this.write);
         return;
       }
       const changed = this.nodes.apply(changes, order, this.bindings().length > 0);
       if (!changed || this.drafting) return;
       const transactions = this.transactions();
-      if (changes.length > 0 && changes.every(({ id }) => transactions.isLive(id))) this.writeBackSoon();
-      else this.writeBack();
+      const live = changes.length > 0 && changes.every(({ id }) => transactions.isLive(id));
+      // The fields of a live transaction are held anyway.
+      this.unwritten.push(live ? [[]] : [changes, order]);
+      if (live) this.writeBackSoon();
+      else this.arrays.write(this.write);
     });
   }
 
@@ -276,6 +282,7 @@ export class DefaultNodesState extends NodesState {
   override connectArray(source: ArraySource<Node>): ArrayBinding {
     const binding: Binding = { source, seen: undefined, started: false };
     this.bindings.update((bindings) => [...bindings, binding]);
+    const unbind = this.arrays.bind(source);
     const sync = (): void => {
       untracked(() => {
         this.take(binding);
@@ -294,6 +301,7 @@ export class DefaultNodesState extends NodesState {
       destroy: () => {
         if (!untracked(this.bindings).includes(binding)) return;
         follow.destroy();
+        unbind();
         this.bindings.update((bindings) => bindings.filter((other) => other !== binding));
         if (!this.owner || this.owner === binding) this.reset();
       },
@@ -314,7 +322,7 @@ export class DefaultNodesState extends NodesState {
     untracked(() => {
       this.cancelFrame?.();
       this.cancelFrame = undefined;
-      this.unwritten = false;
+      this.unwritten = [];
       this.owner = undefined;
       this.written = undefined;
       this.held.clear();
@@ -324,6 +332,7 @@ export class DefaultNodesState extends NodesState {
 
   /** The node for a writer: with what the application has passed, and without following it. */
   private current(id: string): Node | undefined {
+    this.arrays.arrive();
     return untracked(() => this.node(id));
   }
 
@@ -374,7 +383,11 @@ export class DefaultNodesState extends NodesState {
       if (settled !== node) kept = true;
       return settled;
     });
-    if (kept as boolean) this.writeBackSoon();
+    for (const [changes, order] of this.unwritten) this.nodes.apply(changes, order, true);
+    if (kept as boolean) {
+      this.unwritten.push([[]]);
+      this.writeBackSoon();
+    }
   }
 
   /** What the application passes for a node while a live transaction changes it: its object with the fields of the transaction. */
@@ -403,26 +416,23 @@ export class DefaultNodesState extends NodesState {
 
   /** While a live transaction runs the array follows once per frame, however many steps there are. */
   private writeBackSoon(): void {
-    this.unwritten = true;
     this.cancelFrame ??= this.clock().frame(() => {
-      this.cancelFrame = undefined;
-      untracked(() => {
-        if (this.unwritten) this.writeBack();
-      });
+      this.arrays.write(this.write);
     }, this);
   }
 
-  private writeBack(): void {
-    this.unwritten = false;
+  private readonly write = (): void => {
+    if (this.unwritten.length === 0) return;
+    this.unwritten = [];
     this.cancelFrame?.();
     this.cancelFrame = undefined;
     // A copy: the application may do with its array what it likes.
     const nodes = [...this.nodes.arrayNodes()];
     this.written = nodes;
-    for (const { source } of this.bindings()) {
+    for (const { source } of untracked(this.bindings)) {
       // Whoever got it has written again, and that write has brought everybody a newer one.
       if (this.written !== nodes) return;
       source.write(nodes);
     }
-  }
+  };
 }

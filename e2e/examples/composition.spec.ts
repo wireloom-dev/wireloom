@@ -76,6 +76,18 @@ test('host-directives: the grip drags its node, and the button does not', async 
   expect((await center(button)).x).toBeGreaterThan(at.x + 60);
 });
 
+test('host-directives: a click on a button in a node counts and selects', async ({ page }) => {
+  await open(page, 'host-directives');
+  for (const [id, text] of [
+    ['1', 'count 1'],
+    ['2', 'clicks 1'],
+  ] as const) {
+    await node(page, id).getByRole('button').click();
+    await expect(node(page, id).getByRole('button')).toHaveText(text);
+    await expect(node(page, id)).toHaveClass(/selected/);
+  }
+});
+
 test('flow-plugin: a drag is taken back and done again with the keys', async ({ page }) => {
   await open(page, 'flow-plugin');
   const style = (): Promise<string | null> => node(page, '2').getAttribute('style');

@@ -24,6 +24,7 @@ import type { ChangeInterceptor, FlowElements, FlowGuards, MaybePromise, Unregis
 import { injectExtensions } from '../../utils/extensions';
 import { injectLazy } from '../../utils/inject-lazy';
 import { whenReady } from '../../utils/maybe-promise';
+import { WriteBack } from '../../utils/write-back';
 import { complete, concernsEdges, concernsNodes, fitting, inverseOf, isEmpty, metaOf } from './changes';
 import { TransactionRecord } from './transaction-record';
 
@@ -52,6 +53,7 @@ export class DefaultFlowTransactions extends FlowTransactions {
   private readonly diagnostics = injectLazy(FlowDiagnostics);
   private readonly nodes = injectLazy(NodesState);
   private readonly edges = injectLazy(EdgesState);
+  private readonly arrays = inject(WriteBack);
 
   private readonly providedInterceptors = injectExtensions(CHANGE_INTERCEPTORS);
   private readonly providedGuards = injectExtensions(FLOW_GUARDS);
@@ -71,8 +73,9 @@ export class DefaultFlowTransactions extends FlowTransactions {
   override transact<Result>(fn: () => Result, meta: Partial<TransactionMeta> = {}): Result {
     this.assertWritable();
     if (this.open) return fn();
+    this.arrays.arrive();
     const own = metaOf(meta, 'api');
-    this.open = this.record(own);
+    this.openRecord(own);
     let result: Result;
     let changes: TransactionChanges | undefined;
     try {
@@ -112,6 +115,8 @@ export class DefaultFlowTransactions extends FlowTransactions {
       this.assertWritable();
       if (!running) return undefined;
       running = false;
+      // While the state still knows which fields are the ones of this transaction.
+      this.arrays.arrive();
       // First, so that the state writes back at once what it applies from here on.
       this.live.delete(written);
       return untracked(() => this.apart(action));
@@ -203,6 +208,8 @@ export class DefaultFlowTransactions extends FlowTransactions {
       this.log(meta, offered);
       return undefined;
     }
+    // The handlers and interceptors may have written.
+    const arrived = this.arrays.arrive();
     const nodes = this.nodes();
     const edges = this.edges();
     const step = fitting(
@@ -219,7 +226,12 @@ export class DefaultFlowTransactions extends FlowTransactions {
     const inverse = inverseOf(step, nodesBefore, concernsEdges(step) ? edges.list() : []);
     // Every change says what is so already. The elements keep their identity.
     if (isEmpty(inverse)) return undefined;
-    this.apply(step);
+    this.arrays.hold();
+    try {
+      this.apply(step);
+    } finally {
+      this.arrays.release(arrived);
+    }
     return this.finish(step, inverse, meta);
   }
 
@@ -324,6 +336,12 @@ export class DefaultFlowTransactions extends FlowTransactions {
     this.apply(step);
   }
 
+  /** What is written from here on is a draft, which nobody may see. */
+  private openRecord(meta: TransactionMeta): TransactionRecord {
+    this.arrays.hold();
+    return (this.open = this.record(meta));
+  }
+
   /** Ends the draft: the state is what it was before `transact`. */
   private takeBackDraft(): void {
     const drafts = [...this.drafts.values()];
@@ -332,6 +350,7 @@ export class DefaultFlowTransactions extends FlowTransactions {
     untracked(() => {
       for (const end of drafts) end();
     });
+    this.arrays.release();
   }
 
   /** Does something that is no part of the `transact` around it, such as cancelling a drag from a command. */
@@ -342,7 +361,7 @@ export class DefaultFlowTransactions extends FlowTransactions {
     try {
       return action();
     } finally {
-      this.open = this.record(open.meta);
+      this.openRecord(open.meta);
       for (const step of open.steps) this.draft(step);
     }
   }

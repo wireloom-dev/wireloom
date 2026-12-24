@@ -9,10 +9,11 @@ import {
   untracked,
 } from '@angular/core';
 import type { Edge, EdgeChange } from '@wireloom/kernel';
-import { FlowClock, FlowTransactions } from '../../contracts';
+import { FlowClock, FlowTransactions, type EdgesState } from '../../contracts';
 import type { ArrayBinding, ArraySource, Unregister } from '../../types';
 import { injectLazy } from '../../utils/inject-lazy';
-import { changeTo, differingFields } from './edge-changes';
+import { WriteBack } from '../../utils/write-back';
+import { applied, changeTo, differingFields } from './edge-changes';
 
 /** The part of the state the link needs. */
 export interface LinkedList {
@@ -33,12 +34,13 @@ export interface LinkedList {
 export class ArrayLink {
   private readonly transactions = injectLazy(FlowTransactions);
   private readonly clock = injectLazy(FlowClock);
+  private readonly arrays = inject(WriteBack);
   private readonly injector = inject(Injector);
   private readonly bindings = signal<readonly Binding[]>([]);
   /** The binding whose array fills the state. */
   private active: Binding | undefined;
-  /** Whether the state has changes the application has not been given. */
-  private unwritten = false;
+  /** What was changed and the application has not been given. An array that comes in gets it on top. */
+  private unwritten: Parameters<EdgesState['apply']>[] = [];
   private cancelFrame: Unregister | undefined;
   /** The fields the live transactions have written, by edge. */
   private readonly liveFields = new Map<string, Set<string>>();
@@ -60,6 +62,7 @@ export class ArrayLink {
       return true;
     });
     this.bindings.update((bindings) => [...bindings, binding]);
+    const unbind = this.arrays.bind(source);
     // For an array that is set without `ngOnChanges`, as with `model.set` through a view query.
     const following = effect(
       () => {
@@ -76,6 +79,7 @@ export class ArrayLink {
       },
       destroy: () => {
         following.destroy();
+        unbind();
         this.bindings.update((bindings) => bindings.filter((other) => other !== binding));
         if (this.active !== binding) return;
         this.active = undefined;
@@ -83,6 +87,12 @@ export class ArrayLink {
         this.list.fill([]);
       },
     };
+  }
+
+  /** Lets the application's array come in, before a write that is made from the edges as they are. */
+  arrive(): void {
+    this.arrays.arrive();
+    this.pull();
   }
 
   /**
@@ -106,48 +116,51 @@ export class ArrayLink {
    *
    * @param changes - what was applied; nothing when a live transaction has ended
    * @param before - the edges before
+   * @param order - the order the edges were brought in
    */
-  applied(changes: readonly EdgeChange[], before: readonly Edge[]): void {
+  applied(changes: readonly EdgeChange[], before: readonly Edge[], order?: readonly string[]): void {
     const transactions = this.transactions();
     const live = new Set(changes.flatMap(({ id }) => (transactions.isLive(id) ? [id] : [])));
     if (live.size > 0) this.noteFields(live, before);
     for (const id of this.liveFields.keys()) if (!transactions.isLive(id)) this.liveFields.delete(id);
 
-    this.unwritten ||= this.list.read() !== before;
-    if (live.size === 0) this.write();
-    else if (this.unwritten) this.writeLater();
+    // The fields of a live transaction are held anyway.
+    if (this.list.read() !== before) this.unwritten.push(live.size > 0 ? [[]] : [changes, order]);
+    if (live.size === 0) this.arrays.write(this.write);
+    else if (this.unwritten.length > 0) this.writeLater();
   }
 
   /** Forgets everything about the flow that ends. */
   reset(): void {
     this.cancelFrame?.();
     this.cancelFrame = undefined;
-    this.unwritten = false;
+    this.unwritten = [];
     this.liveFields.clear();
   }
 
   private take(edges: readonly Edge[]): void {
     const next = this.withLiveFields(edges);
-    this.list.fill(next);
+    this.list.fill(this.unwritten.reduce((list, [changes, order]) => applied(list, changes, order), next));
     // What the application passes is what it has, except for the fields it was overruled in.
-    this.unwritten = next.some((edge, index) => edge !== edges[index]);
-    if (this.unwritten) this.writeLater();
+    if (next.every((edge, index) => edge === edges[index])) return;
+    this.unwritten.push([[]]);
+    this.writeLater();
   }
 
   private writeLater(): void {
     this.cancelFrame ??= this.clock().frame(() => {
-      this.write();
+      this.arrays.write(this.write);
     });
   }
 
-  private write(): void {
+  private readonly write = (): void => {
     this.cancelFrame?.();
     this.cancelFrame = undefined;
-    if (!this.unwritten) return;
-    this.unwritten = false;
+    if (this.unwritten.length === 0) return;
+    this.unwritten = [];
     // Read each time: the application may write to the flow while it hears of a change.
     for (const binding of untracked(this.bindings)) binding.write([...this.list.read()]);
-  }
+  };
 
   private noteFields(live: ReadonlySet<string>, before: readonly Edge[]): void {
     const old = new Map(before.flatMap((edge) => (live.has(edge.id) ? [[edge.id, edge] as const] : [])));

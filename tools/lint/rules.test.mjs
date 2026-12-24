@@ -26,6 +26,8 @@ const KERNEL = 'packages/kernel/src/lib/graph/fixture.ts';
 const PRIM = 'packages/primitives/src/lib/node/fixture.ts';
 const WEBMCP = 'packages/primitives/webmcp/fixture.ts';
 const KIT = 'packages/core/src/lib/nodes/fixture.ts';
+const WRITE_BACK = 'packages/primitives/src/lib/utils/write-back.ts';
+const APPLICATION_REF = "import { ApplicationRef } from '@angular/core';\nexport type A = ApplicationRef;";
 const PLUGIN = 'packages/plugins/history/fixture.ts';
 const LAYOUT = 'packages/layout/dagre/fixture.ts';
 
@@ -97,6 +99,15 @@ const bad = [
   ],
   ['NgZone', PRIM, "import { NgZone } from '@angular/core';\nexport type Z = NgZone;", 'no-restricted-imports'],
   ['zone.js', PRIM, "import 'zone.js';", 'no-restricted-imports'],
+  ...[PRIM, KIT, 'packages/primitives/src/lib/utils/fixture.ts', 'packages/primitives/src/lib/state/write-back.ts'].map(
+    (file) => [`ApplicationRef in ${file}`, file, APPLICATION_REF, 'no-restricted-imports'],
+  ),
+  [
+    'NgZone in the one file that renders',
+    WRITE_BACK,
+    "import { NgZone } from '@angular/core';\nexport type Z = NgZone;",
+    'no-restricted-imports',
+  ],
   [
     'a timer outside the clock',
     PRIM,
@@ -173,6 +184,7 @@ const good = [
     'packages/primitives/webmcp/web-mcp-binding.ts',
     'export const f = (d: { modelContext: unknown }) => d.modelContext;',
   ],
+  ['ApplicationRef in the one file that renders', WRITE_BACK, APPLICATION_REF],
   [
     'the public API of the libraries in a plugin',
     PLUGIN,
