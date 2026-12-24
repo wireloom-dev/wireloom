@@ -4,7 +4,7 @@ import type { Unregister } from '../types';
 import { onServer } from '../utils/is-browser';
 import { keepFollowed } from '../utils/is-followed';
 
-type Kind = 'node' | 'edge';
+type Kind = 'node' | 'edge' | 'handle';
 type Write = () => void;
 
 /**
@@ -17,7 +17,11 @@ export class DefaultFlowWriter extends FlowWriter {
   private readonly injector = inject(Injector);
 
   /** By id, because an id can be on several elements: for a moment while a list is replaced, or for good. */
-  private readonly writes: Readonly<Record<Kind, Map<string, readonly Write[]>>> = { node: new Map(), edge: new Map() };
+  private readonly writes: Readonly<Record<Kind, Map<string, readonly Write[]>>> = {
+    node: new Map(),
+    edge: new Map(),
+    handle: new Map(),
+  };
   private started = false;
 
   constructor() {
@@ -93,7 +97,7 @@ export class DefaultFlowWriter extends FlowWriter {
     const later: string[] = [];
     for (const id of ids) {
       if (!this.writes[kind].has(id)) continue;
-      const element = kind === 'node' ? this.nodes.node(id) : this.edges.edge(id);
+      const element = kind === 'edge' ? this.edges.edge(id) : this.nodes.node(id);
       if (element && !element.hidden) this.writeAll(kind, id);
       else later.push(id);
     }

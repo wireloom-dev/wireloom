@@ -1124,8 +1124,8 @@ export abstract class FlowTransactions {
 
 // @public
 export abstract class FlowWriter {
-    abstract follow(kind: 'node' | 'edge', source: Signal<unknown>): Unregister;
-    abstract write(kind: 'node' | 'edge', id: string, write: () => void): Unregister;
+    abstract follow(kind: 'node' | 'edge' | 'handle', source: Signal<unknown>): Unregister;
+    abstract write(kind: 'node' | 'edge' | 'handle', id: string, write: () => void): Unregister;
 }
 
 // @public
@@ -2665,10 +2665,11 @@ export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
 // @public
 export class WlHandle implements OnInit, OnChanges {
     constructor();
+    alsoWrite(write: (connection: HandleConnection) => void): void;
     readonly connectable: InputSignalWithTransform<boolean, unknown>;
     readonly connectableEnd: InputSignalWithTransform<boolean, unknown>;
     readonly connectableStart: InputSignalWithTransform<boolean, unknown>;
-    readonly connection: Signal<HandleConnection>;
+    get connection(): Signal<HandleConnection>;
     readonly id: InputSignalWithTransform<string | null, string | null | undefined>;
     readonly isValidConnection: InputSignal<IsValidConnection<Edge> | undefined>;
     ngOnChanges(): void;

@@ -21,14 +21,7 @@ import {
   type IsValidConnection,
   type Position,
 } from '@wireloom/kernel';
-import {
-  ConnectionState,
-  ElementRegistry,
-  FlowDiagnostics,
-  FlowMeasurer,
-  FlowOptions,
-  HandleRegistry,
-} from '../contracts';
+import { ElementRegistry, FlowDiagnostics, FlowMeasurer, FlowWriter, HandleRegistry } from '../contracts';
 import { NODE_ID } from '../tokens';
 import type { HandleDescriptor, Unregister } from '../types';
 import { FLOW_SERVICES } from '../utils/flow-services';
@@ -112,57 +105,80 @@ export class WlHandle implements OnInit, OnChanges {
 
   private readonly flow = inject(FLOW_SERVICES);
   private readonly nodeId = inject(NODE_ID, { optional: true });
-  private readonly progress = connectionProgressOf(this.flow.get(ConnectionState), this.flow.get(FlowOptions));
+  private readonly progress = connectionProgressOf(this.flow);
+
+  // Made when somebody reads it: the kit writes a handle without it.
+  private ownConnection: Signal<HandleConnection> | undefined;
 
   /** What the handle has to do with the connection the user is making. */
-  readonly connection: Signal<HandleConnection> = computed(
-    () => {
-      const progress = this.progress();
-      const connectionIndicator = this.connectable() && this.connectableStart();
-      // Most of the time there is no connection, and then it does not matter which handle this is.
-      if (!progress.connection.inProgress && !progress.clickStart) {
-        return {
-          connectingFrom: false,
-          connectingTo: false,
-          valid: false,
-          clickConnecting: false,
-          connectionIndicator,
-        };
-      }
-      return getHandleConnectionFlags(progress, {
-        nodeId: this.nodeId?.() ?? '',
-        handleId: this.id(),
-        type: this.type(),
-        connectable: this.connectable(),
-        connectableStart: this.connectableStart(),
-        connectableEnd: this.connectableEnd(),
-      });
-    },
-    { equal: shallowEqual },
-  );
+  get connection(): Signal<HandleConnection> {
+    return (this.ownConnection ??= computed(() => this.connectionNow(), { equal: shallowEqual }));
+  }
 
   /** Registers the handle when it is another one, and has the node measured when it is on another side. */
   private update: (() => void) | undefined;
+  /** Everything that is written to the element, in order. */
+  private readonly writes: ((connection: HandleConnection) => void)[] = [];
+  private endWrites: Unregister | undefined;
 
   constructor() {
-    if (this.nodeId) this.follow(this.nodeId);
+    const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(() => this.endWrites?.());
+    if (this.nodeId) this.follow(this.nodeId, destroyRef);
     else this.reportMissingNode(this.flow.get(FlowDiagnostics));
   }
 
   /** Registers the handle under its node, once the inputs are there. */
   ngOnInit(): void {
-    this.update?.();
+    // Without an input there was no `ngOnChanges`.
+    if (!this.endWrites) this.changed();
   }
 
   /** Registers it again when an input makes it another handle. */
   ngOnChanges(): void {
+    this.changed();
+  }
+
+  /**
+   * Adds to what is written to the element of the handle: a function that runs when the element is made, and again
+   * when an input, the node or the connection the user is making has changed. For a directive or a component on the
+   * same element, in its constructor. It costs less than an `effect`, because one pass writes all handles of the flow.
+   *
+   * @param write - reads the handle and writes to the element. It runs outside of a reactive context.
+   */
+  alsoWrite(write: (connection: HandleConnection) => void): void {
+    this.writes.push(write);
+  }
+
+  private changed(): void {
     this.update?.();
+    this.show();
+  }
+
+  /** Writes the element, now and with all others. A handle without a node is under an empty id. */
+  private show(): void {
+    if (this.writes.length === 0) return;
+    this.endWrites?.();
+    this.endWrites = this.flow.get(FlowWriter).write('handle', this.nodeId?.() ?? '', () => {
+      const connection = this.connectionNow();
+      for (const write of this.writes) write(connection);
+    });
+  }
+
+  private connectionNow(): HandleConnection {
+    return getHandleConnectionFlags(this.progress(), {
+      nodeId: this.nodeId?.() ?? '',
+      handleId: this.id(),
+      type: this.type(),
+      connectable: this.connectable(),
+      connectableStart: this.connectableStart(),
+      connectableEnd: this.connectableEnd(),
+    });
   }
 
   /** Tells the flow what the element is, and has the node measured when the handle may be somewhere else. */
-  private follow(nodeId: Signal<string>): void {
+  private follow(nodeId: Signal<string>, destroyRef: DestroyRef): void {
     const { nativeElement: element } = inject<ElementRef<Element>>(ElementRef);
-    const destroyRef = inject(DestroyRef);
     const handles = this.flow.get(HandleRegistry);
     const measurer = this.flow.get(FlowMeasurer);
     destroyRef.onDestroy(
@@ -204,14 +220,15 @@ export class WlHandle implements OnInit, OnChanges {
       };
       unregister = handles.register(known);
     };
-    const end = followNodeId(nodeId, () => {
-      this.update?.();
-    });
+    const changed = (): void => {
+      this.changed();
+    };
+    const end = followNodeId(nodeId, changed);
     // The id is not the one of an element of the library.
     if (!end) {
       effect(() => {
         nodeId();
-        untracked(() => this.update?.());
+        untracked(changed);
       });
     }
     destroyRef.onDestroy(() => {

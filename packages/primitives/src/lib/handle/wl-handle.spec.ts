@@ -1,4 +1,4 @@
-import { Component, inject, input, signal, viewChild, type Signal } from '@angular/core';
+import { Component, Directive, inject, input, signal, viewChild, type Signal } from '@angular/core';
 import {
   initialConnection,
   type ConnectionState as ConnectionValue,
@@ -294,6 +294,123 @@ describe('the connection of a handle', () => {
 });
 
 const bounds = { x: 0, y: 0, width: 1, height: 1, id: null, position: 'top' } as const;
+
+describe('what is written to a handle', () => {
+  const log: string[] = [];
+
+  /** Writes the handle it is on. */
+  @Directive({ selector: '[appWritten]' })
+  class Written {
+    constructor() {
+      const handle = inject(WlHandle);
+      const node = inject(NODE_ID, { optional: true });
+      handle.alsoWrite((connection) => {
+        const name = `${node?.() ?? 'no node'} ${handle.type()}`;
+        log.push([name, ...on(signal(connection))].join(' '));
+      });
+    }
+  }
+
+  @Component({
+    imports: [ShownNodes, WlFlow, WlHandle, WlNodeView, Written],
+    template: `
+      <div wlFlow [connectionMode]="mode()" [(appNodes)]="nodes">
+        <section wlNodeView [id]="id()">
+          <b wlHandle appWritten [type]="type()" [connectable]="connectable()"></b>
+        </section>
+        <section wlNodeView id="b"><i wlHandle appWritten></i></section>
+        @if (lost()) {
+          <u wlHandle appWritten></u>
+        }
+      </div>
+    `,
+  })
+  class WrittenPage {
+    readonly nodes = signal<readonly Node[]>(['a', 'b', 'c'].map((id) => testNode(id, 0, 0)));
+    readonly mode = signal<'strict' | 'loose'>('strict');
+    readonly id = signal('a');
+    readonly type = signal<HandleType>('target');
+    readonly connectable = signal(true);
+    readonly lost = signal(false);
+  }
+
+  async function writtenPage() {
+    log.splice(0);
+    const clickStart = signal<HandleRef | null>(null);
+    const connection = signal<ConnectionValue>(initialConnection);
+    const rendered = await render(WrittenPage, [
+      {
+        provide: FLOW_OVERRIDES,
+        useValue: [provideFake(ConnectionState, { connection, ends: connection, clickStart })],
+      },
+    ]);
+    const after = async (write: () => void) => {
+      log.splice(0);
+      write();
+      await rendered.fixture.whenStable();
+      return log.splice(0);
+    };
+    return { ...rendered, after, clickStart, first: log.splice(0) };
+  }
+
+  it('is written once when it is made, with or without an input', async () => {
+    const { first } = await writtenPage();
+    expect(first).toEqual(['a target connectionIndicator', 'b source connectionIndicator']);
+  });
+
+  it('is written alone for an input of its own, and not for a node that moves', async () => {
+    const { after, component } = await writtenPage();
+    expect(
+      await after(() => {
+        component.type.set('source');
+        component.connectable.set(false);
+      }),
+    ).toEqual(['a source']);
+    expect(
+      await after(() => {
+        component.nodes.update(change('a', { position: { x: 9, y: 9 } }));
+      }),
+    ).toEqual([]);
+  });
+
+  it('is written with all others for the connection the user is making, also outside a node', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { after, clickStart, component } = await writtenPage();
+    const lost = await after(() => {
+      component.lost.set(true);
+    });
+    expect(lost).toEqual(['no node source connectionIndicator']);
+    const clicked = await after(() => {
+      clickStart.set({ nodeId: 'b', handleId: null, type: 'source' });
+    });
+    expect([...clicked].sort()).toEqual([
+      'a target connectionIndicator',
+      'b source clickConnecting connectionIndicator',
+      'no node source connectionIndicator',
+    ]);
+    warn.mockRestore();
+  });
+
+  it('is written for another node, and no more once it has gone', async () => {
+    const { after, clickStart, component, fixture } = await writtenPage();
+    expect(
+      await after(() => {
+        component.id.set('c');
+      }),
+    ).toEqual(['c target connectionIndicator']);
+    expect(
+      await after(() => {
+        clickStart.set({ nodeId: 'c', handleId: null, type: 'target' });
+      }),
+    ).toHaveLength(2);
+    expect(
+      await after(() => {
+        fixture.destroy();
+        clickStart.set(null);
+      }),
+    ).toEqual([]);
+  });
+});
 
 describe('a handle outside a node', () => {
   @Component({
