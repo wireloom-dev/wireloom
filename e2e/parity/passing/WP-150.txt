@@ -1,0 +1,6 @@
+edges.spec.ts › Edges › properties › deleting edges is possible
+edges.spec.ts › Edges › properties › deletable=false prevents deleting of edges
+nodes.spec.ts › Nodes › dragging › stops auto-panning when the dragged node is deleted
+nodes.spec.ts › Nodes › keyboard › moving a selected node with arrow keys announces its new position
+nodes.spec.ts › Nodes › deleting › deleting a node and its edges
+nodes.spec.ts › Nodes › deleting › deletable=false prevents deletion

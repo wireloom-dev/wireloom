@@ -4,12 +4,12 @@ import { FlowAnnouncer, FlowOptions } from '../contracts';
 import { FLOW_MESSAGES } from '../tokens';
 import type { FlowMessages } from '../types';
 import { injectExtensions } from '../utils/extensions';
-import { notImplemented } from '../utils/not-implemented';
 
-/** Stub of WP-150: the texts, without announcements. */
+/** The texts of the providers and the option, and the latest announcement. A live region shows it. */
 export class DefaultFlowAnnouncer extends FlowAnnouncer {
   private readonly labels = inject(FlowOptions).get('ariaLabelConfig');
   private readonly provided = injectExtensions(FLOW_MESSAGES);
+  private readonly said = signal('');
 
   override readonly messages = computed(() =>
     [...this.provided, this.labels()].reduce<FlowMessages>(
@@ -17,9 +17,10 @@ export class DefaultFlowAnnouncer extends FlowAnnouncer {
       defaultAriaLabelConfig,
     ),
   );
-  override readonly message = signal('').asReadonly();
+  override readonly message = this.said.asReadonly();
 
-  override announce(): void {
-    notImplemented('WP-150');
+  override announce(text: string): void {
+    // A region is read again only when its text changes. A space at the end is not spoken.
+    this.said.update((before) => (before === text && text !== '' ? `${text}\u00a0` : text));
   }
 }
