@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { PLATFORM_ID, inject, untracked } from '@angular/core';
 import { ElementRegistry, FlowOptions } from '../contracts';
 import type { FlowPart, InteractionBoundary, Unregister } from '../types';
+import { addKeyBoundary, isElement, takesText } from '../utils/is-typing';
 import { noop } from '../utils/noop';
 import { createTarget, impliedBoundaries, type ResolvedTarget } from './target';
 
@@ -20,32 +21,6 @@ const boundaryClasses = {
   nokey: 'noKeyClass',
 } as const;
 const boundaryKinds = Object.keys(boundaryClasses) as InteractionBoundary[];
-const textTags = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
-
-// `nodeType` and not `instanceof`: an element of another realm, such as an iframe, counts too.
-const isElement = (step: EventTarget): step is Element => (step as Partial<Node>).nodeType === 1;
-
-/** Whether an element takes text, by the rule of upstream's `isInputDOMNode`. */
-function takesText(element: Element): boolean {
-  if (textTags.has(element.tagName)) return true;
-  const editable = element.getAttribute('contenteditable');
-  return editable !== null && editable !== 'false';
-}
-
-/**
- * Whether a key press belongs to a text field or to an area that keeps its keys. It looks beyond
- * the flow, because keys are heard from the whole document.
- *
- * @param path - the composed path of the key event
- * @param noKeyClass - the option of this name
- */
-export function isTyping(path: readonly EventTarget[], noKeyClass: string): boolean {
-  const elements = path.filter(isElement);
-  return (
-    (elements[0] !== undefined && takesText(elements[0])) ||
-    elements.some((element) => element.classList.contains(noKeyClass))
-  );
-}
 
 /** Whether the focus of an element is shown, which browsers do when it came from the keyboard. */
 export function hasVisibleFocus(element: Element): boolean {
@@ -53,9 +28,9 @@ export function hasVisibleFocus(element: Element): boolean {
 }
 
 /**
- * The parts of a flow by element. This file is the only one that reads classes, attributes and
- * selectors (tools/lint/config.mjs): the boundary classes of xyflow, editable elements, the
- * selector `dragHandle` of a node and `:focus-visible`.
+ * The parts of a flow by element. This file and `utils/is-typing.ts` are the only ones that read
+ * classes, attributes and selectors (tools/lint/config.mjs): the boundary classes of xyflow, editable
+ * elements, the selector `dragHandle` of a node and `:focus-visible`.
  */
 export class DefaultElementRegistry extends ElementRegistry {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -91,7 +66,9 @@ export class DefaultElementRegistry extends ElementRegistry {
     if (!this.browser) return noop;
     const entry: Boundary = { kind: boundary, enabled };
     this.boundaries.set(element, [...(this.boundaries.get(element) ?? []), entry]);
+    const removeKeyBoundary = boundary === 'nokey' ? addKeyBoundary(element, enabled) : noop;
     return () => {
+      removeKeyBoundary();
       const left = (this.boundaries.get(element) ?? []).filter((other) => other !== entry);
       if (left.length > 0) this.boundaries.set(element, left);
       else this.boundaries.delete(element);

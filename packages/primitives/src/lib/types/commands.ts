@@ -195,6 +195,9 @@ export type FlowCommandArgs<Id> =
 /**
  * Key bindings: a key chord and the id of the command it runs, or `null` to remove a binding.
  * `Mod` is the command key on macOS and the control key elsewhere.
+ *
+ * Instead of a command, a chord can be bound to an activation key by its name:
+ * `{ s: 'selection', Shift: null }` draws a selection rectangle while `s` is held.
  */
 export type KeyBindings = Readonly<Record<string, FlowCommandId | null>>;
 

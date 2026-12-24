@@ -27,9 +27,10 @@ import type {
 import { injectLazy } from '../utils/inject-lazy';
 import { KeyEvents } from '../utils/key-events';
 import { noop } from '../utils/noop';
+import { isTyping } from '../utils/is-typing';
 import { GestureArbiter } from './arbiter';
 import { DefaultInteractionState } from './default-interaction-state';
-import { DefaultElementRegistry, hasVisibleFocus, isTyping } from './element-registry';
+import { DefaultElementRegistry, hasVisibleFocus } from './element-registry';
 import { GestureList } from './gesture-list';
 import { canvasGestures, decidePress } from './rules';
 import { Sampler, pathAt, pointerTypeOf } from './sampler';
@@ -348,7 +349,7 @@ export class DefaultInputPipeline extends InputPipeline {
             ? path.find((step) => flowRoots.has(step)) === root
             : path.includes(root);
         const target = inside ? this.elements.resolve(path, root) : null;
-        const inInput = isTyping(path, untracked(this.noKeyClass)) || (target?.boundaries.has('nokey') ?? false);
+        const inInput = isTyping(path, untracked(this.noKeyClass));
         this.hearKey(sampler.key(event, target, inInput));
       }),
     );

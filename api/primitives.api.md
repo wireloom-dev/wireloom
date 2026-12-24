@@ -400,7 +400,7 @@ export const FLOW_ID: InjectionToken<Signal<string>>;
 export const FLOW_INSTANCE: InjectionToken<WireloomInstance>;
 
 // @public
-export const FLOW_KEY_BINDINGS: ExtensionToken<KeyBindings>;
+export const FLOW_KEY_BINDINGS: ExtensionToken<KeyBindings | readonly KeyBinding[]>;
 
 // @public
 export const FLOW_MESSAGES: ExtensionToken<Partial<FlowMessages>>;

@@ -11,6 +11,7 @@ import type {
   FlowMessages,
   GestureRegistration,
   IdFactory,
+  KeyBinding,
   KeyBindings,
   SpatialIndexFactory,
 } from '../types';
@@ -27,8 +28,8 @@ export const FLOW_GESTURES: ExtensionToken<GestureRegistration> = extensionPoint
 /** Commands, from `withCommands()` and `provideFlowCommand()`. The last one with an id wins. */
 export const FLOW_COMMANDS: ExtensionToken<FlowCommand> = extensionPoint('commands');
 
-/** Key bindings, from `withKeymap()`. A nearer level wins chord by chord. */
-export const FLOW_KEY_BINDINGS: ExtensionToken<KeyBindings> = extensionPoint('key bindings');
+/** Key bindings, from `withKeymap()` and, in full, from the features of the library. A nearer level wins chord by chord. */
+export const FLOW_KEY_BINDINGS: ExtensionToken<KeyBindings | readonly KeyBinding[]> = extensionPoint('key bindings');
 
 /** Guards, from `withGuards()`. All of them have to agree. */
 export const FLOW_GUARDS: ExtensionToken<FlowGuards> = extensionPoint('guards');

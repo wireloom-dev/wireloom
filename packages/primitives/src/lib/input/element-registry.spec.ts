@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
 import { ElementRegistry, FlowOptions } from '../contracts';
 import { createFlowInjector } from '../testing-internal';
-import { DefaultElementRegistry, hasVisibleFocus, isTyping } from './element-registry';
+import { isTyping } from '../utils/is-typing';
+import { DefaultElementRegistry, hasVisibleFocus } from './element-registry';
 
 /** The path of an event on the innermost first child. */
 function pathOf(root: Element): Element[] {
@@ -181,6 +182,24 @@ describe('typing', () => {
     // A button inside an editable element is not one itself.
     expect(isTyping(setup('<div contenteditable><button></button></div>').path, 'nokey')).toBe(false);
     expect(isTyping([window], 'nokey')).toBe(false);
+  });
+
+  it('keeps the keys of an area from every flow of the page, for as long as the area says so', () => {
+    // The area belongs to the first flow. The second one hears its keys too and knows nothing of it.
+    const { registry, path, element } = setup('<div><button></button></div>');
+    setup('<div></div>');
+    const enabled = signal(true);
+    const conditional = registry.registerBoundary(element(1), 'nokey', enabled);
+    const other = registry.registerBoundary(element(1), 'nopan');
+    expect(isTyping(path, 'nokey')).toBe(true);
+    enabled.set(false);
+    expect(isTyping(path, 'nokey')).toBe(false);
+    const always = registry.registerBoundary(element(1), 'nokey');
+    conditional();
+    expect(isTyping(path, 'nokey')).toBe(true);
+    always();
+    expect(isTyping(path, 'nokey')).toBe(false);
+    other();
   });
 
   it('shows no focus for an element without it', () => {
