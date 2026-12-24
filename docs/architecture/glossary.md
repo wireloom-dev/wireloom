@@ -2,7 +2,7 @@
 
 The vocabulary of the project. Stories, work-package briefs, ADRs and code use these names and no others. A name that is missing here is either upstream's (then it keeps upstream's spelling) or it does not exist yet: propose it in an interface change request instead of inventing it in a story or a brief.
 
-The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-layers.md), state [0013](../adr/0013-entity-signal-store.md), input [0014](../adr/0014-input-pipeline-and-gestures.md), writes [0015](../adr/0015-commands-transactions-interceptors.md), authoring modes [0016](../adr/0016-two-authoring-modes.md). The rules and measurements are in ADR-0019 to ADR-0026. Exact signatures are in the API goldens, `api/*.api.md`.
+The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-layers.md), state [0013](../adr/0013-entity-signal-store.md), input [0014](../adr/0014-input-pipeline-and-gestures.md), writes [0015](../adr/0015-commands-transactions-interceptors.md), authoring modes [0016](../adr/0016-two-authoring-modes.md). The rules and measurements are in ADR-0019 to ADR-0027. Exact signatures are in the API goldens, `api/*.api.md`.
 
 ## Layers and packages
 
@@ -41,6 +41,7 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | **interaction session** | A pure state machine for one kind of interaction (drag, connect, select, resize, pan-zoom): `start`, `move`, `end`, `cancel`, `tick` take samples, geometry and options as values and return the next state and a list of **effects** (changes, a viewport, an auto-pan request, connection state, event descriptions). |
 | **drag session** | `dragSession`, started with a `DragInput` (the pressed node, or `null` for the nodes-selection box). It takes `DragGeometry` and `DragOptions` and returns `DragEffect`s, among them the `DragSessionEvent`s. `moveNodes(nodeIds, delta, context)` is the same position pipeline without a pointer, with `MoveNodesGeometry` and `MoveNodesOptions`. |
 | **connect session** | `connectSession`, started with a `ConnectInput` (`drag`, `click` or `reconnect`). A `ConnectHandle` is a handle with what the application allows it. `getHandleConnectionFlags(progress, handle)` gives the flags of a handle; `ConnectionProgress` is a connect state or the same three facts from `ConnectionState` and the options. |
+| **resize session** | `resizeSession`, started with a `ResizeInput`: a press on one of the eight controls of a node. `resizeNode(input, context)` is a whole resize by one step without a pointer, for the arrow keys. |
 | **select session** | `selectSession`, the marquee. Its state holds the `Marquee` with the rectangle to show. `selectOnClick`, `selectOnDragStart`, `selectAll`, `clearSelection` and `replaceSelection` are the other rules: functions from the `SelectedIds` to `SelectionChanges`. `getSelectionBounds` is the rectangle of the nodes-selection box. |
 | **pan and zoom rules** | `canPanZoom(sample, target, options, state)` answers with a `PanZoomVerdict`: `accept`, `prevent` (do nothing, but keep the page still) or `ignore`. |
 | `DragModifier` | A function in the position pipeline of a drag, `(positions, context) => positions` over the absolute positions of all moved nodes (snap to grid is the built-in one). |

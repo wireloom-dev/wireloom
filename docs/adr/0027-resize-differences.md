@@ -1,6 +1,6 @@
-# ADR-NNNN: Where a resize differs from upstream
+# ADR-0027: Where a resize differs from upstream
 
-Status: Provisional · Date: 2026-12-23 · Proposed by WP-029
+Status: Accepted · Date: 2026-12-23 · Proposed by WP-029
 
 ## Context
 

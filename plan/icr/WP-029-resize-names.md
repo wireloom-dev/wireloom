@@ -1,6 +1,6 @@
 # WP-029: names of the resize session, and its differences from upstream
 
-Status: open
+Status: accepted
 Requested by: agent-029 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -25,3 +25,5 @@ For 2, copying upstream: US-029-03 is then not met.
 Everything is implemented under these names and with these differences.
 
 ## Outcome
+
+Accepted 2026-12-23. The proposed decision is ADR-0027.
