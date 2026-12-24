@@ -7,7 +7,7 @@ import { injectFlowEvent } from '../state/events';
 import { FakeClock, SampleDriver, render, targetOf, testNode } from '../testing-internal';
 import { FLOW_OVERRIDES } from '../tokens';
 import type { FlowGesture, FlowPart, GestureClaim, NodeEvent } from '../types';
-import { WlNode } from './index';
+import { WlNodeView } from './index';
 import { ShownNodes } from './shown-nodes.test-d';
 
 const names = ['Click', 'DoubleClick', 'ContextMenu', 'MouseEnter', 'MouseMove', 'MouseLeave'] as const;
@@ -21,7 +21,7 @@ class Inside {
 }
 
 @Component({
-  imports: [Inside, ShownNodes, WlFlow, WlNode],
+  imports: [Inside, ShownNodes, WlFlow, WlNodeView],
   template: `
     <div
       wlFlow
@@ -33,7 +33,7 @@ class Inside {
       (nodeMouseMove)="hear('MouseMove', $event)"
       (nodeMouseLeave)="hear('MouseLeave', $event)"
     >
-      <div wlNode id="a"><app-inside /></div>
+      <div wlNodeView id="a"><app-inside /></div>
     </div>
   `,
 })

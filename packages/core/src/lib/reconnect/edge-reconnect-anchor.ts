@@ -2,9 +2,9 @@ import { Component, ViewEncapsulation, computed, inject, input, model, numberAtt
 import type { HandleType, XYPosition } from '@wireloom/kernel';
 import {
   EdgesState,
-  WlEdge,
   WlPortal,
   WlReconnectAnchor,
+  injectEdgeContext,
   toOptionalNumber,
   type NumberInput,
 } from '@wireloom/primitives';
@@ -48,7 +48,7 @@ import {
   host: { style: 'display: none' },
 })
 export class EdgeReconnectAnchor {
-  private readonly edge = inject(WlEdge);
+  private readonly edge = injectEdgeContext();
   private readonly edges = inject(EdgesState);
 
   /** The end of the edge that moves. */
@@ -75,7 +75,7 @@ export class EdgeReconnectAnchor {
 
   /** Centres the area on the point. */
   protected readonly transform = computed(() => {
-    const { sourceX, sourceY, targetX, targetY } = this.edge.context;
+    const { sourceX, sourceY, targetX, targetY } = this.edge;
     const { x, y } =
       this.position() ?? (this.type() === 'source' ? { x: sourceX(), y: sourceY() } : { x: targetX(), y: targetY() });
     return `translate(-50%, -50%) translate(${String(x)}px, ${String(y)}px)`;

@@ -2,16 +2,15 @@ import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Connection, Edge, Node } from '@wireloom/kernel';
 import {
-  ENTITY_ORIGIN,
   EdgesState,
   FlowProvider,
   NodesState,
   WlDragHandle,
-  WlEdge,
+  WlEdgeView,
   WlEdgeLayer,
   WlFlow,
   WlHandle,
-  WlNode,
+  WlNodeView,
   WlPane,
   WlSelectionBox,
   WlViewport,
@@ -26,18 +25,17 @@ import { FlowHarness, provideWireloomTesting, type WireloomTestingOptions } from
 
 @Component({
   selector: 'app-canvas',
-  imports: [WlDragHandle, WlEdge, WlEdgeLayer, WlHandle, WlNode, WlPane, WlSelectionBox, WlViewport],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  imports: [WlDragHandle, WlEdgeView, WlEdgeLayer, WlHandle, WlNodeView, WlPane, WlSelectionBox, WlViewport],
   template: `
     <div wlPane>
       <div wlViewport>
         <svg wlEdgeLayer>
           @for (id of edges.ids(); track id) {
-            <svg:g wlEdge [id]="id" #edge="wlEdge"><svg:path [attr.d]="edge.path()" /></svg:g>
+            <svg:g wlEdgeView [id]="id" #edge="wlEdgeView"><svg:path [attr.d]="edge.path()" /></svg:g>
           }
         </svg>
         @for (id of nodes.ids(); track id) {
-          <section wlNode [id]="id">
+          <section wlNodeView [id]="id">
             @if (nodes.node(id)?.type === 'titled') {
               <header wlDragHandle>
                 <b>{{ id }}</b>

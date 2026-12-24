@@ -1,5 +1,5 @@
 import { DestroyRef, ElementRef, Injector, inject, type Provider, type ProviderToken } from '@angular/core';
-import { EDGE_CONTEXT, ENTITY_ORIGIN, FLOW_ID, FLOW_INSTANCE, NODE_CONTEXT, NODE_ID } from '../tokens';
+import { EDGE_CONTEXT, FLOW_ID, FLOW_INSTANCE, NODE_CONTEXT, NODE_ID } from '../tokens';
 import { flowContracts } from './flow-runtime';
 import { FlowScope } from './flow-scope';
 
@@ -32,7 +32,6 @@ const isolation: readonly Provider[] = [
   { provide: NODE_ID, useValue: null },
   { provide: NODE_CONTEXT, useValue: null },
   { provide: EDGE_CONTEXT, useValue: null },
-  { provide: ENTITY_ORIGIN, useValue: 'directive' },
 ];
 
 /**

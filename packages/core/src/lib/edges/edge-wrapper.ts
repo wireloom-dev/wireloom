@@ -11,15 +11,7 @@ import {
   untracked,
 } from '@angular/core';
 import { errorMessages, type DomAttributes, type Edge, type HandleType, type Position } from '@wireloom/kernel';
-import {
-  ENTITY_ORIGIN,
-  EdgesState,
-  FLOW_ID,
-  FlowDiagnostics,
-  FlowOptions,
-  WlEdge,
-  WlReconnectAnchor,
-} from '@wireloom/primitives';
+import { EdgesState, FLOW_ID, FlowDiagnostics, FlowOptions, WlEdgeView, WlReconnectAnchor } from '@wireloom/primitives';
 import { interactionWidthOf, toCssDeclarations } from './edge-inputs';
 import { EdgeLooks } from './edge-looks';
 import { EdgeText } from './edge-text';
@@ -44,11 +36,9 @@ const NO_ANCHORS: readonly Anchor[] = [];
  */
 @Component({
   selector: 'svg[wlKitEdge]',
-  imports: [EdgeText, EdgeView, ElementAttributes, WlEdge, WlReconnectAnchor],
+  imports: [EdgeText, EdgeView, ElementAttributes, WlEdgeView, WlReconnectAnchor],
   templateUrl: './edge-wrapper.html',
   encapsulation: ViewEncapsulation.None,
-  // The array defines the edge; the directive only shows it.
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
 })
 export class EdgeWrapper {
   private readonly edges = inject(EdgesState);

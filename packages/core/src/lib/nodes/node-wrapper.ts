@@ -10,20 +10,19 @@ import {
 } from '@angular/core';
 import { errorMessages, type Node } from '@wireloom/kernel';
 import {
-  ENTITY_ORIGIN,
   FLOW_ID,
   FlowDiagnostics,
   FlowOptions,
   NODE_CONTEXT,
   NODE_ID,
   NodesState,
-  WlNode,
+  WlNodeView,
   shallowEqual,
 } from '@wireloom/primitives';
 import { Handle } from '../handle';
-import { createAttributeWriter } from '../handle/attribute-writer';
+import { createAttributeWriter, type AttributeValues } from '../handle/attribute-writer';
 import { NodeTypeRegistry } from '../types/type-registry';
-import { toAttributes, type Attributes } from './node-attributes';
+import { toAttributes } from './node-attributes';
 import { NodeHost } from './node-host';
 import { lookOf } from './node-look';
 
@@ -33,7 +32,7 @@ import { lookOf } from './node-look';
  */
 
 /**
- * The element of one node: `wlNode` with the classes and the attributes of upstream, around the look of its type.
+ * The element of one node: `wlNodeView` with the classes and the attributes of upstream, around the look of its type.
  *
  * What changes with the node is written by an effect and not by `host` bindings, which belong to the view of the
  * list: there, every change of one node would run all of them.
@@ -58,9 +57,7 @@ import { lookOf } from './node-look';
     }
   `,
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [{ directive: WlNode, inputs: ['id'] }],
-  // The array defines the node; the directive only shows it.
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlNodeView, inputs: ['id'] }],
   host: { class: 'angular-flow__node' },
 })
 export class NodeWrapper {
@@ -100,20 +97,17 @@ export class NodeWrapper {
     return names;
   }
 
-  private attributes(id: string, node: Node | undefined): Attributes {
+  private attributes(id: string, node: Node | undefined): AttributeValues {
     const isFocusable = node?.focusable ?? this.options.get('nodesFocusable')();
-    const role = node?.ariaRole ?? (isFocusable ? 'group' : undefined);
-    const attributes: Record<string, string> = {
+    const attributes: AttributeValues = {
       'data-id': id,
       'data-testid': `wl__node-${id}`,
       'aria-roledescription': 'node',
+      tabindex: isFocusable ? '0' : null,
+      role: node?.ariaRole ?? (isFocusable ? 'group' : null),
+      'aria-describedby': this.options.get('disableKeyboardA11y')() ? null : `angular-flow__node-desc-${this.flowId()}`,
+      'aria-label': node?.ariaLabel ?? null,
     };
-    if (isFocusable) attributes['tabindex'] = '0';
-    if (role !== undefined) attributes['role'] = role;
-    if (!this.options.get('disableKeyboardA11y')()) {
-      attributes['aria-describedby'] = `angular-flow__node-desc-${this.flowId()}`;
-    }
-    if (node?.ariaLabel !== undefined) attributes['aria-label'] = node.ariaLabel;
     return node?.domAttributes ? Object.assign(attributes, toAttributes(node.domAttributes)) : attributes;
   }
 }

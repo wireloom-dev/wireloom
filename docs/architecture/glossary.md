@@ -120,9 +120,11 @@ Selectors are attributes; classes carry the `Wl` prefix (`WlNode`); `exportAs` e
 | `wlViewport` | The transformed layer. The only writer of the viewport transform. |
 | `wlPane` | The background surface that receives pan, marquee and pane clicks. |
 | `wlNode` | A node. `[id]`, `[(position)]`, `[(selected)]`, …; provides the node context. |
+| `wlNodeView` | An element for a node that is in the flow already, from an array or `addNodes()`. Only `[id]`; it defines nothing and provides the same context. |
 | `wlDragHandle` | Restricts where a node can be dragged from. |
 | `wlHandle` | A handle on any element. |
 | `wlEdgeLayer`, `wlEdge` | The edge layer and one edge. `#edge="wlEdge"` exposes `endpoints()`, `path()`, `labelPosition()`. `#layer="wlEdgeLayer"` has `offer(ids)`, the edges a renderer may draw instead of SVG, and `drawn()`, the ids of those it draws now. |
+| `wlEdgeView` | An element for an edge that is in the flow already. Only `[id]`; it defines nothing and exposes the same as `wlEdge`. |
 | `wlConnectionLine` | The line shown while connecting. |
 | `wlSelectionBox`, `wlNodesSelection` | The marquee rectangle and the nodes-selection box. |
 | `wlReconnectAnchor` | A grab area at one end of an edge. |

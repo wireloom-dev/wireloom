@@ -6,7 +6,7 @@ import type { Node } from '@wireloom/kernel';
 import { cdp } from 'vitest/browser';
 import { SelectionState, ViewportState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { WlPane } from '../pane';
 import { WlViewport } from '../viewport';
@@ -14,7 +14,7 @@ import { WlNodesSelection, WlSelectionBox } from './index';
 
 @Component({
   selector: 'app-canvas',
-  imports: [ShownNodes, WlFlow, WlNode, WlNodesSelection, WlPane, WlSelectionBox, WlViewport],
+  imports: [ShownNodes, WlFlow, WlNodeView, WlNodesSelection, WlPane, WlSelectionBox, WlViewport],
   template: `
     <!-- The frame of a test is 414 pixels wide. -->
     <div style="width: 360px; height: 400px; margin: 30px 0 0 40px">
@@ -33,8 +33,8 @@ import { WlNodesSelection, WlSelectionBox } from './index';
       >
         <div wlPane>
           <div wlViewport>
-            <article wlNode id="a">a</article>
-            <article wlNode id="b">b</article>
+            <article wlNodeView id="a">a</article>
+            <article wlNodeView id="b">b</article>
           </div>
           <div wlSelectionBox [hidden]="!selection().rect()"></div>
           @if (selection().boxActive()) {

@@ -1,5 +1,5 @@
 @if (shown(); as edge) {
-  <svg:g wlEdge [id]="id()" [attr.class]="classes()" [wlKitAttributes]="attributes()" #line="wlEdge">
+  <svg:g wlEdgeView [id]="id()" [attr.class]="classes()" [wlKitAttributes]="attributes()" #line="wlEdgeView">
     <!-- What g[wlBaseEdge] draws, without an element and a view of its own: most edges are this. -->
     @if (plainWidth(edge); as width) {
       <svg:path

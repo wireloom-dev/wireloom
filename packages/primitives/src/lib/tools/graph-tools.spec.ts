@@ -7,7 +7,7 @@ import {
   NodesState,
   WlFlow,
   WlHandle,
-  WlNode,
+  WlNodeView,
   WlPane,
   WlViewport,
   injectChangeInterceptor,
@@ -500,13 +500,13 @@ describe('graph.addEdges', () => {
 
   it('takes the handles on the screen, with their flags and their own check', async () => {
     @Component({
-      imports: [Arrays, WlFlow, WlHandle, WlNode, WlPane, WlViewport],
+      imports: [Arrays, WlFlow, WlHandle, WlNodeView, WlPane, WlViewport],
       template: `
         <div wlFlow appArrays [nodes]="nodes" [edges]="[]">
           <div wlPane>
             <div wlViewport>
               @for (node of nodes; track node.id) {
-                <section wlNode [id]="node.id">
+                <section wlNodeView [id]="node.id">
                   <i wlHandle type="target" position="left" id="in"></i>
                   <i wlHandle type="target" position="left" id="closed" [connectableEnd]="false"></i>
                   <i wlHandle type="source" position="right" id="yes"></i>

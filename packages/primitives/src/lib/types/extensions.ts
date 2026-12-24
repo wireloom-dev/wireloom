@@ -65,9 +65,6 @@ export interface ArrayBinding {
   destroy(): void;
 }
 
-/** Whether the element of a node or edge directive defines the entity or shows one that exists. */
-export type EntityOrigin = 'array' | 'directive';
-
 /** What `wlHandle` tells the flow about a handle. The functions read signals. */
 export interface HandleDescriptor {
   /** The node of the handle. */

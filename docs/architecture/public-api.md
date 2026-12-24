@@ -238,6 +238,7 @@ export class Board { /* tasks, links and viewport are the application's own sign
 
 - `wlNode` takes its state from inputs and models: `[id]`, `[(position)]`, `[(selected)]`, and the node fields as inputs. Dragging writes `position` back through the model, in a transaction like any other change.
 - `wlEdge` exposes `endpoints()`, `path()` and `labelPosition()` through `exportAs`. You draw the path.
+- `wlNodeView` and `wlEdgeView` show a node or an edge that is in the flow already, from an array for example. They take `[id]` only, and define nothing.
 - Every option, output, gesture, command and inject function works exactly as in the kit, because the kit is built from these directives.
 - The two modes can be mixed in one flow. One id has exactly one source; a duplicate is reported.
 - Only `primitives.css` is needed (layout and pointer rules). There are no `angular-flow__*` classes unless you add them.

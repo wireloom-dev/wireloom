@@ -1,15 +1,13 @@
-import { DestroyRef, Directive, ElementRef, computed, inject, input, model, type Signal } from '@angular/core';
-import type { Edge, EdgeEndpoints, EdgePathResult, XYPosition } from '@wireloom/kernel';
-import { DirectiveSources, EdgesState, ElementRegistry } from '../contracts';
-import { EDGE_BEHAVIORS, EDGE_CONTEXT, ENTITY_ORIGIN } from '../tokens';
-import type { BooleanInput, EdgeContext, NumberInput } from '../types';
+import { Directive, inject, input, model } from '@angular/core';
+import type { Edge } from '@wireloom/kernel';
+import { DirectiveSources } from '../contracts';
+import type { BooleanInput, NumberInput } from '../types';
 import { toOptionalBoolean, toOptionalNumber } from '../utils/coerce';
-import { injectExtensions } from '../utils/extensions';
-import { EdgeContextHost } from './edge-context';
-import { edgePathOf, injectEdgePaths } from './edge-paths';
+import { WlEdgeView, edgeProviders } from './wl-edge-view';
 
 /**
- * One edge, on a `g` element inside `wlEdgeLayer`. The template draws it from `path()`.
+ * One edge, on a `g` element inside `wlEdgeLayer`. The inputs define it, and the template draws it from `path()`.
+ * For an edge that is in the flow already use `wlEdgeView`.
  *
  * @example
  * ```html
@@ -21,17 +19,9 @@ import { edgePathOf, injectEdgePaths } from './edge-paths';
 @Directive({
   selector: '[wlEdge]',
   exportAs: 'wlEdge',
-  host: { class: 'wl-edge' },
-  providers: [EdgeContextHost, { provide: EDGE_CONTEXT, useFactory: () => inject(EdgeContextHost).context }],
+  providers: [{ provide: WlEdgeView, useExisting: WlEdge }, ...edgeProviders],
 })
-export class WlEdge {
-  private readonly edges = inject(EdgesState);
-  private readonly paths = injectEdgePaths();
-  private readonly host = inject(EdgeContextHost);
-
-  /** The id. It must be unique in the flow. */
-  readonly id = input.required<string>();
-
+export class WlEdge extends WlEdgeView {
   /** The node the edge starts at. */
   readonly source = input<string>();
 
@@ -92,41 +82,8 @@ export class WlEdge {
   /** The role for assistive technology. */
   readonly ariaRole = input<Edge['ariaRole']>();
 
-  /** Where the edge starts and ends; `undefined` until both nodes are known. */
-  readonly endpoints: Signal<EdgeEndpoints | undefined> = computed(() => this.edges.endpoints(this.id()));
-
-  /** What the path function of the type returns. */
-  private readonly line = computed((): EdgePathResult | undefined => {
-    const endpoints = this.endpoints();
-    if (!endpoints) return undefined;
-    const edge = this.edges.edge(this.id());
-    const options = edge?.pathOptions;
-    return edgePathOf(this.paths, edge?.type)(options ? { ...options, ...endpoints } : endpoints);
-  });
-
-  /** The path, from the path function of the type. Empty until both nodes are known. */
-  readonly path: Signal<string> = computed(() => this.line()?.[0] ?? '');
-
-  /** Where a label goes. */
-  readonly labelPosition: Signal<XYPosition> = computed(
-    () => {
-      const [, x, y] = this.line() ?? ['', 0, 0];
-      return { x, y };
-    },
-    { equal: (a, b) => a.x === b.x && a.y === b.y },
-  );
-
-  /** What the flow knows about the edge, one signal per property. `injectEdgeContext()` returns it inside the edge. */
-  get context(): EdgeContext {
-    return this.host.context;
-  }
-
   constructor() {
-    this.host.follow(this.id);
-    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
-    // Everything inside the element is the edge for a pointer, the wide invisible path too.
-    inject(DestroyRef).onDestroy(inject(ElementRegistry).register(element, () => ({ kind: 'edge', id: this.id() })));
-    if (inject(ENTITY_ORIGIN) === 'directive') inject(DirectiveSources).defineEdge(this);
-    for (const behavior of injectExtensions(EDGE_BEHAVIORS)) behavior();
+    super();
+    inject(DirectiveSources).defineEdge(this);
   }
 }

@@ -4,7 +4,8 @@ import {
   FLOW_OVERRIDES,
   InputPipeline,
   SelectionState,
-  WlEdge,
+  EDGE_CONTEXT,
+  WlEdgeView,
   WlFlow,
   WlPortal,
   WlPortalOutlet,
@@ -53,7 +54,10 @@ class FlowPage {}
 @Component({
   selector: 'app-edge',
   imports: [EdgeLabel],
-  providers: [{ provide: WlEdge, useValue: { id: () => 'e', labelPosition: () => ({ x: 0, y: 0 }) } }],
+  providers: [
+    { provide: WlEdgeView, useValue: { id: () => 'e', labelPosition: () => ({ x: 0, y: 0 }) } },
+    { provide: EDGE_CONTEXT, useValue: { id: () => 'e' } },
+  ],
   template: `
     <wl-edge-label x="100" y="60" selectEdgeOnClick><div class="box centred"></div></wl-edge-label>
     <wl-edge-label x="100" y="60" width="80" height="30" transparent>sized</wl-edge-label>

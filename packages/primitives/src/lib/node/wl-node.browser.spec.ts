@@ -4,17 +4,17 @@ import { userEvent } from 'vitest/browser';
 import { WlFlow } from '../flow';
 import { render } from '../testing-internal';
 import type { NodeEvent } from '../types';
-import { WlNode } from './index';
+import { WlNodeView } from './index';
 import { ShownNodes, change } from './shown-nodes.test-d';
 
 /** Plain elements with nothing but the stylesheet of the primitives. */
 @Component({
-  imports: [ShownNodes, WlFlow, WlNode],
+  imports: [ShownNodes, WlFlow, WlNodeView],
   template: `
     <div style="width: 600px; height: 400px">
       <div wlFlow [(appNodes)]="nodes" (nodeClick)="clicks.push($event)">
         @for (id of ['a', 'b']; track id) {
-          <button wlNode class="card" [id]="id"><i [style.width.px]="content()"></i></button>
+          <button wlNodeView class="card" [id]="id"><i [style.width.px]="content()"></i></button>
         }
       </div>
     </div>
@@ -35,7 +35,7 @@ class Page {
 
 const cards = (host: HTMLElement) => [...host.querySelectorAll<HTMLElement>('.card')];
 
-describe('wlNode on a plain element with primitives.css', () => {
+describe('wlNodeView on a plain element with primitives.css', () => {
   it('is measured, placed and shown', async () => {
     const { component, element, host } = await render(Page);
     await vi.waitFor(() => {

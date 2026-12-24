@@ -1,13 +1,13 @@
 import { Component, ViewEncapsulation, input, signal } from '@angular/core';
 import type { Node } from '@wireloom/kernel';
 import {
-  ENTITY_ORIGIN,
   FlowProvider,
   WlEdge,
   WlEdgeLayer,
   WlFlow,
   WlHandle,
   WlNode,
+  WlNodeView,
   WlNodesSelection,
   WlPane,
   WlSelectionBox,
@@ -18,9 +18,8 @@ import {
 @Component({
   selector: 'app-machine',
   imports: [WlHandle],
-  hostDirectives: [{ directive: WlNode, inputs: ['id'] }],
+  hostDirectives: [{ directive: WlNodeView, inputs: ['id'] }],
   host: { tabindex: '0' },
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
   template: `
     {{ name() }}
     <i wlHandle type="source" position="right"></i>

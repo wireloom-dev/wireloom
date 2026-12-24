@@ -3,9 +3,9 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import { ManualClock } from '../clock';
 import { InputPipeline, Keymap, NodesState, SelectionState, ViewportState } from '../contracts';
-import { WlEdge, WlEdgeLayer } from '../edge';
+import { WlEdgeView, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
-import { WlNode, injectNodeContext } from '../node';
+import { WlNodeView, injectNodeContext } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { WlPane } from '../pane';
 import { FlowProvider } from '../scope/flow-provider';
@@ -19,7 +19,7 @@ import {
   renderOnServer,
   testNode,
 } from '../testing-internal';
-import { EDGE_CONTEXT, ENTITY_ORIGIN, FLOW_OVERRIDES } from '../tokens';
+import { EDGE_CONTEXT, FLOW_OVERRIDES } from '../tokens';
 import type { FlowSelection } from '../types';
 import { WlViewport } from '../viewport';
 import { WlNodesSelection, WlSelectionBox, injectOnSelectionChange } from './index';
@@ -38,13 +38,13 @@ const heard: string[][] = [];
 
 @Component({
   selector: 'app-page',
-  imports: [Listener, ShownNodes, WlFlow, WlNode, WlNodesSelection, WlPane, WlSelectionBox, WlViewport],
+  imports: [Listener, ShownNodes, WlFlow, WlNodeView, WlNodesSelection, WlPane, WlSelectionBox, WlViewport],
   template: `
     <div wlFlow [(appNodes)]="nodes" [disableKeyboardA11y]="silent()" (selectionChange)="told.push($event)">
       <main wlPane>
         <div wlViewport>
           @for (node of nodes(); track node.id) {
-            <article wlNode [id]="node.id"></article>
+            <article wlNodeView [id]="node.id"></article>
           }
         </div>
         <b wlSelectionBox #box="wlSelectionBox">{{ box.rect() !== null }}</b>
@@ -142,19 +142,18 @@ class Card {
 
 @Component({
   selector: 'g[appLine]',
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
   template: `<svg:path [attr.d]="edge.path()" />
     {{ count() }}{{ context.selected() }}`,
 })
 class Line {
-  protected readonly edge = inject(WlEdge);
+  protected readonly edge = inject(WlEdgeView);
   protected readonly context = inject(EDGE_CONTEXT);
   protected readonly count = () => renders.count(this.edge.id());
 }
 
 @Component({
-  imports: [Card, FlowProvider, Line, WlEdgeLayer, WlFlow, WlNode],
+  imports: [Card, FlowProvider, Line, WlEdgeLayer, WlFlow, WlNodeView],
   template: `
     <wl-flow-provider [initialNodes]="nodes" [initialEdges]="edges">
       <div wlFlow [autoPanOnSelection]="false">
@@ -164,15 +163,12 @@ class Line {
           }
         </svg>
         @for (node of nodes; track node.id) {
-          <div wlNode [id]="node.id"><app-card /></div>
+          <div wlNodeView [id]="node.id"><app-card /></div>
         }
       </div>
     </wl-flow-provider>
   `,
-  providers: [
-    { provide: ENTITY_ORIGIN, useValue: 'array' },
-    { provide: FLOW_OVERRIDES, useFactory: () => [{ provide: Keymap, useValue: keymap }] },
-  ],
+  providers: [{ provide: FLOW_OVERRIDES, useFactory: () => [{ provide: Keymap, useValue: keymap }] }],
 })
 class LargePage {
   readonly nodes = gridNodes(2000);

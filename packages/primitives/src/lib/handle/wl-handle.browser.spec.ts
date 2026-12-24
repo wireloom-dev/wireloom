@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import type { HandleBounds, Node, Position } from '@wireloom/kernel';
 import { ElementRegistry, FlowMeasurer, HandleRegistry, NodesState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { render } from '../testing-internal';
 import { WlHandle } from './index';
@@ -39,7 +39,7 @@ const template = `
     <div wlFlow [(appNodes)]="nodes">
       <app-probe />
       @for (node of nodes(); track node.id) {
-        <section wlNode [id]="node.id">
+        <section wlNodeView [id]="node.id">
           @for (port of ports(); track port.key) {
             @if (node.id === 'a') {
               <button wlHandle [id]="port.id" [position]="port.position" [style.left.px]="port.left"></button>
@@ -68,7 +68,7 @@ class Canvas {
 
 /** Plain elements with nothing but the stylesheet of the primitives. */
 @Component({
-  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNode],
+  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNodeView],
   template,
   styles,
   styleUrl: '../../../styles/primitives.css',
@@ -77,7 +77,7 @@ class Canvas {
 class Page extends Canvas {}
 
 @Component({
-  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNode],
+  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNodeView],
   template,
   styles,
   styleUrl: '../../../styles/primitives.css',

@@ -6,10 +6,9 @@ import { provideWireloom, withChangeInterceptors, withGuards } from '../config';
 import { WlEdge, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
 import { WlHandle } from '../handle';
-import { WlNode, injectNodeContext, injectNodeId } from '../node';
+import { WlNode, WlNodeView, injectNodeContext, injectNodeId } from '../node';
 import { FlowProvider } from '../scope/flow-provider';
 import { render, renderOnServer, targetOf, testNode } from '../testing-internal';
-import { ENTITY_ORIGIN } from '../tokens';
 import { WlViewport } from '../viewport';
 import { Board, Probe, onNode, open, renders, task } from './template-page.test-d';
 
@@ -503,8 +502,7 @@ describe('two sources (US-190-06)', () => {
   /** An element for a node of the array. */
   @Directive({
     selector: '[appShown]',
-    hostDirectives: [{ directive: WlNode, inputs: ['id'] }],
-    providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+    hostDirectives: [{ directive: WlNodeView, inputs: ['id'] }],
   })
   class Shown {}
 

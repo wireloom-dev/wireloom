@@ -13,10 +13,10 @@ import {
   SelectionState,
   ViewportState,
 } from '../contracts';
-import { WlEdge, WlEdgeLayer } from '../edge';
+import { WlEdgeView, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
 import { WlNoKey } from '../input';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { WlPane } from '../pane';
 import { WlNodesSelection } from '../selection';
@@ -25,7 +25,7 @@ import { FLOW_OVERRIDES } from '../tokens';
 
 @Component({
   selector: 'app-page',
-  imports: [ShownNodes, WlEdge, WlEdgeLayer, WlFlow, WlNoKey, WlNode, WlNodesSelection, WlPane],
+  imports: [ShownNodes, WlEdgeView, WlEdgeLayer, WlFlow, WlNoKey, WlNodeView, WlNodesSelection, WlPane],
   template: `
     <div
       wlFlow
@@ -46,11 +46,11 @@ import { FLOW_OVERRIDES } from '../tokens';
       <main wlPane>
         <svg wlEdgeLayer>
           @for (edge of edges; track edge.id) {
-            <g wlEdge [id]="edge.id" [attr.id]="edge.id" tabindex="0"></g>
+            <g wlEdgeView [id]="edge.id" [attr.id]="edge.id" tabindex="0"></g>
           }
         </svg>
         @for (node of nodes(); track node.id) {
-          <article wlNode [id]="node.id" [attr.id]="node.id" tabindex="0">
+          <article wlNodeView [id]="node.id" [attr.id]="node.id" tabindex="0">
             <input /><button>go</button>
             <p wlNoKey tabindex="0"></p>
           </article>

@@ -7,7 +7,7 @@ import type { Connection, ConnectionLineType, Node } from '@wireloom/kernel';
 import { NodesState, ViewportState } from '../contracts';
 import { WlFlow } from '../flow';
 import { WlHandle } from '../handle';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { render } from '../testing-internal';
 import { WlViewport } from '../viewport';
@@ -39,7 +39,7 @@ const template = `
           </g>
         </svg>
         @for (node of nodes(); track node.id) {
-          <div class="box" wlNode [id]="node.id">
+          <div class="box" wlNodeView [id]="node.id">
             <i wlHandle type="target" position="left"></i>
             <i wlHandle type="source" position="right" style="left: 90px"></i>
           </div>
@@ -52,7 +52,7 @@ const styles = `
   .box { width: 100px; height: 40px }
   .box > * { position: absolute; top: 15px; left: 0; width: 10px; height: 10px }
 `;
-const imports = [Probe, ShownNodes, WlConnectionLine, WlFlow, WlHandle, WlNode, WlViewport];
+const imports = [Probe, ShownNodes, WlConnectionLine, WlFlow, WlHandle, WlNodeView, WlViewport];
 const styleUrl = '../../../styles/primitives.css';
 
 class Canvas {

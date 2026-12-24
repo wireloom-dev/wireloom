@@ -14,7 +14,8 @@ import {
 } from '@angular/core';
 import {
   FlowDiagnostics,
-  WlEdge,
+  EDGE_CONTEXT,
+  injectEdgeContext,
   type EdgeContext,
   type EdgeProps,
   type EdgeTemplateContext,
@@ -91,7 +92,7 @@ function templateContext(context: EdgeContext): EdgeTemplateContext {
 export class EdgeView implements OnChanges {
   private readonly container = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
-  private readonly edge = inject(WlEdge);
+  private readonly context = injectEdgeContext();
   private readonly anchor = inject<ElementRef<Node>>(ElementRef);
 
   /** The template or the component. */
@@ -100,7 +101,7 @@ export class EdgeView implements OnChanges {
   ngOnChanges(): void {
     this.container.clear();
     const view = this.wlKitEdgeView();
-    const context = this.edge.context;
+    const { context } = this;
     if (view instanceof TemplateRef) {
       this.container.createEmbeddedView(view, templateContext(context), { injector: this.injector });
     } else {
@@ -118,7 +119,7 @@ export class EdgeView implements OnChanges {
  */
 function checkView(view: TemplateRef<unknown> | Type<unknown>, anchor: Node, injector: Injector): void {
   const diagnostics = injector.get(FlowDiagnostics);
-  const { type } = injector.get(WlEdge).context;
+  const { type } = injector.get(EDGE_CONTEXT);
   afterNextRender(
     () => {
       const problems = view instanceof TemplateRef ? [] : checkEdgeComponent(view, props);

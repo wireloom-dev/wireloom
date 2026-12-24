@@ -3,11 +3,11 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import { ElementRegistry, InputPipeline, InteractionState, NodesState } from '../contracts';
 import { provideWireloom, withDragModifiers } from '../config';
-import { WlEdge, WlEdgeLayer } from '../edge';
+import { WlEdgeView, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
 import { WlNoDrag } from '../input';
 import { ManualClock } from '../clock';
-import { WlNode, injectNodeContext } from '../node';
+import { WlNodeView, injectNodeContext } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { FlowProvider } from '../scope/flow-provider';
 import {
@@ -20,21 +20,20 @@ import {
   targetOf,
   testNode,
 } from '../testing-internal';
-import { ENTITY_ORIGIN } from '../tokens';
 import { WlDragHandle } from './index';
 
 @Component({
   selector: 'app-page',
-  imports: [ShownNodes, WlDragHandle, WlFlow, WlNoDrag, WlNode],
+  imports: [ShownNodes, WlDragHandle, WlFlow, WlNoDrag, WlNodeView],
   template: `
     <div wlFlow [(appNodes)]="nodes" (nodeDragStop)="stopped.push($event.node.id)">
-      <section wlNode id="a">
+      <section wlNodeView id="a">
         @if (handle()) {
           <header wlDragHandle><b>grip</b><button wlNoDrag>menu</button></header>
         }
         <p><input /></p>
       </section>
-      <section wlNode id="b"><i class="grip"></i><u></u></section>
+      <section wlNodeView id="b"><i class="grip"></i><u></u></section>
     </div>
     <em wlDragHandle>outside of a flow</em>
   `,
@@ -87,8 +86,8 @@ describe('the part a node is dragged by', () => {
 
 @Component({
   selector: 'app-locked',
-  imports: [ShownNodes, WlFlow, WlNode],
-  template: `<div wlFlow [(appNodes)]="nodes"><section wlNode id="a"></section></div>`,
+  imports: [ShownNodes, WlFlow, WlNodeView],
+  template: `<div wlFlow [(appNodes)]="nodes"><section wlNodeView id="a"></section></div>`,
   providers: [
     provideWireloom(
       withDragModifiers((positions) => new Map(Array.from(positions, ([id, { x }]) => [id, { x, y: 0 }]))),
@@ -152,18 +151,17 @@ class Card {
 
 @Component({
   selector: 'g[appLine]',
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
   template: `<svg:path [attr.d]="edge.path()" />
     {{ count() }}`,
 })
 class Line {
-  protected readonly edge = inject(WlEdge);
+  protected readonly edge = inject(WlEdgeView);
   protected readonly count = () => renders.count(this.edge.id());
 }
 
 @Component({
-  imports: [Card, FlowProvider, Line, WlEdgeLayer, WlFlow, WlNode],
+  imports: [Card, FlowProvider, Line, WlEdgeLayer, WlFlow, WlNodeView],
   template: `
     <wl-flow-provider [initialNodes]="nodes" [initialEdges]="edges">
       <div wlFlow [selectNodesOnDrag]="false" [autoPanOnNodeDrag]="false">
@@ -173,12 +171,11 @@ class Line {
           }
         </svg>
         @for (node of nodes; track node.id) {
-          <div wlNode [id]="node.id"><app-card /></div>
+          <div wlNodeView [id]="node.id"><app-card /></div>
         }
       </div>
     </wl-flow-provider>
   `,
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
 })
 class LargePage {
   readonly nodes = gridNodes(10_000);

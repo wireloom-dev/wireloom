@@ -10,7 +10,7 @@ import {
 } from '@wireloom/kernel';
 import { ConnectionState, EdgesState, ElementRegistry, FlowMeasurer, HandleRegistry, NodesState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes, change } from '../node/shown-nodes.test-d';
 import { provideFake, render, renderOnServer, testNode } from '../testing-internal';
 import { FLOW_OVERRIDES } from '../tokens';
@@ -25,11 +25,11 @@ class Probe {
 }
 
 @Component({
-  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNode],
+  imports: [Probe, ShownNodes, WlFlow, WlHandle, WlNodeView],
   template: `
     <div wlFlow [connectionMode]="mode()" [(appNodes)]="nodes">
       <app-probe />
-      <section wlNode id="a">
+      <section wlNodeView id="a">
         @if (shown()) {
           <b
             wlHandle
@@ -43,7 +43,7 @@ class Probe {
           ></b>
         }
       </section>
-      <section wlNode id="b"><i wlHandle #two="wlHandle" type="target" connectableStart="false"></i></section>
+      <section wlNodeView id="b"><i wlHandle #two="wlHandle" type="target" connectableStart="false"></i></section>
     </div>
   `,
 })
@@ -309,11 +309,11 @@ describe('handles on the server', () => {
   }
   @Component({
     selector: 'app-server',
-    imports: [Line, ShownNodes, WlFlow, WlHandle, WlNode],
+    imports: [Line, ShownNodes, WlFlow, WlHandle, WlNodeView],
     template: `
       <div wlFlow [(appNodes)]="nodes">
         @for (node of nodes(); track node.id) {
-          <section wlNode [id]="node.id"><b wlHandle></b></section>
+          <section wlNodeView [id]="node.id"><b wlHandle></b></section>
         }
         <app-line />
       </div>

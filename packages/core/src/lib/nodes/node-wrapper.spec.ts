@@ -1,7 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import type { Node } from '@wireloom/kernel';
-import { ENTITY_ORIGIN, FlowDiagnostics, FLOW_OVERRIDES, WlHandle, WlNode } from '@wireloom/primitives';
+import { FlowDiagnostics, FLOW_OVERRIDES, WlHandle, WlNodeView } from '@wireloom/primitives';
 import { provideFake, render, renderOnServer, testNode } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
 import { NodeWrapper } from './node-wrapper';
@@ -76,11 +76,10 @@ async function page(...nodes: Node[]) {
 }
 
 describe('the element of a node', () => {
-  it('is wlNode for a node of the array', async () => {
+  it('is wlNodeView for a node of the array', async () => {
     const { fixture } = await page();
     const wrapper = fixture.debugElement.query(By.directive(NodeWrapper));
-    expect(wrapper.injector.get(WlNode).id()).toBe('a');
-    expect(wrapper.injector.get(ENTITY_ORIGIN)).toBe('array');
+    expect(wrapper.injector.get(WlNodeView).id()).toBe('a');
   });
 
   it('has the classes of upstream', async () => {

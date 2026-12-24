@@ -243,6 +243,33 @@ describe('the list of nodes', () => {
     expect(component.nodes().map(({ id }) => id)).toEqual(['d', 'c', 'a']);
   });
 
+  it('ends as a whole, in order and before the new nodes come, when no node is left', async () => {
+    const { host, update } = await page();
+    log.splice(0);
+    const elements = () => [...host.querySelectorAll('.angular-flow__node')];
+    const before = elements();
+    const removed: unknown[] = [];
+    const remove = vi.spyOn(Element.prototype, 'remove').mockImplementation(function (this: Element) {
+      removed.push(this);
+      this.parentNode?.removeChild(this);
+    });
+    await update(() => ['x', 'y'].map((id) => testNode(id, 0, 0, { type: 'task' })));
+    expect(log.splice(0)).toEqual(['destroy a', 'destroy b', 'destroy c', 'create x', 'create y']);
+    // The browser needs several times as long from the end.
+    expect(removed.filter((element) => before.includes(element as Element))).toEqual(before);
+    remove.mockRestore();
+    expect(elements().map((element) => element.getAttribute('data-id'))).toEqual(['x', 'y']);
+
+    const [, y] = elements();
+    await update((nodes) => [testNode('z', 0, 0, { type: 'task' }), ...nodes.slice(1)]);
+    expect(elements()[1]).toBe(y);
+    expect([log.splice(0).sort(), elements().length]).toEqual([['create z', 'destroy x'], 2]);
+    await update(() => []);
+    expect(elements()).toEqual([]);
+    await update(() => [testNode('a', 0, 0, { type: 'task' })]);
+    expect(elements()).toHaveLength(1);
+  });
+
   it('does not run on a drag or a selection, nor does a node view that reads only the data', async () => {
     const { change, viewRuns } = await page();
     const runs = await viewRuns(async () => {

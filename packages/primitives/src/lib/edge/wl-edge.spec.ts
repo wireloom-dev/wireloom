@@ -6,9 +6,9 @@ import { DirectiveSources, EdgesState, ElementRegistry, NodesState } from '../co
 import { WlFlow } from '../flow';
 import { FlowProvider } from '../scope/flow-provider';
 import { RenderCounter, fake, render, renderOnServer, testNode } from '../testing-internal';
-import { ENTITY_ORIGIN, FLOW_OVERRIDES } from '../tokens';
+import { FLOW_OVERRIDES } from '../tokens';
 import type { EdgeDirectiveInputs } from '../types';
-import { WlEdge, WlEdgeLayer, injectEdgeContext } from './index';
+import { WlEdge, WlEdgeLayer, WlEdgeView, injectEdgeContext } from './index';
 
 const nodes = [testNode('a', 0, 0), testNode('b', 200, 100), testNode('c', 0, 300)];
 const ends = {
@@ -28,20 +28,18 @@ const renders = new RenderCounter();
 /** An edge of the state, as the kit shows one. */
 @Directive({
   selector: '[appLink]',
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
 })
 class Link {}
 
 @Component({
   selector: 'g[appLine]',
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
   template: `<svg:path [attr.d]="edge.path()" />
     {{ count() }}`,
 })
 class Line {
-  protected readonly edge = inject(WlEdge);
+  protected readonly edge = inject(WlEdgeView);
   protected readonly count = () => renders.count(this.edge.id());
 }
 
@@ -76,7 +74,7 @@ class Page {
 
 const line = ({ host }: { host: HTMLElement }) => host.querySelector('path')?.getAttribute('d');
 
-describe('wlEdge', () => {
+describe('wlEdgeView', () => {
   it('has the path of its type, which follows its two nodes', async () => {
     const page = await render(Page);
     expect(line(page)).toBe(getBezierPath(ends)[0]);
@@ -159,6 +157,52 @@ describe('wlEdge', () => {
     expect(component.selected()).toBe(true);
     expect(element('text').textContent).toBe('true');
     expect(element('text').getAttribute('x')).toBe('0');
+  });
+});
+
+describe('an edge of the flow and an edge of the template', () => {
+  @Component({ selector: 'g[appAround]', template: '{{ view.id() }} {{ context.source() }}' })
+  class Around {
+    readonly view = inject(WlEdgeView);
+    readonly context = injectEdgeContext();
+  }
+
+  @Component({
+    imports: [Around, FlowProvider, State, WlEdge, WlEdgeLayer, WlEdgeView, WlFlow],
+    template: `
+      <wl-flow-provider [initialNodes]="nodes" [initialEdges]="edges">
+        <div wlFlow (flowError)="errors.push($event.code)">
+          <svg wlEdgeLayer appState>
+            @for (id of ids(); track id) {
+              <g wlEdgeView class="shown" [id]="id"><g appAround></g></g>
+            }
+            <g wlEdge class="own" id="own" source="a" target="c"><g appAround></g></g>
+          </svg>
+        </div>
+      </wl-flow-provider>
+    `,
+  })
+  class Both {
+    readonly nodes = nodes;
+    readonly edges = links;
+    readonly ids = signal(['ab']);
+    readonly errors: string[] = [];
+  }
+
+  it('are both in the flow once: the view defines nothing, and ends quietly', async () => {
+    const { component, element, fixture, host } = await render(Both);
+    expect(state.edges.ids()).toEqual(['ab', 'bc', 'own']);
+    expect(state.edges.edge('ab')).toBe(links[0]);
+    expect([element('.shown').textContent, element('.own').textContent]).toEqual(['ab a', 'own a']);
+    expect(element('.shown').classList).toContain('wl-edge');
+    expect(element('.own').classList).toContain('wl-edge');
+    state.edges.setEdges((edges) => edges.filter(({ id }) => id !== 'ab'));
+    await fixture.whenStable();
+    component.ids.set([]);
+    await fixture.whenStable();
+    expect(host.querySelector('.shown')).toBeNull();
+    expect(state.edges.ids()).toEqual(['bc', 'own']);
+    expect(component.errors).toEqual([]);
   });
 });
 

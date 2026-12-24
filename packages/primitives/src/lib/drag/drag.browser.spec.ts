@@ -6,14 +6,14 @@ import type { Node } from '@wireloom/kernel';
 import { cdp } from 'vitest/browser';
 import { ViewportState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { WlViewport } from '../viewport';
 import { WlDragHandle } from './index';
 
 @Component({
   selector: 'app-canvas',
-  imports: [ShownNodes, WlDragHandle, WlFlow, WlNode, WlViewport],
+  imports: [ShownNodes, WlDragHandle, WlFlow, WlNodeView, WlViewport],
   template: `
     <div style="width: 600px; height: 400px; margin: 30px 0 0 40px">
       <section
@@ -23,8 +23,8 @@ import { WlDragHandle } from './index';
         (nodeClick)="clicked.push($event.node.id)"
       >
         <div wlViewport>
-          <article wlNode id="a"><button (click)="pressed.push('button')">a</button></article>
-          <article wlNode id="b"><header wlDragHandle>grip</header></article>
+          <article wlNodeView id="a"><button (click)="pressed.push('button')">a</button></article>
+          <article wlNodeView id="b"><header wlDragHandle>grip</header></article>
         </div>
       </section>
     </div>

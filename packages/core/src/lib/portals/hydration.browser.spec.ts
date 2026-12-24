@@ -3,7 +3,7 @@ import { bootstrapApplication, provideClientHydration, type BootstrapContext } f
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import {
   EDGE_CONTEXT,
-  WlEdge,
+  WlEdgeView,
   WlFlow,
   WlPortal,
   WlPortalOutlet,
@@ -15,7 +15,10 @@ import { EdgeLabel, EdgeLabelRenderer, ViewportPortal } from './index';
 @Directive({
   selector: '[appEdge]',
   providers: [
-    { provide: WlEdge, useFactory: () => ({ id: inject(EdgeStub).appEdge, labelPosition: () => ({ x: 7, y: 8 }) }) },
+    {
+      provide: WlEdgeView,
+      useFactory: () => ({ id: inject(EdgeStub).appEdge, labelPosition: () => ({ x: 7, y: 8 }) }),
+    },
     { provide: EDGE_CONTEXT, useFactory: () => ({ id: inject(EdgeStub).appEdge }) as Partial<EdgeContext> },
   ],
 })

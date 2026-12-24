@@ -4,7 +4,7 @@ import { FlowOptions } from '../contracts';
 import { WlFlow } from '../flow';
 import { RenderCounter, createFlowInjector, render, testNode } from '../testing-internal';
 import { NODE_CONTEXT, NODE_ID } from '../tokens';
-import { WlNode, injectNodeContext, injectNodeId } from './index';
+import { WlNodeView, injectNodeContext, injectNodeId } from './index';
 import { ShownNodes, change } from './shown-nodes.test-d';
 
 const renders = new RenderCounter();
@@ -20,11 +20,11 @@ class Title {
 }
 
 @Component({
-  imports: [ShownNodes, Title, WlFlow, WlNode],
+  imports: [ShownNodes, Title, WlFlow, WlNodeView],
   template: `
     <div wlFlow [nodesConnectable]="connectable()" [(appNodes)]="nodes">
       @if (shown()) {
-        <div wlNode id="a" #a="wlNode"><app-title /></div>
+        <div wlNodeView id="a" #a="wlNodeView"><app-title /></div>
       }
     </div>
   `,
@@ -37,7 +37,7 @@ class Page {
   readonly connectable = signal(true);
   readonly shown = signal(true);
   readonly title = viewChild.required(Title);
-  readonly directive = viewChild.required<WlNode>('a');
+  readonly directive = viewChild.required<WlNodeView>('a');
 }
 
 /** Every property of the context with its value. */

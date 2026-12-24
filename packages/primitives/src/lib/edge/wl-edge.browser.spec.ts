@@ -5,9 +5,8 @@ import { WlFlow } from '../flow';
 import { WlPane } from '../pane';
 import { FlowProvider } from '../scope/flow-provider';
 import { render, testNode } from '../testing-internal';
-import { ENTITY_ORIGIN } from '../tokens';
 import { WlViewport } from '../viewport';
-import { WlEdge, WlEdgeLayer } from './index';
+import { WlEdgeView, WlEdgeLayer } from './index';
 
 @Component({
   selector: 'app-styles',
@@ -19,12 +18,11 @@ class Styles {}
 
 @Component({
   selector: 'g[appEdge]',
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
   template: `<svg:path [attr.d]="edge.path()" stroke="black" stroke-width="6" fill="none" />`,
 })
 class Line {
-  protected readonly edge = inject(WlEdge);
+  protected readonly edge = inject(WlEdgeView);
 }
 
 let services: { input: InputPipeline; elements: ElementRegistry };

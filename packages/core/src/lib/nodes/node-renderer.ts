@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
-import { NodesState, SpatialService, shallowEqual } from '@wireloom/primitives';
+import { NodesState, SpatialService } from '@wireloom/primitives';
+import { listsOf, without } from './shown-ids';
 import { NodeWrapper } from './node-wrapper';
 
 /**
@@ -12,8 +13,10 @@ import { NodeWrapper } from './node-wrapper';
   selector: 'div[wlKitNodes]',
   imports: [NodeWrapper],
   template: `
-    @for (id of ids(); track id) {
-      <div wlKitNode [id]="id"></div>
+    @for (list of lists(); track list) {
+      @for (id of ids(); track id) {
+        <div wlKitNode [id]="id"></div>
+      }
     }
   `,
   encapsulation: ViewEncapsulation.None,
@@ -23,11 +26,7 @@ export class NodeRenderer {
   private readonly nodes = inject(NodesState);
   private readonly visible = inject(SpatialService).visibleNodeIds;
 
-  protected readonly ids = computed(
-    () => {
-      const hidden = new Set(this.nodes.hiddenIds());
-      return hidden.size === 0 ? this.visible() : this.visible().filter((id) => !hidden.has(id));
-    },
-    { equal: shallowEqual },
-  );
+  protected readonly ids = computed(() => without(this.visible(), new Set(this.nodes.hiddenIds())));
+
+  protected readonly lists = listsOf(this.ids);
 }

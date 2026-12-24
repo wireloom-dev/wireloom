@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
 import { EdgesState, SpatialService, WlEdgeLayer } from '@wireloom/primitives';
+import { listsOf, without } from '../nodes/shown-ids';
 import { EdgeLooks } from './edge-looks';
 import { EdgeWrapper } from './edge-wrapper';
 import { MarkerDefinitions } from './marker-definitions';
@@ -13,8 +14,10 @@ import { ReconnectHover } from './reconnect-hover';
     @if (markers().length > 0) {
       <svg wlKitMarkers></svg>
     }
-    @for (id of ids(); track id) {
-      <svg wlKitEdge [id]="id"></svg>
+    @for (list of lists(); track list) {
+      @for (id of ids(); track id) {
+        <svg wlKitEdge [id]="id"></svg>
+      }
     }
   `,
   encapsulation: ViewEncapsulation.None,
@@ -30,10 +33,9 @@ export class EdgeRenderer {
   protected readonly markers = this.edges.markers;
 
   /** The edges in SVG. Nothing about a single edge is read here, or all of them would run with it. */
-  protected readonly ids = computed(() => {
-    const drawn = this.layer.drawn();
-    return drawn.size > 0 ? this.visible().filter((id) => !drawn.has(id)) : this.visible();
-  });
+  protected readonly ids = computed(() => without(this.visible(), this.layer.drawn()));
+
+  protected readonly lists = listsOf(this.ids);
 
   constructor() {
     const looks = inject(EdgeLooks);

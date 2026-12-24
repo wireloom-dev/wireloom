@@ -5,7 +5,7 @@ import { provideServerRendering, renderApplication } from '@angular/platform-ser
 import type { Node } from '@wireloom/kernel';
 import { FitViewController, ViewportState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes, change } from '../node/shown-nodes.test-d';
 import { render, testNode } from '../testing-internal';
 import { WlViewport } from '../viewport';
@@ -24,13 +24,13 @@ const NODES = new InjectionToken<readonly Node[]>('the nodes of the page', { fac
 
 @Component({
   selector: 'app-page',
-  imports: [Parts, ShownNodes, WlFlow, WlNode, WlViewport],
+  imports: [Parts, ShownNodes, WlFlow, WlNodeView, WlViewport],
   template: `
     <div style="width: 600px; height: 400px; margin: 20px">
       <section wlFlow [(appNodes)]="nodes" fitView width="600" height="400">
         <article wlViewport>
           @for (node of nodes(); track node.id) {
-            <div wlNode class="card" [id]="node.id"></div>
+            <div wlNodeView class="card" [id]="node.id"></div>
           }
         </article>
         <app-parts />

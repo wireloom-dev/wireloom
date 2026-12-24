@@ -12,7 +12,7 @@ import {
   ViewportState,
 } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { FakeClock, SampleDriver, nestedNodes, render, renderOnServer, testNode } from '../testing-internal';
 import type { FlowGesture } from '../types';
@@ -31,7 +31,7 @@ const positions: readonly ControlPosition[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [ShownNodes, WlFlow, WlNode, WlResizeControl],
+  imports: [ShownNodes, WlFlow, WlNodeView, WlResizeControl],
   template: `
     <div
       wlFlow
@@ -43,7 +43,7 @@ const positions: readonly ControlPosition[] = [
       (nodeClick)="log.push('click ' + $event.node.id)"
     >
       @for (node of nodes(); track node.id) {
-        <section wlNode [id]="node.id" [attr.id]="node.id">
+        <section wlNodeView [id]="node.id" [attr.id]="node.id">
           @if (controls()) {
             @for (position of positions; track position) {
               <i

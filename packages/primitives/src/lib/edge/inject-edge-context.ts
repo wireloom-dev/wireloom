@@ -7,7 +7,7 @@ import type { EdgeContext } from '../types';
  * The edge the caller is inside, one signal per property. A signal changes only when its property
  * does, so a view that reads `data` does not run again while the edge moves.
  *
- * It works in a component and in a template of an edge type, and in every directive inside `wlEdge`.
+ * It works in a component and in a template of an edge type, and in every directive inside `wlEdge` or `wlEdgeView`.
  *
  * @throws when there is no edge around the caller
  *

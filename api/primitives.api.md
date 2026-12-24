@@ -338,13 +338,7 @@ export interface ElementsSignal<Element, Change> extends WritableSignal<Element[
 export type ElementUpdate<Element, Fields = Partial<Element>> = Fields | ((element: Element) => Fields);
 
 // @public
-export const ENTITY_ORIGIN: InjectionToken<EntityOrigin>;
-
-// @public
 export type EntityKind = 'node' | 'edge';
-
-// @public
-export type EntityOrigin = 'array' | 'directive';
 
 // @public
 export interface EntitySource<Element> {
@@ -1818,23 +1812,18 @@ export class WlDragHandle {
 }
 
 // @public
-export class WlEdge {
+export class WlEdge extends WlEdgeView {
     constructor();
     readonly animated: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly ariaLabel: InputSignal<string | undefined>;
     readonly ariaRole: InputSignal<string | undefined>;
-    get context(): EdgeContext;
     readonly data: InputSignal<Record<string, unknown> | undefined>;
     readonly deletable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
-    readonly endpoints: Signal<EdgeEndpoints | undefined>;
     readonly focusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly hidden: InputSignalWithTransform<boolean | undefined, BooleanInput>;
-    readonly id: InputSignal<string>;
     readonly interactionWidth: InputSignalWithTransform<number | undefined, NumberInput>;
-    readonly labelPosition: Signal<XYPosition>;
     readonly markerEnd: InputSignal<EdgeMarkerType | undefined>;
     readonly markerStart: InputSignal<EdgeMarkerType | undefined>;
-    readonly path: Signal<string>;
     readonly pathOptions: InputSignal<(SmoothStepPathOptions & BezierPathOptions) | undefined>;
     readonly reconnectable: InputSignal<boolean | HandleType | undefined>;
     readonly selectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
@@ -1847,11 +1836,6 @@ export class WlEdge {
     readonly zIndex: InputSignalWithTransform<number | undefined, NumberInput>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdge, "[wlEdge]", ["wlEdge"], {
-        "id": {
-            "alias": "id";
-            "required": true;
-            "isSignal": true;
-        };
         "source": {
             "alias": "source";
             "required": false;
@@ -1968,6 +1952,26 @@ export class WlEdgeLayer {
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeLayer, "[wlEdgeLayer]", ["wlEdgeLayer"], {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<WlEdgeLayer, never>;
+}
+
+// @public
+export class WlEdgeView {
+    constructor();
+    get context(): EdgeContext;
+    readonly endpoints: Signal<EdgeEndpoints | undefined>;
+    readonly id: InputSignal<string>;
+    readonly labelPosition: Signal<XYPosition>;
+    readonly path: Signal<string>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeView, "[wlEdgeView]", ["wlEdgeView"], {
+        "id": {
+            "alias": "id";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlEdgeView, never>;
 }
 
 // @public
@@ -2574,12 +2578,11 @@ export class WlHandle {
 }
 
 // @public
-export class WlNode implements OnInit {
+export class WlNode extends WlNodeView {
     constructor();
     readonly ariaLabel: InputSignal<string | undefined>;
     readonly ariaRole: InputSignal<string | undefined>;
     readonly connectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
-    get context(): NodeContext;
     readonly data: InputSignal<Record<string, unknown> | undefined>;
     readonly deletable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly draggable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
@@ -2591,10 +2594,8 @@ export class WlNode implements OnInit {
     readonly height: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly heightChange: OutputEmitterRef<number>;
     readonly hidden: InputSignalWithTransform<boolean | undefined, BooleanInput>;
-    readonly id: InputSignal<string>;
     readonly initialHeight: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly initialWidth: InputSignalWithTransform<number | undefined, NumberInput>;
-    ngOnInit(): void;
     readonly origin: InputSignal<NodeOrigin | undefined>;
     readonly parentId: InputSignal<string | undefined>;
     readonly position: ModelSignal<XYPosition>;
@@ -2608,11 +2609,6 @@ export class WlNode implements OnInit {
     readonly zIndex: InputSignalWithTransform<number | undefined, NumberInput>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlNode, "[wlNode]", ["wlNode"], {
-        "id": {
-            "alias": "id";
-            "required": true;
-            "isSignal": true;
-        };
         "position": {
             "alias": "position";
             "required": false;
@@ -2759,6 +2755,24 @@ export class WlNodesSelection {
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodesSelection, "[wlNodesSelection]", ["wlNodesSelection"], {}, {}, never, never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<WlNodesSelection, never>;
+}
+
+// @public
+export class WlNodeView implements OnInit {
+    constructor();
+    get context(): NodeContext;
+    readonly id: InputSignal<string>;
+    ngOnInit(): void;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodeView, "[wlNodeView]", ["wlNodeView"], {
+        "id": {
+            "alias": "id";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNodeView, never>;
 }
 
 // @public

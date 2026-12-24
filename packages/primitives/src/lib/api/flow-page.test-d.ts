@@ -1,13 +1,12 @@
 import { Component, Directive, inject, model, signal, ViewEncapsulation, type OnChanges } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import {
-  ENTITY_ORIGIN,
   EdgesState,
   NodesState,
-  WlEdge,
+  WlEdgeView,
   WlEdgeLayer,
   WlHandle,
-  WlNode,
+  WlNodeView,
   WlPane,
   WlViewport,
 } from '@wireloom/primitives';
@@ -47,20 +46,18 @@ export class Arrays implements OnChanges {
 /** Shows every node and edge of the flow around it. */
 @Component({
   selector: 'app-canvas',
-  // Below the element of the flow, which provides it too: the nodes and edges here only show the arrays.
-  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
   encapsulation: ViewEncapsulation.None,
-  imports: [WlEdge, WlEdgeLayer, WlHandle, WlNode, WlPane, WlViewport],
+  imports: [WlEdgeView, WlEdgeLayer, WlHandle, WlNodeView, WlPane, WlViewport],
   template: `
     <div wlPane>
       <div wlViewport>
         <svg wlEdgeLayer>
           @for (id of edges.ids(); track id) {
-            <svg:g wlEdge [id]="id"></svg:g>
+            <svg:g wlEdgeView [id]="id"></svg:g>
           }
         </svg>
         @for (id of nodes.ids(); track id) {
-          <section wlNode [id]="id">
+          <section wlNodeView [id]="id">
             <i wlHandle type="target" position="left"></i>
             <i wlHandle type="source" position="right"></i>
           </section>

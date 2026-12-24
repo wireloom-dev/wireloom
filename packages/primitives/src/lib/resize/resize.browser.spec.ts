@@ -4,20 +4,20 @@ import type { CommittedTransaction, Node } from '@wireloom/kernel';
 import { cdp } from 'vitest/browser';
 import { FlowEvents } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes, change } from '../node/shown-nodes.test-d';
 import { render } from '../testing-internal';
 import { WlViewport } from '../viewport';
 import { WlResizeControl } from './index';
 
 @Component({
-  imports: [ShownNodes, WlFlow, WlNode, WlResizeControl, WlViewport],
+  imports: [ShownNodes, WlFlow, WlNodeView, WlResizeControl, WlViewport],
   template: `
     <div style="width: 600px; height: 400px">
       <div wlFlow [(appNodes)]="nodes" [defaultViewport]="{ x: 20, y: 10, zoom: 2 }" (nodeClick)="clicks = clicks + 1">
         <div wlViewport>
           @for (node of nodes(); track node.id) {
-            <section wlNode [id]="node.id" style="background: silver">
+            <section wlNodeView [id]="node.id" style="background: silver">
               <button
                 wlResizeControl
                 position="top-left"

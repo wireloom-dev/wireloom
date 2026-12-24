@@ -19,10 +19,10 @@ import type { Edge, Node } from '@wireloom/kernel';
 import * as api from '@wireloom/primitives';
 import {
   FlowProvider,
-  WlEdge,
+  WlEdgeView,
   WlEdgeLayer,
   WlFlow,
-  WlNode,
+  WlNodeView,
   WlPortal,
   WlPortalOutlet,
   injectChangeInterceptor,
@@ -233,10 +233,10 @@ class Decoy {
     ProbeDirective,
     WithBehaviour,
     WithService,
-    WlEdge,
+    WlEdgeView,
     WlEdgeLayer,
     WlFlow,
-    WlNode,
+    WlNodeView,
     WlPortal,
     WlPortalOutlet,
   ],
@@ -250,9 +250,9 @@ class Decoy {
         <app-composed name="a component" />
         <app-with-service />
         <svg wlEdgeLayer>
-          <svg:g wlEdge id="ab"><svg:g appEdge></svg:g></svg:g>
+          <svg:g wlEdgeView id="ab"><svg:g appEdge></svg:g></svg:g>
         </svg>
-        <section wlNode id="a">
+        <section wlNodeView id="a">
           <app-node />
           <app-probe *wlPortal="'root'" place="a portal" />
         </section>
@@ -434,11 +434,11 @@ describe('what is registered from a node', () => {
       }
     }
     @Component({
-      imports: [Arrays, Listening, WlFlow, WlNode],
+      imports: [Arrays, Listening, WlFlow, WlNodeView],
       template: `
         <div wlFlow id="mine" appArrays [nodes]="nodes()">
           @for (node of nodes(); track node.id) {
-            <section wlNode [id]="node.id"><app-listening /></section>
+            <section wlNodeView [id]="node.id"><app-listening /></section>
           }
         </div>
       `,
@@ -476,10 +476,10 @@ describe('on the server', () => {
     }
     @Component({
       selector: 'app-served',
-      imports: [Arrays, Saved, WlFlow, WlNode],
+      imports: [Arrays, Saved, WlFlow, WlNodeView],
       template: `
         <div wlFlow appArrays [nodes]="nodes" [edges]="edges" [defaultViewport]="viewport">
-          <section wlNode id="b"></section>
+          <section wlNodeView id="b"></section>
           <app-saved />
         </div>
       `,

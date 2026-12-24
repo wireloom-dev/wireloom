@@ -3,10 +3,10 @@ import { Component, ViewEncapsulation, inject, signal } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import { cdp } from 'vitest/browser';
 import { EdgesState, NodesState } from '../contracts';
-import { WlEdge, WlEdgeLayer } from '../edge';
+import { WlEdgeView, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
 import { WlHandle } from '../handle';
-import { WlNode } from '../node';
+import { WlNodeView } from '../node';
 import { ShownNodes } from '../node/shown-nodes.test-d';
 import { render } from '../testing-internal';
 import { WlViewport } from '../viewport';
@@ -31,7 +31,7 @@ class Probe {
 @Component({
   selector: 'g[appLink]',
   imports: [WlReconnectAnchor],
-  hostDirectives: [{ directive: WlEdge, inputs: ['id'] }],
+  hostDirectives: [{ directive: WlEdgeView, inputs: ['id'] }],
   template: `
     @if (!busy()) {
       <svg:path [attr.d]="edge.path()" stroke="black" fill="none" />
@@ -40,12 +40,12 @@ class Probe {
   `,
 })
 class Link {
-  protected readonly edge = inject(WlEdge);
+  protected readonly edge = inject(WlEdgeView);
   protected readonly busy = signal(false);
 }
 
 @Component({
-  imports: [Link, Probe, ShownNodes, WlEdgeLayer, WlFlow, WlHandle, WlNode, WlViewport],
+  imports: [Link, Probe, ShownNodes, WlEdgeLayer, WlFlow, WlHandle, WlNodeView, WlViewport],
   template: `
     <div style="width: 600px; height: 400px">
       <section
@@ -63,7 +63,7 @@ class Link {
             }
           </svg>
           @for (node of nodes(); track node.id) {
-            <div class="box" wlNode [id]="node.id">
+            <div class="box" wlNodeView [id]="node.id">
               <i wlHandle type="target" position="left"></i>
               <i wlHandle type="source" position="right" style="left: 90px"></i>
             </div>

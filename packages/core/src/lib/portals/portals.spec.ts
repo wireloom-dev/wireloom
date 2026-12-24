@@ -9,7 +9,7 @@ import {
   InputPipeline,
   Keymap,
   SelectionState,
-  WlEdge,
+  WlEdgeView,
   WlFlow,
   WlPortal,
   WlPortalOutlet,
@@ -22,12 +22,12 @@ import { fake, provideFake, render, renderOnServer } from '../../../../primitive
 import { Wireloom } from '../flow';
 import { EdgeLabel, EdgeLabelRenderer, ViewportPortal } from './index';
 
-/** An edge as a custom edge sees it: `wlEdge` and its context, without the state behind them. */
+/** An edge as a custom edge sees it: `wlEdgeView` and its context, without the state behind them. */
 @Directive({
   selector: '[appEdge]',
   providers: [
     {
-      provide: WlEdge,
+      provide: WlEdgeView,
       useFactory: () => ({
         id: inject(EdgeStub).appEdge,
         labelPosition: () => ({ x: 7, y: 8 }),

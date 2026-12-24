@@ -34,7 +34,7 @@ import {
   render,
   renderOnServer,
 } from '../testing-internal';
-import { EDGE_CONTEXT, ENTITY_ORIGIN, FLOW_ID, FLOW_INSTANCE, FLOW_OVERRIDES, NODE_CONTEXT, NODE_ID } from '../tokens';
+import { EDGE_CONTEXT, FLOW_ID, FLOW_INSTANCE, FLOW_OVERRIDES, NODE_CONTEXT, NODE_ID } from '../tokens';
 import { FlowProvider } from './flow-provider';
 import { injectFlowRuntime, type FlowRuntime } from './flow-runtime';
 import { FlowScope } from './flow-scope';
@@ -140,7 +140,6 @@ const fakes = {
     { provide: NODE_ID, useValue: signal('outer node') },
     { provide: NODE_CONTEXT, useValue: 'of the outer node' },
     { provide: EDGE_CONTEXT, useValue: 'of an outer edge' },
-    { provide: ENTITY_ORIGIN, useValue: 'array' },
   ],
 })
 class OuterNode {}
@@ -151,7 +150,7 @@ class Inside {
   constructor() {
     Inside.last = this;
   }
-  readonly node = [inject(NODE_ID), inject(NODE_CONTEXT), inject(EDGE_CONTEXT), inject(ENTITY_ORIGIN)];
+  readonly node = [inject(NODE_ID), inject(NODE_CONTEXT), inject(EDGE_CONTEXT)];
   readonly id = inject(FLOW_ID);
 }
 
@@ -204,7 +203,7 @@ describe('the scope of a flow', () => {
     expect(probe('inner').scope).not.toBe(probe('outer').scope);
     expect(probe('inner').nodes).not.toBe(probe('outer').nodes);
     expect(Inside.last?.id()).toBe('inner');
-    expect(Inside.last?.node).toEqual([null, null, null, 'directive']);
+    expect(Inside.last?.node).toEqual([null, null, null]);
   });
 
   it('gives a component beside the flow the same instance as one inside', async () => {

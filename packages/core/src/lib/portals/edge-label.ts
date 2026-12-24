@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
 import type { NumberInput } from '@wireloom/primitives';
-import { WlEdge, WlPortal, toOptionalNumber } from '@wireloom/primitives';
+import { WlEdgeView, WlPortal, toOptionalNumber } from '@wireloom/primitives';
 import { EdgeLabelBox } from './edge-label-box';
 
 /**
@@ -35,7 +35,7 @@ import { EdgeLabelBox } from './edge-label-box';
   host: { style: 'display: none' },
 })
 export class EdgeLabel {
-  private readonly edge = inject(WlEdge);
+  private readonly edge = inject(WlEdgeView);
 
   /** The centre in flow coordinates. The middle of the edge by default. */
   readonly x = input<number | undefined, NumberInput>(undefined, { transform: toOptionalNumber });

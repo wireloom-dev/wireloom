@@ -6,7 +6,7 @@ import {
   InputPipeline,
   Keymap,
   SelectionState,
-  WlEdge,
+  injectEdgeContext,
   type TargetEvent,
 } from '@wireloom/primitives';
 
@@ -21,7 +21,7 @@ import {
 })
 export class EdgeLabelBox {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  private readonly edge = inject(WlEdge);
+  private readonly edge = injectEdgeContext();
   private readonly edges = inject(EdgesState);
   private readonly selection = inject(SelectionState);
   private readonly elementsSelectable = inject(FlowOptions).get('elementsSelectable');

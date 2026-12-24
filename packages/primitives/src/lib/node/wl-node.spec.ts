@@ -6,7 +6,7 @@ import { WlFlow } from '../flow';
 import { fake, provideFake, render, renderOnServer, testNode } from '../testing-internal';
 import { FLOW_OVERRIDES } from '../tokens';
 import type { NodeDirectiveInputs } from '../types';
-import { WlNode, injectNodeContext, injectNodeId } from './index';
+import { WlNode, WlNodeView, injectNodeContext, injectNodeId } from './index';
 import { ShownNodes, change } from './shown-nodes.test-d';
 
 @Component({ selector: 'app-inside', template: '{{ id() }}' })
@@ -40,11 +40,11 @@ class DeclaredPage {
 
 @Component({
   selector: 'app-root',
-  imports: [ShownNodes, WlFlow, WlNode],
+  imports: [ShownNodes, WlFlow, WlNodeView],
   template: `
     <div wlFlow nodesDraggable="false" [(appNodes)]="nodes">
       @for (id of ids(); track id) {
-        <section wlNode class="own" style="color: green" [id]="id" #node="wlNode">{{ node.context.width() }}</section>
+        <section wlNodeView class="own" style="color: green" [id]="id" #n="wlNodeView">{{ n.context.width() }}</section>
       }
     </div>
   `,
@@ -71,7 +71,62 @@ async function measuredPage() {
   return { ...rendered, asked, take: () => asked.splice(0) };
 }
 
-describe('wlNode', () => {
+describe('a node of the flow and a node of the template', () => {
+  @Component({ selector: 'app-around', template: '{{ view.id() }} {{ id() }} {{ context.selected() }}' })
+  class Around {
+    readonly view = inject(WlNodeView);
+    readonly id = injectNodeId();
+    readonly context = injectNodeContext();
+  }
+
+  @Component({
+    imports: [Around, ShownNodes, WlFlow, WlNode, WlNodeView],
+    template: `
+      <div wlFlow [(appNodes)]="nodes" (flowError)="errors.push($event.code)">
+        @for (id of ids(); track id) {
+          <section wlNodeView [id]="id"><app-around /></section>
+        }
+        <article wlNode id="own" [selected]="true"><app-around /></article>
+      </div>
+    `,
+  })
+  class Both {
+    readonly nodes = signal<readonly Node[]>([testNode('a', 1, 2)]);
+    readonly ids = signal(['a']);
+    readonly errors: string[] = [];
+    readonly flow = viewChild.required(ShownNodes);
+  }
+
+  it('are both in the flow once: the view defines nothing', async () => {
+    const { component, element } = await render(Both);
+    expect(component.flow().state.ids()).toEqual(['a', 'own']);
+    expect(component.flow().state.node('a')).toBe(component.nodes()[0]);
+    expect(component.nodes()).toHaveLength(1);
+    expect(component.errors).toEqual([]);
+    expect(element('section').classList).toContain('wl-node');
+    expect(element('article').classList).toContain('wl-node');
+  });
+
+  it('give the same to what is inside', async () => {
+    const { element } = await render(Both);
+    expect(element('section').textContent).toBe('a a false');
+    expect(element('article').textContent).toBe('own own true');
+  });
+
+  it('end quietly: a view whose node is gone defines none, before and after it goes itself', async () => {
+    const { component, fixture, host } = await render(Both);
+    component.nodes.set([]);
+    await fixture.whenStable();
+    expect(component.flow().state.ids()).toEqual(['own']);
+    component.ids.set([]);
+    await fixture.whenStable();
+    expect(host.querySelector('section')).toBeNull();
+    expect(component.flow().state.ids()).toEqual(['own']);
+    expect(component.errors).toEqual([]);
+  });
+});
+
+describe('wlNodeView', () => {
   it('defines a node from its inputs and writes back through its models', async () => {
     const defined: NodeDirectiveInputs[] = [];
     const sources = fake(DirectiveSources, { defineNode: (node: NodeDirectiveInputs) => defined.push(node) });
@@ -226,11 +281,11 @@ describe('wlNode', () => {
 
 @Component({
   selector: 'app-server',
-  imports: [ShownNodes, WlFlow, WlNode],
+  imports: [ShownNodes, WlFlow, WlNodeView],
   template: `
     <div wlFlow [(appNodes)]="nodes">
-      <section wlNode id="sized"></section>
-      <section wlNode id="unsized"></section>
+      <section wlNodeView id="sized"></section>
+      <section wlNodeView id="unsized"></section>
     </div>
   `,
 })
@@ -247,7 +302,7 @@ describe('provideNodeBehavior', () => {
     const behavior = provideNodeBehavior(() => {
       const node = injectNodeContext();
       const id = injectNodeId()();
-      log.push(`start ${id} ${inject(WlNode).id()} ${String(node.positionAbsoluteX())}`);
+      log.push(`start ${id} ${inject(WlNodeView).id()} ${String(node.positionAbsoluteX())}`);
       inject(DestroyRef).onDestroy(() => log.push(`end ${id}`));
     });
     const { component, fixture } = await render(Page, [behavior]);

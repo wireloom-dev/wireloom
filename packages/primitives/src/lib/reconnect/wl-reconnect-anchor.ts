@@ -6,7 +6,7 @@ import type { NumberInput } from '../types';
 import { toOptionalNumber } from '../utils/coerce';
 
 /**
- * The area at one end of an edge that can be dragged to another handle, on any element inside `wlEdge`.
+ * The area at one end of an edge that can be dragged to another handle, on any element inside `wlEdge` or `wlEdgeView`.
  *
  * An anchor works wherever the application puts one, also when the option `edgesReconnectable` is off.
  * Only an edge whose own `reconnectable` excludes the end does not move.
