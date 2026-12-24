@@ -1242,7 +1242,7 @@ export function injectNodeId(): Signal<string>;
 export function injectNodes<NodeType extends Node_2 = Node_2>(): Signal<NodeType[]>;
 
 // @public
-export function injectNodesData<NodeType extends Node_2 = Node_2>(id: MaybeSignal<string>): Signal<NodeDataView<NodeType> | undefined>;
+export function injectNodesData<NodeType extends Node_2 = Node_2>(id: MaybeSignal<string | null | undefined>): Signal<NodeDataView<NodeType> | null>;
 
 // @public
 export function injectNodesData<NodeType extends Node_2 = Node_2>(ids: MaybeSignal<readonly string[]>): Signal<NodeDataView<NodeType>[]>;

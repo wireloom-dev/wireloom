@@ -1,5 +1,5 @@
 import { computed, inject, type Signal } from '@angular/core';
-import type { InternalNode, Node } from '@wireloom/kernel';
+import { nodeHasDimensions, type InternalNode, type Node } from '@wireloom/kernel';
 import { NodesState } from '../../contracts';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
@@ -12,7 +12,10 @@ export type NodeDataView<NodeType extends Node = Node> = NodeType extends unknow
 
 /** Options of {@link injectNodesInitialized}. */
 export interface NodesInitializedOptions {
-  /** Whether hidden nodes have to be measured too. `false` by default. */
+  /**
+   * Whether hidden nodes count too. They are not in the page, so what counts is that their size and
+   * their handles are known, for example from the data. `false` by default.
+   */
   readonly includeHiddenNodes?: boolean;
 }
 
@@ -56,10 +59,11 @@ export function injectInternalNodes<NodeType extends Node = Node>(): Signal<Inte
  * The data of one node. It does not change when the node moves or is selected.
  *
  * @param id - its id, or a signal of it
+ * @returns `null` without an id, and when there is no such node
  */
 export function injectNodesData<NodeType extends Node = Node>(
-  id: MaybeSignal<string>,
-): Signal<NodeDataView<NodeType> | undefined>;
+  id: MaybeSignal<string | null | undefined>,
+): Signal<NodeDataView<NodeType> | null>;
 /**
  * The data of several nodes. It does not change when a node moves or is selected.
  *
@@ -69,25 +73,26 @@ export function injectNodesData<NodeType extends Node = Node>(
   ids: MaybeSignal<readonly string[]>,
 ): Signal<NodeDataView<NodeType>[]>;
 /** Both forms. */
-export function injectNodesData(ids: MaybeSignal<string | readonly string[]>): Signal<unknown> {
+export function injectNodesData(ids: MaybeSignal<string | readonly string[] | null | undefined>): Signal<unknown> {
   const nodes = inject(NodesState);
-  const viewOf = (id: string): Signal<NodeDataView | undefined> =>
+  const viewOf = (id: string): Signal<NodeDataView | null> =>
     computed(
       () => {
         const node = nodes.node(id);
-        return node && { id: node.id, type: node.type, data: node.data };
+        return node ? { id: node.id, type: node.type, data: node.data } : null;
       },
       { equal: shallowEqual },
     );
-  // One signal per id, so an id that stays keeps the object it had.
+  // One signal per id, so a node that did not change keeps its object.
   const views = computed(() => {
     const value = readMaybeSignal(ids);
-    return typeof value === 'string' ? viewOf(value) : value.map(viewOf);
+    if (typeof value === 'string') return viewOf(value);
+    return value ? value.map(viewOf) : null;
   });
   return computed(
     () => {
       const current = views();
-      return Array.isArray(current) ? current.flatMap((view) => view() ?? []) : current();
+      return Array.isArray(current) ? current.flatMap((view) => view() ?? []) : (current?.() ?? null);
     },
     { equal: shallowEqual },
   );
@@ -101,5 +106,7 @@ export function injectNodesData(ids: MaybeSignal<string | readonly string[]>): S
 export function injectNodesInitialized(options: NodesInitializedOptions = {}): Signal<boolean> {
   const nodes = inject(NodesState);
   if (!options.includeHiddenNodes) return nodes.nodesInitialized;
-  return computed(() => nodes.nodesInitialized() && nodes.hiddenIds().every((id) => nodes.measured(id) !== undefined));
+  const isKnown = (node: InternalNode | undefined): boolean =>
+    node?.internals.handleBounds !== undefined && nodeHasDimensions(node);
+  return computed(() => nodes.nodesInitialized() && nodes.hiddenIds().every((id) => isKnown(nodes.internalNode(id))));
 }
