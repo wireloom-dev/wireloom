@@ -38,11 +38,12 @@ export class WlReconnectAnchor {
     const events = inject(FlowEvents);
     const destroyRef = inject(DestroyRef);
     destroyRef.onDestroy(
-      inject(ElementRegistry).register(nativeElement, () => {
-        // The gesture reads the threshold from here.
-        const part = { edgeId: edge.id(), type: this.type(), dragThreshold: this.dragThreshold() };
-        return { kind: 'reconnect-anchor', ...part };
-      }),
+      inject(ElementRegistry).register(nativeElement, () => ({
+        kind: 'reconnect-anchor',
+        edgeId: edge.id(),
+        type: this.type(),
+        dragThreshold: this.dragThreshold(),
+      })),
     );
     for (const name of ['reconnectStart', 'reconnectEnd'] as const) {
       const stop = events.on(name, (event) => {

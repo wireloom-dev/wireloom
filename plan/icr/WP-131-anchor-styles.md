@@ -1,6 +1,6 @@
 # WP-131: `primitives.css` lets the pointer reach a reconnect anchor
 
-Status: open
+Status: accepted
 Requested by: agent-131 on 2026-12-23
 Blocks: US-131-06 for a flow without the kit, unless the application writes the rule
 
@@ -31,3 +31,5 @@ Tried here: `pnpm lint:styles`, the tests of the styles, and `wl-reconnect-ancho
 The browser spec has the rule in its own styles.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

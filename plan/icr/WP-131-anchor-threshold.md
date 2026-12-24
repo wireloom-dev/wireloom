@@ -1,6 +1,6 @@
 # WP-131: the part `reconnect-anchor` names its drag threshold
 
-Status: open
+Status: accepted
 Requested by: agent-131 on 2026-12-23
 Blocks: nothing; it replaces a workaround
 
@@ -33,3 +33,5 @@ Tried here with both changes: type check, lint and the specs of `connection/` an
 The directive puts the number into the part without a declared field, and the gesture checks for it with `in` and `typeof`.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

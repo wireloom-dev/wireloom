@@ -1,6 +1,6 @@
 # WP-131: `provideReconnect()` has nothing to provide
 
-Status: open
+Status: accepted
 Requested by: agent-131 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -29,3 +29,5 @@ Nothing: a few bytes and a function that misleads.
 The function stays, and its comment says where the gesture is.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

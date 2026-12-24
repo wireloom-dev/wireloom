@@ -17,7 +17,6 @@ import { provideMeasure } from '../measure/provide';
 import { provideNodeEvents } from '../node/provide';
 import { providePaneEvents } from '../pane/provide';
 import { providePortals } from '../portal/provide';
-import { provideReconnect } from '../reconnect/provide';
 import { provideResize } from '../resize/provide';
 import { provideSelection } from '../selection/provide';
 import { provideSpatial } from '../spatial/provide';
@@ -62,7 +61,6 @@ export function provideFeatures(): Provider[] {
     providePortals(),
     provideDrag(),
     provideConnection(),
-    provideReconnect(),
     provideResize(),
     provideDeletion(),
     provideA11y(),

@@ -933,6 +933,7 @@ export type FlowPart = {
     readonly kind: 'reconnect-anchor';
     readonly edgeId: string;
     readonly type: HandleType;
+    readonly dragThreshold?: number | undefined;
 } | {
     readonly kind: 'resize-control';
     readonly nodeId: string;

@@ -67,6 +67,11 @@
     user-select: none;
   }
 
+  /* The layer of the edges lets the pointer through, except on paths. */
+  .wl-reconnect-anchor {
+    pointer-events: all;
+  }
+
   /* A handle always takes the pointer; whether a connection may start is decided by the gesture. */
   .wl-handle {
     pointer-events: all;

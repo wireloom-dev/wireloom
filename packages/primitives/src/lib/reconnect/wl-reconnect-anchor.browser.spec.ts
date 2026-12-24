@@ -85,9 +85,6 @@ class Link {
       width: 10px;
       height: 10px;
     }
-    .wl-reconnect-anchor {
-      pointer-events: all;
-    }
   `,
   styleUrl: '../../../styles/primitives.css',
   encapsulation: ViewEncapsulation.None,

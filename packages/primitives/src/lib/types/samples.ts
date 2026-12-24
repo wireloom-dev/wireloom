@@ -38,6 +38,8 @@ export type FlowPart =
       readonly edgeId: string;
       /** The end of the edge that moves. */
       readonly type: HandleType;
+      /** How many pixels the pointer moves before the end does. The option `connectionDragThreshold` by default. */
+      readonly dragThreshold?: number | undefined;
     }
   | {
       /** A control that resizes a node. */

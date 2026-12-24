@@ -4,7 +4,6 @@ import { ConnectionState, EdgesState, FlowEvents, FlowOptions, InputPipeline } f
 import {
   gesturePriorities,
   type FlowGesture,
-  type FlowPart,
   type GestureClaim,
   type GestureSession,
   type PointerSample,
@@ -94,12 +93,6 @@ export class Connect implements FlowGesture {
   }
 }
 
-/** The distance `wlReconnectAnchor` asks for. It puts it into the part; the type of the part has no field for it yet. */
-function thresholdOf(part: FlowPart): number | undefined {
-  const distance = 'dragThreshold' in part ? part.dragThreshold : undefined;
-  return typeof distance === 'number' ? distance : undefined;
-}
-
 /** Dragging an anchor of an edge moves that end to another handle. The connection starts at the end that stays. */
 export class Reconnect implements FlowGesture {
   readonly name = 'reconnect';
@@ -117,7 +110,7 @@ export class Reconnect implements FlowGesture {
     // An anchor is enough: `edgesReconnectable` decides which anchors the kit draws. The edge itself has the last word.
     if (!edge || ![undefined, true, part.type].includes(edge.reconnectable)) return null;
     const fixedEnd = part.type === 'source' ? 'target' : 'source';
-    const distance = thresholdOf(part) ?? untracked(this.threshold);
+    const distance = part.dragThreshold ?? untracked(this.threshold);
     return claimOf(this.connecting, { kind: 'reconnect', edge, fixedEnd, sample: down }, distance, this.report(edge));
   }
 }
