@@ -1,0 +1,32 @@
+.plain-host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font: 14px system-ui;
+
+  > p {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 8px;
+  }
+
+  > wire-loom-element {
+    display: block;
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.plain-task {
+  padding: 8px 14px;
+  border: 1px solid #8a8a94;
+  border-radius: 6px;
+  background: Canvas;
+  color: CanvasText;
+
+  label {
+    display: flex;
+    gap: 6px;
+  }
+}

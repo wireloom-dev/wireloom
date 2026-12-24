@@ -4,12 +4,20 @@ import { expect, test, type APIRequestContext } from '@playwright/test';
 import { EXAMPLES, PAGES } from './pages';
 import { developmentUrl } from './playwright.config';
 
-/** What a render did that it must not, without what Angular does itself. */
+/**
+ * `lib0`, which Yjs is made of, finds out while its modules load whether it is in a browser (`typeof window`), and has
+ * nothing to do on a server. Only that: whatever one of its functions does later is a finding.
+ */
+const LOADS_LIB0 = / at <anonymous> \(.*[\\/]node_modules[\\/]lib0[\\/]/;
+
+/** What a render did that it must not, without what Angular does itself and how a library of others starts. */
 async function violations(request: APIRequestContext, name: string): Promise<string[]> {
   const response = await request.get(`${developmentUrl}/${name}`);
   expect(response.ok()).toBe(true);
   const found = JSON.parse(decodeURIComponent(response.headers()['x-violations'] ?? '')) as string[];
-  return found.filter((one) => !/[\\/]node_modules[\\/].*@angular/.test(one)).map((one) => one.replace(/ \(.*/, ''));
+  return found
+    .filter((one) => !/[\\/]node_modules[\\/].*@angular/.test(one) && !LOADS_LIB0.test(one))
+    .map((one) => one.replace(/ \(.*/, ''));
 }
 
 for (const name of [...PAGES, 'deferred']) {

@@ -257,6 +257,11 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `AnimatedEdge`, `AnimatedEdgeData` | The edge type with a travelling marker, and what it reads from `data`: `shape`, `duration`, `radius`. |
 | `WlAlongPath`, `[wlAlongPath]` | The directive that moves an SVG element along a path. Inputs `wlAlongPath`, `wlAlongDuration`. |
 | `easeLinear`, `easeCubicIn`, `easeCubicOut`, `easeSineInOut`, `easeBackOut` | Easings for node animations and viewport transitions. The default is `easeCubicInOut` of the kernel. |
+| `injectAgUi()`, `AgUi` | The flow for an agent that speaks AG-UI: `tools`, `context`, `state`, `refused`, `run`, `handle(event)`, `cancel()`. |
+| `AgUiEvent`, `AgUiTool`, `AgUiContext`, `AgUiToolMessage` | The parts of the protocol the bridge reads and writes, as structural types of our own. |
+| `AgUiState` | The diagram as shared state: `nodes` and `edges` by id, as the projection shows them. |
+| `AgUiRun`, `AgUiRunStatus`, `AgUiRunError`, `AgUiInterrupt` | The run of the agent as signals: `status`, `steps`, `agents`, `interrupts`, `error`, `nodes(nodeOf)`. |
+| `AgUiStep`, `AgUiStepStatus`, `AgUiStepNodes`, `AgUiAgent` | A step and where it is, which node a step is about, and a sub-agent. |
 
 ## Edge routing (`@wireloom/routing`)
 
@@ -277,6 +282,29 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `labelFontSize`, `levelOfDetail`, `messages`. |
 | `NodeLevelOfDetail` | Below which zoom nodes are rectangles on the canvas. |
 | `CanvasEdgeLayerMessages` | The texts of the tab stop in front of the edges on the canvas. |
+
+## Collaboration (`@wireloom/collab`)
+
+| Name | Meaning |
+|---|---|
+| `WlCollab`, `[wlCollab]`, `#x="wlCollab"` | The directive that keeps a flow and a Yjs document the same. Its value is the `Y.Doc`, or a map in it. Inputs `collabSeed`, `collabAwareness`, `collabUser`. |
+| `injectCollab()`, `FlowCollab` | `participants`, `publish`. |
+| `CollabPresence`, `<wl-collab-presence />` | The cursors and selections of the others. |
+| `CollabParticipant`, `CollabUser` | Somebody else in the diagram; how somebody is shown to the others. |
+| `CollabAwareness`, `AwarenessState` | What the flow needs of the awareness of a Yjs provider; what one client says about itself. |
+| `LocalAwareness` | An awareness for clients in one page, for tests and demonstrations. |
+| `wireloom` | The map of a `Y.Doc` and the field of the awareness that belong to the flow. |
+
+## Custom element (`@wireloom/elements`)
+
+| Name | Meaning |
+|---|---|
+| `defineWireloomElement(name?, options?)` | Defines the element. Does nothing on a server, or when the name is taken. |
+| `<wire-loom-element>`, `WireloomElement` | The flow as a custom element, and its type. `instance` has the commands and queries. |
+| `WireloomElementOptions`, `ElementPart` | What all elements of a name have: `parts`, `plugins`, `features`, `providers`; and a part, alone or with its inputs. |
+| `WireloomElementProperties`, `WireloomElementEventMap`, `InputsOf` | The properties and the events of the element, and the inputs of a component as plain values. |
+| `HostNodeTemplate`, `HostNodeTypes` | A function of the host that draws the nodes of a type, and the map of them. |
+| `HostNode`, `HostNodeProps`, `HostHandleOptions` | What that function gets: `props`, `instance`, `watch()` and `handle()`; the properties of its node; the options of a handle. |
 
 ## Layout
 

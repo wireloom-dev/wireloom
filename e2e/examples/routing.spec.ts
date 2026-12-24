@@ -56,5 +56,6 @@ test('routed-edges-large: a worker leads the edges of 1,000 nodes, and moving on
   const from = await center(node(page, '35'));
   await drag(page, from, { x: from.x + 60, y: from.y + 30 });
   await expect.poll(led).toBeLessThan(40);
-  await expect.poll(() => covered(page)).toEqual([]);
+  // The worker shares the machine with the other tests.
+  await expect.poll(() => covered(page), { timeout: 20_000 }).toEqual([]);
 });

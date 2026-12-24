@@ -18,6 +18,7 @@ Decisions only the repository owner can make. Each open one has a recommended de
 | D12 | Three npm packages or one with three entry points | Open. Default: three packages (`kernel`, `primitives`, `core`) | WP-000 |
 | D13 | Agent support: what is in 1.0 | Requirement given 2026-12-23 (first-class WebMCP; AG-UI and A2UI where relevant). Open: the cut. Default: the tool catalogue and the WebMCP adapter in 1.0, AG-UI and A2UI as extension packages ([ADR-0017](../docs/adr/0017-agent-tools.md)) | WP-001 |
 | D14 | Performance | **Decided 2026-12-24: as fast as React Flow or faster, with the default options** | done |
+| D15 | Built WebAssembly | **Decided 2026-12-24: the built file is committed next to its Rust source** | done |
 
 ## D1 · Names
 
@@ -125,6 +126,14 @@ The owner's words: "I need react level or even better performance, or use WASM /
 - **Size gives way to speed and to correctness, up to a limit.** On 2026-12-24 the owner raised the budget of `application` from 86,700 to 90,000 B (gzip). React Flow is 86,764 B by the same measurement. It pays for the repair of lost writes ([ADR-0031](../docs/adr/0031-when-both-write.md), about 800 B) and for one writer per flow. Going above 90,000 B is another decision of the owner.
 - **The same for `primitives`.** On 2026-12-24 the owner raised its budget from 60,000 to 61,500 B for the writer, which makes it 60,707 B. Measured side by side on a shared machine, as a share of the time of React Flow: first render of 5,000 nodes from 1.54 to 1.19, of 1,000 nodes from 1.40 to 1.35, replacing 1,000 nodes from 1.26 to 1.17; replacing 5,000 nodes was not settled. The prototype had promised more. Going above 61,500 B is another decision of the owner.
 - **Where it stands.** Measured on a quiet machine after one writer per flow ([ADR-0032](../docs/adr/0032-one-writer-per-flow.md), which replaces the numbers above): 18 of 22 measurements are as fast as React Flow or faster. The requirement is not met yet by the first render (1.33 at 1,000 nodes, 1.20 at 5,000), by replacing 1,000 nodes (1.21) and by the marquee at 1,000 (1.02).
+
+## D15 · Built WebAssembly (decided)
+
+The owner agreed on 2026-12-24 to build the package `@wireloom/compute` (WP-423) and to keep its compiled file in the repository.
+
+- The Rust source and the built `.wasm` are committed side by side. Only somebody who changes the Rust code needs Rust; building, testing and publishing the library do not.
+- A test that runs everywhere fails when the source has changed and the built file has not. Where the pinned Rust is installed, a script builds it again and compares the bytes.
+- No third-party crate. WebAssembly computes layout and maybe routing, and never draws ([ADR-0023](../docs/adr/0023-edge-layer.md)).
 
 ## Prerequisites on the development machine
 

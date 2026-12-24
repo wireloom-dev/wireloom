@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>A flow in a plain page</title>
+    <link rel="stylesheet" href="flow-element.css" />
+    <link rel="stylesheet" href="plain-host.css" />
+    <script type="module" src="flow-element.js"></script>
+    <script type="module" src="plain-host.js"></script>
+  </head>
+  <body>
+    <p>
+      <button type="button" id="add">Add a task</button>
+      <button type="button" id="fit">Show all</button>
+      <output id="saved"></output>
+    </p>
+    <wire-loom-element id="flow" fit-view min-zoom="0.2"></wire-loom-element>
+  </body>
+</html>

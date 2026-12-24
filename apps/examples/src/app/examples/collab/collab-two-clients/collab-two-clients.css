@@ -1,0 +1,26 @@
+/* The flow is styled by the stylesheet of the application. */
+.two-clients {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.two-clients-flows {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-height: 0;
+}
+
+.two-clients app-shared-flow {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #999;
+}
+
+.two-clients .angular-flow__panel {
+  max-width: 420px;
+  background: #fff;
+  color: #222;
+}

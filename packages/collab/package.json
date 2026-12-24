@@ -12,10 +12,14 @@
     "@angular/core": ">=22.2.0 <23.0.0",
     "@wireloom/core": "0.0.0",
     "@wireloom/kernel": "0.0.0",
-    "@wireloom/primitives": "0.0.0"
+    "@wireloom/primitives": "0.0.0",
+    "yjs": "^13.6.0"
   },
   "peerDependenciesMeta": {
     "@wireloom/core": {
+      "optional": true
+    },
+    "yjs": {
       "optional": true
     }
   },

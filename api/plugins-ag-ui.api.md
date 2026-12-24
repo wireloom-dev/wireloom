@@ -4,6 +4,118 @@
 
 ```ts
 
+import { FlowToolRefusal } from '@wireloom/kernel';
+import { JsonValue } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+
+// @public
+export interface AgUi {
+    cancel(): void;
+    readonly context: Signal<readonly AgUiContext[]>;
+    handle(event: AgUiEvent): Promise<readonly AgUiToolMessage[]>;
+    readonly refused: Signal<FlowToolRefusal | undefined>;
+    readonly run: AgUiRun;
+    readonly state: Signal<AgUiState>;
+    readonly tools: Signal<readonly AgUiTool[]>;
+}
+
+// @public
+export interface AgUiAgent {
+    readonly id: string;
+    readonly name: string;
+    readonly status: AgUiStepStatus;
+}
+
+// @public
+export interface AgUiContext {
+    readonly description: string;
+    readonly value: string;
+}
+
+// @public
+export interface AgUiEvent {
+    readonly code?: unknown;
+    readonly delta?: unknown;
+    readonly input?: unknown;
+    readonly message?: unknown;
+    readonly name?: unknown;
+    readonly outcome?: unknown;
+    readonly runId?: unknown;
+    readonly snapshot?: unknown;
+    readonly stepName?: unknown;
+    readonly subagentRunId?: unknown;
+    readonly threadId?: unknown;
+    readonly toolCallId?: unknown;
+    readonly toolCallName?: unknown;
+    readonly type: string;
+}
+
+// @public
+export interface AgUiInterrupt {
+    readonly id: string;
+    readonly message?: string;
+    readonly reason: string;
+    readonly responseSchema?: unknown;
+    readonly toolCallId?: string;
+}
+
+// @public
+export interface AgUiRun {
+    readonly agents: Signal<readonly AgUiAgent[]>;
+    readonly error: Signal<AgUiRunError | undefined>;
+    readonly interrupts: Signal<readonly AgUiInterrupt[]>;
+    nodes(nodeOf: AgUiStepNodes): Signal<ReadonlyMap<string, AgUiStepStatus>>;
+    readonly status: Signal<AgUiRunStatus>;
+    readonly steps: Signal<readonly AgUiStep[]>;
+}
+
+// @public
+export interface AgUiRunError {
+    readonly code?: string;
+    readonly message: string;
+}
+
+// @public
+export type AgUiRunStatus = 'idle' | 'running' | 'interrupted' | 'finished' | 'failed' | 'cancelled';
+
+// @public
+export interface AgUiState {
+    readonly edges?: JsonObject;
+    readonly nodes?: JsonObject;
+}
+
+// @public
+export interface AgUiStep {
+    readonly agentId?: string;
+    readonly name: string;
+    readonly status: AgUiStepStatus;
+}
+
+// @public
+export type AgUiStepNodes = Readonly<Record<string, string>> | ((step: AgUiStep) => string | null | undefined);
+
+// @public
+export type AgUiStepStatus = 'running' | 'interrupted' | 'finished' | 'failed' | 'cancelled';
+
+// @public
+export interface AgUiTool {
+    readonly description: string;
+    readonly name: string;
+    readonly parameters: object;
+}
+
+// @public
+export interface AgUiToolMessage {
+    readonly content: string;
+    readonly error?: string;
+    readonly id: string;
+    readonly role: 'tool';
+    readonly toolCallId: string;
+}
+
+// @public
+export function injectAgUi(): AgUi;
+
 // (No @packageDocumentation comment for this package)
 
 ```

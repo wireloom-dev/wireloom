@@ -56,6 +56,8 @@ export const wave6 = [
       'The developer tools estimate how much is written. `plan/icr/WP-409-writer-counts.md` is accepted: the writer logs its counts in development builds, and `packages/devtools/src/panel/frame-meter.ts` shows them where they come.',
       'With `wlHistory` alone each key typed into a field of a node is one step of the undo. `joinFieldEdits` of `@wireloom/plugins/forms` joins them, and has to be asked for with `[historyGroup]`. Consider it as part of the default of the history, whose own code is the better place for it then (`plan/reports/WP-410.md`).',
       '`packages/layout/src/journey.ts` and `packages/plugins/animation/node-animation.ts` do the same: a live transaction stepped by the clock, that others can take over. Let them share one internal mover of nodes; the differences to settle are in `plan/reports/WP-417.md`. Neither can finish when the flow is destroyed before its caller.',
+      'A page with a strict Content-Security-Policy refuses the static `style` attributes in the templates of the primitives and the kit; the list is in `plan/icr/WP-414-style-attributes.md`. Turn them into rules of `base.css` or style bindings, together with WP-312, because `application` is close to its size limit. Then `style-src-attr` can go from the test and from `docs/guides/plugins/elements.md`.',
+      'The rules for an edit of an agent (which handle an edge gets, how far a node moves) exist twice: in `packages/primitives/agent-tools` and in `packages/plugins/ag-ui`. Export them once, marked `@internal` (`plan/icr/WP-418-shared-edit-rules.md`).',
       '`edgePoint.focus` is a command without a tool, against the rule that every command is one: it moves the keyboard focus of the person at the page. Decide in the review whether ADR-0017 names that exception, or whether such a command gets a description and is never exposed.',
       'Decide before the first release whether `workerRouter()` and `serveRouter()` get an entry point of their own (about 420 B less for everybody else). The bundle of the routing has 15 B left (`plan/reports/WP-405.md`).',
       '`AutoPan` is not public, so a lasso that replaces the marquee does not pan at the edge (`plan/reports/WP-412.md`). Decide in the API review.',
@@ -156,6 +158,8 @@ export const wave6 = [
     ],
     notes: [
       'Publishing is outward-facing and irreversible: it needs explicit confirmation from the repository owner at the time, regardless of what this plan says.',
+      'Decide whether `@wireloom/elements` ships a ready-made bundle (script and styles, Angular included, about 200 kB with gzip) for teams without the Angular linker: `plan/icr/WP-414-ready-made-bundle.md`. The script exists as a sample of the documentation.',
+      'Before `@wireloom/collab` is published: run it once with a real provider and the awareness of `y-protocols`, which `plan/reports/WP-408.md` did not. After the first release the shape of the document and the map name `wireloom` can only change with a new `format`.',
       'The extension packages are `private`, so Changesets skips them. Take the flag off a package when every entry point in it is finished (`plan/icr/WP-413-publish-plugins.md`).',
     ],
   },

@@ -91,7 +91,7 @@ Two ways to register a tool exist: the browser API, and Angular's `declareExperi
 
 ### 7. Safety is part of the model, not of an adapter
 
-- Read commands whose result contains labels or `data` are marked `untrustedContent`. `graph.remove` is `consequential`, and `graph.patch` is when it removes something.
+- Read commands whose result contains labels or `data` are marked `untrustedContent`. `graph.remove` is `consequential`, and `graph.patch` is when it removes something. Whatever else lets an agent change the diagram, such as the shared state of AG-UI, goes by the rules of `graph.patch`: it needs that tool to be exposed, and it asks `confirm` with the input the tool would have had, everything that goes included. The answer holds for exactly that change.
 - An agent sees only the projection. It never receives a DOM element, a function or a signal.
 - An agent gets no more than the application allows. `expose` decides which commands exist for it at all. Its edits respect what the application switched off for people: the flags `draggable`, `connectable`, `deletable` and `selectable`, the extents, the guards and the state mode. It cannot switch `withAgentTools()` on, change its own exposure or answer its own confirmation. An application that wants an agent to do more than a person writes a command for it.
 - Every transaction of an agent is tagged, so an application can log, review, restrict or undo agent edits as a group.

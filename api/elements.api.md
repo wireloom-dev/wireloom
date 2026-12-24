@@ -4,6 +4,75 @@
 
 ```ts
 
+import { Edge } from '@wireloom/core';
+import { EdgeTypes } from '@wireloom/core';
+import { EnvironmentProviders } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/core';
+import { NodeProps } from '@wireloom/core';
+import { OutputEmitterRef } from '@angular/core';
+import { Provider } from '@angular/core';
+import { Type } from '@angular/core';
+import { Wireloom } from '@wireloom/core';
+import { WireloomFeature } from '@wireloom/core';
+import { WireloomInstance } from '@wireloom/core';
+import { WlFlow } from '@wireloom/core';
+import { WlHandle } from '@wireloom/core';
+
+// @public
+export function defineWireloomElement(name?: string, options?: WireloomElementOptions): void;
+
+// @public
+export type ElementPart = Type<unknown> | readonly [part: Type<unknown>, inputs: Readonly<Record<string, unknown>>];
+
+// @public
+export type HostHandleOptions = InputsOf<WlHandle>;
+
+// @public
+export interface HostNode<NodeType extends Node_2 = Node_2> {
+    readonly handle: (element: Element, options?: HostHandleOptions) => () => void;
+    readonly instance: WireloomInstance;
+    readonly props: HostNodeProps<NodeType>;
+    readonly watch: (listener: (props: HostNodeProps<NodeType>) => unknown) => () => void;
+}
+
+// @public
+export type HostNodeProps<NodeType extends Node_2 = Node_2> = Omit<NodeProps<NodeType>, 'positionAbsoluteX' | 'positionAbsoluteY'>;
+
+// @public
+export type HostNodeTemplate<NodeType extends Node_2 = Node_2> = {
+    draw(element: HTMLElement, node: HostNode<NodeType>): unknown;
+}['draw'];
+
+// @public
+export type HostNodeTypes = Readonly<Record<string, HostNodeTemplate | Type<unknown>>>;
+
+// @public
+export type InputsOf<Component> = { -readonly [Name in keyof Component as [InputTypes<Component[Name]>] extends [never] ? never : Name]?: InputTypes<Component[Name]>[1] | undefined; };
+
+// @public
+export type WireloomElement<N extends Node_2 = Node_2, E extends Edge = Edge> = WireloomElementProperties<N, E> & {
+    readonly instance: WireloomInstance<N, E> | undefined;
+    addEventListener<Name extends keyof WireloomElementEventMap<N, E>>(type: Name, listener: (event: WireloomElementEventMap<N, E>[Name]) => unknown, options?: boolean | AddEventListenerOptions): void;
+} & HTMLElement;
+
+// @public
+export type WireloomElementEventMap<N extends Node_2 = Node_2, E extends Edge = Edge> = { -readonly [Name in keyof WlFlow<N, E> as [Emitted<WlFlow<N, E>[Name]>] extends [never] ? never : EventName<Name>]: CustomEvent<Emitted<WlFlow<N, E>[Name]>[0]>; };
+
+// @public
+export interface WireloomElementOptions {
+    readonly features?: readonly WireloomFeature[];
+    readonly parts?: readonly ElementPart[];
+    readonly plugins?: readonly Type<unknown>[];
+    readonly providers?: readonly (Provider | EnvironmentProviders)[];
+}
+
+// @public
+export type WireloomElementProperties<N extends Node_2 = Node_2, E extends Edge = Edge> = Omit<InputsOf<WlFlow<N, E>>, 'id' | 'nodesOf' | 'edgesOf'> & Omit<InputsOf<Wireloom<N, E>>, 'nodeTypes' | 'edgeTypes'> & {
+    nodeTypes?: HostNodeTypes | undefined;
+    edgeTypes?: EdgeTypes | undefined;
+};
+
 // (No @packageDocumentation comment for this package)
 
 ```

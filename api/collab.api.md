@@ -4,6 +4,129 @@
 
 ```ts
 
+import { Dimensions } from '@wireloom/kernel';
+import { Doc } from 'yjs';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Map as Map_2 } from 'yjs';
+import { Signal } from '@angular/core';
+import { Viewport } from '@wireloom/kernel';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export type AwarenessState = Readonly<Record<string, unknown>>;
+
+// @public
+export interface CollabAwareness {
+    readonly clientID: number;
+    getLocalState(): AwarenessState | null;
+    getStates(): ReadonlyMap<number, AwarenessState>;
+    off(event: 'change', listener: () => void): unknown;
+    on(event: 'change', listener: () => void): unknown;
+    setLocalStateField(field: string, value: unknown): void;
+}
+
+// @public
+export interface CollabParticipant {
+    readonly clientId: number;
+    readonly color: string;
+    readonly cursor: XYPosition | null;
+    readonly name: string;
+    readonly selection: {
+        readonly nodes: readonly string[];
+        readonly edges: readonly string[];
+    };
+    readonly viewport: (Viewport & Dimensions) | null;
+}
+
+// @public
+export class CollabPresence {
+    // @internal
+    protected readonly cursors: Signal<    {
+    clientId: number;
+    name: string;
+    color: string;
+    text: "#000" | "#fff";
+    at: string;
+    }[]>;
+    // @internal
+    protected readonly selections: Signal<    {
+    clientId: number;
+    color: string;
+    path: string;
+    }[]>;
+    // @internal
+    protected readonly zoom: Signal<number>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<CollabPresence, "wl-collab-presence", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<CollabPresence, never>;
+}
+
+// @public
+export interface CollabUser {
+    readonly color?: string;
+    readonly name: string;
+}
+
+// @public
+export interface FlowCollab {
+    readonly participants: Signal<readonly CollabParticipant[]>;
+    publish(): void;
+}
+
+// @public
+export function injectCollab(): FlowCollab;
+
+// @public
+export class LocalAwareness implements CollabAwareness {
+    constructor(clientID: number);
+    readonly clientID: number;
+    connect(other: LocalAwareness): () => void;
+    getLocalState(): AwarenessState | null;
+    getStates(): ReadonlyMap<number, AwarenessState>;
+    off(_: 'change', listener: () => void): void;
+    on(_: 'change', listener: () => void): void;
+    setLocalStateField(field: string, value: unknown): void;
+}
+
+// @public
+export class WlCollab implements FlowCollab {
+    constructor();
+    readonly collabAwareness: InputSignal<CollabAwareness | undefined>;
+    readonly collabSeed: InputSignalWithTransform<boolean, unknown>;
+    readonly collabUser: InputSignal<CollabUser | undefined>;
+    readonly participants: Signal<readonly CollabParticipant[]>;
+    publish(): void;
+    readonly wlCollab: InputSignal<Doc | Map_2<unknown> | undefined>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlCollab, "wire-loom[wlCollab], [wlFlow][wlCollab], wl-flow-provider[wlCollab]", ["wlCollab"], {
+        "wlCollab": {
+            "alias": "wlCollab";
+            "required": true;
+            "isSignal": true;
+        };
+        "collabSeed": {
+            "alias": "collabSeed";
+            "required": false;
+            "isSignal": true;
+        };
+        "collabAwareness": {
+            "alias": "collabAwareness";
+            "required": false;
+            "isSignal": true;
+        };
+        "collabUser": {
+            "alias": "collabUser";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlCollab, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

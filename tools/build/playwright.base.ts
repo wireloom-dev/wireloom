@@ -35,5 +35,5 @@ export function port(base: number): string {
   const place = workPackage
     ? Number(workPackage)
     : 1000 + (createHash('sha256').update(worktree).digest().readUInt32BE() % 499);
-  return String(base + 10_000 + place * 10);
+  return String(base + 10_000 + place * 20);
 }

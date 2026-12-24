@@ -136,6 +136,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 ## Notes and pitfalls
 
 - Publishing is outward-facing and irreversible: it needs explicit confirmation from the repository owner at the time, regardless of what this plan says.
+- Decide whether `@wireloom/elements` ships a ready-made bundle (script and styles, Angular included, about 200 kB with gzip) for teams without the Angular linker: `plan/icr/WP-414-ready-made-bundle.md`. The script exists as a sample of the documentation.
+- Before `@wireloom/collab` is published: run it once with a real provider and the awareness of `y-protocols`, which `plan/reports/WP-408.md` did not. After the first release the shape of the document and the map name `wireloom` can only change with a new `format`.
 - The extension packages are `private`, so Changesets skips them. Take the flag off a package when every entry point in it is finished (`plan/icr/WP-413-publish-plugins.md`).
 
 ## Start and finish

@@ -1,0 +1,12 @@
+/* A custom element is inline and has no height until the page says so. */
+wire-loom-element {
+  display: block;
+  height: 400px;
+}
+
+.task {
+  padding: 8px 16px;
+  border: 1px solid #888;
+  border-radius: 4px;
+  background: Canvas;
+}

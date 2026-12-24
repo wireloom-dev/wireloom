@@ -56,6 +56,9 @@ export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   'examples/agent-tools': [NO_WEBMCP],
   'examples/agent-two-flows': [NO_WEBMCP],
 
+  // A custom element does nothing on the server and starts in the browser (US-414-03).
+  'examples/elements-plain-host': ['0 nodes from the server, 3 now'],
+
   // A canvas takes over the edges after the hydration, and their SVG goes (ADR-0023). Nodes stay what they were.
   'examples/canvas-edges': ['replaced: svg', ...['1', '2', '3', '4'].flatMap(replacedEdge)],
   'examples/canvas-level-of-detail': ['replaced: svg'],
