@@ -1,4 +1,4 @@
-import { Injector, effect, inject, runInInjectionContext, signal, untracked, type EffectRef } from '@angular/core';
+import { Injector, inject, runInInjectionContext, untracked } from '@angular/core';
 import {
   connectSession,
   type ConnectEffect,
@@ -21,7 +21,7 @@ import {
   ViewportState,
 } from '../contracts';
 import type { GestureSession, PointerSample } from '../types';
-import { noop } from '../utils/noop';
+import { AutoPan } from '../utils/auto-pan';
 
 type Step = SessionStep<ConnectState, ConnectEffect>;
 type Context = Parameters<typeof connectSession.start>[1];
@@ -127,14 +127,8 @@ export class RunningConnection implements GestureSession {
   /** Whether it is made with two clicks. */
   private readonly clicked: boolean;
   private over = false;
-  /** The viewport of the last step. */
-  private seen: Context['viewport'] | null = null;
-  private velocity: Readonly<XYPosition> | null = null;
-  /** The frames of the auto-pan, and how many of them have moved the viewport. */
-  private readonly frames = signal(0);
-  private panned = 0;
-  private cancelFrame = noop;
-  private readonly following: EffectRef | undefined;
+  /** Keeps the end under the pointer while the viewport moves. */
+  private readonly autoPan: AutoPan | undefined;
 
   constructor(
     private readonly flow: Connecting,
@@ -145,7 +139,11 @@ export class RunningConnection implements GestureSession {
     this.state = step.state;
     this.from = clickStart ?? drag?.from;
     this.clicked = clickStart !== null;
-    if (!this.clicked) this.following = this.followViewport();
+    if (!this.clicked) {
+      this.autoPan = new AutoPan(flow, (delta) => {
+        this.tick(delta);
+      });
+    }
     flow.running.add(this);
     flow.connection.setCancel(() => {
       this.cancel();
@@ -159,13 +157,13 @@ export class RunningConnection implements GestureSession {
   }
 
   move(sample: PointerSample): void {
-    this.autoPan(untracked(this.frames));
+    this.autoPan?.catchUp();
     this.step((state, context) => connectSession.move(state, sample, context));
   }
 
   /** The pointer came up, or something was clicked while the connection waits for its second click. */
   end(sample: PointerSample): void {
-    this.autoPan(untracked(this.frames));
+    this.autoPan?.catchUp();
     const { handle } = this.clicked ? sample.target : {};
     this.step((state, context) => connectSession.end(state, sample, context), handle);
   }
@@ -174,36 +172,7 @@ export class RunningConnection implements GestureSession {
     this.step((state, context) => connectSession.cancel(state, context));
   }
 
-  /**
-   * Keeps the end under the pointer while the viewport moves: by the auto-pan, or by something else, such as
-   * the wheel or the application. An effect, because the views run right after it: moved in a frame of the
-   * clock, the viewport would be painted before the line, which would trail behind the pointer.
-   */
-  private followViewport(): EffectRef {
-    return effect(
-      () => {
-        const frames = this.frames();
-        const { viewport } = this.flow.viewport;
-        viewport();
-        untracked(() => {
-          this.autoPan(frames);
-          if (viewport() !== this.seen) this.tick();
-        });
-      },
-      { injector: this.flow.injector },
-    );
-  }
-
-  /** Moves the viewport for the frames that have passed. Also before a sample, which may come before the effect. */
-  private autoPan(frames: number): void {
-    const passed = frames - this.panned;
-    this.panned = frames;
-    const { velocity } = this;
-    if (passed === 0 || !velocity) return;
-    this.tick(this.flow.viewport.panBy({ x: velocity.x * passed, y: velocity.y * passed }));
-  }
-
-  private tick(viewportDelta: Readonly<XYPosition> = { x: 0, y: 0 }): void {
+  private tick(viewportDelta: Readonly<XYPosition>): void {
     const time = this.flow.clock.now();
     this.step((state, context) => connectSession.tick(state, { time, viewportDelta }, context));
   }
@@ -211,7 +180,6 @@ export class RunningConnection implements GestureSession {
   private step(next: (state: ConnectState, context: Context) => Step, clicked?: HandleRef): void {
     if (this.over) return;
     const context = this.flow.context([this.from, clicked].filter((handle) => handle !== undefined));
-    this.seen = context.viewport;
     this.apply(next(this.state, context));
   }
 
@@ -225,32 +193,16 @@ export class RunningConnection implements GestureSession {
     for (const effect of effects) {
       if (effect.type === 'connection') connection.set(effect.state);
       else if (effect.type === 'event') this.report(effect);
-      else if (!ends) this.pan(effect.velocity);
+      else if (!ends) this.autoPan?.pan(effect.velocity);
     }
   }
 
   /** Before the events of the end, so that a handler finds nothing to cancel. */
   private finish(): void {
     this.over = true;
-    this.pan(null);
-    this.following?.destroy();
+    this.autoPan?.stop();
     this.flow.connection.setCancel(null);
     this.flow.running.delete(this);
     if (this.clicked) this.flow.connection.setClickStart(null);
-  }
-
-  /** Moves the viewport by this much in every frame, until it is told otherwise. */
-  private pan(velocity: Readonly<XYPosition> | null): void {
-    const isPanning = this.velocity !== null;
-    this.velocity = velocity;
-    if (!velocity) this.cancelFrame();
-    else if (!isPanning) this.panInNextFrame();
-  }
-
-  private panInNextFrame(): void {
-    this.cancelFrame = this.flow.clock.frame(() => {
-      this.frames.update((count) => count + 1);
-      this.panInNextFrame();
-    });
   }
 }

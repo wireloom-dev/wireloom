@@ -29,10 +29,12 @@ export class AutoPan {
    * @param flow - the flow of the gesture
    * @param moved - runs after every frame of the auto-pan, with what the viewport has really moved by, and
    *   with zero after something else moved the viewport
+   * @param mayPan - asked before the auto-pan moves the viewport; `moved` runs after a refusal too
    */
   constructor(
     private readonly flow: AutoPanFlow,
     private readonly moved: (delta: Readonly<XYPosition>) => void,
+    private readonly mayPan: () => boolean = () => true,
   ) {
     const { viewport } = flow.viewport;
     this.seen = untracked(viewport);
@@ -53,10 +55,11 @@ export class AutoPan {
       const passed = this.frames() - this.panned;
       this.panned += passed;
       const { velocity } = this;
-      const pans = velocity !== null && passed > 0;
-      const delta = pans ? viewport.panBy({ x: velocity.x * passed, y: velocity.y * passed }) : { x: 0, y: 0 };
+      const isDue = velocity !== null && passed > 0;
+      const delta =
+        isDue && this.mayPan() ? viewport.panBy({ x: velocity.x * passed, y: velocity.y * passed }) : { x: 0, y: 0 };
       const now = viewport.viewport();
-      if (!pans && now === this.seen) return;
+      if (!isDue && now === this.seen) return;
       this.seen = now;
       this.moved(delta);
     });
