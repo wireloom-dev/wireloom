@@ -1628,6 +1628,7 @@ export abstract class SpatialService {
     abstract edgesAt(point: Readonly<XYPosition>, tolerance: number): readonly string[];
     abstract edgesIn(rect: Rect): readonly string[];
     abstract handlesNear(point: Readonly<XYPosition>, radius: number): readonly HandleBounds[];
+    abstract readonly nodeIndex: SpatialIndex<InternalNode>;
     abstract nodesAt(point: Readonly<XYPosition>): readonly string[];
     abstract nodesIn(rect: Rect, partially?: boolean): readonly string[];
     abstract readonly visibleEdgeIds: Signal<readonly string[]>;

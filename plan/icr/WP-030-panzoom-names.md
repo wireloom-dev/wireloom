@@ -1,6 +1,6 @@
 # WP-030: the pan and zoom names in the glossary, and d3-zoom's four numbers in the defaults
 
-Status: open
+Status: accepted
 Requested by: agent-030 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -26,3 +26,5 @@ For 3, `null` from the tick: the runtime would have to remember the last wheel e
 Everything is implemented as described here. Nothing waits.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

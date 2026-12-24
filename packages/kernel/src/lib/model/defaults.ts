@@ -118,6 +118,14 @@ export const defaults = {
   wheelZoomFactors: [0.002, 0.05, 1] as readonly [number, number, number],
   // system:xypanzoom/utils.ts:64. Extra factor for a pinch (control and wheel) on macOS.
   macPinchZoomFactor: 10,
+  // d3-zoom 3.0.1:src/zoom.js, `dblclicked`. Zoomed out with the shift key.
+  doubleClickZoomFactor: 2,
+  // d3-zoom 3.0.1:src/zoom.js, `duration`. Milliseconds.
+  doubleClickZoomDuration: 250,
+  // d3-zoom 3.0.1:src/zoom.js, `touchDelay`. Milliseconds in which a second tap makes a double tap.
+  doubleTapDelay: 500,
+  // d3-zoom 3.0.1:src/zoom.js, `tapDistance`. Pixels between the taps.
+  doubleTapDistance: 10,
 
   // react:container/ReactFlow/index.tsx:67
   deleteKeyCode: 'Backspace',

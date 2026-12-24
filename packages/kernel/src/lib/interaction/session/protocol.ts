@@ -74,7 +74,7 @@ export type EventEffect<Name extends string = string, Detail = unknown> = Readon
   type: 'event';
   name: Name;
   detail: Detail;
-  /** The input that caused it, `null` for a tick or a programmatic cause. */
+  /** The input that caused it, `null` for a programmatic cause. An event a tick reports has the last input. */
   sample: InputSample | null;
 }>;
 

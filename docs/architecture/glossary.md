@@ -39,6 +39,8 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | **live transaction** | A transaction that is still running: a drag, a resize, a marquee. It emits frames and commits once. |
 | **committed transaction** | A finished transaction with its changes and its **inverse**: the changes that undo it. |
 | **interaction session** | A pure state machine for one kind of interaction (drag, connect, select, resize, pan-zoom): `start`, `move`, `end`, `cancel`, `tick` take samples, geometry and options as values and return the next state and a list of **effects** (changes, a viewport, an auto-pan request, connection state, event descriptions). |
+| **connect session** | `connectSession`, started with a `ConnectInput` (`drag`, `click` or `reconnect`). A `ConnectHandle` is a handle with what the application allows it. `getHandleConnectionFlags(progress, handle)` gives the flags of a handle; `ConnectionProgress` is a connect state or the same three facts from `ConnectionState` and the options. |
+| **pan and zoom rules** | `canPanZoom(sample, target, options, state)` answers with a `PanZoomVerdict`: `accept`, `prevent` (do nothing, but keep the page still) or `ignore`. |
 | `DragModifier` | A function in the position pipeline of a drag, `(positions, context) => positions` over the absolute positions of all moved nodes (snap to grid is the built-in one). |
 | `EdgePathFn` | A function from end points to an SVG path and label position. The built-ins are registered as `default`, `straight`, `step`, `smoothstep`, `simplebezier`. |
 | `SpatialIndex` | The interface behind "what is here?": `LinearIndex` is the reference, `GridIndex` the default. |

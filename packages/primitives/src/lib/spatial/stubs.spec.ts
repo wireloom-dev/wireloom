@@ -12,6 +12,7 @@ describe('stubs of the spatial service', () => {
     expect(spatial.visibleNodeIds()).toEqual(['n0', 'n1']);
     expect(spatial.visibleEdgeIds()).toEqual([]);
     expectNotImplemented('WP-106', [
+      () => spatial.nodeIndex,
       () => spatial.nodesIn(area),
       () => spatial.nodesAt(area),
       () => spatial.handlesNear(area, 1),

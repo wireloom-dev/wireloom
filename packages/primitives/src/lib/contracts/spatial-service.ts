@@ -1,5 +1,5 @@
 import type { Signal } from '@angular/core';
-import type { HandleBounds, Rect, XYPosition } from '@wireloom/kernel';
+import type { HandleBounds, InternalNode, Rect, SpatialIndex, XYPosition } from '@wireloom/kernel';
 
 /**
  * Answers "what is here?" for nodes, handles and edges.
@@ -11,6 +11,8 @@ import type { HandleBounds, Rect, XYPosition } from '@wireloom/kernel';
  * - **Server.** The same as in the browser.
  */
 export abstract class SpatialService {
+  /** The nodes by place, for the sessions of the kernel. Up to date when it is read; only this service writes to it. */
+  abstract readonly nodeIndex: SpatialIndex<InternalNode>;
   /** The nodes to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */
   abstract readonly visibleNodeIds: Signal<readonly string[]>;
   /** The edges to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */

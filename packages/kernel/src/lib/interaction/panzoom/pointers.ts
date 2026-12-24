@@ -5,7 +5,7 @@
  * see NOTICE.
  */
 import { clamp } from '../../geometry/index.js';
-import type { PointerSample, XYPosition } from '../../model/index.js';
+import { defaults, type PointerSample, type XYPosition } from '../../model/index.js';
 import { doubleClick } from './double-click.js';
 import {
   begin,
@@ -26,9 +26,7 @@ import {
   type Step,
 } from './state.js';
 
-// d3-zoom:src/zoom.js, `touchDelay` and `tapDistance`: milliseconds and pixels.
-const touchDelay = 500;
-const tapDistance = 10;
+const { doubleTapDelay: touchDelay, doubleTapDistance: tapDistance } = defaults;
 
 const distance = (a: Readonly<XYPosition>, b: Readonly<XYPosition>): number => Math.hypot(b.x - a.x, b.y - a.y);
 const middle = (a: Readonly<XYPosition>, b: Readonly<XYPosition>): XYPosition => ({

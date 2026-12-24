@@ -1,6 +1,6 @@
 # WP-027: names of the connect session, and the node index for gestures
 
-Status: open
+Status: accepted
 Requested by: agent-027 on 2026-12-23
 Blocks: nothing here. The second point is needed by WP-130 and WP-131.
 
@@ -30,3 +30,5 @@ WP-130 could also fill an index of its own, which doubles the work of every node
 Everything is implemented under these names, and the session takes the index as part of its geometry.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

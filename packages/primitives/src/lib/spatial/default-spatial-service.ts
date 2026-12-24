@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import type { HandleBounds } from '@wireloom/kernel';
+import type { HandleBounds, InternalNode, SpatialIndex } from '@wireloom/kernel';
 import { EdgesState, NodesState, SpatialService } from '../contracts';
 import { notImplemented } from '../utils/not-implemented';
 
@@ -8,6 +8,9 @@ export class DefaultSpatialService extends SpatialService {
   override readonly visibleNodeIds = inject(NodesState).ids;
   override readonly visibleEdgeIds = inject(EdgesState).ids;
 
+  override get nodeIndex(): SpatialIndex<InternalNode> {
+    return notImplemented('WP-106');
+  }
   override nodesIn(): readonly string[] {
     return notImplemented('WP-106');
   }

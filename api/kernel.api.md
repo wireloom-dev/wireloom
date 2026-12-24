@@ -450,6 +450,10 @@ export const defaults: {
     readonly wheelLineHeight: 20;
     readonly wheelZoomFactors: readonly [number, number, number];
     readonly macPinchZoomFactor: 10;
+    readonly doubleClickZoomFactor: 2;
+    readonly doubleClickZoomDuration: 250;
+    readonly doubleTapDelay: 500;
+    readonly doubleTapDistance: 10;
     readonly deleteKeyCode: "Backspace";
     readonly selectionKeyCode: "Shift";
     readonly panActivationKeyCode: "Space";
