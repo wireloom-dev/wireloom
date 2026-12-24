@@ -1,0 +1,8 @@
+nodes.spec.ts › Nodes › dragging › dragging a node
+nodes.spec.ts › Nodes › dragging › touch › dragging a node with a touch gesture
+nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging
+nodes.spec.ts › Nodes › dragging › custom drag handle works
+parent-extent-autopan.spec.ts › auto-pan with a parent extent › only pans in the direction a child can still move
+parent-extent-autopan.spec.ts › auto-pan with a parent extent › keeps the viewport still at a corner that blocks both axes
+parent-extent-autopan.spec.ts › auto-pan with a parent extent › still auto-pans when dragging the parent
+pane.spec.ts › Pane default › autoPan › autoPanOnNodeDrag

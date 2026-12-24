@@ -1828,6 +1828,7 @@ export class WlConnectionLine {
 
 // @public
 export class WlDragHandle {
+    constructor();
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlDragHandle, "[wlDragHandle]", ["wlDragHandle"], {}, {}, never, never, true, never>;
     // (undocumented)
