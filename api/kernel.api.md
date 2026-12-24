@@ -153,6 +153,26 @@ export function clampPositionToParent<NodeType extends NodeBase>(position: Reado
 export function clampPositionToParentInto<Target extends XYPosition, NodeType extends NodeBase>(target: Target, position: Readonly<XYPosition>, dimensions: Readonly<Dimensions>, parent: InternalNode<NodeType>): Target;
 
 // @public
+export function clearSelection(selected: SelectedIds): SelectionChanges;
+
+// @public
+export type ClickSelectionOptions = DragSelectionOptions & Readonly<{
+    nodesDraggable: boolean;
+    nodeDragThreshold: number;
+}>;
+
+// @public
+export type ClickTarget = Readonly<{
+    kind: 'pane';
+}> | Readonly<{
+    kind: 'node';
+    node: Readonly<Pick<NodeBase, 'id' | 'selectable' | 'draggable'>>;
+}> | Readonly<{
+    kind: 'edge';
+    edge: Readonly<Pick<EdgeBase, 'id' | 'selectable'>>;
+}>;
+
+// @public
 export function coalesce<N extends Node_2 = Node_2, E extends Edge = Edge>(transaction: CommittedTransaction<N, E>): CommittedTransaction<N, E>;
 
 // @public
@@ -538,6 +558,13 @@ export type DragModifierContext = Readonly<{
     startPositions: ReadonlyMap<string, Readonly<XYPosition>>;
     pointer: Readonly<XYPosition> | null;
     viewport: Readonly<Viewport>;
+}>;
+
+// @public
+export type DragSelectionOptions = Readonly<{
+    elementsSelectable: boolean;
+    multiSelectionActive: boolean;
+    selectNodesOnDrag: boolean;
 }>;
 
 // @public
@@ -966,6 +993,9 @@ export function getPointAtFraction(path: string, fraction: number): {
 };
 
 // @public
+export function getSelectionBounds(nodes: Iterable<InternalNode<NodeBase>>): Rect;
+
+// @public
 export function getSelectionChanges(items: ReadonlyMap<string, {
     id: string;
     selected?: boolean;
@@ -1173,6 +1203,9 @@ export function isNumeric(value: unknown): value is number;
 export function isRectObject(value: unknown): value is Rect;
 
 // @public
+export function isSelectable(element: Pick<SelectableElement, 'selectable'>, elementsSelectable: boolean): boolean;
+
+// @public
 export type IsValidConnection<EdgeType extends EdgeBase = EdgeBase> = (edge: EdgeType | Connection) => boolean;
 
 // @public
@@ -1261,6 +1294,16 @@ export const MarkerType: {
 
 // @public
 export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
+
+// @public
+export type Marquee = Readonly<{
+    rect: Readonly<SelectionRect>;
+    flowRect: Readonly<Rect>;
+    selection: SelectedIds;
+    previous: SelectedIds;
+    pointer: Readonly<XYPosition>;
+    autoPan: Readonly<XYPosition> | null;
+}>;
 
 // @public
 export const matchKeyCode: (parsed: ParsedKeyCode, pressed: readonly PressedKey[], exact: boolean) => boolean;
@@ -1750,6 +1793,9 @@ export function replaceChange<T extends {
 }>(item: T): ReplaceChange<T>;
 
 // @public
+export function replaceSelection(selected: SelectedIds, next: SelectedIds): SelectionChanges;
+
+// @public
 export const ResizeControlVariant: {
     readonly Line: "line";
     readonly Handle: "handle";
@@ -1812,6 +1858,42 @@ export function scaleBy(viewport: Viewport, factor: number, constraints: Viewpor
 export function scaleTo(viewport: Viewport, zoom: number, constraints: ViewportConstraints, point?: Readonly<XYPosition>): Viewport;
 
 // @public
+export type SelectableElement = Readonly<{
+    id: string;
+    selected?: boolean | undefined;
+    selectable?: boolean | undefined;
+}>;
+
+// @public
+export function selectAll(nodes: Iterable<SelectableElement>, edges: Iterable<SelectableElement>, elementsSelectable: boolean): SelectionChanges;
+
+// @public
+export type SelectedIds = Readonly<{
+    nodeIds: readonly string[];
+    edgeIds: readonly string[];
+}>;
+
+// @public
+export type SelectEffect = ChangesEffect | AutoPanEffect | SelectEvent;
+
+// @public
+export type SelectEvent = EventEffect<'selectionStart', null> | EventEffect<'selectionEnd', SelectedIds>;
+
+// @public
+export type SelectGeometry = Readonly<{
+    nodes: SpatialIndex<InternalNode>;
+    connections: (nodeId: string) => Iterable<Pick<NodeConnection, 'edgeId'>>;
+    edge: (edgeId: string) => Readonly<Pick<EdgeBase, 'selectable'>> | undefined;
+    selected: SelectedIds;
+    size: Readonly<Dimensions>;
+}>;
+
+// @public
+export type SelectInput = Readonly<{
+    sample: PointerSample;
+}>;
+
+// @public
 export type SelectionChange = {
     id: string;
     type: 'select';
@@ -1820,6 +1902,12 @@ export type SelectionChange = {
 
 // @public
 export function selectionChange(id: string, selected: boolean): SelectionChange;
+
+// @public
+export type SelectionChanges = Readonly<{
+    nodeChanges: readonly SelectionChange[];
+    edgeChanges: readonly SelectionChange[];
+}>;
 
 // @public
 const SelectionMode_2: {
@@ -1838,10 +1926,35 @@ export type SelectionRect = Rect & {
 };
 
 // @public
-export const selectSession: SessionProtocol<unknown, SelectState, unknown, unknown>;
+export function selectOnClick(selected: SelectedIds, target: ClickTarget, options: ClickSelectionOptions): SelectionChanges;
 
 // @public
-export type SelectState = SessionState;
+export function selectOnDragStart(selected: SelectedIds, node: Readonly<Pick<NodeBase, 'id' | 'selectable'>>, options: DragSelectionOptions): SelectionChanges;
+
+// @public
+export type SelectOptions = Readonly<{
+    elementsSelectable: boolean;
+    selectionMode: SelectionMode_2;
+    paneDragThreshold: number;
+    selectionKeyPressed: boolean;
+    autoPanOnSelection: boolean;
+    autoPanSpeed: number;
+}>;
+
+// @public
+export const selectSession: SessionProtocol<SelectInput, SelectState, SelectGeometry, SelectOptions, SelectEffect, PointerSample>;
+
+// @public
+export type SelectState = Readonly<{
+    pointerId: number;
+    start: Readonly<XYPosition>;
+}> & Readonly<{
+    status: 'active';
+    marquee: Marquee;
+} | {
+    status: 'pending' | 'ended' | 'cancelled';
+    marquee: null;
+}>;
 
 // @public
 export type SessionContext<Geometry, Options> = Readonly<{
