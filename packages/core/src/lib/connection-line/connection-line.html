@@ -1,0 +1,45 @@
+@if (shown()) {
+  @if (markers().length > 0) {
+    <svg:defs>
+      @for (marker of markers(); track marker.id) {
+        <svg:marker
+          class="angular-flow__arrowhead"
+          viewBox="-10 -10 20 20"
+          refX="0"
+          refY="0"
+          [attr.id]="marker.id"
+          [attr.markerWidth]="marker.width"
+          [attr.markerHeight]="marker.height"
+          [attr.markerUnits]="marker.markerUnits"
+          [attr.orient]="marker.orient"
+        >
+          <svg:polyline
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            [class]="marker.type"
+            [attr.points]="marker.outline"
+            [attr.fill]="marker.filled ? null : 'none'"
+            [style.stroke-width]="marker.strokeWidth"
+            [style.stroke]="marker.color"
+            [style.fill]="marker.filled ? marker.color : null"
+          />
+        </svg:marker>
+      }
+    </svg:defs>
+  }
+  <svg:g class="angular-flow__connection" [class]="status()">
+    @if (view(); as custom) {
+      <ng-container [wlKitConnectionLineView]="custom" [props]="props" />
+    } @else {
+      <svg:path
+        class="angular-flow__connection-path"
+        fill="none"
+        [attr.d]="path()"
+        [class]="lineClass()"
+        [style]="style()"
+        [attr.marker-start]="markerStart()"
+        [attr.marker-end]="markerEnd()"
+      />
+    }
+  </svg:g>
+}

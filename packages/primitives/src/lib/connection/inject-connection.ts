@@ -1,11 +1,13 @@
 import { computed, inject, type Signal } from '@angular/core';
 import type { ConnectionState as ConnectionValue, Node } from '@wireloom/kernel';
 import { ConnectionState } from '../contracts';
+import { shallowEqual } from '../utils/shallow-equal';
 
 /** The connection the user is making. Its positions change with every move of the pointer. */
 export function injectConnection<NodeType extends Node = Node>(): Signal<ConnectionValue<NodeType>>;
 /**
- * A part of the connection the user is making. The signal changes only when that part does.
+ * A part of the connection the user is making. The signal changes only when that part does; a list
+ * or an object counts as the same when its entries are.
  *
  * @param selector - takes the part out of the connection
  *
@@ -20,5 +22,5 @@ export function injectConnection<Selected, NodeType extends Node = Node>(
 /** Both forms. */
 export function injectConnection(selector?: (connection: ConnectionValue<Node>) => unknown): Signal<unknown> {
   const connection = inject(ConnectionState).connection as Signal<ConnectionValue<Node>>;
-  return selector ? computed(() => selector(connection())) : connection;
+  return selector ? computed(() => selector(connection()), { equal: shallowEqual }) : connection;
 }

@@ -1,23 +1,29 @@
 import { signal } from '@angular/core';
 import { initialConnection, type ConnectionState as ConnectionValue, type HandleRef } from '@wireloom/kernel';
 import { ConnectionState } from '../contracts';
-import { notImplemented } from '../utils/not-implemented';
 
-/** Stub of WP-130: no connection is made. */
+/** What the connect gestures have written. The rules are in the session of the kernel. */
 export class DefaultConnectionState extends ConnectionState {
-  override readonly connection = signal<ConnectionValue>(initialConnection).asReadonly();
-  override readonly clickStart = signal<HandleRef | null>(null).asReadonly();
+  private readonly current = signal<ConnectionValue>(initialConnection);
+  private readonly clicked = signal<HandleRef | null>(null);
+  /** A connection can be dragged while another one waits for its second click. It ends first. */
+  private running: readonly (() => void)[] = [];
 
-  override set(): void {
-    notImplemented('WP-130');
+  override readonly connection = this.current.asReadonly();
+  override readonly clickStart = this.clicked.asReadonly();
+
+  override set(connection: ConnectionValue): void {
+    this.current.set(connection);
   }
-  override setClickStart(): void {
-    notImplemented('WP-130');
+  override setClickStart(handle: HandleRef | null): void {
+    this.clicked.set(handle);
   }
   override cancel(): void {
-    notImplemented('WP-130');
+    const stops = [...this.running].reverse();
+    this.running = [];
+    for (const stop of stops) stop();
   }
-  override setCancel(): void {
-    notImplemented('WP-130');
+  override setCancel(cancel: (() => void) | null): void {
+    this.running = cancel ? [...this.running, cancel] : this.running.slice(0, -1);
   }
 }

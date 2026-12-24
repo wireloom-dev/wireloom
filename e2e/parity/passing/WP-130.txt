@@ -1,0 +1,9 @@
+# Pass in Chromium, Firefox and WebKit since handles can be connected.
+nodes.spec.ts › Nodes › connecting › connecting two nodes
+nodes.spec.ts › Nodes › connecting › connecting two output handles does not work
+nodes.spec.ts › Nodes › connecting › connecting two input handles does not work
+nodes.spec.ts › Nodes › connecting › connectable=false prevents connections
+click-connect.spec.ts › Click connections › panning does not cancel a pending click connection
+click-connect.spec.ts › Click connections › clicking another handle still completes a connection
+click-connect.spec.ts › Click connections › clicking a node does not cancel a pending click connection
+pane.spec.ts › Pane default › autoPan › autoPanOnConnect
