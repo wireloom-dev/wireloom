@@ -159,6 +159,7 @@ export abstract class ConnectionState {
     abstract cancel(): void;
     abstract readonly clickStart: Signal<HandleRef | null>;
     abstract readonly connection: Signal<ConnectionState_2>;
+    abstract readonly ends: Signal<ConnectionState_2>;
     abstract set(connection: ConnectionState_2): void;
     abstract setCancel(cancel: (() => void) | null): void;
     abstract setClickStart(handle: HandleRef | null): void;

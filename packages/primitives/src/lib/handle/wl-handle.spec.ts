@@ -76,7 +76,7 @@ async function page() {
           request: (ids) => asked.push(`request ${String(ids)}`),
           flush: () => asked.push('flush'),
         }),
-        provideFake(ConnectionState, { connection, clickStart }),
+        provideFake(ConnectionState, { connection, ends: connection, clickStart }),
       ],
     },
   ]);

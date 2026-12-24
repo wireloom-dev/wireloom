@@ -12,6 +12,12 @@ import type { ConnectionState as ConnectionValue, HandleRef } from '@wireloom/ke
 export abstract class ConnectionState {
   /** The connection in upstream's shape. `inProgress` is false when there is none. */
   abstract readonly connection: Signal<ConnectionValue>;
+  /**
+   * The same connection for whoever does not follow the pointer, such as the handles, of which there may be
+   * tens of thousands. It changes only when the connection starts or ends, finds or leaves a handle, or
+   * becomes valid or invalid; the positions in it are the ones of that moment.
+   */
+  abstract readonly ends: Signal<ConnectionValue>;
   /** The handle that was clicked first, while a connection is made with two clicks. */
   abstract readonly clickStart: Signal<HandleRef | null>;
 

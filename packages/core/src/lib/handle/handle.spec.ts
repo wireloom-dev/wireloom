@@ -53,7 +53,7 @@ async function page() {
   const connection = signal<ReturnType<ConnectionState['connection']>>(initialConnection);
   const clickStart = signal<HandleRef | null>(null);
   const rendered = await render(Page, [
-    { provide: FLOW_OVERRIDES, useValue: [provideFake(ConnectionState, { connection, clickStart })] },
+    { provide: FLOW_OVERRIDES, useValue: [provideFake(ConnectionState, { connection, ends: connection, clickStart })] },
   ]);
   const { element, fixture } = rendered;
   const handle = () => element('[data-id="a"] wl-handle');

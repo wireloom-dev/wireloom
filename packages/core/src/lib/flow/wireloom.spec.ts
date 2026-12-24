@@ -68,7 +68,7 @@ describe('<wire-loom>', () => {
       {
         provide: FLOW_OVERRIDES,
         useValue: [
-          { provide: ConnectionState, useValue: fake(ConnectionState, { connection }) },
+          { provide: ConnectionState, useValue: fake(ConnectionState, { connection, ends: connection }) },
           {
             provide: SelectionState,
             useValue: fake(SelectionState, { rect, boxActive, setBoxActive: () => undefined }),
