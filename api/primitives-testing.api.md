@@ -4,17 +4,216 @@
 
 ```ts
 
+import { AriaLabelConfig } from '@wireloom/kernel';
+import { ColorMode } from '@wireloom/kernel';
+import { CommittedTransaction } from '@wireloom/kernel';
+import { Connection } from '@wireloom/kernel';
+import { ConnectionLineType } from '@wireloom/kernel';
+import { ConnectionMode } from '@wireloom/kernel';
+import { ConnectionState as ConnectionState_2 } from '@wireloom/kernel';
+import { CoordinateExtent } from '@wireloom/kernel';
+import { DebugElement } from '@angular/core';
+import { DefaultEdgeOptions } from '@wireloom/kernel';
 import { Dimensions } from '@wireloom/kernel';
+import { Edge } from '@wireloom/kernel';
+import { EdgeChange } from '@wireloom/kernel';
+import { EdgeChangeset } from '@wireloom/kernel';
+import { EdgeEndpoints } from '@wireloom/kernel';
+import { EdgeMarkerType } from '@wireloom/kernel';
+import { ErrorCode } from '@wireloom/kernel';
+import { FinalConnectionState } from '@wireloom/kernel';
+import { FitBoundsOptions } from '@wireloom/kernel';
+import { FitViewOptions } from '@wireloom/kernel';
+import { FlowToolResult } from '@wireloom/kernel';
+import { HandleBounds } from '@wireloom/kernel';
+import { HandleRef } from '@wireloom/kernel';
+import { HandleType } from '@wireloom/kernel';
+import { Injector } from '@angular/core';
+import { InternalNode } from '@wireloom/kernel';
+import { IsValidConnection } from '@wireloom/kernel';
+import { JsonSchema } from '@wireloom/kernel';
+import { KeyCode } from '@wireloom/kernel';
+import { KeySample as KeySample_2 } from '@wireloom/kernel';
+import { MarkerProps } from '@wireloom/kernel';
 import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeChange } from '@wireloom/kernel';
+import { NodeChangeset } from '@wireloom/kernel';
+import { NodeConnection } from '@wireloom/kernel';
+import { NodeGeometry } from '@wireloom/kernel';
+import { NodeHandleBounds } from '@wireloom/kernel';
+import { NodeOrigin } from '@wireloom/kernel';
+import { OnConnectStartParams } from '@wireloom/kernel';
+import { OutputEmitterRef } from '@angular/core';
+import { PanelPosition } from '@wireloom/kernel';
+import { PanOnScrollMode } from '@wireloom/kernel';
+import { PointerSample as PointerSample_2 } from '@wireloom/kernel';
 import { Position } from '@wireloom/kernel';
 import { Provider } from '@angular/core';
+import { Rect } from '@wireloom/kernel';
+import { SampleTarget } from '@wireloom/kernel';
+import { SelectionMode as SelectionMode_2 } from '@wireloom/kernel';
+import { SelectionRect } from '@wireloom/kernel';
+import { SetCenterOptions } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { SnapGrid } from '@wireloom/kernel';
+import { SpatialIndex } from '@wireloom/kernel';
+import { StyleDeclarations } from '@wireloom/kernel';
+import { TemplateRef } from '@angular/core';
+import { Transaction } from '@wireloom/kernel';
+import { TransactionChanges } from '@wireloom/kernel';
+import { TransactionMeta } from '@wireloom/kernel';
+import { Viewport } from '@wireloom/kernel';
+import { ViewportHelperFunctionOptions } from '@wireloom/kernel';
+import { WheelSample as WheelSample_2 } from '@wireloom/kernel';
+import { WritableSignal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+import { ZIndexMode } from '@wireloom/kernel';
+
+// @public
+export interface DragOptions extends PointerOptions {
+    readonly steps?: number | undefined;
+    readonly to?: Element | undefined;
+}
+
+// @public
+export class EdgeHarness {
+    constructor(flow: FlowHarness,
+    id: string);
+    click(button?: number): Promise<void>;
+    data(): Edge;
+    delete(): Promise<void>;
+    get element(): Element;
+    endpoints(): EdgeEndpoints;
+    exists(): boolean;
+    readonly id: string;
+    isSelected(): boolean;
+}
+
+// @public
+export abstract class FlowClock {
+    abstract frame(callback: (time: number) => void, key?: unknown): Unregister;
+    abstract now(): number;
+    abstract timeout(callback: (time: number) => void, delay: number): Unregister;
+}
+
+// @public
+export class FlowHarness {
+    advance(milliseconds: number): Promise<void>;
+    connect(connection: Pick<Connection, 'source' | 'target'> & Partial<Connection>): Promise<void>;
+    readonly driver: SampleDriver;
+    edge(id: string): EdgeHarness;
+    edgeIds(): string[];
+    edges(): EdgeHarness[];
+    readonly element: HTMLElement;
+    static find(fixture: {
+        readonly debugElement: DebugElement;
+    }, id?: string): FlowHarness;
+    marquee(from: XYPosition, to: XYPosition): Promise<void>;
+    node(id: string): NodeHarness;
+    nodeIds(): string[];
+    nodes(): NodeHarness[];
+    pan(delta: XYPosition): Promise<void>;
+    press(...chords: readonly string[]): Promise<void>;
+    readonly runtime: FlowRuntime;
+    settle(): Promise<void>;
+    viewport(): Viewport;
+    zoom(factor: number, at?: XYPosition): Promise<void>;
+}
+
+// @public
+export class HandleHarness {
+    constructor(flow: FlowHarness,
+    nodeId: string,
+    type: HandleType,
+    id: string | null);
+    click(): Promise<void>;
+    connectTo(handle: HandleHarness): Promise<void>;
+    edgeIds(): string[];
+    get element(): Element;
+    readonly id: string | null;
+    isConnectable(): boolean;
+    readonly nodeId: string;
+    position(): XYPosition;
+    side(): Position;
+    readonly type: HandleType;
+}
+
+// @public
+export interface HandleToPlace {
+    readonly id: string | null;
+    readonly node: Node_2;
+    readonly nodeSize: Dimensions;
+    readonly position: Position;
+    readonly type: HandleType;
+}
+
+// @public
+export class ManualClock extends FlowClock {
+    advance(milliseconds: number): void;
+    frame(callback: (time: number) => void, key?: unknown): Unregister;
+    now(): number;
+    get scheduled(): number;
+    tick(): void;
+    timeout(callback: (time: number) => void, delay: number): Unregister;
+}
+
+// @public
+export class NodeHarness {
+    constructor(flow: FlowHarness,
+    id: string);
+    bounds(): Rect;
+    click(button?: number): Promise<void>;
+    data(): Node_2;
+    delete(): Promise<void>;
+    doubleClick(): Promise<void>;
+    drag(delta: XYPosition): Promise<void>;
+    dragTo(position: XYPosition): Promise<void>;
+    get element(): HTMLElement;
+    exists(): boolean;
+    handle(type: HandleType, id?: string | null): HandleHarness;
+    handles(): HandleHarness[];
+    hover(): Promise<void>;
+    readonly id: string;
+    isSelected(): boolean;
+    position(): XYPosition;
+}
+
+// @public
+export interface PointerOptions {
+    readonly button?: number | undefined;
+    readonly on?: Element | undefined;
+    readonly pointerId?: number | undefined;
+    readonly pointerType?: PointerSample['pointerType'] | undefined;
+}
 
 // @public
 export function provideWireloomTesting(options?: WireloomTestingOptions): Provider[];
 
 // @public
+export class SampleDriver {
+    constructor(runtime: FlowRuntime, element: HTMLElement);
+    cancel(options?: PointerOptions): void;
+    click(point: XYPosition, options?: PointerOptions): void;
+    doubleClick(point: XYPosition, options?: PointerOptions): void;
+    down(point: XYPosition, options?: PointerOptions): void;
+    drag(from: XYPosition, to: XYPosition, options?: DragOptions): void;
+    keyDown(key: string): void;
+    keyUp(key: string): void;
+    marquee(from: XYPosition, to: XYPosition): void;
+    move(point: XYPosition, options?: PointerOptions): void;
+    pan(delta: XYPosition): void;
+    press(...chords: readonly string[]): void;
+    up(options?: PointerOptions): void;
+    wheel(delta: Partial<XYPosition>, at?: XYPosition, options?: Pick<PointerOptions, 'on'>): void;
+    zoom(factor: number, at?: XYPosition): void;
+}
+
+// @public
 export interface WireloomTestingOptions {
-    readonly handlePosition?: (node: Node_2, type: 'source' | 'target') => Position;
+    readonly animate?: boolean;
+    readonly clock?: ManualClock;
+    readonly containerSize?: Dimensions;
+    readonly handlePosition?: (handle: HandleToPlace) => XYPosition | undefined;
     readonly nodeSize?: Dimensions | ((node: Node_2) => Dimensions);
 }
 
