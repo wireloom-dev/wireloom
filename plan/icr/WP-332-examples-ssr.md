@@ -1,6 +1,6 @@
 # WP-332: serve the node examples through the SSR fixture
 
-Status: open
+Status: accepted
 Requested by: agent-332 on 2026-12-24
 Blocks: "each example renders [...] without hydration errors through the SSR fixture" (US-332-05), in part
 
@@ -15,3 +15,5 @@ Blocks: "each example renders [...] without hydration errors through the SSR fix
 document, and fails on a replaced element or anything on the console.
 
 ## Outcome
+
+Accepted 2026-12-24, together with `WP-331-examples-ssr`.
