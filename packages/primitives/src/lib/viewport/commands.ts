@@ -1,16 +1,11 @@
 import { inject, type Signal } from '@angular/core';
-import { defaults, type JsonSchema } from '@wireloom/kernel';
+import { defaults } from '@wireloom/kernel';
 import { FlowOptions, ViewportState } from '../contracts';
 import type { FlowCommand, FlowCommandInput, FlowCommandResult } from '../types';
+import { durationSchema as duration, harmlessChange } from '../utils/tool-parts';
 
 type ViewportCommand<Id extends string> = FlowCommand<FlowCommandInput<Id>, FlowCommandResult<Id>>;
 
-const duration: JsonSchema = {
-  type: 'number',
-  minimum: 0,
-  description: 'How long the movement is animated, in milliseconds. Without it the change is immediate.',
-};
-const change = { readOnly: false, consequential: false, untrustedContent: false } as const;
 const result =
   'Returns `true` when it was done, and `false` when the user or another change interrupted the animation.';
 
@@ -27,7 +22,7 @@ export const zoomIn: ViewportCommand<'viewport.zoomIn'> = {
       'Zooms into the diagram by one step, a factor of 1.2, around the centre of what is visible. ' +
       `It changes only what the user sees, not the diagram, and stops at the largest zoom level. ${result}`,
     inputSchema: { type: 'object', properties: { duration }, additionalProperties: false },
-    ...change,
+    ...harmlessChange,
   },
 };
 
@@ -41,7 +36,7 @@ export const zoomOut: ViewportCommand<'viewport.zoomOut'> = {
       'Zooms out of the diagram by one step, a factor of 1.2, around the centre of what is visible. ' +
       `It changes only what the user sees, not the diagram, and stops at the smallest zoom level. ${result}`,
     inputSchema: { type: 'object', properties: { duration }, additionalProperties: false },
-    ...change,
+    ...harmlessChange,
   },
 };
 
@@ -62,7 +57,7 @@ export const zoomTo: ViewportCommand<'viewport.zoomTo'> = {
       required: ['zoom'],
       additionalProperties: false,
     },
-    ...change,
+    ...harmlessChange,
   },
 };
 
@@ -87,7 +82,7 @@ export const panBy: ViewportCommand<'viewport.panBy'> = {
       required: ['x', 'y'],
       additionalProperties: false,
     },
-    ...change,
+    ...harmlessChange,
   },
 };
 
@@ -113,6 +108,6 @@ export const setViewport: ViewportCommand<'viewport.set'> = {
       },
       additionalProperties: false,
     },
-    ...change,
+    ...harmlessChange,
   },
 };

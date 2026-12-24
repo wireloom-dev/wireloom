@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { FitViewController, NodesState } from '../contracts';
 import type { FlowCommand, FlowCommandInput, FlowCommandResult } from '../types';
+import { durationSchema, harmlessChange } from '../utils/tool-parts';
 
 type FitViewCommand = FlowCommand<FlowCommandInput<'viewport.fitView'>, FlowCommandResult<'viewport.fitView'>>;
 
@@ -30,16 +31,10 @@ export const fitView: FitViewCommand = {
           minimum: 0,
           description: 'The space to keep free around the nodes, in screen pixels. Without it, 5% of the canvas.',
         },
-        duration: {
-          type: 'number',
-          minimum: 0,
-          description: 'How long the movement is animated, in milliseconds. Without it the change is immediate.',
-        },
+        duration: durationSchema,
       },
       additionalProperties: false,
     },
-    readOnly: false,
-    consequential: false,
-    untrustedContent: false,
+    ...harmlessChange,
   },
 };

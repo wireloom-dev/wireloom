@@ -1,6 +1,6 @@
 import { inject, untracked } from '@angular/core';
 import { resizeSession, type ResizeEffect, type ResizeState } from '@wireloom/kernel';
-import { FlowClock, FlowEvents, FlowOptions, FlowTransactions, NodesState, ViewportState } from '../contracts';
+import { FlowClock, FlowEvents, FlowTransactions, NodesState, ViewportState } from '../contracts';
 import {
   gesturePriorities,
   type FlowGesture,
@@ -8,7 +8,9 @@ import {
   type GestureSession,
   type PointerSample,
 } from '../types';
-import { controlOf, type WlResizeControl } from './wl-resize-control';
+import { injectOptionReader } from '../utils/option-reader';
+import { controlOf } from './control-part';
+import type { WlResizeControl } from './wl-resize-control';
 
 type Step = NonNullable<ReturnType<typeof resizeSession.start>>;
 type Context = Parameters<typeof resizeSession.start>[1];
@@ -27,10 +29,7 @@ export class Resize implements FlowGesture {
   private readonly transactions = inject(FlowTransactions);
   private readonly events = inject(FlowEvents);
   private readonly clock = inject(FlowClock);
-  private readonly options = inject(FlowOptions);
-  private readonly snapToGrid = this.options.get('snapToGrid');
-  private readonly snapGrid = this.options.get('snapGrid');
-  private readonly nodeOrigin = this.options.get('nodeOrigin');
+  private readonly options = injectOptionReader('snapToGrid', 'snapGrid', 'nodeOrigin');
 
   recognize(down: PointerSample): GestureClaim | null {
     const { part } = down.target;
@@ -112,9 +111,7 @@ export class Resize implements FlowGesture {
           keepAspectRatio: control.keepAspectRatio(),
           resizeDirection: control.resizeDirection(),
           shouldResize: shouldResize && sample && ((params) => shouldResize(sample.event, params)),
-          snapToGrid: this.snapToGrid(),
-          snapGrid: this.snapGrid(),
-          nodeOrigin: this.nodeOrigin(),
+          ...this.options(),
         },
       };
     });

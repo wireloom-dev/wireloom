@@ -7,7 +7,7 @@ import {
   type EdgeChange,
   type TransactionChanges,
 } from '@wireloom/kernel';
-import { sameItems } from './same';
+import { sameItems } from '../../utils/equality';
 
 type Fields = Readonly<Record<string, unknown>>;
 

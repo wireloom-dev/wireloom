@@ -1,11 +1,8 @@
-import { DestroyRef, inject } from '@angular/core';
 import { FlowDeletion } from '../contracts';
+import { resetWithFlow } from '../utils/reset-with-flow';
 import { DefaultFlowDeletion } from './default-flow-deletion';
 
-/** Gives up what waits for a guard when the flow ends. The service may go on in a provider. */
+/** Gives up what waits for a guard when the flow ends. */
 export function startDeletion(): void {
-  const deletion = inject(FlowDeletion);
-  inject(DestroyRef).onDestroy(() => {
-    if (deletion instanceof DefaultFlowDeletion) deletion.reset();
-  });
+  resetWithFlow(FlowDeletion, DefaultFlowDeletion);
 }

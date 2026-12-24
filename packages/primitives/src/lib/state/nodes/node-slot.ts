@@ -1,6 +1,7 @@
 import { signal, untracked, type Signal, type WritableSignal } from '@angular/core';
 import type { Dimensions, InternalNode, Node, NodeGeometry, NodeHandleBounds } from '@wireloom/kernel';
 import type { EntitySource } from '../../types';
+import { sameSize } from '../../utils/equality';
 
 /** The parts of a node that say where it hangs. */
 export interface Place {
@@ -59,10 +60,6 @@ export const sizeOf = (slot: NodeSlot): WritableSignal<Dimensions | undefined> =
 /** The measured handles of a slot, to read or to write. */
 export const boundsOf = (slot: NodeSlot): WritableSignal<NodeHandleBounds | undefined> =>
   (slot.bounds ??= signal<NodeHandleBounds | undefined>(undefined));
-
-/** Whether two sizes are the same. */
-export const sameSize = (a: Partial<Dimensions> | undefined, b: Partial<Dimensions> | undefined): boolean =>
-  a?.width === b?.width && a?.height === b?.height;
 
 /** The size a node carries itself, when it has both sides. */
 export function carriedSize({ measured }: Node): Dimensions | undefined {

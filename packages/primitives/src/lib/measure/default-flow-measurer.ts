@@ -13,6 +13,7 @@ import {
   type NodeMeasurement,
 } from '../contracts';
 import type { Unregister } from '../types';
+import { sameSize } from '../utils/equality';
 import { injectLazy } from '../utils/inject-lazy';
 import { noop } from '../utils/noop';
 import { readHandles, readSize } from './read-layout';
@@ -30,9 +31,6 @@ interface Observed {
   /** Whether the browser has reported it. It does so once for every element it starts to observe. */
   reported: boolean;
 }
-
-const sameSize = (a: Partial<Dimensions> | undefined, b: Dimensions): boolean =>
-  a?.width === b.width && a.height === b.height;
 
 /**
  * Measures everything that is due in one frame together.

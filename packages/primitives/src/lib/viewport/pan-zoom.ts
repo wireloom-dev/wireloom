@@ -22,14 +22,15 @@ import {
   type ViewportMovement,
 } from '../contracts';
 import type { FlowTarget, PointerSample, TargetEvent, WheelSample } from '../types';
+import { sameViewport } from '../utils/equality';
 import { injectLazy } from '../utils/inject-lazy';
 import { injectIsMac } from '../utils/is-mac';
 import { noop } from '../utils/noop';
+import { injectOptionReader } from '../utils/option-reader';
 
 type Step = NonNullable<ReturnType<typeof panZoomSession.start>>;
 type Input = PanZoomInput extends infer Each ? (Each extends PanZoomInput ? Omit<Each, 'previous'> : never) : never;
 
-const isSame = (a: Viewport, b: Viewport): boolean => a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 const isPane = ({ part }: FlowTarget): boolean => part.kind === 'pane' || part.kind === 'root';
 
 /**
@@ -48,20 +49,21 @@ export class PanZoom {
   private readonly interaction = inject(InteractionState);
   private readonly isMac = injectIsMac();
 
-  private readonly options = inject(FlowOptions);
-  private readonly panOnDrag = this.options.get('panOnDrag');
-  private readonly panOnScroll = this.options.get('panOnScroll');
-  private readonly panOnScrollMode = this.options.get('panOnScrollMode');
-  private readonly panOnScrollSpeed = this.options.get('panOnScrollSpeed');
-  private readonly zoomOnScroll = this.options.get('zoomOnScroll');
-  private readonly zoomOnPinch = this.options.get('zoomOnPinch');
-  private readonly zoomOnDoubleClick = this.options.get('zoomOnDoubleClick');
-  private readonly preventScrolling = this.options.get('preventScrolling');
-  private readonly paneDragThreshold = this.options.get('paneDragThreshold');
-  private readonly minZoom = this.options.get('minZoom');
-  private readonly maxZoom = this.options.get('maxZoom');
-  private readonly translateExtent = this.options.get('translateExtent');
-  private readonly nodesDraggable = this.options.get('nodesDraggable');
+  private readonly nodesDraggable = inject(FlowOptions).get('nodesDraggable');
+  private readonly options = injectOptionReader(
+    'panOnDrag',
+    'panOnScroll',
+    'panOnScrollMode',
+    'panOnScrollSpeed',
+    'zoomOnScroll',
+    'zoomOnPinch',
+    'zoomOnDoubleClick',
+    'preventScrolling',
+    'paneDragThreshold',
+    'minZoom',
+    'maxZoom',
+    'translateExtent',
+  );
 
   // A flow without input, as on the server, needs no keymap. A gesture that is cancelled because the flow
   // ends needs the one it had, so it is kept.
@@ -81,7 +83,7 @@ export class PanZoom {
 
   /** How many pixels a press moves before it pans. */
   threshold(): number {
-    return Math.max(0, untracked(this.paneDragThreshold));
+    return Math.max(0, untracked(this.options).paneDragThreshold);
   }
 
   /** Whether a press would pan or pinch. Changes nothing. */
@@ -215,18 +217,7 @@ export class PanZoom {
   private readOptions(): PanZoomOptions {
     const keymap = (this.keymap ??= this.findKeymap());
     return {
-      panOnDrag: this.panOnDrag(),
-      panOnScroll: this.panOnScroll(),
-      panOnScrollMode: this.panOnScrollMode(),
-      panOnScrollSpeed: this.panOnScrollSpeed(),
-      zoomOnScroll: this.zoomOnScroll(),
-      zoomOnPinch: this.zoomOnPinch(),
-      zoomOnDoubleClick: this.zoomOnDoubleClick(),
-      preventScrolling: this.preventScrolling(),
-      paneDragThreshold: this.paneDragThreshold(),
-      minZoom: this.minZoom(),
-      maxZoom: this.maxZoom(),
-      translateExtent: this.translateExtent(),
+      ...this.options(),
       selectionKeyPressed: keymap.isActive('selection')(),
       panActivationKeyPressed: keymap.isActive('pan')(),
       zoomActivationKeyPressed: keymap.isActive('zoom')(),
@@ -244,7 +235,7 @@ export class PanZoom {
   private current(): Viewport {
     const now = this.viewport.viewport();
     const { proposal } = this;
-    return proposal && (now === proposal.unanswered || isSame(now, proposal.viewport)) ? proposal.viewport : now;
+    return proposal && (now === proposal.unanswered || sameViewport(now, proposal.viewport)) ? proposal.viewport : now;
   }
 
   private propose(viewport: Viewport, show: () => void): void {

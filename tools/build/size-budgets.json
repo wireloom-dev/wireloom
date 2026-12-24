@@ -12,5 +12,6 @@
   "core-node-resizer": 6000,
   "core-node-toolbar": 4000,
   "core-edge-toolbar": 4000,
-  "core-testing": 8000
+  "core-testing": 8000,
+  "application": 88000
 }

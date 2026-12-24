@@ -11,16 +11,15 @@ import {
 import { DRAG_MODIFIERS } from '../tokens';
 import type { FlowCommand, FlowCommandInput } from '../types';
 import { injectExtensions } from '../utils/extensions';
+import { injectOptionReader } from '../utils/option-reader';
+import { harmlessChange } from '../utils/tool-parts';
 import { FocusedElement } from './focused-element';
-
-const tool = { readOnly: false, consequential: false, untrustedContent: false } as const;
 
 /** What the arrow keys run. */
 export const moveSelection: FlowCommand<XYPosition, undefined> = {
   id: 'selection.move',
   execute: (step) => {
     const nodes = inject(NodesState);
-    const options = inject(FlowOptions);
     const diagnostics = inject(FlowDiagnostics);
     const selected = new Set(nodes.selectedIds());
     const nodeChanges = moveNodes(
@@ -31,11 +30,7 @@ export const moveSelection: FlowCommand<XYPosition, undefined> = {
         viewport: inject(ViewportState).viewport(),
         geometry: { nodes: nodes.lookup(), children: (id) => nodes.children(id) },
         options: {
-          nodesDraggable: options.get('nodesDraggable')(),
-          snapToGrid: options.get('snapToGrid')(),
-          snapGrid: options.get('snapGrid')(),
-          nodeExtent: options.get('nodeExtent')(),
-          nodeOrigin: options.get('nodeOrigin')(),
+          ...injectOptionReader('nodesDraggable', 'snapToGrid', 'snapGrid', 'nodeExtent', 'nodeOrigin')(),
           // They run now, in the injection context of the flow, which is the one of a command.
           modifiers: injectExtensions(DRAG_MODIFIERS),
           onError: (code, message) => {
@@ -68,7 +63,7 @@ export const moveSelection: FlowCommand<XYPosition, undefined> = {
       required: ['x', 'y'],
       additionalProperties: false,
     },
-    ...tool,
+    ...harmlessChange,
   },
 };
 
@@ -99,6 +94,6 @@ export const setSelection: FlowCommand<FlowCommandInput<'selection.set'>, undefi
       properties: { nodes: ids('nodes'), edges: ids('edges') },
       additionalProperties: false,
     },
-    ...tool,
+    ...harmlessChange,
   },
 };

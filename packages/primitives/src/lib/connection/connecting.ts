@@ -14,7 +14,6 @@ import {
 import {
   ConnectionState,
   FlowClock,
-  FlowOptions,
   FlowTransactions,
   HandleRegistry,
   SpatialService,
@@ -22,6 +21,7 @@ import {
 } from '../contracts';
 import type { GestureSession, PointerSample } from '../types';
 import { AutoPan } from '../utils/auto-pan';
+import { injectOptionReader } from '../utils/option-reader';
 
 type Step = SessionStep<ConnectState, ConnectEffect>;
 type Context = Parameters<typeof connectSession.start>[1];
@@ -42,11 +42,12 @@ export class Connecting {
   readonly connection = inject(ConnectionState);
   readonly clock = inject(FlowClock);
 
-  private readonly options = inject(FlowOptions);
-  private readonly connectionMode = this.options.get('connectionMode');
-  private readonly connectionRadius = this.options.get('connectionRadius');
-  private readonly autoPanOnConnect = this.options.get('autoPanOnConnect');
-  private readonly autoPanSpeed = this.options.get('autoPanSpeed');
+  private readonly options = injectOptionReader(
+    'connectionMode',
+    'connectionRadius',
+    'autoPanOnConnect',
+    'autoPanSpeed',
+  );
 
   /** What goes on: at most one that is dragged and one that waits for its second click. */
   readonly running = new Set<RunningConnection>();
@@ -98,12 +99,9 @@ export class Connecting {
         size: this.viewport.size(),
       },
       options: {
-        connectionMode: this.connectionMode(),
-        connectionRadius: this.connectionRadius(),
+        ...this.options(),
         // The input pipeline has waited for the threshold.
         connectionDragThreshold: 0,
-        autoPanOnConnect: this.autoPanOnConnect(),
-        autoPanSpeed: this.autoPanSpeed(),
         isValidConnection: (connection) => this.isAllowed(connection, asked),
       },
     }));

@@ -2,7 +2,8 @@ import { computed, signal, type Signal } from '@angular/core';
 import type { Edge } from '@wireloom/kernel';
 import type { EntitySource, Unregister } from '../../types';
 import { ConnectionIndex } from './connection-index';
-import { sameEnds, sameItems } from './same';
+import { sameItems } from '../../utils/equality';
+import { sameEnds } from './same';
 
 interface Resolved {
   /** The source of each id, in the order they were attached. */

@@ -12,9 +12,10 @@ import {
   type Signal,
 } from '@angular/core';
 import { defaults, type ControlPosition, type ResizeParams, type ResizeParamsWithDirection } from '@wireloom/kernel';
-import { ElementRegistry } from '../contracts';
+import { ElementRegistry, InputPipeline } from '../contracts';
 import { NODE_ID } from '../tokens';
-import type { FlowPart } from '../types';
+import { CONTROL, type ControlPart } from './control-part';
+import { Resize } from './resize';
 
 /** The payload of the outputs of a resize. */
 export interface ResizeEvent<Params extends ResizeParams = ResizeParams> {
@@ -30,13 +31,8 @@ export type ShouldResize = (event: MouseEvent, params: ResizeParamsWithDirection
 /** The directions a control may resize in. */
 export type ResizeControlDirection = 'horizontal' | 'vertical';
 
-const CONTROL = Symbol('resize control');
-
-/** The part of a control. It leads the gesture to the control that was pressed, with its limits and its outputs. */
-type ControlPart = FlowPart & { readonly [CONTROL]?: WlResizeControl };
-
-/** The control behind a part, or `undefined` for any other part. */
-export const controlOf = (part: FlowPart): WlResizeControl | undefined => (part as ControlPart)[CONTROL];
+/** The flows that have the gesture. */
+const served = new WeakSet<InputPipeline>();
 
 /**
  * Makes an element a control that resizes a node: the one around it, or the one named by `nodeId`. The look
@@ -129,5 +125,12 @@ export class WlResizeControl {
       [CONTROL]: this,
     });
     inject(DestroyRef).onDestroy(inject(ElementRegistry).register(element, part));
+
+    // The gesture comes with the first control of a flow, so an application without one does not pay for it.
+    const input = inject(InputPipeline);
+    if (!served.has(input)) {
+      served.add(input);
+      input.addGesture(new Resize());
+    }
   }
 }

@@ -19,6 +19,7 @@ import {
   type PointerSample,
 } from '../types';
 import { AutoPan } from '../utils/auto-pan';
+import { injectOptionReader } from '../utils/option-reader';
 
 type Context = Parameters<typeof selectSession.start>[1];
 type Step = NonNullable<ReturnType<typeof selectSession.start>>;
@@ -36,17 +37,18 @@ class MarqueeFlow {
   private readonly spatial = inject(SpatialService);
   private readonly selectionKey = inject(Keymap).isActive('selection');
 
-  private readonly options = inject(FlowOptions);
-  private readonly controlled = this.options.get('controlled');
-  private readonly elementsSelectable = this.options.get('elementsSelectable');
-  private readonly selectionMode = this.options.get('selectionMode');
-  private readonly paneDragThreshold = this.options.get('paneDragThreshold');
-  private readonly autoPanOnSelection = this.options.get('autoPanOnSelection');
-  private readonly autoPanSpeed = this.options.get('autoPanSpeed');
+  private readonly controlled = inject(FlowOptions).get('controlled');
+  private readonly options = injectOptionReader(
+    'elementsSelectable',
+    'selectionMode',
+    'paneDragThreshold',
+    'autoPanOnSelection',
+    'autoPanSpeed',
+  );
 
   /** How many pixels a press moves before it draws. */
   threshold(): number {
-    return untracked(() => (this.selectionKey() ? 0 : Math.max(0, this.paneDragThreshold())));
+    return untracked(() => (this.selectionKey() ? 0 : Math.max(0, this.options().paneDragThreshold)));
   }
 
   /**
@@ -69,13 +71,10 @@ class MarqueeFlow {
         size: this.viewport.size(),
       },
       options: {
-        elementsSelectable: this.elementsSelectable(),
-        selectionMode: this.selectionMode(),
+        ...this.options(),
         // The arbiter has waited for the threshold.
         paneDragThreshold: 0,
         selectionKeyPressed: this.selectionKey(),
-        autoPanOnSelection: this.autoPanOnSelection(),
-        autoPanSpeed: this.autoPanSpeed(),
       },
     }));
   }

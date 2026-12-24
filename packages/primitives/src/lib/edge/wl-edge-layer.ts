@@ -12,14 +12,13 @@ import {
 } from '@angular/core';
 import { defaults, getPathCurves, type Edge, type EdgeEndpoints } from '@wireloom/kernel';
 import { EdgeLayer, EdgesState, FlowDiagnostics, ViewportState, type EdgeRenderer } from '../contracts';
+import { shallowEqual } from '../utils/shallow-equal';
 import { EdgeCanvas } from './edge-canvas';
 import { edgePathOf, injectEdgePaths } from './edge-paths';
 import { EdgeSceneWriter } from './edge-scene';
 import { SvgEdgeLayer } from './svg-edge-layer';
 
 const none: ReadonlySet<string> = new Set();
-const sameIds = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean =>
-  a.size === b.size && [...a].every((id) => b.has(id));
 
 /** A renderer at work. */
 interface Drawing {
@@ -77,7 +76,7 @@ export class WlEdgeLayer {
   /** The ids of the edges that are drawn on the canvas now. A template leaves their SVG out. */
   readonly drawn: Signal<ReadonlySet<string>> = computed(
     () => (this.drawing() ? new Set(this.wanted().map(({ id }) => id)) : none),
-    { equal: sameIds },
+    { equal: shallowEqual },
   );
 
   constructor() {

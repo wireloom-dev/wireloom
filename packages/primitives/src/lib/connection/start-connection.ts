@@ -1,13 +1,9 @@
-import { DestroyRef, inject } from '@angular/core';
+import { resetWithFlow } from '../utils/reset-with-flow';
 import { Connecting } from './connecting';
 import { MadeConnections } from './made-connections';
 
-/** Ends the connection with the flow. The services may go on in a provider. */
+/** Ends the connection with the flow, then what waits for a guard. */
 export function startConnection(): void {
-  const connecting = inject(Connecting);
-  const made = inject(MadeConnections);
-  inject(DestroyRef).onDestroy(() => {
-    connecting.reset();
-    made.reset();
-  });
+  resetWithFlow(Connecting, Connecting);
+  resetWithFlow(MadeConnections, MadeConnections);
 }

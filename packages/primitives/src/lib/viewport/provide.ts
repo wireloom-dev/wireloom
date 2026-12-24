@@ -1,7 +1,8 @@
-import { DestroyRef, inject, type Provider } from '@angular/core';
+import type { Provider } from '@angular/core';
 import { FLOW_BEHAVIORS, FLOW_COMMANDS, FLOW_GESTURES } from '../tokens';
 import type { FlowCommand } from '../types';
 import { provideBuiltIn } from '../utils/extensions';
+import { resetWithFlow } from '../utils/reset-with-flow';
 import { panBy, setViewport, zoomIn, zoomOut, zoomTo } from './commands';
 import { DoubleClickZoom, PanePan, Pinch, WheelPan, WheelZoom } from './gestures';
 import { PanZoom } from './pan-zoom';
@@ -17,10 +18,7 @@ export function provideViewportGestures(): Provider[] {
       provideBuiltIn(FLOW_COMMANDS, () => command as FlowCommand),
     ),
     ...provideBuiltIn(FLOW_BEHAVIORS, () => () => {
-      const panZoom = inject(PanZoom);
-      inject(DestroyRef).onDestroy(() => {
-        panZoom.reset();
-      });
+      resetWithFlow(PanZoom, PanZoom);
     }),
   ];
 }

@@ -11,6 +11,7 @@ import {
   SelectionState,
 } from '../contracts';
 import type { FlowSelection } from '../types';
+import { injectOptionReader } from '../utils/option-reader';
 import { shallowEqual } from '../utils/shallow-equal';
 
 /** Selects what is clicked. The rules are the ones of the kernel. */
@@ -22,20 +23,14 @@ export function startClickSelection(): void {
   const transactions = inject(FlowTransactions);
   const destroyRef = inject(DestroyRef);
   const multiSelection = inject(Keymap).isActive('multi-selection');
-  const options = inject(FlowOptions);
-  const elementsSelectable = options.get('elementsSelectable');
-  const nodesDraggable = options.get('nodesDraggable');
-  const nodeDragThreshold = options.get('nodeDragThreshold');
-  const selectNodesOnDrag = options.get('selectNodesOnDrag');
+  const elementsSelectable = inject(FlowOptions).get('elementsSelectable');
+  const options = injectOptionReader('elementsSelectable', 'selectNodesOnDrag', 'nodesDraggable', 'nodeDragThreshold');
 
   const click = (target: ClickTarget, hidesBox: boolean): void => {
     if (hidesBox) selection.setBoxActive(false);
     const changes = selectOnClick({ nodeIds: nodes.selectedIds(), edgeIds: edges.selectedIds() }, target, {
-      elementsSelectable: elementsSelectable(),
+      ...options(),
       multiSelectionActive: multiSelection(),
-      selectNodesOnDrag: selectNodesOnDrag(),
-      nodesDraggable: nodesDraggable(),
-      nodeDragThreshold: nodeDragThreshold(),
     });
     transactions.commit(changes, { origin: 'user' });
   };

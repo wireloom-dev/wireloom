@@ -37,9 +37,21 @@ const link = {
   },
 };
 
+// The packages of the library as they were built, for the bundle of an application.
+const library = {
+  name: 'library',
+  setup({ onResolve }) {
+    const modules = new Map(entryPoints().map(({ id, module }) => [id, module]));
+    onResolve({ filter: /^@wireloom\// }, ({ path }) => ({
+      path: modules.get(path.slice('@wireloom/'.length).replaceAll('/', '-')),
+      sideEffects: false,
+    }));
+  },
+};
+const peers = ['@angular/*', 'rxjs', 'rxjs/*', 'tslib'];
+
 async function bundle(input) {
   const result = await build({
-    ...input,
     bundle: true,
     minify: true,
     write: false,
@@ -48,7 +60,8 @@ async function bundle(input) {
     // What the Angular CLI sets in a production build. Code behind it must cost nothing.
     define: { ngDevMode: 'false', ngJitMode: 'false' },
     plugins: [link],
-    external: ['@angular/*', '@wireloom/*', 'rxjs', 'rxjs/*', 'tslib'],
+    external: ['@wireloom/*', ...peers],
+    ...input,
   });
   return result.outputFiles[0];
 }
@@ -91,4 +104,16 @@ for (const entry of entryPoints()) {
     check('kernel-without-tools', await bundle({ stdin: { contents, resolveDir: root } }));
   }
 }
+
+// What an application pays that uses `<wire-loom>` and nothing else: the kit with the layers below it, without
+// what no import reaches. In the browser, so without the code of the server.
+check(
+  'application',
+  await bundle({
+    stdin: { contents: "export { Wireloom } from '@wireloom/core';", resolveDir: root },
+    define: { ngDevMode: 'false', ngJitMode: 'false', ngServerMode: 'false' },
+    plugins: [library, link],
+    external: peers,
+  }),
+);
 if (failed) process.exit(1);

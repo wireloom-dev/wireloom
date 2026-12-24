@@ -37,7 +37,8 @@ import { ConnectionIndex, type ConnectionPlace } from './connection-index';
 import { DeclaredEdges } from './declared-edges';
 import { changeTo, changesBetween, dataUpdate } from './edge-changes';
 import { EdgeProblems, type EdgeProblem } from './edge-problems';
-import { sameEnds, sameItems } from './same';
+import { sameItems } from '../../utils/equality';
+import { sameEnds } from './same';
 
 declare const ngDevMode: unknown;
 

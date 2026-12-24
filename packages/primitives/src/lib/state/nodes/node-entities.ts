@@ -25,15 +25,15 @@ import {
 } from '@wireloom/kernel';
 import type { NodeMeasurement } from '../../contracts';
 import type { EntitySource, Unregister } from '../../types';
+import { sameItems, sameSize } from '../../utils/equality';
 import { shallowEqual } from '../../utils/shallow-equal';
 import { sameHandleBounds, toHandleBounds } from './handle-bounds';
-import { IdSet, sameIds } from './ids';
+import { IdSet } from './ids';
 import {
   boundsOf,
   carriedSize,
   createSlot,
   nodeIn,
-  sameSize,
   sizeAfter,
   sizeOf,
   withSize,
@@ -105,7 +105,7 @@ export class NodeEntities {
   /** Counts the changes to parents of nodes of the array. */
   private readonly hierarchy = signal(0);
   /** The nodes of the array, in order. */
-  private readonly order = signal<readonly string[]>(NOTHING, { equal: sameIds });
+  private readonly order = signal<readonly string[]>(NOTHING, { equal: sameItems });
 
   private readonly selected = new IdSet();
   private readonly hidden = new IdSet();
@@ -154,7 +154,7 @@ export class NodeEntities {
             return slot?.source !== undefined && untracked(slot.cell) !== undefined;
           });
     },
-    { equal: sameIds },
+    { equal: sameItems },
   );
 
   private readonly directiveChildren = linkedSignal<
@@ -167,7 +167,7 @@ export class NodeEntities {
         Array.from(index, ([id, children]) => {
           const before = previous?.value.get(id);
           const now = [...children];
-          return [id, before && sameIds(before, now) ? before : now];
+          return [id, before && sameItems(before, now) ? before : now];
         }),
       ),
     equal: shallowEqual,
@@ -192,9 +192,11 @@ export class NodeEntities {
 
   // Reading.
 
-  readonly ids = computed(() => join(this.order(), this.directiveIds()), { equal: sameIds });
-  readonly selectedIds = computed(() => join(this.selected.ids(), this.directiveFlags().selected), { equal: sameIds });
-  readonly hiddenIds = computed(() => join(this.hidden.ids(), this.directiveFlags().hidden), { equal: sameIds });
+  readonly ids = computed(() => join(this.order(), this.directiveIds()), { equal: sameItems });
+  readonly selectedIds = computed(() => join(this.selected.ids(), this.directiveFlags().selected), {
+    equal: sameItems,
+  });
+  readonly hiddenIds = computed(() => join(this.hidden.ids(), this.directiveFlags().hidden), { equal: sameItems });
   readonly initialized = computed(
     () => this.ids().length > 0 && this.waitingCount() === 0 && this.directiveFlags().waiting === 0,
   );
@@ -253,7 +255,7 @@ export class NodeEntities {
   children(id: string): readonly string[] {
     const slot = this.follow(id);
     if (!slot) return NOTHING;
-    const own = (slot.children ??= signal<readonly string[]>(getChildIds(id, this.childIndex), { equal: sameIds }))();
+    const own = (slot.children ??= signal<readonly string[]>(getChildIds(id, this.childIndex), { equal: sameItems }))();
     return join(own, this.directiveChildren().get(id) ?? NOTHING);
   }
 
@@ -347,7 +349,7 @@ export class NodeEntities {
         order,
       ).map(({ id }) => id);
 
-    const moved = !sameIds(ids, this.arrayIds());
+    const moved = !sameItems(ids, this.arrayIds());
     this.write(batch, ids);
     return moved || batch.size > 0;
   }
@@ -379,7 +381,7 @@ export class NodeEntities {
       // With an id that is there twice, the one before may have been another object.
       else batch.delete(id);
     }
-    if (listed.size !== ids.length || !sameIds(order, ids)) {
+    if (listed.size !== ids.length || !sameItems(order, ids)) {
       for (const id of ids) if (!listed.has(id)) batch.set(id, undefined);
     }
     this.write(batch, order);
@@ -631,7 +633,7 @@ export class NodeEntities {
       this.stale.add(id);
     }
     if (left.length > 0 || joined.length > 0) this.rehang(joined, left);
-    if (!sameIds(order, this.arrayIds())) {
+    if (!sameItems(order, this.arrayIds())) {
       this.reshaped = true;
       this.order.set(order);
     }

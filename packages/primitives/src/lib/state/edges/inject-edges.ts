@@ -11,7 +11,7 @@ import { NODE_ID } from '../../tokens';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
 import { shallowEqual } from '../../utils/shallow-equal';
-import { sameItems } from './same';
+import { sameItems } from '../../utils/equality';
 
 /** The part of an edge {@link injectEdgesData} returns. */
 export type EdgeDataView<EdgeType extends Edge = Edge> = EdgeType extends unknown

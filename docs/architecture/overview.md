@@ -220,7 +220,7 @@ The sample is applied synchronously inside the event handler. On pointer up the 
 - **Samples.** Native events become `PointerSample`, `WheelSample` and `KeySample`: positions in client, container and flow coordinates, buttons, modifiers, pointer kind, time from the clock, and the target.
 - **Targets come from the `ElementRegistry`.** Every part registers its element with a typed target (node, handle, edge, pane, resize control, ...). Boundaries (`wlNoDrag`, `wlNoPan`, `wlNoWheel`, `wlNoKey`, and the xyflow class names for compatibility) are found by walking the composed path once.
 - **Gestures compete.** A `FlowGesture` answers `recognize(sample, context)` with nothing, a claim, or a pending claim with a threshold. The arbiter gives each pointer to at most one gesture, by priority and declared coexistence. Every conflict rule is written down once ([ADR-0025](../adr/0025-input-rules.md)) and tested once.
-- **Built in:** pane pan, wheel zoom, wheel pan, pinch, double-click zoom, node drag, selection drag, marquee, connect, click-connect, reconnect, resize, minimap pan and zoom. Each is registered through the same provider an application uses, and can be replaced or removed with `withGestures()`.
+- **Built in:** pane pan, wheel zoom, wheel pan, pinch, double-click zoom, node drag, selection drag, marquee, connect, click-connect, reconnect, resize, minimap pan and zoom. Each is registered through the same provider an application uses, and can be replaced or removed with `withGestures()`; resize and the minimap's come with their first part, so a flow without one does not pay for them.
 
 ## Writes, commands and guards
 

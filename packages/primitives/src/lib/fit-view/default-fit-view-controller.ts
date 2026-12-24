@@ -3,6 +3,7 @@ import { Injector, PLATFORM_ID, afterNextRender, computed, inject, signal, untra
 import { fitViewport, type FitViewOptions, type Viewport } from '@wireloom/kernel';
 import { FitViewController, FlowOptions, NodesState, ViewportState } from '../contracts';
 import type { Unregister } from '../types';
+import { sameViewport } from '../utils/equality';
 
 /** A fit that waits. */
 interface Request {
@@ -37,8 +38,6 @@ function createAnswer(): Answer {
   });
   return { promise, settle: (ended) => settle?.(ended) };
 }
-
-const isSame = (a: Viewport, b: Viewport): boolean => a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 
 /**
  * Fits at once when it can, otherwise when the nodes are measured. The behaviour of this directory tells
@@ -180,7 +179,7 @@ export class DefaultFitViewController extends FitViewController {
     if (options.duration) return ended === false;
     const viewport = this.viewport.viewport();
     // In a controlled flow the target arrives when the application accepts it.
-    return viewport !== shown && !isSame(viewport, target);
+    return viewport !== shown && !sameViewport(viewport, target);
   }
 
   /** Answers when the last fit is over and none is due. */

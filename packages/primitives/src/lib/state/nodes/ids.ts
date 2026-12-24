@@ -1,14 +1,10 @@
 import { signal } from '@angular/core';
-
-/** Whether two lists have the same ids in the same order. */
-export function sameIds(a: readonly string[], b: readonly string[]): boolean {
-  return a === b || (a.length === b.length && a.every((id, index) => id === b[index]));
-}
+import { sameItems } from '../../utils/equality';
 
 /** Ids with a property, such as "selected". A write costs the size of the set, not of the graph. */
 export class IdSet {
   private readonly entries = new Set<string>();
-  private readonly list = signal<readonly string[]>([], { equal: sameIds });
+  private readonly list = signal<readonly string[]>([], { equal: sameItems });
   private dirty = false;
 
   /** The ids, in the order they came. */

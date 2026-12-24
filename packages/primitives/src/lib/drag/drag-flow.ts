@@ -14,6 +14,7 @@ import {
 } from '../contracts';
 import { DRAG_MODIFIERS } from '../tokens';
 import { injectExtensions } from '../utils/extensions';
+import { injectOptionReader } from '../utils/option-reader';
 
 /** What the kernel knows about the flow during a step. */
 export type DragContext = Parameters<typeof dragSession.start>[1];
@@ -32,17 +33,18 @@ export class DragFlow {
   private readonly diagnostics = inject(FlowDiagnostics);
   private readonly multiSelection = inject(Keymap).isActive('multi-selection');
 
-  private readonly options = inject(FlowOptions);
-  private readonly nodesDraggable = this.options.get('nodesDraggable');
-  private readonly nodeDragThreshold = this.options.get('nodeDragThreshold');
-  private readonly snapToGrid = this.options.get('snapToGrid');
-  private readonly snapGrid = this.options.get('snapGrid');
-  private readonly nodeExtent = this.options.get('nodeExtent');
-  private readonly nodeOrigin = this.options.get('nodeOrigin');
-  private readonly autoPanOnNodeDrag = this.options.get('autoPanOnNodeDrag');
-  private readonly autoPanSpeed = this.options.get('autoPanSpeed');
-  private readonly selectNodesOnDrag = this.options.get('selectNodesOnDrag');
-  private readonly elementsSelectable = this.options.get('elementsSelectable');
+  private readonly nodesDraggable = inject(FlowOptions).get('nodesDraggable');
+  private readonly options = injectOptionReader(
+    'nodesDraggable',
+    'nodeDragThreshold',
+    'snapToGrid',
+    'snapGrid',
+    'nodeExtent',
+    'nodeOrigin',
+    'autoPanOnNodeDrag',
+    'autoPanSpeed',
+  );
+  private readonly startOptions = injectOptionReader('elementsSelectable', 'selectNodesOnDrag');
 
   /** What `withDragModifiers()` has registered, to be run in the injection context of the flow. */
   private readonly modifiers = injectExtensions(DRAG_MODIFIERS).map(
@@ -53,7 +55,7 @@ export class DragFlow {
 
   /** How many pixels a press moves before it drags. */
   threshold(): number {
-    return Math.max(0, untracked(this.nodeDragThreshold));
+    return Math.max(0, untracked(this.options).nodeDragThreshold);
   }
 
   /** Whether a node is there and can be dragged. Its own field wins. */
@@ -67,9 +69,8 @@ export class DragFlow {
   /** The options that decide what the start of a drag selects. */
   selectionOptions() {
     return untracked(() => ({
-      elementsSelectable: this.elementsSelectable(),
+      ...this.startOptions(),
       multiSelectionActive: this.multiSelection(),
-      selectNodesOnDrag: this.selectNodesOnDrag(),
     }));
   }
 
@@ -83,15 +84,8 @@ export class DragFlow {
         size: this.viewport.size(),
       },
       options: {
-        nodesDraggable: this.nodesDraggable(),
-        nodeDragThreshold: this.nodeDragThreshold(),
+        ...this.options(),
         multiSelectionActive: this.multiSelection(),
-        snapToGrid: this.snapToGrid(),
-        snapGrid: this.snapGrid(),
-        nodeExtent: this.nodeExtent(),
-        nodeOrigin: this.nodeOrigin(),
-        autoPanOnNodeDrag: this.autoPanOnNodeDrag(),
-        autoPanSpeed: this.autoPanSpeed(),
         modifiers: this.modifiers,
         onError: (code, message) => {
           this.diagnostics.report(code, message);

@@ -41,6 +41,7 @@ import {
   type ViewportSource,
 } from '../../contracts';
 import type { ScreenToFlowOptions, Unregister } from '../../types';
+import { sameViewport } from '../../utils/equality';
 import { injectLazy } from '../../utils/inject-lazy';
 import { getFirstFit } from './first-fit';
 import { Transitions, type Target, type TransitionOptions } from './transitions';
@@ -48,7 +49,6 @@ import { Transitions, type Target, type TransitionOptions } from './transitions'
 const unknownSize: Dimensions = { width: 0, height: 0 };
 
 const isKnown = ({ width, height }: Dimensions): boolean => width > 0 && height > 0;
-const isSame = (a: Viewport, b: Viewport): boolean => a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 
 /** What the default viewport is made of. */
 interface DefaultSource {
@@ -141,7 +141,7 @@ export class DefaultViewportState extends ViewportState {
     replaced: () => {
       const { shown } = this;
       const bound = untracked(this.bound);
-      return Boolean(shown && bound && bound !== shown.bound && !isSame(bound, shown.viewport));
+      return Boolean(shown && bound && bound !== shown.bound && !sameViewport(bound, shown.viewport));
     },
     begin: (event) => {
       this.begin(this.transitions, event);
@@ -296,7 +296,7 @@ export class DefaultViewportState extends ViewportState {
     const from = this.now();
     const to = target(from);
     // The application has not heard of the first fit, so arriving there is a move.
-    if (!isSame(from, to) || untracked(this.firstFit)) {
+    if (!sameViewport(from, to) || untracked(this.firstFit)) {
       const move = {};
       this.begin(move, event);
       this.show(to, event);
