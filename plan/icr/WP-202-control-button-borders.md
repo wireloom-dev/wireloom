@@ -1,6 +1,6 @@
 # WP-202: separators between the buttons an application adds to the controls
 
-Status: open
+Status: accepted
 Requested by: agent-202 on 2026-12-23
 Blocks: nothing, a look. With two or more `<wl-control-button>` there is no line between them
 
@@ -101,3 +101,5 @@ Doing nothing costs the lines between added buttons.
 Everything else works. A single added button looks as upstream.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

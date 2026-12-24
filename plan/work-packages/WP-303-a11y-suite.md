@@ -82,7 +82,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 ## Deliverables
 
-- axe-core scans of the generic test pages in light, dark and forced-colours modes.
+- axe-core scans of the generic test pages in light, dark and forced-colours modes, and of `<wl-controls>` in both orientations with added buttons and a disabled one (US-202-03).
 - Keyboard-only walkthroughs: reach, select, move and delete a node; select and delete an edge; operate controls and minimap.
 - Assertions on live-region announcements, focus visibility, focus order and `prefers-reduced-motion`.
 - A written gap list against WCAG 2.2 AA for the scope of the library.

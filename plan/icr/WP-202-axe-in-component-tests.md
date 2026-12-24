@@ -1,6 +1,6 @@
 # WP-202: a way to run axe in a component test
 
-Status: open
+Status: declined
 Requested by: agent-202 on 2026-12-23
 Blocks: the permanent test of "axe reports no violation" (US-202-03)
 
@@ -37,3 +37,5 @@ axe 4.14.1 was run once by hand from the pnpm store on the panel in both orienta
 disabled zoom button: no violation. That spec is not in the repository.
 
 ## Outcome
+
+Declined 2026-12-23: WP-303 scans with `@axe-core/playwright`, which is there already, and its brief now names the controls in both orientations.

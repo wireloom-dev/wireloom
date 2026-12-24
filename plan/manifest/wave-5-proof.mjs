@@ -105,7 +105,7 @@ export const wave5 = [
     summary: 'Automated and scripted accessibility checks for the flow and its components.',
     upstream: ['examples:react/src/examples/A11y', 'examples:svelte/src/routes/examples/a11y', 'react:components/A11yDescriptions'],
     deliverables: [
-      'axe-core scans of the generic test pages in light, dark and forced-colours modes.',
+      'axe-core scans of the generic test pages in light, dark and forced-colours modes, and of `<wl-controls>` in both orientations with added buttons and a disabled one (US-202-03).',
       'Keyboard-only walkthroughs: reach, select, move and delete a node; select and delete an edge; operate controls and minimap.',
       'Assertions on live-region announcements, focus visibility, focus order and `prefers-reduced-motion`.',
       'A written gap list against WCAG 2.2 AA for the scope of the library.',

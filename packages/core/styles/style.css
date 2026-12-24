@@ -642,6 +642,23 @@
   .angular-flow__controls.horizontal .angular-flow__controls-button:last-child {
     border-right: none;
   }
+
+  /* A button of the application is inside `<wl-control-button>`, so it is always the last child there. */
+  .angular-flow__controls.vertical wl-control-button:not(:last-child) > .angular-flow__controls-button {
+    border-bottom: 1px solid
+      var(
+        --xy-controls-button-border-color-props,
+        var(--xy-controls-button-border-color, var(--xy-controls-button-border-color-default))
+      );
+  }
+
+  .angular-flow__controls.horizontal wl-control-button:not(:last-child) > .angular-flow__controls-button {
+    border-right: 1px solid
+      var(
+        --xy-controls-button-border-color-props,
+        var(--xy-controls-button-border-color, var(--xy-controls-button-border-color-default))
+      );
+  }
 }
 
 @layer xyflow {
