@@ -324,7 +324,7 @@ describe('nodes that are replaced while they are measured', () => {
     };
     toggle();
     await expect.poll(() => document.querySelectorAll('.angular-flow__node').length).toBe(0);
-    // Upstream also expects no edge path here. That waits for plan/icr/WP-125-edges-of-hidden-nodes.md.
+    await expect.poll(paths).toEqual([]);
     toggle();
     await expect.poll(() => document.querySelectorAll('.angular-flow__node').length).toBe(2);
     await isReady();

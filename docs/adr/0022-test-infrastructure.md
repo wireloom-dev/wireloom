@@ -39,7 +39,7 @@ From all specs at `510a0c407862`; the first nine rows were exercised by the spik
 | Classes | `<FRAMEWORK>-flow`, `__pane`, `__viewport`, `__node`, `__edge`, `__edge-path`, `__handle`, `__selection`, `__nodesselection`, `__connection`, `__connectionline`, `__node-toolbar`; `[id^="angular-flow__aria-live"]` |
 | More classes | handles `.source` / `.target`; `.selected`, `.animated`, `.dark`, `.custom-drag-handle`; the pane gets `selection` while Shift is held |
 | Routes | `/tests/generic/{pane,nodes,edges,node-toolbar,viewport}/<name>`, `/examples/{backgrounds,color-mode,measurement-race}` |
-| Ids | `data-id` on nodes and edges, unique across both (handles must not carry it); `data-nodeid` on handles; generated edge ids `xy-edge__<source>-<target>` |
+| Ids | `data-id` on nodes and edges, unique across both (the value on a handle must differ from both); `data-nodeid` on handles; generated edge ids `xy-edge__<source>-<target>` |
 | Viewport size | the Playwright desktop devices, 1280 x 720, flow filling the page; tests move to `(0,0)` and `(2000,2000)`. `parent-extent-autopan` sets 800 x 600 |
 | Transform | inline `style.transform` of the viewport, `translate(Xpx,Ypx) scale(Z)`. `getTransform` takes the first three runs of `[\d.]`: **a minus sign is lost** and exponent notation breaks it |
 | Zoom | a wheel of 5000 reaches exactly `minZoom` / `maxZoom` |

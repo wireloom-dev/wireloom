@@ -1,6 +1,6 @@
 # WP-125: a spec of the nodes takes handles for nodes, since handles have a data-id
 
-Status: open
+Status: accepted
 Requested by: agent-125 on 2026-12-23
 Blocks: `pnpm verify` (browser specs of the kit)
 
@@ -31,3 +31,5 @@ Tried with the selector `.angular-flow__node` and reverted: all 22 browser specs
 The one spec fails on this branch. Nothing else waits.
 
 ## Outcome
+
+Accepted 2026-12-23, as proposed, with the words of ADR-0022.

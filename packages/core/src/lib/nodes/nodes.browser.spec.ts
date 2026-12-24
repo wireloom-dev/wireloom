@@ -87,7 +87,8 @@ const nodeOf = (id: string) => {
 describe('the nodes of <wire-loom> in a browser', () => {
   it('are rendered only in view, once they are measured, with onlyRenderVisibleElements', async () => {
     const { component } = await render(Culled);
-    const rendered = () => Array.from(document.querySelectorAll('[data-id]'), (node) => node.getAttribute('data-id'));
+    const nodes = '.angular-flow__node[data-id]';
+    const rendered = () => Array.from(document.querySelectorAll(nodes), (node) => node.getAttribute('data-id'));
     await vi.waitFor(() => {
       expect(rendered()).toEqual(['near']);
     });

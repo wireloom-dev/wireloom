@@ -1,6 +1,6 @@
 # WP-160: the words of `FitViewController` say when a fit is done
 
-Status: open
+Status: accepted
 Requested by: agent-160 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -31,3 +31,5 @@ Do nothing: the class documentation of `DefaultFitViewController` says it.
 Nothing waits. The diff was not applied locally; it changes comments only.
 
 ## Outcome
+
+Accepted 2026-12-23, as proposed.

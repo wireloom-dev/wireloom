@@ -153,6 +153,22 @@ describe('the end points of an edge', () => {
     expect(edges.endpoints('e0')).not.toEqual(before);
   });
 
+  it('are not there while a node is hidden, and that is no problem to report', () => {
+    const { clock, nodes, edges, errors } = setup();
+    const reader = counted(() => edges.endpoints('e0'));
+    const before = reader.value();
+    reader.runs();
+    nodes.updateNode('n0', { hidden: true });
+    expect(reader.value()).toBeUndefined();
+    clock.advance(1000);
+    expect(errors).toEqual([]);
+    nodes.updateNode('n0', { hidden: false });
+    expect(reader.value()).toEqual(before);
+    reader.runs();
+    nodes.updateNode('n0', { selected: true });
+    expect(reader.runs()).toBe(0);
+  });
+
   it('are not worked out for an edge nobody reads', () => {
     const { nodes, edges } = setup();
     nodes.takeAsked();

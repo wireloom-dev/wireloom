@@ -44,6 +44,7 @@ declare const ngDevMode: unknown;
 /** What follows from one edge. Each part is made when it is first read. */
 interface EdgeFacts {
   withDefaults?: Signal<Edge | undefined>;
+  atHidden?: Signal<boolean>;
   endpoints?: Signal<EdgeEndpoints | undefined>;
   zIndex?: Signal<number>;
 }
@@ -163,7 +164,10 @@ export class DefaultEdgesState extends EdgesState {
     facts.endpoints ??= computed(
       () => {
         const edge = this.raw(id);
-        if (!edge) return undefined;
+        // As upstream, an edge is not drawn to a hidden node. A signal of its own, so that a node which
+        // only moves or is selected costs nothing here.
+        facts.atHidden ??= computed(() => this.isAtHidden(id));
+        if (!edge || facts.atHidden()) return undefined;
         const { endpoints, code } = this.resolve(edge);
         if (code !== undefined || (ngDevMode && !endpoints && this.missingNode(edge))) this.problems.suspect(id);
         return endpoints ?? undefined;
@@ -436,11 +440,16 @@ export class DefaultEdgesState extends EdgesState {
     return this.nodes.node(edge.target) ? undefined : 'target';
   }
 
+  private isAtHidden(id: string): boolean {
+    const edge = this.raw(id);
+    return edge !== undefined && [edge.source, edge.target].some((node) => this.nodes.node(node)?.hidden === true);
+  }
+
   private problemOf(id: string): EdgeProblem | undefined {
     return untracked(() => {
       if (this.declared.rejected().includes(id)) return { code: '102', message: errorMessages.error102('edge', id) };
       const edge = this.raw(id);
-      if (!edge) return undefined;
+      if (!edge || this.isAtHidden(id)) return undefined;
       const result = this.resolve(edge);
       if (result.code !== undefined) {
         const { sourceHandle = null, targetHandle = null } = edge;

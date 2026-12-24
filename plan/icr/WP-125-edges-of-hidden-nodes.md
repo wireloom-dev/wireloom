@@ -1,6 +1,6 @@
 # WP-125: an edge is not drawn while one of its nodes is hidden
 
-Status: open
+Status: accepted
 Requested by: agent-125 on 2026-12-23
 Blocks: one step of US-125-06, "no edge path while both nodes are hidden", which upstream `measurement-race.spec.ts` checks
 
@@ -62,3 +62,5 @@ Tried and reverted: the specs of `state/` pass (323), and so does the race spec 
 Everything else of US-125-06 is built and tested.
 
 ## Outcome
+
+Accepted 2026-12-23, with the flag kept among the facts of the edge instead of a map of node ids, so it goes with the edge. The reports of broken edges skip such an edge too.
