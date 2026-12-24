@@ -40,7 +40,7 @@ export class DataUpdatesNode {
     });
   }
 
-  protected value(node: Pick<Node, 'data'> | undefined): string | undefined {
+  protected value(node: Pick<Node, 'data'> | null | undefined): string | undefined {
     return node?.data['value'] as string | undefined;
   }
 
