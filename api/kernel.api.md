@@ -1889,6 +1889,43 @@ export const ResizeControlVariant: {
 export type ResizeControlVariant = (typeof ResizeControlVariant)[keyof typeof ResizeControlVariant];
 
 // @public
+export type ResizeEffect = ChangesEffect | ResizeSessionEvent;
+
+// @public
+export type ResizeGeometry = Readonly<{
+    nodes: ReadonlyMap<string, InternalNode>;
+    children: (parentId: string) => Iterable<string>;
+}>;
+
+// @public
+export type ResizeInput = Readonly<{
+    sample: PointerSample;
+    nodeId: string;
+    control: ControlPosition;
+}>;
+
+// @public
+export type ResizeLimits = Readonly<{
+    minWidth: number;
+    minHeight: number;
+    maxWidth: number;
+    maxHeight: number;
+}>;
+
+// @public
+export function resizeNode(input: ResizeStepInput, context: SessionContext<ResizeGeometry, ResizeOptions>): readonly ResizeEffect[];
+
+// @public
+export type ResizeOptions = ResizeLimits & Readonly<{
+    keepAspectRatio: boolean;
+    resizeDirection?: 'horizontal' | 'vertical' | undefined;
+    shouldResize?: ((params: ResizeParamsWithDirection) => boolean) | undefined;
+    snapToGrid: boolean;
+    snapGrid: Readonly<SnapGrid>;
+    nodeOrigin: Readonly<NodeOrigin>;
+}>;
+
+// @public
 export type ResizeParams = Rect;
 
 // @public
@@ -1897,10 +1934,51 @@ export type ResizeParamsWithDirection = ResizeParams & {
 };
 
 // @public
-export const resizeSession: SessionProtocol<unknown, ResizeState, unknown, unknown>;
+export type ResizeProgress = Readonly<{
+    start: ResizeStart;
+    rect: Readonly<Rect>;
+    extent: CoordinateExtent | undefined;
+    childExtent: CoordinateExtent | undefined;
+    children: ReadonlyMap<string, Readonly<XYPosition>>;
+    changed: Readonly<{
+        before: ReadonlyMap<string, Node_2>;
+        changes: ReadonlyMap<string, PositionChange | DimensionChange>;
+    }>;
+}>;
 
 // @public
-export type ResizeState = SessionState;
+export const resizeSession: SessionProtocol<ResizeInput, ResizeState, ResizeGeometry, ResizeOptions, ResizeEffect, PointerSample>;
+
+// @public
+export type ResizeSessionEvent = EventEffect<'resizeStart' | 'resizeEnd', ResizeParams> | EventEffect<'resize', ResizeParamsWithDirection>;
+
+// @public
+export type ResizeStart = Readonly<Rect & {
+    pointerX: number;
+    pointerY: number;
+    aspectRatio: number;
+}>;
+
+// @public
+export type ResizeState = Readonly<{
+    nodeId: string;
+    control: ControlPosition;
+    pointerId: number | null;
+}> & Readonly<{
+    status: 'active';
+    resize: ResizeProgress;
+} | {
+    status: 'ended' | 'cancelled';
+    resize: null;
+}>;
+
+// @public
+export type ResizeStepInput = Readonly<{
+    nodeId: string;
+    control: ControlPosition;
+    delta: Readonly<XYPosition>;
+    sample?: KeySample | null;
+}>;
 
 // @public
 export function resolveEdgeEndpoints(edge: Pick<EdgeBase, 'sourceHandle' | 'targetHandle'>, source: NodeGeometry, target: NodeGeometry, handles: Readonly<{
