@@ -1,15 +1,42 @@
-import { Component, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import { Component, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
 import type { NumberInput } from '@wireloom/primitives';
-import { WlPortal, toOptionalNumber } from '@wireloom/primitives';
+import { WlEdge, WlPortal, toOptionalNumber } from '@wireloom/primitives';
+import { EdgeLabelBox } from './edge-label-box';
 
-/** A label of an edge, as HTML, centred on a point. It is used inside an edge. Stub of WP-121. */
+/**
+ * A label of an edge, as HTML, centred on a point. It is used inside an edge, at the top level of
+ * the template and not inside an `svg:` element. A `@defer` with a `hydrate` trigger around it,
+ * inside the edge, is not supported; see `WlPortal`.
+ *
+ * @example
+ * ```html
+ * <svg:g wlBaseEdge [path]="path().path" />
+ * <wl-edge-label [x]="path().labelX" [y]="path().labelY" selectEdgeOnClick>{{ data().label }}</wl-edge-label>
+ * ```
+ */
 @Component({
   selector: 'wl-edge-label',
-  imports: [WlPortal],
-  template: `<ng-container *wlPortal="'edge-labels'"><ng-content /></ng-container>`,
+  imports: [EdgeLabelBox, WlPortal],
+  template: `<div
+    *wlPortal="'edge-labels'"
+    [wlKitEdgeLabel]="selectEdgeOnClick()"
+    [class.transparent]="transparent()"
+    [style.background]="transparent() ? 'transparent' : null"
+    [style.width.px]="width()"
+    [style.height.px]="height()"
+    [style.transform]="transform()"
+    style="position: absolute; pointer-events: all"
+    tabindex="-1"
+  >
+    <ng-content />
+  </div>`,
   encapsulation: ViewEncapsulation.None,
+  // The element stays where it is written and is empty.
+  host: { style: 'display: none' },
 })
 export class EdgeLabel {
+  private readonly edge = inject(WlEdge);
+
   /** The centre in flow coordinates. The middle of the edge by default. */
   readonly x = input<number | undefined, NumberInput>(undefined, { transform: toOptionalNumber });
 
@@ -35,4 +62,11 @@ export class EdgeLabel {
    * @default false
    */
   readonly transparent = input(false, { transform: booleanAttribute });
+
+  /** Centres the label on the point. */
+  protected readonly transform = computed(() => {
+    const x = this.x() ?? this.edge.labelPosition().x;
+    const y = this.y() ?? this.edge.labelPosition().y;
+    return `translate(-50%, -50%) translate(${String(x)}px, ${String(y)}px)`;
+  });
 }

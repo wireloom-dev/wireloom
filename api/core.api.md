@@ -304,6 +304,7 @@ export { ConnectionState }
 export class EdgeLabel {
     readonly height: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly selectEdgeOnClick: InputSignalWithTransform<boolean, unknown>;
+    protected readonly transform: Signal<string>;
     readonly transparent: InputSignalWithTransform<boolean, unknown>;
     readonly width: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly x: InputSignalWithTransform<number | undefined, NumberInput>;

@@ -52,6 +52,7 @@ import { NodeGeometry } from '@wireloom/kernel';
 import { NodeHandle } from '@wireloom/kernel';
 import { NodeHandleBounds } from '@wireloom/kernel';
 import { NodeOrigin } from '@wireloom/kernel';
+import { OnChanges } from '@angular/core';
 import { OnConnectStartParams } from '@wireloom/kernel';
 import { OnInit } from '@angular/core';
 import { OutputEmitterRef } from '@angular/core';
@@ -2839,7 +2840,9 @@ export class WlPane {
 }
 
 // @public
-export class WlPortal {
+export class WlPortal implements OnChanges {
+    constructor();
+    ngOnChanges(): void;
     readonly wlPortal: InputSignal<PortalTarget>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlPortal, "[wlPortal]", never, {
@@ -2855,6 +2858,7 @@ export class WlPortal {
 
 // @public
 export class WlPortalOutlet {
+    protected readonly entries: Signal<readonly PortalEntry[]>;
     readonly wlPortalOutlet: InputSignal<PortalTarget>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<WlPortalOutlet, "[wlPortalOutlet]", never, {
