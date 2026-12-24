@@ -1,6 +1,35 @@
-import { Component, ViewEncapsulation, booleanAttribute, input, numberAttribute, output } from '@angular/core';
-import { defaults, type ResizeParamsWithDirection, type StyleDeclarations } from '@wireloom/kernel';
+import {
+  Component,
+  ViewEncapsulation,
+  booleanAttribute,
+  computed,
+  input,
+  numberAttribute,
+  output,
+} from '@angular/core';
+import {
+  ResizeControlVariant,
+  defaults,
+  type ControlPosition,
+  type ResizeParamsWithDirection,
+  type StyleDeclarations,
+} from '@wireloom/kernel';
 import type { ResizeControlDirection, ResizeEvent, ShouldResize } from '@wireloom/primitives';
+import { NodeResizeControl } from './node-resize-control';
+import { toCssDeclarations } from './css-declarations';
+
+/*
+ * Ported from packages/react/src/additional-components/NodeResizer/NodeResizer.tsx of xyflow at
+ * 510a0c407862637b4ee4e8c43ef17174e770fce0.
+ */
+
+/** As upstream, the handles come after the lines and so lie above them. */
+const lines: readonly ControlPosition[] = ['top', 'right', 'bottom', 'left'];
+const handles: readonly ControlPosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+const controls: readonly Readonly<{ position: ControlPosition; variant: ResizeControlVariant }>[] = [
+  ...lines.map((position) => ({ position, variant: ResizeControlVariant.Line })),
+  ...handles.map((position) => ({ position, variant: ResizeControlVariant.Handle })),
+];
 
 /**
  * Lines and handles around a node that resize it.
@@ -12,8 +41,33 @@ import type { ResizeControlDirection, ResizeEvent, ShouldResize } from '@wireloo
  */
 @Component({
   selector: 'wl-node-resizer',
-  template: '',
+  imports: [NodeResizeControl],
+  template: `@if (isVisible()) {
+    @for (control of controls; track control.position) {
+      <wl-node-resize-control
+        [class]="control.variant === 'line' ? lineClass() : handleClass()"
+        [style]="control.variant === 'line' ? lineDeclarations() : handleDeclarations()"
+        [style.border-color]="control.variant === 'line' ? color() : undefined"
+        [style.background-color]="control.variant === 'line' ? undefined : color()"
+        [nodeId]="nodeId()"
+        [position]="control.position"
+        [variant]="control.variant"
+        [minWidth]="minWidth()"
+        [minHeight]="minHeight()"
+        [maxWidth]="maxWidth()"
+        [maxHeight]="maxHeight()"
+        [keepAspectRatio]="keepAspectRatio()"
+        [resizeDirection]="resizeDirection()"
+        [autoScale]="autoScale()"
+        [shouldResize]="shouldResize()"
+        (resizeStart)="resizeStart.emit($event)"
+        (resize)="resize.emit($event)"
+        (resizeEnd)="resizeEnd.emit($event)"
+      />
+    }
+  }`,
   encapsulation: ViewEncapsulation.None,
+  // The colours are bound here and not passed on, because as upstream they win over the styles.
   host: { style: 'display: contents' },
 })
 export class NodeResizer {
@@ -99,4 +153,13 @@ export class NodeResizer {
 
   /** The user has resized the node. */
   readonly resizeEnd = output<ResizeEvent>();
+
+  /** The eight controls. */
+  protected readonly controls = controls;
+
+  /** The styles of the handles, as Angular takes them. */
+  protected readonly handleDeclarations = computed(() => toCssDeclarations(this.handleStyle()));
+
+  /** The styles of the lines, as Angular takes them. */
+  protected readonly lineDeclarations = computed(() => toCssDeclarations(this.lineStyle()));
 }

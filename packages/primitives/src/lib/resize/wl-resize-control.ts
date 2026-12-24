@@ -1,5 +1,20 @@
-import { Directive, booleanAttribute, input, numberAttribute, output } from '@angular/core';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  numberAttribute,
+  output,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { defaults, type ControlPosition, type ResizeParams, type ResizeParamsWithDirection } from '@wireloom/kernel';
+import { ElementRegistry } from '../contracts';
+import { NODE_ID } from '../tokens';
+import type { FlowPart } from '../types';
 
 /** The payload of the outputs of a resize. */
 export interface ResizeEvent<Params extends ResizeParams = ResizeParams> {
@@ -15,9 +30,29 @@ export type ShouldResize = (event: MouseEvent, params: ResizeParamsWithDirection
 /** The directions a control may resize in. */
 export type ResizeControlDirection = 'horizontal' | 'vertical';
 
-/** Makes an element a control that resizes a node: the one around it, or the one named by `nodeId`. */
+const CONTROL = Symbol('resize control');
+
+/** The part of a control. It leads the gesture to the control that was pressed, with its limits and its outputs. */
+type ControlPart = FlowPart & { readonly [CONTROL]?: WlResizeControl };
+
+/** The control behind a part, or `undefined` for any other part. */
+export const controlOf = (part: FlowPart): WlResizeControl | undefined => (part as ControlPart)[CONTROL];
+
+/**
+ * Makes an element a control that resizes a node: the one around it, or the one named by `nodeId`. The look
+ * and the place of the element are its own; a press on it never drags the node or moves the viewport.
+ *
+ * @example
+ * ```html
+ * <app-task-card wlNode id="a" [(position)]="position" [(width)]="width" [(height)]="height">
+ *   <span wlResizeControl position="right" minWidth="120" class="grip"></span>
+ * </app-task-card>
+ * ```
+ */
 @Directive({ selector: '[wlResizeControl]', exportAs: 'wlResizeControl', host: { class: 'wl-resize-control' } })
 export class WlResizeControl {
+  private readonly around = inject(NODE_ID, { optional: true });
+
   /** The node. The node around the control by default. */
   readonly nodeId = input<string>();
 
@@ -26,7 +61,7 @@ export class WlResizeControl {
    *
    * @default 'bottom-right'
    */
-  readonly position = input<ControlPosition>('bottom-right');
+  readonly position = input<ControlPosition>();
 
   /**
    * The smallest width.
@@ -78,4 +113,21 @@ export class WlResizeControl {
 
   /** The user has resized the node. */
   readonly resizeEnd = output<ResizeEvent>();
+
+  /** The side or corner without a `position`. A component that extends the control may have another one. */
+  protected readonly defaultPosition: Signal<ControlPosition> = signal('bottom-right');
+
+  /** The side or corner the control moves, whether it was given or not. */
+  readonly controlPosition: Signal<ControlPosition> = computed(() => this.position() ?? this.defaultPosition());
+
+  constructor() {
+    const element = inject<ElementRef<Element>>(ElementRef).nativeElement;
+    const part = (): ControlPart => ({
+      kind: 'resize-control',
+      nodeId: this.nodeId() ?? this.around?.() ?? '',
+      position: this.controlPosition(),
+      [CONTROL]: this,
+    });
+    inject(DestroyRef).onDestroy(inject(ElementRegistry).register(element, part));
+  }
 }

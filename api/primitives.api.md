@@ -2911,13 +2911,16 @@ export class WlReconnectAnchor {
 
 // @public
 export class WlResizeControl {
+    constructor();
+    readonly controlPosition: Signal<ControlPosition>;
+    protected readonly defaultPosition: Signal<ControlPosition>;
     readonly keepAspectRatio: InputSignalWithTransform<boolean, unknown>;
     readonly maxHeight: InputSignalWithTransform<number, unknown>;
     readonly maxWidth: InputSignalWithTransform<number, unknown>;
     readonly minHeight: InputSignalWithTransform<number, unknown>;
     readonly minWidth: InputSignalWithTransform<number, unknown>;
     readonly nodeId: InputSignal<string | undefined>;
-    readonly position: InputSignal<ControlPosition>;
+    readonly position: InputSignal<ControlPosition | undefined>;
     readonly resize: OutputEmitterRef<ResizeEvent<ResizeParamsWithDirection>>;
     readonly resizeDirection: InputSignal<ResizeControlDirection | undefined>;
     readonly resizeEnd: OutputEmitterRef<ResizeEvent<Rect>>;
