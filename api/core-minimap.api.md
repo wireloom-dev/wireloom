@@ -19,10 +19,16 @@ import { XYPosition } from '@wireloom/kernel';
 
 // @public
 export class MiniMap<NodeType extends Node_2 = Node_2> {
+    constructor();
     readonly ariaLabel: InputSignal<string | null | undefined>;
     readonly bgColor: InputSignal<string | undefined>;
+    protected colorOfAll(value: MiniMapNodeValue<NodeType> | undefined): string | undefined;
     readonly height: InputSignalWithTransform<number, unknown>;
     readonly inversePan: InputSignalWithTransform<boolean, unknown>;
+    protected readonly label: Signal<string | null>;
+    protected readonly labelId: Signal<string>;
+    protected readonly look: MiniMapLook;
+    protected readonly mask: Signal<string>;
     readonly maskBorderRadius: InputSignalWithTransform<number, unknown>;
     readonly maskColor: InputSignal<string | undefined>;
     readonly maskStrokeColor: InputSignal<string | undefined>;
@@ -44,6 +50,8 @@ export class MiniMap<NodeType extends Node_2 = Node_2> {
     readonly pannable: InputSignalWithTransform<boolean, unknown>;
     readonly position: InputSignal<PanelPosition>;
     protected readonly sides: Signal<string>;
+    protected readonly strokeWidthOfMask: Signal<number | undefined>;
+    protected readonly viewBox: Signal<string>;
     readonly width: InputSignalWithTransform<number, unknown>;
     readonly zoomable: InputSignalWithTransform<boolean, unknown>;
     readonly zoomStep: InputSignalWithTransform<number, unknown>;
@@ -161,7 +169,7 @@ export class MiniMap<NodeType extends Node_2 = Node_2> {
         "nodeMouseEnter": "nodeMouseEnter";
         "nodeMouseMove": "nodeMouseMove";
         "nodeMouseLeave": "nodeMouseLeave";
-    }, never, never, true, never>;
+    }, ["template"], never, true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<MiniMap<any>, never>;
 }
@@ -184,6 +192,7 @@ export interface MiniMapNodeProps<NodeType extends Node_2 = Node_2> {
     readonly height: number;
     readonly id: string;
     readonly node: InternalNode<NodeType>;
+    readonly nodeClass: string | undefined;
     readonly selected: boolean;
     readonly shapeRendering: string;
     readonly strokeColor: string | undefined;

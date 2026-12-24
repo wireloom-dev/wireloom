@@ -1,15 +1,45 @@
+import { DOCUMENT } from '@angular/common';
 import {
   Component,
+  DestroyRef,
+  ElementRef,
   ViewEncapsulation,
+  afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
+  contentChild,
+  inject,
   input,
   numberAttribute,
   output,
+  untracked,
+  viewChild,
   type Type,
 } from '@angular/core';
-import type { Node, PanelPosition, XYPosition } from '@wireloom/kernel';
-import type { NodeEvent } from '@wireloom/primitives';
+import {
+  getMiniMapView,
+  type MiniMapMoveOptions,
+  type Node,
+  type PanelPosition,
+  type XYPosition,
+} from '@wireloom/kernel';
+import {
+  ElementRegistry,
+  FLOW_ID,
+  FlowAnnouncer,
+  FlowOptions,
+  InputPipeline,
+  NodesState,
+  ViewportState,
+  type NodeEvent,
+  type TargetEventType,
+} from '@wireloom/primitives';
+import { flowPositionAt, maskPath } from './minimap-geometry';
+import { MiniMapPan, MiniMapZoom, addMiniMapGesture, minimapNodeOf, type MiniMapControl } from './minimap-gestures';
+import { MiniMapNodeTemplate } from './minimap-node';
+import { MiniMapNodes, type MiniMapLook } from './minimap-nodes';
+import { nodesBounds } from './nodes-bounds';
 
 /** A value for every node of the minimap, or a function of the node. */
 export type MiniMapNodeValue<NodeType extends Node = Node> = string | ((node: NodeType) => string);
@@ -25,6 +55,13 @@ export interface MiniMapClickEvent {
 /**
  * A small picture of the flow with the part that is visible.
  *
+ * With `pannable` a drag on it moves the viewport, and with `zoomable` the wheel zooms. Both are gestures of the
+ * flow, `minimap-pan` and `minimap-zoom`, which `withGestures()` can replace or remove. For a gesture the minimap
+ * is the part `minimap`, and each node on it the part `custom` with the name `wl-minimap-node` and the id of the
+ * node.
+ *
+ * Without a `nodeColor` a node has the `background` of its `style`, then the colour of the stylesheet.
+ *
  * @example
  * ```html
  * <wire-loom [nodes]="nodes"><wl-minimap pannable zoomable /></wire-loom>
@@ -32,12 +69,41 @@ export interface MiniMapClickEvent {
  */
 @Component({
   selector: 'wl-minimap',
-  template: '',
+  imports: [MiniMapNodes],
+  template: `
+    <svg
+      #svg
+      class="angular-flow__minimap-svg"
+      role="img"
+      [attr.width]="width()"
+      [attr.height]="height()"
+      [attr.viewBox]="viewBox()"
+      [attr.aria-labelledby]="label() ? labelId() : null"
+    >
+      @if (label(); as text) {
+        <svg:title [attr.id]="labelId()">{{ text }}</svg:title>
+      }
+      <svg:g wlKitMiniMapNodes [look]="look" />
+      <svg:path
+        class="angular-flow__minimap-mask"
+        fill-rule="evenodd"
+        pointer-events="none"
+        [attr.d]="mask()"
+        [style.--global--xy-minimap-mask-stroke-width-props]="strokeWidthOfMask()"
+      />
+    </svg>
+  `,
   encapsulation: ViewEncapsulation.None,
   host: {
     class: 'angular-flow__panel angular-flow__minimap',
     'data-testid': 'wl__minimap',
     '[class]': 'sides()',
+    '[style.--global--xy-minimap-background-color-props]': 'bgColor()',
+    '[style.--global--xy-minimap-mask-background-color-props]': 'maskColor()',
+    '[style.--global--xy-minimap-mask-stroke-color-props]': 'maskStrokeColor()',
+    '[style.--global--xy-minimap-node-background-color-props]': 'colorOfAll(nodeColor())',
+    '[style.--global--xy-minimap-node-stroke-color-props]': 'colorOfAll(nodeStrokeColor())',
+    '[style.--global--xy-minimap-node-stroke-width-props]': 'nodeStrokeWidth()',
   },
 })
 export class MiniMap<NodeType extends Node = Node> {
@@ -58,12 +124,15 @@ export class MiniMap<NodeType extends Node = Node> {
    *
    * @default 5
    */
-  readonly nodeBorderRadius = input(5, { transform: numberAttribute });
+  readonly nodeBorderRadius = input(5, { transform: (value: unknown) => numberAttribute(value, 5) });
 
   /** The width of the border of a node. */
   readonly nodeStrokeWidth = input<number>();
 
-  /** A component that draws each node, as SVG. Its inputs are the fields of `MiniMapNodeProps`. */
+  /**
+   * A component that draws each node, as SVG: its selector is a `g` element with an attribute, such as
+   * `g[appMiniMapNode]`. It gets the fields of `MiniMapNodeProps` for which it has an input.
+   */
   readonly nodeComponent = input<Type<unknown>>();
 
   /** The colour of the background. */
@@ -75,15 +144,15 @@ export class MiniMap<NodeType extends Node = Node> {
   /** The colour of the border of the visible part. */
   readonly maskStrokeColor = input<string>();
 
-  /** The width of the border of the visible part. */
+  /** The width of the border of the visible part, in pixels of the minimap. */
   readonly maskStrokeWidth = input<number>();
 
   /**
-   * The radius of the corners of the visible part.
+   * The radius of the corners of the visible part, in flow units.
    *
    * @default 0
    */
-  readonly maskBorderRadius = input(0, { transform: numberAttribute });
+  readonly maskBorderRadius = input(0, { transform: (value: unknown) => numberAttribute(value, 0) });
 
   /**
    * Where the minimap is.
@@ -118,28 +187,28 @@ export class MiniMap<NodeType extends Node = Node> {
    *
    * @default 1
    */
-  readonly zoomStep = input(1, { transform: numberAttribute });
+  readonly zoomStep = input(1, { transform: (value: unknown) => numberAttribute(value, 1) });
 
   /**
-   * The space around the nodes.
+   * The space around the nodes and the visible part, in pixels of the minimap.
    *
    * @default 5
    */
-  readonly offsetScale = input(5, { transform: numberAttribute });
+  readonly offsetScale = input(5, { transform: (value: unknown) => numberAttribute(value, 5) });
 
   /**
    * The width in pixels.
    *
    * @default 200
    */
-  readonly width = input(200, { transform: numberAttribute });
+  readonly width = input(200, { transform: (value: unknown) => numberAttribute(value, 200) });
 
   /**
    * The height in pixels.
    *
    * @default 150
    */
-  readonly height = input(150, { transform: numberAttribute });
+  readonly height = input(150, { transform: (value: unknown) => numberAttribute(value, 150) });
 
   /** The accessible name. From the messages by default; `null` for none. */
   readonly ariaLabel = input<string | null>();
@@ -162,6 +231,162 @@ export class MiniMap<NodeType extends Node = Node> {
   /** The pointer left a node. */
   readonly nodeMouseLeave = output<NodeEvent<NodeType>>();
 
+  private readonly host = inject<ElementRef<Element>>(ElementRef).nativeElement;
+  private readonly svg = viewChild.required<ElementRef<Element>>('svg');
+  private readonly template = contentChild(MiniMapNodeTemplate);
+  private readonly flowId = inject(FLOW_ID);
+  private readonly nodes = inject(NodesState);
+  private readonly viewport = inject(ViewportState);
+  private readonly messages = inject(FlowAnnouncer).messages;
+  private readonly options = inject(FlowOptions);
+  private readonly minZoom = this.options.get('minZoom');
+  private readonly maxZoom = this.options.get('maxZoom');
+  private readonly translateExtent = this.options.get('translateExtent');
+
+  private readonly bounds = nodesBounds(this.nodes);
+  private readonly view = computed(() =>
+    getMiniMapView(
+      this.bounds(),
+      this.viewport.viewport(),
+      this.viewport.size(),
+      { width: this.width(), height: this.height() },
+      this.offsetScale(),
+    ),
+  );
+
   /** The class of each side the element touches. */
   protected readonly sides = computed(() => this.position().split('-').join(' '));
+  /** The id of the title, one for each flow as upstream. */
+  protected readonly labelId = computed(() => `angular-flow__minimap-desc-${this.flowId()}`);
+  /** The accessible name; empty for none. */
+  protected readonly label = computed(() => {
+    const given = this.ariaLabel();
+    return given === undefined ? this.messages()['minimap.ariaLabel'] : given;
+  });
+  /** What the picture covers. */
+  protected readonly viewBox = computed(() => {
+    const { x, y, width, height } = this.view().viewBox;
+    return [x, y, width, height].join(' ');
+  });
+  /** The part that is not visible. */
+  protected readonly mask = computed(() => {
+    const view = this.view();
+    return maskPath(view, this.offsetScale() * view.scale, this.maskBorderRadius());
+  });
+  /**
+   * In flow units. Here and not on the host, whose bindings run with the view around the minimap: that one would
+   * run whenever the scale changes.
+   */
+  protected readonly strokeWidthOfMask = computed(() => {
+    const width = this.maskStrokeWidth();
+    return width === undefined ? undefined : width * this.view().scale;
+  });
+  /** How the nodes look. */
+  protected readonly look: MiniMapLook = {
+    color: (node) => this.valueFor(this.nodeColor(), node),
+    strokeColor: (node) => this.valueFor(this.nodeStrokeColor(), node),
+    nodeClass: (node) => this.valueFor(this.nodeClass(), node),
+    strokeWidth: this.nodeStrokeWidth,
+    borderRadius: this.nodeBorderRadius,
+    view: computed(() => this.template()?.template ?? this.nodeComponent()),
+  };
+
+  constructor() {
+    const input = inject(InputPipeline);
+    const destroyRef = inject(DestroyRef);
+    const document = inject(DOCUMENT);
+    // Without this a drag on the minimap would move the canvas behind it.
+    destroyRef.onDestroy(inject(ElementRegistry).register(this.host, { kind: 'minimap' }));
+
+    const control: MiniMapControl = {
+      owns: (event) => this.owns(event),
+      moveOptions: () => untracked(() => this.moveOptions()),
+    };
+    // None of this runs on the server.
+    afterRenderEffect((onCleanup) => {
+      if (!this.pannable()) return;
+      onCleanup(
+        addMiniMapGesture(input, 'minimap-pan', control, (minimaps) => new MiniMapPan(this.viewport, minimaps)),
+      );
+    });
+    afterRenderEffect((onCleanup) => {
+      if (!this.zoomable()) return;
+      // By the test of upstream.
+      const isMac = document.defaultView?.navigator.userAgent.includes('Mac') ?? false;
+      onCleanup(
+        addMiniMapGesture(
+          input,
+          'minimap-zoom',
+          control,
+          (minimaps) => new MiniMapZoom(this.viewport, minimaps, isMac),
+        ),
+      );
+    });
+    afterNextRender(() => {
+      for (const stop of this.listen(input)) destroyRef.onDestroy(stop);
+    });
+  }
+
+  /** A colour for all nodes. A function gives each one its own, on its shape. */
+  protected colorOfAll(value: MiniMapNodeValue<NodeType> | undefined): string | undefined {
+    return typeof value === 'string' ? value : undefined;
+  }
+
+  private valueFor(value: MiniMapNodeValue<NodeType> | undefined, node: Node): string | undefined {
+    return typeof value === 'function' ? value(node as NodeType) : value;
+  }
+
+  private moveOptions(): MiniMapMoveOptions {
+    return {
+      scale: this.view().scale,
+      size: this.viewport.size(),
+      minZoom: this.minZoom(),
+      maxZoom: this.maxZoom(),
+      translateExtent: this.translateExtent(),
+      inversePan: this.inversePan(),
+      zoomStep: this.zoomStep(),
+    };
+  }
+
+  /** Whether an event is on this minimap. One that was made by a test has no path, and is on every one. */
+  private owns(event: Event): boolean {
+    const path = event.composedPath();
+    return path.length === 0 || path.includes(this.host);
+  }
+
+  private listen(input: InputPipeline): (() => void)[] {
+    /** The pointer leaves a node by an event that is somewhere else. */
+    let entered: string | undefined;
+    const outputs = {
+      click: this.nodeClick,
+      'double-click': this.nodeDoubleClick,
+      enter: this.nodeMouseEnter,
+      move: this.nodeMouseMove,
+      leave: this.nodeMouseLeave,
+    } as const satisfies Partial<Record<TargetEventType, unknown>>;
+    const stops = (Object.keys(outputs) as (keyof typeof outputs)[]).map((type) =>
+      input.onTarget('custom', type, ({ part, event }) => {
+        const id = minimapNodeOf(part);
+        if (id === undefined || !(type === 'leave' ? entered === id : this.owns(event))) return;
+        if (type === 'enter') entered = id;
+        else if (type === 'leave') entered = undefined;
+        const node = untracked(() => this.nodes.node(id)) as NodeType | undefined;
+        // The pointer also leaves a node that was just removed. There is nothing left to tell.
+        if (node) outputs[type].emit({ event, node });
+        if (type === 'click') this.reportClick(event);
+      }),
+    );
+    return [
+      ...stops,
+      input.onTarget('minimap', 'click', ({ event }) => {
+        if (this.owns(event)) this.reportClick(event);
+      }),
+    ];
+  }
+
+  private reportClick(event: MouseEvent): void {
+    const { left, top, width, height } = this.svg().nativeElement.getBoundingClientRect();
+    const point = { x: event.clientX - left, y: event.clientY - top };
+    this.minimapClick.emit({ event, position: flowPositionAt(point, { width, height }, untracked(this.view)) });
+  }
 }

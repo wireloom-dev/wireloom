@@ -1027,7 +1027,7 @@ export function getIntersectingNodes<Item extends InternalNode<NodeBase>>(index:
 export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | null): string;
 
 // @public
-export const getMiniMapView: (nodesBounds: Rect | null, viewport: Viewport, size: Dimensions, minimap: Dimensions, offsetScale?: number) => MiniMapView;
+export function getMiniMapView(nodesBounds: Rect | null, viewport: Viewport, size: Dimensions, minimap: Dimensions, offsetScale?: number): MiniMapView;
 
 // @public
 export function getNearestPointOnPath(path: string, position: Readonly<XYPosition>): XYPosition;
@@ -1647,7 +1647,7 @@ export type PaddingUnit = 'px' | '%';
 export type PaddingWithUnit = `${number}${PaddingUnit}` | number;
 
 // @public
-export const panByMiniMap: (viewport: Viewport, delta: XYPosition, options: MiniMapMoveOptions) => Viewport;
+export function panByMiniMap(viewport: Viewport, delta: XYPosition, options: MiniMapMoveOptions): Viewport;
 
 // @public
 export type PanelPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'center-left' | 'center-right';
@@ -2457,7 +2457,7 @@ export type XYZPosition = XYPosition & {
 export type ZIndexMode = 'auto' | 'basic' | 'manual';
 
 // @public
-export const zoomByMiniMap: (viewport: Viewport, sample: Pick<WheelSample, 'deltaY' | 'deltaMode' | 'modifiers'>, options: MiniMapMoveOptions, isMac: boolean) => Viewport;
+export function zoomByMiniMap(viewport: Viewport, sample: Pick<WheelSample, 'deltaY' | 'deltaMode' | 'modifiers'>, options: MiniMapMoveOptions, isMac: boolean): Viewport;
 
 // @public
 export type ZoomView = readonly [centerX: number, centerY: number, width: number];

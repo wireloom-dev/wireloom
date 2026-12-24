@@ -19,11 +19,13 @@ export interface MiniMapNodeProps<NodeType extends Node = Node> {
   readonly color: string | undefined;
   /** The radius of the corners, from `nodeBorderRadius`. */
   readonly borderRadius: number;
+  /** The class, from `nodeClass`. The built-in rectangle has it; a shape of your own puts it where it wants. */
+  readonly nodeClass: string | undefined;
   /** The colour of the border, from `nodeStrokeColor`. */
   readonly strokeColor: string | undefined;
   /** The width of the border, from `nodeStrokeWidth`. */
   readonly strokeWidth: number | undefined;
-  /** How edges are smoothed: `crispEdges` in Chrome, `geometricPrecision` elsewhere. */
+  /** How edges are smoothed: `crispEdges`, in the HTML of the server and in every browser. */
   readonly shapeRendering: string;
   /** Whether the node is selected. */
   readonly selected: boolean;
@@ -36,7 +38,8 @@ export interface MiniMapNodeContext<NodeType extends Node = Node> extends MiniMa
 }
 
 /**
- * The look of the nodes of a minimap as a template. The outermost elements need the prefix `svg:`.
+ * The look of the nodes of a minimap as a template. The outermost elements need the prefix `svg:`. It wins
+ * over a `nodeComponent`.
  *
  * @example
  * ```html
