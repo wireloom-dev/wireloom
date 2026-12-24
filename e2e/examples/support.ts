@@ -43,9 +43,12 @@ export async function painted(page: Page): Promise<void> {
 export async function open(page: Page, name: string): Promise<void> {
   await page.goto(`/examples/${name}`);
   await expect(page.locator('.angular-flow__pane').first()).toBeVisible();
-  // Some pages start without a node, or with all of them hidden by the application.
+  // Some pages start without a node, or with all of them hidden by the application. The time is for a page with
+  // hundreds of nodes on a busy machine: how fast it is, e2e/bench measures.
   await expect
-    .poll(() => nodes(page).evaluateAll((all) => all.every((each) => getComputedStyle(each).visibility !== 'hidden')))
+    .poll(() => nodes(page).evaluateAll((all) => all.every((each) => getComputedStyle(each).visibility !== 'hidden')), {
+      timeout: 20_000,
+    })
     .toBe(true);
   await painted(page);
 }
