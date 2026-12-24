@@ -1,10 +1,16 @@
 import { Component, ViewEncapsulation } from '@angular/core';
+import { BaseEdge } from './base-edge';
 import { BuiltInEdge } from './built-in-edge';
+import { drawEdge } from './draw-edge';
 
 /** An edge of straight lines with sharp corners: the type `step`. */
 @Component({
   selector: 'g[wlStepEdge]',
-  template: '',
+  imports: [BaseEdge],
+  templateUrl: './built-in-edge.html',
   encapsulation: ViewEncapsulation.None,
 })
-export class StepEdge extends BuiltInEdge {}
+export class StepEdge extends BuiltInEdge {
+  /** The path and the label position between the end points. */
+  protected readonly line = drawEdge(this, 'step');
+}

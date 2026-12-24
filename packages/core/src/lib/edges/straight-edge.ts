@@ -1,10 +1,16 @@
 import { Component, ViewEncapsulation } from '@angular/core';
+import { BaseEdge } from './base-edge';
 import { BuiltInEdge } from './built-in-edge';
+import { drawEdge } from './draw-edge';
 
 /** An edge as one straight line: the type `straight`. */
 @Component({
   selector: 'g[wlStraightEdge]',
-  template: '',
+  imports: [BaseEdge],
+  templateUrl: './built-in-edge.html',
   encapsulation: ViewEncapsulation.None,
 })
-export class StraightEdge extends BuiltInEdge {}
+export class StraightEdge extends BuiltInEdge {
+  /** The path and the label position between the end points. */
+  protected readonly line = drawEdge(this, 'straight');
+}

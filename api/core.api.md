@@ -38,6 +38,7 @@ import { TemplateRef } from '@angular/core';
 import { Type } from '@angular/core';
 import { WheelSample } from '@wireloom/primitives';
 import { WireloomInstance } from '@wireloom/primitives';
+import { WritableSignal } from '@angular/core';
 import { XYPosition } from '@wireloom/kernel';
 
 // @public
@@ -45,8 +46,12 @@ export class BaseEdge {
     readonly id: InputSignal<string | undefined>;
     readonly interactionWidth: InputSignalWithTransform<number, unknown>;
     readonly label: InputSignal<string | number | undefined>;
+    protected readonly labelAt: Signal<    {
+    x: number;
+    y: number;
+    } | undefined>;
     readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
-    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgPadding: InputSignalWithTransform<[number, number], [number, number] | undefined>;
     readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
     readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
     readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
@@ -56,6 +61,7 @@ export class BaseEdge {
     readonly markerStart: InputSignal<string | undefined>;
     readonly path: InputSignal<string>;
     readonly pathStyle: InputSignal<StyleDeclarations | undefined>;
+    protected readonly style: Signal<StyleDeclarations | undefined>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<BaseEdge, "g[wlBaseEdge]", never, {
         "id": {
@@ -135,6 +141,7 @@ export class BaseEdge {
 
 // @public
 export class BezierEdge extends BuiltInEdge {
+    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<BezierEdge, "g[wlBezierEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -147,7 +154,7 @@ export abstract class BuiltInEdge {
     readonly interactionWidth: InputSignalWithTransform<number, unknown>;
     readonly label: InputSignal<string | number | undefined>;
     readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
-    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgPadding: InputSignalWithTransform<[number, number], [number, number] | undefined>;
     readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
     readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
     readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
@@ -397,12 +404,20 @@ export class EdgeReconnectAnchor {
 
 // @public
 export class EdgeText {
+    constructor();
+    protected readonly background: Signal<StyleDeclarations | undefined>;
     readonly label: InputSignal<string | number | undefined>;
     readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
-    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgPadding: InputSignalWithTransform<[number, number], [number, number] | undefined>;
     readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
     readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
     readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
+    protected readonly size: WritableSignal<    {
+    width: number;
+    height: number;
+    }>;
+    protected readonly textStyle: Signal<StyleDeclarations | undefined>;
+    protected readonly transform: Signal<string>;
     readonly x: InputSignal<number>;
     readonly y: InputSignal<number>;
     // (undocumented)
@@ -447,7 +462,7 @@ export class EdgeText {
             "required": false;
             "isSignal": true;
         };
-    }, {}, never, never, true, never>;
+    }, {}, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<EdgeText, never>;
 }
@@ -505,6 +520,7 @@ export { PointerSample }
 
 // @public
 export class SimpleBezierEdge extends BuiltInEdge {
+    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<SimpleBezierEdge, "g[wlSimpleBezierEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -513,6 +529,7 @@ export class SimpleBezierEdge extends BuiltInEdge {
 
 // @public
 export class SmoothStepEdge extends BuiltInEdge {
+    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<SmoothStepEdge, "g[wlSmoothStepEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -521,6 +538,7 @@ export class SmoothStepEdge extends BuiltInEdge {
 
 // @public
 export class StepEdge extends BuiltInEdge {
+    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<StepEdge, "g[wlStepEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -529,6 +547,7 @@ export class StepEdge extends BuiltInEdge {
 
 // @public
 export class StraightEdge extends BuiltInEdge {
+    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<StraightEdge, "g[wlStraightEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)

@@ -1,5 +1,7 @@
-import { Component, ViewEncapsulation, booleanAttribute, input, numberAttribute } from '@angular/core';
+import { Component, ViewEncapsulation, computed, input } from '@angular/core';
 import { defaults, type StyleDeclarations } from '@wireloom/kernel';
+import { borderRadius, interactionWidthOf, paddingOf, toCssDeclarations, trueByDefault } from './edge-inputs';
+import { EdgeText } from './edge-text';
 
 /**
  * What every edge is drawn with: the path, a wider invisible one that is easy to hit, and a label.
@@ -11,7 +13,40 @@ import { defaults, type StyleDeclarations } from '@wireloom/kernel';
  */
 @Component({
   selector: 'g[wlBaseEdge]',
-  template: '',
+  imports: [EdgeText],
+  template: `
+    <svg:path
+      class="angular-flow__edge-path"
+      fill="none"
+      [attr.id]="id()"
+      [attr.d]="path()"
+      [style]="style()"
+      [attr.marker-start]="markerStart()"
+      [attr.marker-end]="markerEnd()"
+    />
+    @if (interactionWidth(); as width) {
+      <svg:path
+        class="angular-flow__edge-interaction"
+        fill="none"
+        stroke-opacity="0"
+        [attr.d]="path()"
+        [attr.stroke-width]="width"
+      />
+    }
+    @if (labelAt(); as at) {
+      <svg:g
+        wlEdgeText
+        [x]="at.x"
+        [y]="at.y"
+        [label]="label()"
+        [labelStyle]="labelStyle()"
+        [labelShowBg]="labelShowBg()"
+        [labelBgStyle]="labelBgStyle()"
+        [labelBgPadding]="labelBgPadding()"
+        [labelBgBorderRadius]="labelBgBorderRadius()"
+      />
+    }
+  `,
   encapsulation: ViewEncapsulation.None,
 })
 export class BaseEdge {
@@ -35,7 +70,7 @@ export class BaseEdge {
    *
    * @default true
    */
-  readonly labelShowBg = input(true, { transform: booleanAttribute });
+  readonly labelShowBg = input(true, { transform: trueByDefault });
 
   /** Styles of the background. */
   readonly labelBgStyle = input<StyleDeclarations>();
@@ -45,14 +80,14 @@ export class BaseEdge {
    *
    * @default [2, 4]
    */
-  readonly labelBgPadding = input<[number, number]>([2, 4]);
+  readonly labelBgPadding = input<[number, number], [number, number] | undefined>([2, 4], { transform: paddingOf });
 
   /**
    * The radius of the corners of the background.
    *
    * @default 2
    */
-  readonly labelBgBorderRadius = input(2, { transform: numberAttribute });
+  readonly labelBgBorderRadius = input(2, { transform: borderRadius });
 
   /** The centre of the label. */
   readonly labelX = input<number>();
@@ -71,5 +106,14 @@ export class BaseEdge {
    *
    * @default 20
    */
-  readonly interactionWidth = input(defaults.edgeInteractionWidth, { transform: numberAttribute });
+  readonly interactionWidth = input(defaults.edgeInteractionWidth, { transform: interactionWidthOf });
+
+  /** `pathStyle` as CSS declarations. */
+  protected readonly style = computed(() => toCssDeclarations(this.pathStyle()));
+
+  /** Where the label goes. There is none without a text and a place. */
+  protected readonly labelAt = computed(() => {
+    const [x, y] = [this.labelX(), this.labelY()];
+    return this.label() && Number.isFinite(x) && Number.isFinite(y) ? { x: Number(x), y: Number(y) } : undefined;
+  });
 }

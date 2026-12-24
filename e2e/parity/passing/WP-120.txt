@@ -1,0 +1,3 @@
+# Passes in Chromium, Firefox and WebKit. It looks for an id that no page has, so it holds with any markup;
+# edges.spec.ts of the kit proves that a hidden edge is not rendered. The other tests wait for the nodes (WP-110).
+edges.spec.ts › Edges › properties › hidden=true hides edge

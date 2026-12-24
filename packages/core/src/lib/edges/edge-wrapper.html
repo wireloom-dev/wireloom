@@ -1,0 +1,39 @@
+@if (shown(); as edge) {
+  <svg:g wlEdge [id]="id()" [class]="classes()" [wlKitAttributes]="attributes()" #line="wlEdge">
+    @if (look().view; as view) {
+      <ng-container [wlKitEdgeView]="view" />
+    } @else {
+      <!-- What g[wlBaseEdge] draws, without an element and a view of its own: most edges are this. -->
+      <svg:path
+        class="angular-flow__edge-path"
+        fill="none"
+        [attr.d]="line.path()"
+        [style]="style()"
+        [attr.marker-start]="line.context.markerStart()"
+        [attr.marker-end]="line.context.markerEnd()"
+      />
+      @if (interactionWidth(); as width) {
+        <svg:path
+          class="angular-flow__edge-interaction"
+          fill="none"
+          stroke-opacity="0"
+          [attr.d]="line.path()"
+          [attr.stroke-width]="width"
+        />
+      }
+      @if (edge.label) {
+        <svg:g
+          wlEdgeText
+          [x]="line.labelPosition().x"
+          [y]="line.labelPosition().y"
+          [label]="edge.label"
+          [labelStyle]="edge.labelStyle"
+          [labelShowBg]="edge.labelShowBg"
+          [labelBgStyle]="edge.labelBgStyle"
+          [labelBgPadding]="edge.labelBgPadding"
+          [labelBgBorderRadius]="edge.labelBgBorderRadius"
+        />
+      }
+    }
+  </svg:g>
+}

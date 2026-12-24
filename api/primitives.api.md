@@ -1975,6 +1975,9 @@ export class WlEdge {
 
 // @public
 export class WlEdgeLayer {
+    constructor();
+    readonly drawn: Signal<ReadonlySet<string>>;
+    offer(ids: Signal<readonly string[]>): void;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeLayer, "[wlEdgeLayer]", ["wlEdgeLayer"], {}, {}, never, never, true, never>;
     // (undocumented)

@@ -1,4 +1,4 @@
-import { Directive, booleanAttribute, input, numberAttribute } from '@angular/core';
+import { Directive, input } from '@angular/core';
 import {
   Position,
   defaults,
@@ -7,6 +7,7 @@ import {
   type StepPathOptions,
   type StyleDeclarations,
 } from '@wireloom/kernel';
+import { borderRadius, interactionWidthOf, paddingOf, trueByDefault } from './edge-inputs';
 
 /** The inputs the built-in edges share. Extend it for an edge that takes the same ones. */
 @Directive()
@@ -63,7 +64,7 @@ export abstract class BuiltInEdge {
    *
    * @default true
    */
-  readonly labelShowBg = input(true, { transform: booleanAttribute });
+  readonly labelShowBg = input(true, { transform: trueByDefault });
 
   /** Styles of the background. */
   readonly labelBgStyle = input<StyleDeclarations>();
@@ -73,14 +74,14 @@ export abstract class BuiltInEdge {
    *
    * @default [2, 4]
    */
-  readonly labelBgPadding = input<[number, number]>([2, 4]);
+  readonly labelBgPadding = input<[number, number], [number, number] | undefined>([2, 4], { transform: paddingOf });
 
   /**
    * The radius of the corners of the background.
    *
    * @default 2
    */
-  readonly labelBgBorderRadius = input(2, { transform: numberAttribute });
+  readonly labelBgBorderRadius = input(2, { transform: borderRadius });
 
   /** The reference to the marker at the start: `url(#…)`. */
   readonly markerStart = input<string>();
@@ -93,5 +94,5 @@ export abstract class BuiltInEdge {
    *
    * @default 20
    */
-  readonly interactionWidth = input(defaults.edgeInteractionWidth, { transform: numberAttribute });
+  readonly interactionWidth = input(defaults.edgeInteractionWidth, { transform: interactionWidthOf });
 }

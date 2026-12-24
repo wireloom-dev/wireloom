@@ -1,0 +1,625 @@
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { MarkerType, edgePaths, getStraightPath, type Edge, type EdgeEndpoints, type Node } from '@wireloom/kernel';
+import {
+  EDGE_LAYER,
+  EdgeLayer,
+  EdgesState,
+  FLOW_OVERRIDES,
+  FlowEvents,
+  NodesState,
+  SpatialService,
+  ViewportState,
+  injectEdgeContext,
+  injectFlowEvent,
+  provideWireloom,
+  withEdgePaths,
+  type EdgeRenderer as LayerRenderer,
+  type FlowErrorEvent,
+} from '@wireloom/primitives';
+import {
+  FakeViewportState,
+  RenderCounter,
+  chainEdges,
+  gridNodes,
+  nestedNodes,
+  provideFake,
+  render,
+  renderOnServer,
+  testNode,
+} from '../../../../primitives/src/lib/testing-internal';
+import { Wireloom } from '../flow';
+import { EdgeLabel } from '../portals';
+import type { EdgeTypes } from '../types/type-registry';
+import {
+  BaseEdge,
+  BezierEdge,
+  EdgeText,
+  SimpleBezierEdge,
+  SmoothStepEdge,
+  StepEdge,
+  StraightEdge,
+  WlEdgeType,
+} from './index';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const renders = new RenderCounter();
+let runtime: { edges: EdgesState; nodes: NodesState; events: FlowEvents };
+
+@Component({ selector: 'app-probe', template: '' })
+class Probe {
+  constructor() {
+    runtime = { edges: inject(EdgesState), nodes: inject(NodesState), events: inject(FlowEvents) };
+  }
+}
+
+/** A custom edge as an application writes it: what upstream passes, and HTML in a label. */
+@Component({
+  selector: 'g[appButtonEdge]',
+  imports: [BaseEdge, EdgeLabel],
+  template: `
+    <svg:g wlBaseEdge [path]="path()" [interactionWidth]="interactionWidth()" />
+    <svg:circle r="4" [attr.cx]="sourceX()" />
+    <wl-edge-label selectEdgeOnClick>{{ edge.id() }} {{ data()?.['title'] }}</wl-edge-label>
+  `,
+})
+class ButtonEdge {
+  readonly sourceX = input.required<number>();
+  readonly sourceY = input.required<number>();
+  readonly targetX = input.required<number>();
+  readonly targetY = input.required<number>();
+  readonly data = input<Record<string, unknown>>();
+  readonly interactionWidth = input<number>();
+  protected readonly edge = injectEdgeContext();
+  protected readonly path = computed(
+    () =>
+      getStraightPath({
+        sourceX: this.sourceX(),
+        sourceY: this.sourceY(),
+        targetX: this.targetX(),
+        targetY: this.targetY(),
+      })[0],
+  );
+}
+
+@Component({ selector: 'app-html-edge', template: '<b>{{ other() }}</b>' })
+class HtmlEdge {
+  readonly other = input('');
+}
+
+@Component({
+  selector: 'app-page',
+  imports: [Probe, WlEdgeType, Wireloom],
+  template: `
+    <wire-loom
+      id="flow"
+      [(nodes)]="nodes"
+      [(edges)]="edges"
+      [edgeTypes]="types()"
+      [elementsSelectable]="selectable()"
+      [edgesFocusable]="focusable()"
+      [defaultMarkerColor]="markerColor()"
+      (flowError)="errors.push($event)"
+    >
+      <app-probe />
+      <ng-template wlEdgeType="counted" let-edge let-id="id">
+        <svg:path [attr.d]="'M' + edge.sourceX + ',0 L' + edge.targetX + ',0'" />
+        {{ id }}
+      </ng-template>
+      <ng-template wlEdgeType="wrong"><b>text</b></ng-template>
+    </wire-loom>
+  `,
+})
+class Page {
+  readonly nodes = signal<Node[]>([testNode('a', 0, 0), testNode('b', 200, 100), testNode('c', 0, 300)]);
+  readonly edges = signal<Edge[]>([{ id: 'e', source: 'a', target: 'b' }]);
+  readonly types = signal<EdgeTypes>({ button: ButtonEdge, html: HtmlEdge, counting: Counted, still: Still });
+  readonly selectable = signal(true);
+  readonly focusable = signal(true);
+  readonly markerColor = signal<string | null>('#b1b1b7');
+  readonly errors: FlowErrorEvent[] = [];
+}
+
+@Component({
+  selector: 'g[appCounted]',
+  template: '{{ edge.sourceX() }}{{ edge.targetX() }}{{ renders.count(edge.id()) }}',
+})
+class Counted {
+  protected readonly renders = renders;
+  protected readonly edge = injectEdgeContext();
+}
+@Component({ selector: 'g[appStill]', template: `{{ data()?.['title'] }}{{ renders.count('still') }}` })
+class Still {
+  protected readonly renders = renders;
+  readonly data = input<Record<string, unknown>>();
+}
+
+const ends: EdgeEndpoints = {
+  sourceX: 50,
+  sourceY: 40,
+  targetX: 250,
+  targetY: 100,
+  sourcePosition: 'bottom',
+  targetPosition: 'top',
+};
+
+/** The page with one edge from `a` to `b`. */
+async function setup(edge: Partial<Edge> = {}, providers: Parameters<typeof render>[1] = []) {
+  const page = await render(Page, providers);
+  const show = async (...edges: Partial<Edge>[]) => {
+    page.component.edges.set(edges.map((fields, i) => ({ id: `e${String(i)}`, source: 'a', target: 'b', ...fields })));
+    await page.fixture.whenStable();
+  };
+  await show({ id: 'e', ...edge });
+  const all = (selector: string) => [...page.host.querySelectorAll(selector)];
+  const line = () => page.host.querySelector('.angular-flow__edge-path');
+  return { ...page, all, show, line, group: () => page.element('[data-id="e"]') };
+}
+const classesOf = (element: Element) => [...element.classList].sort().join(' ');
+const attributes = (element: Element | null | undefined) =>
+  Object.fromEntries([...(element?.attributes ?? [])].map(({ name, value }) => [name, value]));
+
+describe('the element of an edge', () => {
+  it('has the classes and the attributes of upstream', async () => {
+    const { group } = await setup({ class: 'mine', className: 'react', selected: true, animated: true });
+    expect(attributes(group())).toMatchObject({
+      tabindex: '0',
+      role: 'group',
+      'aria-roledescription': 'edge',
+      'aria-label': 'Edge from a to b',
+      'aria-describedby': 'angular-flow__edge-desc-flow',
+      'data-id': 'e',
+      'data-testid': 'wl__edge-e',
+    });
+    expect(classesOf(group())).toEqual(
+      'angular-flow__edge angular-flow__edge-default animated mine nopan react selectable selected wl-edge',
+    );
+    expect(group().parentElement?.localName).toBe('svg');
+    expect(group().parentElement?.parentElement?.className).toBe('wl-edge-layer angular-flow__edges');
+  });
+
+  it('follows the options, and the fields of the edge win', async () => {
+    const { component, fixture, group, show } = await setup();
+    component.selectable.set(false);
+    component.focusable.set(false);
+    await fixture.whenStable();
+    expect(classesOf(group())).toBe('angular-flow__edge angular-flow__edge-default nopan wl-edge');
+    expect(attributes(group())).toMatchObject({ role: 'img' });
+    expect(group().hasAttribute('tabindex')).toBe(false);
+    expect(group().hasAttribute('aria-describedby')).toBe(false);
+    await show({ id: 'e', selectable: true, focusable: true, ariaRole: 'link' });
+    expect(group().classList.contains('selectable')).toBe(true);
+    expect(attributes(group())).toMatchObject({ role: 'link', tabindex: '0' });
+  });
+
+  it('has the label of the edge, the one of upstream, or none for null', async () => {
+    const { group, show } = await setup({ ariaLabel: 'my edge' });
+    expect(group().getAttribute('aria-label')).toBe('my edge');
+    await show({ id: 'e', ariaLabel: '' });
+    expect(group().getAttribute('aria-label')).toBe('Edge from a to b');
+    await show({ id: 'e', ariaLabel: null as unknown as string });
+    expect(group().hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('writes every entry of domAttributes, which wins, and takes it back', async () => {
+    const { group, show } = await setup({
+      domAttributes: { 'data-x': 1, tabIndex: -1, role: 'note', 'aria-hidden': true, title: null, onclick: 'alert()' },
+    });
+    expect(attributes(group())).toMatchObject({ 'data-x': '1', tabindex: '-1', role: 'note', 'aria-hidden': 'true' });
+    expect(group().hasAttribute('title')).toBe(false);
+    expect(group().hasAttribute('onclick')).toBe(false);
+    await show({ id: 'e' });
+    expect(group().hasAttribute('data-x')).toBe(false);
+    expect(group().getAttribute('role')).toBe('group');
+  });
+
+  it('is not there for a hidden edge and for one without end points; the others are', async () => {
+    const { all, component, fixture, show } = await setup();
+    await show({ id: 'hidden', hidden: true }, { id: 'broken', target: 'nobody' }, { id: 'fine' });
+    expect(all('.angular-flow__edge').map((edge) => edge.getAttribute('data-id'))).toEqual(['fine']);
+    expect(component.errors).not.toContainEqual(expect.objectContaining({ code: '011' }));
+    runtime.edges.updateEdge('hidden', { hidden: false });
+    await fixture.whenStable();
+    expect(all('.angular-flow__edge')).toHaveLength(2);
+  });
+});
+
+describe('the path of an edge', () => {
+  it('has the style of the edge, as an object or as a string', async () => {
+    const { element, show } = await setup({
+      style: { stroke: 'red', strokeWidth: 2, opacity: 0.5, '--mine': 3, 'stroke-dasharray': '5' },
+    });
+    const style = () => element('.angular-flow__edge-path').getAttribute('style') ?? '';
+    for (const part of ['stroke: red', 'stroke-width: 2px', 'opacity: 0.5', '--mine: 3', 'stroke-dasharray: 5'])
+      expect(style()).toContain(part);
+    await show({ id: 'e', style: 'stroke: blue' });
+    expect(style()).toBe('stroke: blue;');
+  });
+
+  it('has a wide invisible path beside it, unless the width is 0', async () => {
+    const { host, line, show } = await setup();
+    const wide = () => host.querySelector('.angular-flow__edge-interaction');
+    expect(attributes(wide())).toMatchObject({
+      d: line()?.getAttribute('d'),
+      fill: 'none',
+      'stroke-opacity': '0',
+      'stroke-width': '20',
+    });
+    await show({ id: 'e', interactionWidth: 42 });
+    expect(wide()?.getAttribute('stroke-width')).toBe('42');
+    await show({ id: 'e', interactionWidth: 0 });
+    expect(wide()).toBeNull();
+  });
+
+  it.each(Object.entries(edgePaths))('is the one of the type %s', async (type, path) => {
+    const { group, line, show } = await setup({ type });
+    expect(line()?.getAttribute('d')).toBe(path(ends)[0]);
+    expect(group().classList).toContain(`angular-flow__edge-${type}`);
+    const pathOptions = { curvature: 0.9, offset: 60, borderRadius: 9 };
+    await show({ id: 'e', type, pathOptions });
+    expect(line()?.getAttribute('d')).toBe(path({ ...ends, ...pathOptions })[0]);
+  });
+
+  it('is the one of a function that was registered, with its label position', async () => {
+    const providers = [provideWireloom(withEdgePaths({ hook: () => ['M1,2 L3,4', 30, 40, 0, 0] }))];
+    const { component, element, group, line } = await setup({ type: 'hook', label: 'here' }, providers);
+    expect(line()?.getAttribute('d')).toBe('M1,2 L3,4');
+    expect(group().getAttribute('class')).toContain('angular-flow__edge-hook');
+    expect(element('.angular-flow__edge-textwrapper').getAttribute('transform')).toBe('translate(30 40)');
+    expect(component.errors).toEqual([]);
+  });
+
+  it('falls back to the default type and reports it once', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue();
+    const { component, group, line, show } = await setup({ type: 'nobody' });
+    await show({ id: 'e', type: 'nobody' }, { type: 'nobody' });
+    expect(line()?.getAttribute('d')).toBe(edgePaths.default(ends)[0]);
+    expect(group().getAttribute('class')).toContain('angular-flow__edge-default');
+    expect(component.errors).toEqual([
+      { code: '011', message: 'Edge type "nobody" not found. Using fallback type "default".' },
+    ]);
+    warn.mockRestore();
+  });
+});
+
+describe('the label of an edge', () => {
+  it('has the fields and the classes of upstream', async () => {
+    const { element, host, show } = await setup({
+      label: 'yes',
+      labelStyle: { fill: 'red', fontWeight: 700 },
+      labelBgStyle: { fill: 'blue' },
+      labelBgPadding: [3, 5],
+      labelBgBorderRadius: 6,
+    });
+    const text = element('.angular-flow__edge-textwrapper > text.angular-flow__edge-text');
+    expect(text.textContent).toBe('yes');
+    expect(text.getAttribute('style')).toBe('fill: red; font-weight: 700;');
+    expect(attributes(element('rect.angular-flow__edge-textbg'))).toMatchObject({
+      x: '-3',
+      y: '-5',
+      width: '6',
+      height: '10',
+      rx: '6',
+      ry: '6',
+      style: 'fill: blue;',
+    });
+    await show({ id: 'e', label: 1, labelShowBg: false });
+    expect(element('.angular-flow__edge-text').textContent).toBe('1');
+    expect(host.querySelector('.angular-flow__edge-textbg')).toBeNull();
+    await show({ id: 'e', label: '' });
+    expect(host.querySelector('.angular-flow__edge-textwrapper')).toBeNull();
+  });
+});
+
+describe('markers', () => {
+  it('are defined once per flow and referred to by the id of upstream', async () => {
+    const { all, element, host, show } = await setup();
+    expect(host.querySelector('.angular-flow__marker')).toBeNull();
+    const marker = { type: MarkerType.ArrowClosed, color: 'red', width: 20, strokeWidth: 2, orient: 'auto' };
+    await show(
+      { id: 'e', markerStart: 'mine', markerEnd: marker },
+      { markerEnd: marker, markerStart: { type: 'arrow' } },
+    );
+    expect(all('marker.angular-flow__arrowhead')).toHaveLength(2);
+    const id = 'flow__color=red&orient=auto&strokeWidth=2&type=arrowclosed&width=20';
+    const lines = all('.angular-flow__edge-path');
+    expect(lines.map((path) => path.getAttribute('marker-end'))).toEqual([`url('#${id}')`, `url('#${id}')`]);
+    expect(lines.map((path) => path.getAttribute('marker-start'))).toEqual([
+      "url('#mine')",
+      "url('#flow__type=arrow')",
+    ]);
+    const [open, closed] = [...all('marker')].sort((a, b) => b.id.length - a.id.length).reverse();
+    expect(closed?.id).toBe(id);
+    expect(attributes(closed)).toMatchObject({
+      markerWidth: '20',
+      markerHeight: '12.5',
+      viewBox: '-10 -10 20 20',
+      markerUnits: 'strokeWidth',
+      orient: 'auto',
+      refX: '0',
+      refY: '0',
+    });
+    expect(closed?.firstElementChild?.getAttribute('class')).toBe('arrowclosed');
+    expect(closed?.firstElementChild?.getAttribute('points')).toBe('-5,-4 0,0 -5,4 -5,-4');
+    expect(closed?.firstElementChild?.getAttribute('style')).toBe('stroke-width: 2; stroke: red; fill: red;');
+    expect(open?.firstElementChild?.getAttribute('style')).toBe('stroke-width: 1; stroke: rgb(177, 177, 183);');
+    expect(open?.firstElementChild?.getAttribute('fill')).toBe('none');
+    expect(element('.angular-flow__marker').getAttribute('aria-hidden')).toBe('true');
+    expect(element('.angular-flow__edges').firstElementChild).toBe(element('.angular-flow__marker'));
+  });
+
+  it('of an unknown type are reported', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue();
+    const { all, component } = await setup({ markerEnd: { type: 'star' as MarkerType } });
+    expect(all('marker')).toHaveLength(0);
+    expect(component.errors).toEqual([{ code: '009', message: 'Marker type "star" doesn\'t exist.' }]);
+    warn.mockRestore();
+  });
+});
+
+describe('the stacking order', () => {
+  it('is on the svg of each edge, and follows zIndex, sub flows and the selection', async () => {
+    const { all, component, fixture } = await setup();
+    component.nodes.set(nestedNodes().concat(testNode('root', 0, 0)));
+    component.edges.set([
+      { id: 'plain', source: 'free', target: 'root' },
+      { id: 'raised', source: 'free', target: 'root', zIndex: 7 },
+      { id: 'child', source: 'free', target: 'a' },
+      { id: 'children', source: 'a', target: 'b' },
+    ]);
+    await fixture.whenStable();
+    const order = () => all('svg:has(> .angular-flow__edge)').map((svg) => (svg as SVGElement).style.zIndex);
+    expect(order()).toEqual(['0', '7', '1', '1']);
+    runtime.edges.updateEdge('plain', { selected: true });
+    await fixture.whenStable();
+    expect(order()[0]).toBe('1000');
+  });
+});
+
+describe('a custom edge', () => {
+  it('is a component that gets the properties it declares', async () => {
+    const { element, group, component, fixture } = await setup({ type: 'button', data: { title: 'one' } });
+    expect(group().getAttribute('class')).toContain('angular-flow__edge-button');
+    const custom = element('g[appButtonEdge]');
+    expect(custom.parentElement).toBe(group());
+    expect(custom.namespaceURI).toBe(SVG);
+    expect(element('circle').getAttribute('cx')).toBe('50');
+    expect(element('.angular-flow__edge-interaction').getAttribute('stroke-width')).toBe('20');
+    const [, x, y] = edgePaths.default(ends);
+    const label = element('.angular-flow__edgelabel-renderer .angular-flow__edge-label');
+    expect(label.textContent.trim()).toBe('e one');
+    // `<wl-edge-label>` asks the edge around it where to go.
+    expect(label.style.transform.replaceAll(' ', '')).toContain(`translate(${String(x)}px,${String(y)}px)`);
+    runtime.nodes.updateNode('a', { position: { x: 10, y: 0 } });
+    runtime.edges.updateEdgeData('e', { title: 'two' });
+    await fixture.whenStable();
+    expect(element('g[appButtonEdge]')).toBe(custom);
+    expect(element('circle').getAttribute('cx')).toBe('60');
+    expect(label.textContent.trim()).toBe('e two');
+    expect(component.errors).toEqual([]);
+  });
+
+  it('is a template, which wins over a component of the same name', async () => {
+    const { component, element, fixture, show } = await setup({ type: 'counted' });
+    component.types.set({ counted: ButtonEdge });
+    await fixture.whenStable();
+    expect(element('[data-id="e"] > path').getAttribute('d')).toBe('M50,0 L250,0');
+    expect(element('[data-id="e"] > path').namespaceURI).toBe(SVG);
+    await show({ id: 'e', type: 'button' });
+    component.types.set({ button: ButtonEdge, default: BezierEdge });
+    await fixture.whenStable();
+    expect(element('g[appButtonEdge]')).toBeDefined();
+    await show({ id: 'e' });
+    expect(element('[data-id="e"] > g[wlBezierEdge] path').getAttribute('d')).toBe(edgePaths.default(ends)[0]);
+  });
+
+  it('is reported when its elements are not SVG', async () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue();
+    const { component, show } = await setup({ type: 'html' });
+    const codes = () => component.errors.splice(0).map(({ code }) => code);
+    expect(codes()).toEqual(['edge-selector', 'unbound-input', 'wrong-namespace']);
+    await show({ id: 'e', type: 'wrong' });
+    expect(component.errors[0]?.message).toContain('has a <b> that is HTML');
+    expect(codes()).toEqual(['wrong-namespace']);
+    warn.mockRestore();
+  });
+});
+
+describe('what runs again', () => {
+  it('is only the edges of the node that moved, and one view for an edge that comes or goes', async () => {
+    const { all, component, fixture } = await setup();
+    const nodes = gridNodes(30);
+    component.nodes.set(nodes);
+    component.edges.set(chainEdges(nodes).map((edge) => ({ ...edge, type: 'counting' })));
+    await fixture.whenStable();
+    const before = all('.angular-flow__edge');
+    renders.take();
+    runtime.nodes.updateNode('n5', { position: { x: 1, y: 1 } });
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({ e4: 1, e5: 1 });
+    runtime.edges.addEdges({ id: 'new', source: 'n1', target: 'n9', type: 'counting' });
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({ new: 1 });
+    runtime.edges.setEdges((edges) => edges.filter(({ id }) => id !== 'e3'));
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({});
+    expect(all('.angular-flow__edge').slice(0, -1)).toEqual(before.filter((_, i) => i !== 3));
+  });
+
+  it('is nothing in a view that reads only the data', async () => {
+    const { fixture, group } = await setup({ type: 'still', data: { title: 'same' } });
+    renders.take();
+    runtime.nodes.updateNode('a', { position: { x: 1, y: 1 } });
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({});
+    expect(group().textContent).toContain('same');
+  });
+});
+
+describe('a template of an edge type', () => {
+  it('is the look of the type while it exists', async () => {
+    @Component({
+      imports: [WlEdgeType, Wireloom],
+      template: `
+        <wire-loom [nodes]="nodes" [edges]="edges">
+          @if (shown()) {
+            <ng-template wlEdgeType="link"><svg:circle r="5" /></ng-template>
+          }
+        </wire-loom>
+      `,
+    })
+    class Toggled {
+      readonly shown = signal(true);
+      readonly nodes = [testNode('a', 0, 0), testNode('b', 200, 100)];
+      readonly edges: Edge[] = [{ id: 'e', source: 'a', target: 'b', type: 'link' }];
+    }
+    const { component, fixture, host } = await render(Toggled);
+    expect(host.querySelector('[data-id="e"] circle')).not.toBeNull();
+    component.shown.set(false);
+    await fixture.whenStable();
+    expect(host.querySelector('[data-id="e"] circle')).toBeNull();
+    expect(host.querySelector('[data-id="e"] .angular-flow__edge-path')).not.toBeNull();
+  });
+
+  it('runs again as a component does, unless the component it is written in runs', async () => {
+    @Component({
+      imports: [Probe, WlEdgeType, Wireloom],
+      template: `
+        <wire-loom [defaultNodes]="nodes" [defaultEdges]="edges">
+          <app-probe />
+          <ng-template wlEdgeType="link" let-edge>{{ edge.sourceX }}{{ renders.count(edge.id) }}</ng-template>
+          <ng-template wlEdgeType="still" let-data="data"
+            >{{ data?.['title'] }}{{ renders.count('still') }}</ng-template
+          >
+        </wire-loom>
+      `,
+    })
+    class Uncontrolled {
+      readonly nodes = gridNodes(4);
+      readonly edges = chainEdges(this.nodes).map((edge, i) => ({ ...edge, type: i === 0 ? 'still' : 'link' }));
+      protected readonly renders = renders;
+    }
+    const { fixture } = await render(Uncontrolled);
+    expect(renders.take()).toMatchObject({ still: 1, e1: 1, e2: 1 });
+    runtime.nodes.updateNode('n1', { position: { x: 1, y: 1 } });
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({ e1: 1 });
+  });
+});
+
+describe('the seams', () => {
+  it('render what the spatial service calls visible', async () => {
+    const visible = signal<readonly string[]>(['e1']);
+    const { all, show, fixture } = await setup({}, [
+      {
+        provide: FLOW_OVERRIDES,
+        useValue: [provideFake(SpatialService, { visibleEdgeIds: visible, visibleNodeIds: signal([]) })],
+      },
+    ]);
+    await show({}, {}, {});
+    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['e1']);
+    visible.set(['e0', 'e2']);
+    await fixture.whenStable();
+    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['e0', 'e2']);
+  });
+
+  it('offer a layer the edges without a component or a template', async () => {
+    const asked = new Set<string | undefined>();
+    class Layer extends EdgeLayer {
+      override draws({ type }: Edge): boolean {
+        asked.add(type);
+        return true;
+      }
+      override create(): LayerRenderer {
+        const nothing = () => undefined;
+        return { setScene: nothing, update: nothing, draw: nothing, destroy: nothing };
+      }
+    }
+    const { all, show } = await setup({}, [
+      { provide: EDGE_LAYER, useClass: Layer },
+      { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
+    ]);
+    await show({ id: 'plain' }, { id: 'step', type: 'step' }, { id: 'custom', type: 'button' });
+    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['custom']);
+    expect([...asked]).toEqual([undefined, 'step']);
+  });
+});
+
+describe('the outputs', () => {
+  it('reach a child of the flow', async () => {
+    const heard: string[] = [];
+    @Component({ selector: 'app-child', template: '' })
+    class Child {
+      constructor() {
+        injectFlowEvent('edgeClick', ({ edge }) => heard.push(edge.id));
+      }
+    }
+    @Component({
+      imports: [Child, Probe, Wireloom],
+      template: '<wire-loom (edgeClick)="heard.push($event.edge.id)"><app-child /><app-probe /></wire-loom>',
+    })
+    class Heard {
+      protected readonly heard = heard;
+    }
+    await render(Heard);
+    runtime.events.emit('edgeClick', { event: new MouseEvent('click'), edge: { id: 'e', source: 'a', target: 'b' } });
+    expect(heard).toEqual(['e', 'e']);
+  });
+});
+
+describe('on the server', () => {
+  it('has every edge with the path it has in the browser', async () => {
+    const html = await renderOnServer(Page);
+    expect(html).toContain(`d="${edgePaths.default(ends)[0]}"`);
+    expect(html).toMatch(/<svg[^>]* style="z-index: ?0;?"[^>]*><g[^>]* class="wl-edge angular-flow__edge/);
+    expect(html).toContain('data-testid="wl__edge-e"');
+  });
+});
+
+describe('the building blocks', () => {
+  @Component({
+    imports: [BaseEdge, BezierEdge, EdgeText, SimpleBezierEdge, SmoothStepEdge, StepEdge, StraightEdge],
+    template: `
+      <svg>
+        <g wlBaseEdge id="base" path="M0,0" label="yes" [labelX]="1" [labelY]="2" [pathStyle]="{ stroke: 'red' }"></g>
+        <g wlBaseEdge class="bare" path="M0,0" label="no place" interactionWidth="0"></g>
+        <g wlEdgeText [x]="1" [y]="2" label="text"><title>more</title></g>
+        <g
+          wlBezierEdge
+          id="b"
+          [sourceX]="0"
+          [sourceY]="0"
+          [targetX]="10"
+          [targetY]="20"
+          style="stroke: red"
+          label="b"
+        ></g>
+        <g wlSimpleBezierEdge [sourceX]="0" [sourceY]="0" [targetX]="10" [targetY]="20" markerEnd="url(#m)"></g>
+        <g wlSmoothStepEdge [sourceX]="0" [sourceY]="0" [targetX]="10" [targetY]="20" [pathOptions]="{ offset: 3 }"></g>
+        <g wlStepEdge [sourceX]="0" [sourceY]="0" [targetX]="10" [targetY]="20" [interactionWidth]="0"></g>
+        <g wlStraightEdge [sourceX]="0" [sourceY]="0" [targetX]="10" [targetY]="20" labelShowBg="false" label="s"></g>
+      </svg>
+    `,
+  })
+  class Blocks {}
+
+  it('draw the same without a flow', async () => {
+    const { element, host } = await render(Blocks);
+    const points = { sourceX: 0, sourceY: 0, targetX: 10, targetY: 20 };
+    const d = (selector: string) => element(`${selector} .angular-flow__edge-path`).getAttribute('d');
+    expect(element('path#base').getAttribute('style')).toBe('stroke: red;');
+    expect(element('[wlBaseEdge] [wlEdgeText]').getAttribute('transform')).toBe('translate(1 2)');
+    expect(host.querySelector('.bare text')).toBeNull();
+    expect(host.querySelector('.bare .angular-flow__edge-interaction')).toBeNull();
+    expect(element('g[wlEdgeText] > title').textContent).toBe('more');
+    expect(d('[wlBezierEdge]')).toBe(edgePaths.default(points)[0]);
+    expect(element('path#b').getAttribute('style')).toBe('stroke: red;');
+    expect(d('[wlSimpleBezierEdge]')).toBe(edgePaths.simplebezier(points)[0]);
+    expect(element('[wlSimpleBezierEdge] path').getAttribute('marker-end')).toBe('url(#m)');
+    expect(d('[wlSmoothStepEdge]')).toBe(edgePaths.smoothstep({ ...points, offset: 3 })[0]);
+    expect(d('[wlStepEdge]')).toBe(edgePaths.step(points)[0]);
+    expect(host.querySelectorAll('[wlStepEdge] path')).toHaveLength(1);
+    expect(d('[wlStraightEdge]')).toBe(edgePaths.straight(points)[0]);
+    expect(host.querySelector('[wlStraightEdge] rect')).toBeNull();
+    for (const inside of host.querySelectorAll('svg *')) expect(inside.namespaceURI).toBe(SVG);
+  });
+});
