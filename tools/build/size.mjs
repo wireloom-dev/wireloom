@@ -1,7 +1,13 @@
 // Minified and gzipped size of every entry point, without its peer packages, against a budget.
 // The budgets are ceilings for the integrator to ratchet down once the library has code in it.
+//
+// The packages are published in the partial format of Angular. An application never ships that: its build links
+// it, which replaces the declarations and drops the class metadata. So the linked code is what is measured.
+import { ConsoleLogger, LogLevel, NodeJSFileSystem } from '@angular/compiler-cli';
+import { createEs2015LinkerPlugin } from '@angular/compiler-cli/linker/babel';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
@@ -10,6 +16,26 @@ import { root } from './run.mjs';
 
 const budgets = JSON.parse(readFileSync(join(root, 'tools/build/size-budgets.json'), 'utf8'));
 let failed = false;
+
+// The copy the linker is made for: a dependency of the compiler, not of this repository.
+const requireOfCompiler = createRequire(createRequire(import.meta.url).resolve('@angular/compiler-cli/package.json'));
+const { transformAsync } = await import(pathToFileURL(requireOfCompiler.resolve('@babel/core')));
+const linker = createEs2015LinkerPlugin({
+  fileSystem: new NodeJSFileSystem(),
+  logger: new ConsoleLogger(LogLevel.error),
+  linkerJitMode: false,
+});
+const link = {
+  name: 'angular-linker',
+  setup({ onLoad }) {
+    onLoad({ filter: /\.m?js$/ }, async ({ path }) => {
+      const code = readFileSync(path, 'utf8');
+      if (!code.includes('ngDeclare')) return { contents: code };
+      const options = { filename: path, plugins: [linker], configFile: false, babelrc: false, compact: false };
+      return { contents: (await transformAsync(code, options)).code };
+    });
+  },
+};
 
 async function bundle(input) {
   const result = await build({
@@ -20,7 +46,8 @@ async function bundle(input) {
     format: 'esm',
     logLevel: 'error',
     // What the Angular CLI sets in a production build. Code behind it must cost nothing.
-    define: { ngDevMode: 'false' },
+    define: { ngDevMode: 'false', ngJitMode: 'false' },
+    plugins: [link],
     external: ['@angular/*', '@wireloom/*', 'rxjs', 'rxjs/*', 'tslib'],
   });
   return result.outputFiles[0];
@@ -31,6 +58,10 @@ function check(id, { contents, text }) {
   // Texts that exist only behind `ngDevMode`. `[Wireloom]` starts everything `FlowDiagnostics` prints.
   if (text.includes('[Wireloom]')) {
     console.error(`size: ${id} ships development code.`);
+    failed = true;
+  }
+  if (text.includes('ngDeclare')) {
+    console.error(`size: ${id} was not linked, so its size is not the one of an application.`);
     failed = true;
   }
   const budget = budgets[id];
