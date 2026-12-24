@@ -1,0 +1,26 @@
+.provider-page {
+  display: flex;
+}
+
+.provider-page app-provider-sidebar {
+  width: 250px;
+  overflow: auto;
+  padding: 15px 10px;
+  border-right: 1px solid #eee;
+  background: #fcfcfc;
+  color: #222;
+  font-size: 12px;
+}
+
+.provider-page h2 {
+  font-size: 12px;
+}
+
+.provider-page li.chosen {
+  font-weight: 700;
+}
+
+.provider-flow {
+  flex: 1;
+  min-width: 0;
+}

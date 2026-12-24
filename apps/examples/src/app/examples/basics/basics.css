@@ -1,0 +1,36 @@
+/* The look of the pages in this directory. The flow is styled by the stylesheet of the application. */
+.basics {
+  position: relative;
+  height: 100%;
+}
+
+.basics .light {
+  background: #fff;
+  color: #222;
+}
+
+.basics .dark {
+  background: #222;
+  color: #eee;
+}
+
+.basics .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 560px;
+}
+
+.basics .readout:empty {
+  display: none;
+}
+
+.basics .readout {
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fffc;
+  color: #222;
+  font-size: 12px;
+}
