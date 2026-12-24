@@ -8,7 +8,10 @@ import { DefaultElementRegistry } from './element-registry';
 export function provideInput(): Provider[] {
   return [
     { provide: InputPipeline, useClass: DefaultInputPipeline },
-    { provide: ElementRegistry, useClass: DefaultElementRegistry },
-    { provide: InteractionState, useClass: DefaultInteractionState },
+    // By class as well: the pipeline tells the state what runs, and hears from the registry what goes.
+    DefaultElementRegistry,
+    { provide: ElementRegistry, useExisting: DefaultElementRegistry },
+    DefaultInteractionState,
+    { provide: InteractionState, useExisting: DefaultInteractionState },
   ];
 }

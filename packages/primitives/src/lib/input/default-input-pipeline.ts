@@ -1,29 +1,423 @@
-import { InputPipeline } from '../contracts';
-import type { FlowTarget, Unregister } from '../types';
+import { isPlatformBrowser } from '@angular/common';
+import { DestroyRef, PLATFORM_ID, inject, untracked } from '@angular/core';
+import { defaults, type XYPosition } from '@wireloom/kernel';
+import {
+  EdgesState,
+  ElementRegistry,
+  FlowClock,
+  FlowOptions,
+  InputPipeline,
+  Keymap,
+  NodesState,
+  ViewportState,
+} from '../contracts';
+import type {
+  FlowGesture,
+  FlowPart,
+  FlowPartKind,
+  FlowTarget,
+  FocusSample,
+  KeySample,
+  PointerSample,
+  TargetEvent,
+  TargetEventType,
+  Unregister,
+  WheelSample,
+} from '../types';
+import { injectLazy } from '../utils/inject-lazy';
+import { KeyEvents } from '../utils/key-events';
 import { noop } from '../utils/noop';
-import { notImplemented } from '../utils/not-implemented';
+import { GestureArbiter } from './arbiter';
+import { DefaultInteractionState } from './default-interaction-state';
+import { DefaultElementRegistry, hasVisibleFocus, isTyping } from './element-registry';
+import { GestureList } from './gesture-list';
+import { canvasGestures, decidePress } from './rules';
+import { Sampler, pathAt, pointerTypeOf } from './sampler';
+import { nothing, ownerOf, partKey, partsOf } from './target';
+import { TargetEvents } from './target-events';
 
-/** Stub of WP-104: listens to nothing. */
+const middleButton = 1;
+const rightButton = 2;
+
+/** The events an inner flow has taken. A flow inside a node of another one never shares a press with it. */
+const taken = new WeakSet<Event>();
+/** The elements of the flows that listen. */
+const flowRoots = new WeakSet<EventTarget>();
+
+/** Marks an event as handled by the innermost flow. Bubbling reaches that one first. */
+function take(event: Event): boolean {
+  if (taken.has(event)) return false;
+  taken.add(event);
+  return true;
+}
+
+const aboutElement = (gesture: FlowGesture): boolean => !canvasGestures.has(gesture.name);
+/** Parts that go with their node or edge, also when it is only scrolled out of view and not rendered. */
+const entityParts: ReadonlySet<FlowPartKind> = new Set(['node', 'edge', 'handle', 'drag-handle', 'reconnect-anchor']);
+
+/**
+ * One set of listeners on the element of the flow, whatever it contains (ADR-0014, ADR-0025).
+ *
+ * A pointer is captured when a gesture starts and not when it goes down: a capture moves the click
+ * to the element of the flow, which would break every button inside a node. So nothing ever has to
+ * listen on the document or the window for a pointer.
+ */
 export class DefaultInputPipeline extends InputPipeline {
-  override attach(): Unregister {
-    return noop;
+  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly clock = inject(FlowClock);
+  private readonly elements = inject(ElementRegistry);
+  private readonly ownElements = inject(DefaultElementRegistry);
+  private readonly keyEvents = inject(KeyEvents);
+  private readonly keyScope = inject(FlowOptions).get('keyScope');
+  private readonly noKeyClass = inject(FlowOptions).get('noKeyClass');
+  private readonly panOnDrag = inject(FlowOptions).get('panOnDrag');
+  private readonly selectionOnDrag = inject(FlowOptions).get('selectionOnDrag');
+  // These use the pipeline themselves.
+  private readonly keymap = injectLazy(Keymap);
+  private readonly nodes = injectLazy(NodesState);
+  private readonly edges = injectLazy(EdgesState);
+  private readonly viewport = injectLazy(ViewportState);
+
+  private readonly gestures = new GestureList();
+  private readonly events = new TargetEvents();
+  private readonly keyHandlers = new Set<(sample: KeySample | null) => void>();
+  private readonly focusHandlers = new Set<(event: FocusSample | null) => void>();
+  private readonly arbiter = new GestureArbiter(this.clock, inject(DefaultInteractionState), {
+    gestures: () => this.gestures.all(),
+    admits: (gesture, input) => this.admits(gesture, input),
+    captured: (pointerId) => {
+      this.capture(pointerId);
+    },
+    released: (pointerId) => {
+      this.release(pointerId);
+    },
+  });
+
+  /** The elements a pointer went down on, up to the flow. */
+  private readonly pressed = new Map<number, readonly EventTarget[]>();
+  private lastClick: { readonly part: string; readonly time: number; readonly client: XYPosition } | undefined;
+  private root: HTMLElement | undefined;
+  private detach: Unregister = noop;
+
+  constructor() {
+    super();
+    const stop = this.ownElements.onRemoved((element, part) => {
+      this.partRemoved(element, part);
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.detach();
+      this.arbiter.loseAll();
+      stop();
+    });
   }
-  override addGesture(): Unregister {
-    return noop;
+
+  override attach(root: HTMLElement): Unregister {
+    if (!this.browser) return noop;
+    this.detach();
+    this.root = root;
+    flowRoots.add(root);
+    const stop = this.listen(root);
+    const detach = (): void => {
+      if (this.detach !== detach) return;
+      this.detach = noop;
+      this.arbiter.loseAll();
+      stop();
+      flowRoots.delete(root);
+      this.root = undefined;
+    };
+    this.detach = detach;
+    return detach;
   }
-  override onTarget(): Unregister {
-    return noop;
+
+  override addGesture(gesture: FlowGesture): Unregister {
+    const remove = this.gestures.add(gesture);
+    return () => {
+      remove();
+      this.arbiter.dropGesture(gesture);
+    };
   }
-  override onFocus(): Unregister {
-    return noop;
+
+  override onTarget(kind: FlowPartKind, type: TargetEventType, handler: (event: TargetEvent) => void): Unregister {
+    return this.events.on(kind, type, handler);
   }
-  override onKey(): Unregister {
-    return noop;
+
+  override onKey(handler: (sample: KeySample | null) => void): Unregister {
+    this.keyHandlers.add(handler);
+    return () => this.keyHandlers.delete(handler);
   }
-  override hitTest(): FlowTarget {
-    return notImplemented('WP-104');
+
+  override onFocus(handler: (event: FocusSample | null) => void): Unregister {
+    this.focusHandlers.add(handler);
+    return () => this.focusHandlers.delete(handler);
   }
-  override dispatch(): void {
-    notImplemented('WP-104');
+
+  override hitTest(client: Readonly<XYPosition>): FlowTarget {
+    const { root } = this;
+    return root ? this.elements.resolve(pathAt(root, client), root) : nothing;
+  }
+
+  override dispatch(sample: PointerSample | WheelSample | KeySample): void {
+    if (sample.kind === 'key') this.hearKey(sample);
+    else if (sample.kind === 'wheel') this.arbiter.wheel(sample);
+    else this.dispatchPointer(sample);
+  }
+
+  /** A pointer without a browser. The events a browser makes of a press and a release are made here. */
+  private dispatchPointer(sample: PointerSample): void {
+    const { pointerId, pointerType, target, event } = sample;
+    switch (sample.type) {
+      case 'down':
+        this.arbiter.down(sample);
+        return;
+      case 'cancel':
+        this.arbiter.lose(pointerId);
+        return;
+      case 'move':
+        this.arbiter.move(sample);
+        if (pointerType !== 'touch' && !this.arbiter.owns(pointerId)) this.events.hover(target, event);
+        return;
+      case 'up': {
+        const press = this.arbiter.pressOf(pointerId);
+        this.arbiter.up(sample);
+        if (!press || this.arbiter.endedGesture || partKey(press.target.part) !== partKey(target.part)) return;
+        if (press.button === rightButton) {
+          if (!this.isMenuOfPan(target)) this.events.report('context-menu', target, event);
+        } else if (press.button === 0) this.click(sample);
+      }
+    }
+  }
+
+  /** Two clicks near each other count as a double click by the numbers of a double tap. */
+  private click({ target, event, time, client }: PointerSample): void {
+    const part = partKey(target.part);
+    const last = this.lastClick;
+    this.events.report('click', target, event);
+    const again =
+      last?.part === part &&
+      time - last.time <= defaults.doubleTapDelay &&
+      Math.hypot(client.x - last.client.x, client.y - last.client.y) <= defaults.doubleTapDistance;
+    this.lastClick = again ? undefined : { part, time, client };
+    if (again) this.doubleClick(target, event);
+  }
+
+  private doubleClick(target: FlowTarget, event: MouseEvent): void {
+    this.arbiter.doubleClick({ type: 'double-click', part: target.part, target, event });
+    this.events.report('double-click', target, event);
+  }
+
+  private hearKey(sample: KeySample | null): void {
+    if (sample && untracked(this.keyScope) === 'element' && !sample.target) return;
+    for (const handler of [...this.keyHandlers]) handler(sample);
+  }
+
+  private listen(root: HTMLElement): Unregister {
+    const sampler = new Sampler({
+      root,
+      now: () => this.clock.now(),
+      viewport: () => untracked(this.viewport().viewport),
+    });
+    const targetOf = (event: Event): FlowTarget => this.elements.resolve(event.composedPath(), root);
+    /** The target an event itself tells, which is known only while the event is dispatched. */
+    const pointer = (
+      type: PointerSample['type'],
+      event: PointerEvent,
+      target: FlowTarget | null = isRetargeted(event) ? null : targetOf(event),
+    ): PointerSample =>
+      sampler.pointer(type, event, () => target ?? this.hitTest({ x: event.clientX, y: event.clientY }));
+    /** A captured pointer, and a finger from the start, report the element they went down on. */
+    const isRetargeted = (event: PointerEvent): boolean =>
+      this.arbiter.owns(event.pointerId) || pointerTypeOf(event) === 'touch';
+
+    const stops: Unregister[] = [];
+    const on = <Type extends keyof HTMLElementEventMap>(
+      type: Type,
+      handler: (event: HTMLElementEventMap[Type]) => void,
+      options?: AddEventListenerOptions,
+    ): void => {
+      root.addEventListener(type, handler, options);
+      stops.push(() => {
+        root.removeEventListener(type, handler, options);
+      });
+    };
+
+    on(
+      'pointerdown',
+      () => {
+        this.arbiter.newPress();
+      },
+      { capture: true },
+    );
+    on('pointerdown', (event) => {
+      if (!take(event)) return;
+      const { pointerId } = event;
+      const path = event.composedPath();
+      this.arbiter.lose(pointerId);
+      this.pressed.set(pointerId, path.slice(0, path.indexOf(root)));
+      sampler.measure();
+      this.arbiter.down(pointer('down', event, targetOf(event)));
+      // The browser would start to scroll by itself. Any other button keeps its default: focus needs it.
+      if (event.button === middleButton && (this.arbiter.owns(pointerId) || this.arbiter.isPending(pointerId))) {
+        event.preventDefault();
+      }
+    });
+    on('pointermove', (event) => {
+      const { pointerId } = event;
+      // The mouse came up where the flow could not hear it.
+      if (pointerTypeOf(event) === 'mouse' && event.buttons === 0) this.arbiter.lose(pointerId);
+      const target = isRetargeted(event) ? null : targetOf(event);
+      if (this.arbiter.pressOf(pointerId)) this.arbiter.move(pointer('move', event, target));
+      if (target && !this.arbiter.owns(pointerId)) this.events.hover(target, event);
+    });
+    on('pointerup', (event) => {
+      if (this.arbiter.pressOf(event.pointerId)) this.arbiter.up(pointer('up', event));
+    });
+    on('pointercancel', (event) => {
+      this.arbiter.lose(event.pointerId);
+    });
+    on('lostpointercapture', (event) => {
+      // The one a finger has on the element it went down on ends here too, and means nothing.
+      if (event.target === root) this.arbiter.lose(event.pointerId);
+    });
+    on('pointerleave', (event) => {
+      const { pointerId } = event;
+      if (this.arbiter.owns(pointerId)) return;
+      // A quick flick leaves the flow before it has crossed a threshold. The release of a pointer that no
+      // gesture waits for would not be heard.
+      if (event.buttons !== 0 && this.arbiter.isPending(pointerId)) this.capture(pointerId);
+      else this.arbiter.lose(pointerId);
+      this.events.hover(null, event);
+    });
+    on(
+      'wheel',
+      (event) => {
+        if (!take(event)) return;
+        sampler.measure();
+        this.arbiter.wheel(sampler.wheel(event, targetOf(event)));
+      },
+      { passive: false },
+    );
+    on(
+      'click',
+      (event) => {
+        // A click made with the keyboard or by a program has no detail, and follows no drag.
+        if (!this.arbiter.endedGesture || event.detail === 0) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      },
+      { capture: true },
+    );
+    on('click', (event) => {
+      if (take(event)) this.events.report('click', targetOf(event), event);
+    });
+    on('dblclick', (event) => {
+      if (take(event) && !this.arbiter.endedGesture) this.doubleClick(targetOf(event), event);
+    });
+    on('contextmenu', (event) => {
+      if (!take(event)) return;
+      const right = event.button === rightButton;
+      const target = targetOf(event);
+      // The menu would interrupt the gesture, belongs to the drag that has just ended, or is the pan's to report.
+      if (this.arbiter.busy || (right && (this.arbiter.endedGesture || this.isMenuOfPan(target))))
+        event.preventDefault();
+      else this.events.report('context-menu', target, event);
+    });
+    on('focusin', (event) => {
+      const [element] = event.composedPath();
+      if (!element) return;
+      const sample: FocusSample = {
+        target: targetOf(event),
+        fromKeyboard: hasVisibleFocus(element as Element),
+        event,
+      };
+      for (const handler of [...this.focusHandlers]) handler(sample);
+    });
+    on('focusout', (event) => {
+      if (root.contains(event.relatedTarget as Node | null)) return;
+      for (const handler of [...this.focusHandlers]) handler(null);
+    });
+    stops.push(
+      this.keyEvents.listen(root.ownerDocument, (event) => {
+        if (!event) {
+          this.hearKey(null);
+          return;
+        }
+        const path = event.composedPath();
+        // With the scope `element` a key belongs to the innermost flow around the focus, as a press does.
+        const inside =
+          untracked(this.keyScope) === 'element'
+            ? path.find((step) => flowRoots.has(step)) === root
+            : path.includes(root);
+        const target = inside ? this.elements.resolve(path, root) : null;
+        const inInput = isTyping(path, untracked(this.noKeyClass)) || (target?.boundaries.has('nokey') ?? false);
+        this.hearKey(sampler.key(event, target, inInput));
+      }),
+    );
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }
+
+  private admits(gesture: FlowGesture, input: PointerSample | WheelSample | TargetEvent): boolean {
+    if (canvasGestures.has(gesture.name) && !this.isCanvas(input.target)) return false;
+    if (!('kind' in input) || input.kind !== 'pointer') return true;
+    return untracked(
+      () =>
+        decidePress(gesture.name, {
+          sample: input,
+          options: { panOnDrag: this.panOnDrag(), selectionOnDrag: this.selectionOnDrag() },
+          selectionKey: this.keymap().isActive('selection')(),
+          panKey: this.keymap().isActive('pan')(),
+        }).accept,
+    );
+  }
+
+  /** Whether a target is part of the canvas. A panel, the minimap and what the application puts beside the pane are not. */
+  private isCanvas(target: FlowTarget): boolean {
+    const parts = partsOf(target);
+    if (parts.some(({ kind }) => kind === 'panel' || kind === 'minimap')) return false;
+    return target.part.kind !== 'root' || !this.ownElements.hasPane();
+  }
+
+  /** Whether a press of the right button here is the business of the pan, which reports the menu when it was no drag. */
+  private isMenuOfPan(target: FlowTarget): boolean {
+    const pan = untracked(this.panOnDrag);
+    return (
+      typeof pan !== 'boolean' &&
+      pan.includes(rightButton) &&
+      (target.part.kind === 'pane' || (target.part.kind === 'root' && this.isCanvas(target))) &&
+      !target.boundaries.has('nopan') &&
+      this.gestures.all().some(({ name }) => name === 'pane-pan')
+    );
+  }
+
+  private capture(pointerId: number): void {
+    try {
+      this.root?.setPointerCapture(pointerId);
+    } catch {
+      // The pointer is gone, or a test made it. The session still gets what reaches the flow.
+    }
+  }
+
+  private release(pointerId: number): void {
+    if (!this.arbiter.pressOf(pointerId)) this.pressed.delete(pointerId);
+    try {
+      this.root?.releasePointerCapture(pointerId);
+    } catch {
+      // It was not captured.
+    }
+  }
+
+  /** Cancels a gesture when its element is removed. A node that is only not rendered keeps its gesture. */
+  private partRemoved(element: Element, partOf: () => FlowPart): void {
+    const pointers = [...this.pressed].filter(([, path]) => path.includes(element));
+    if (pointers.length === 0) return;
+    const part = partOf();
+    const owner = ownerOf(part);
+    if (owner && entityParts.has(part.kind) && untracked(() => this.exists(owner))) return;
+    for (const [pointerId] of pointers) this.arbiter.drop(pointerId, aboutElement);
+  }
+
+  private exists({ kind, id }: NonNullable<FlowTarget['owner']>): boolean {
+    return (kind === 'node' ? this.nodes().node(id) : this.edges().edge(id)) !== undefined;
   }
 }
