@@ -150,10 +150,20 @@ export abstract class NodesState {
   /**
    * Applies changes. For `FlowTransactions` only: everything else writes a transaction.
    *
+   * Called with an empty list when a live transaction that wrote here has been committed: a write-back
+   * that waited for the frame is due now. `isLive` is already `false` for its elements.
+   *
    * @param changes - what the interceptors and the application left
    * @param order - the ids in their new order, when the list is reordered
    */
   abstract apply(changes: readonly NodeChange[], order?: readonly string[]): void;
+  /**
+   * Starts a draft, for `transact`. For `FlowTransactions` only. Until it ends, `apply` is for readers
+   * inside the function: nothing is written back to an array or a directive.
+   *
+   * @returns ends the draft and puts back what was there before, the very same objects in the same order
+   */
+  abstract draft(): Unregister;
   /**
    * Takes over measurements. For the `FlowMeasurer` only, which writes the sizes to the nodes with
    * a transaction as well, so the application sees them.
@@ -165,6 +175,10 @@ export abstract class NodesState {
   abstract takeChangedIds(): readonly string[];
   /**
    * Fills the state from an array and writes changes back to it.
+   *
+   * Several arrays may be connected. The one whose `sync()` last found an array, bound or initial,
+   * fills the state; one that has none leaves it alone. `<wl-flow-provider>` connects its
+   * `initialNodes` this way.
    *
    * @param source - the array and how to write it
    */

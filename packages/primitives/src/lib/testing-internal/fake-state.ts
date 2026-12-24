@@ -161,6 +161,12 @@ export class FakeNodesState extends NodesState {
     );
     this.touch(measurements.map((entry) => entry.id));
   }
+  override draft(): Unregister {
+    const before = this.nodes();
+    return () => {
+      this.write(before);
+    };
+  }
   override takeChangedIds(): readonly string[] {
     const ids = [...this.changed];
     this.changed = new Set();
@@ -249,6 +255,12 @@ export class FakeEdgesState extends EdgesState {
   override apply(changes: readonly EdgeChange[], order?: readonly string[]): void {
     const next = applyEdgeChanges(this.edges(), changes);
     this.write(order ? orderElements(next, order) : next);
+  }
+  override draft(): Unregister {
+    const before = this.edges();
+    return () => {
+      this.write(before);
+    };
   }
   override takeChangedIds(): readonly string[] {
     return this.ids();

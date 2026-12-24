@@ -62,6 +62,9 @@ export class DefaultNodesState extends NodesState {
   override setMeasurements(): void {
     notImplemented('WP-101');
   }
+  override draft(): Unregister {
+    return notImplemented('WP-101');
+  }
   override takeChangedIds(): readonly string[] {
     return [];
   }

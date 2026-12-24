@@ -26,7 +26,11 @@ export interface LiveTransaction {
    * @returns the committed transaction, or `undefined` when nothing changed
    */
   commit(): CommittedTransaction | undefined;
-  /** Ends the transaction and takes back every step. */
+  /**
+   * Ends the transaction and takes back every step. The application is told with a changeset and
+   * `transactionFrame`; interceptors are not asked, and what a handler changes in the changeset has
+   * no effect outside `controlled`.
+   */
   rollback(): void;
 }
 
@@ -37,7 +41,8 @@ export interface LiveTransaction {
  * the handler may rewrite, then the state applies what is left, then the inverse is known, then
  * the channel `transaction`. A write with nothing left ends without an event.
  *
- * - **Invariant.** A write that throws in an interceptor or a handler has changed nothing.
+ * - **Invariant.** A write that throws in an interceptor has changed nothing. An error of a handler
+ *   is reported (see `FlowEvents`), and the write goes on with the changeset as the handler left it.
  *   `transact` inside `transact` joins the outer one; the meta of the outer one holds.
  * - **Controlled flows.** The changesets are emitted and nothing is applied: a read after the write
  *   returns what the application has set, never what was only emitted. Every write is emitted as

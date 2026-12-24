@@ -43,6 +43,9 @@ export class DefaultEdgesState extends EdgesState {
   override apply(): void {
     notImplemented('WP-102');
   }
+  override draft(): Unregister {
+    return notImplemented('WP-102');
+  }
   override takeChangedIds(): readonly string[] {
     return [];
   }

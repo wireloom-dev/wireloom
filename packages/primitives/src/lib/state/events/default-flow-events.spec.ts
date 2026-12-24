@@ -9,6 +9,7 @@ describe('DefaultFlowEvents', () => {
     const events = injector.get(FlowEvents);
     const calls: string[] = [];
     const handler = () => calls.push('same');
+    expect(events.handlers('nodesInitialized')).toBe(0);
     const end = events.on('nodesInitialized', handler);
     events.on('nodesInitialized', handler);
     runInInjectionContext(injector, () => {
@@ -16,6 +17,7 @@ describe('DefaultFlowEvents', () => {
     });
     events.emit('nodesInitialized', undefined);
     expect(calls).toEqual(['same', 'same', 'injected']);
+    expect(events.handlers('nodesInitialized')).toBe(3);
     end();
     events.emit('nodesInitialized', undefined);
     expect(calls).toHaveLength(5);

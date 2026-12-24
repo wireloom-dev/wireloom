@@ -99,14 +99,28 @@ export abstract class EdgesState {
   /**
    * Applies changes. For `FlowTransactions` only: everything else writes a transaction.
    *
+   * Called with an empty list when a live transaction that wrote here has been committed: a write-back
+   * that waited for the frame is due now. `isLive` is already `false` for its elements.
+   *
    * @param changes - what the interceptors and the application left
    * @param order - the ids in their new order, when the list is reordered
    */
   abstract apply(changes: readonly EdgeChange[], order?: readonly string[]): void;
+  /**
+   * Starts a draft, for `transact`. For `FlowTransactions` only. Until it ends, `apply` is for readers
+   * inside the function: nothing is written back to an array or a directive.
+   *
+   * @returns ends the draft and puts back what was there before, the very same objects in the same order
+   */
+  abstract draft(): Unregister;
   /** The ids of the edges whose end points changed, that came or went since the last call. For the `SpatialService` only. */
   abstract takeChangedIds(): readonly string[];
   /**
    * Fills the state from an array and writes changes back to it.
+   *
+   * Several arrays may be connected. The one whose `sync()` last found an array, bound or initial,
+   * fills the state; one that has none leaves it alone. `<wl-flow-provider>` connects its
+   * `initialEdges` this way.
    *
    * @param source - the array and how to write it
    */

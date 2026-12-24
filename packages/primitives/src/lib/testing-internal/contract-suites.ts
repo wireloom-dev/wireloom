@@ -48,6 +48,22 @@ export function describeNodesState(name: string, create: () => Injector): void {
       expect(nodes.ids()).toEqual(['free', 'group', 'a', 'a1', 'b']);
     });
 
+    it('takes a draft back with the very same objects', () => {
+      const nodes = setup();
+      const ids = nodes.ids();
+      const before = nodes.list();
+      const end = nodes.draft();
+      nodes.apply([{ type: 'select', id: 'b', selected: true }], ['free', 'group']);
+      nodes.apply([{ type: 'remove', id: 'a1' }]);
+      expect(nodes.selectedIds()).toEqual(['b']);
+      expect(nodes.node('a1')).toBeUndefined();
+      end();
+      expect(nodes.ids()).toEqual(ids);
+      nodes.list().forEach((node, index) => {
+        expect(node).toBe(before[index]);
+      });
+    });
+
     it('adds nodes, merges updates and counts geometry', () => {
       const nodes = setup();
       const epoch = nodes.geometryEpoch();
@@ -103,6 +119,19 @@ export function describeEdgesState(name: string, create: () => Injector): void {
       expect(ids({ nodeId: 'n1' })).toEqual(['e0', 'e1']);
       expect(ids({ nodeId: 'n1', type: 'source' })).toEqual(['e1']);
       expect(ids({ nodeId: 'n1', type: 'source', handleId: 'other' })).toEqual([]);
+    });
+
+    it('takes a draft back with the very same objects', () => {
+      const { edges } = setup();
+      const before = edges.list();
+      const end = edges.draft();
+      edges.apply([{ type: 'select', id: 'e1', selected: true }], ['e1', 'e0']);
+      expect(edges.selectedIds()).toEqual(['e1']);
+      end();
+      expect(edges.list()).toHaveLength(before.length);
+      edges.list().forEach((edge, index) => {
+        expect(edge).toBe(before[index]);
+      });
     });
 
     it('applies changes, adds and merges updates', () => {

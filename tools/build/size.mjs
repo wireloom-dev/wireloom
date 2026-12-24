@@ -17,9 +17,16 @@ for (const entry of entryPoints()) {
     write: false,
     format: 'esm',
     logLevel: 'error',
+    // What the Angular CLI sets in a production build. Code behind it must cost nothing.
+    define: { ngDevMode: 'false' },
     external: ['@angular/*', '@wireloom/*', 'rxjs', 'rxjs/*', 'tslib'],
   });
   const bytes = gzipSync(result.outputFiles[0].contents).length;
+  // Texts that exist only behind `ngDevMode`. `[Wireloom]` starts everything `FlowDiagnostics` prints.
+  if (result.outputFiles[0].text.includes('[Wireloom]')) {
+    console.error(`size: ${entry.id} ships development code.`);
+    failed = true;
+  }
   const budget = budgets[entry.id];
   const over = budget === undefined || bytes > budget;
   failed ||= over;

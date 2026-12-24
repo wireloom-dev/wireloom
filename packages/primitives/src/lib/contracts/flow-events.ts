@@ -26,4 +26,11 @@ export abstract class FlowEvents {
    * @param handler - receives the payload, outside any reactive context
    */
   abstract on<Name extends FlowEventName>(name: Name, handler: FlowEventHandler<FlowEventMap[Name]>): Unregister;
+
+  /**
+   * How many handlers a channel has. The output of a flow is one of them.
+   *
+   * @param name - the channel
+   */
+  abstract handlers(name: FlowEventName): number;
 }

@@ -286,6 +286,7 @@ export abstract class EdgesState {
     abstract attach(source: EntitySource<Edge>): Unregister;
     abstract connectArray(source: ArraySource<Edge>): ArrayBinding;
     abstract connections(query: NodeConnectionsQuery): readonly NodeConnection[];
+    abstract draft(): Unregister;
     abstract edge(id: string): Edge | undefined;
     abstract endpoints(id: string): EdgeEndpoints | undefined;
     abstract readonly geometryEpoch: Signal<number>;
@@ -728,6 +729,7 @@ export type FlowEventName = keyof FlowEventMap;
 // @public
 export abstract class FlowEvents {
     abstract emit<Name extends FlowEventName>(name: Name, payload: FlowEventMap[Name]): void;
+    abstract handlers(name: FlowEventName): number;
     abstract on<Name extends FlowEventName>(name: Name, handler: FlowEventHandler<FlowEventMap[Name]>): Unregister;
 }
 
@@ -1449,6 +1451,7 @@ export abstract class NodesState {
     abstract changeParent(id: string, parentId: string | null): void;
     abstract children(id: string): readonly string[];
     abstract connectArray(source: ArraySource<Node_2>): ArrayBinding;
+    abstract draft(): Unregister;
     abstract geometry(id: string): NodeGeometry | undefined;
     abstract readonly geometryEpoch: Signal<number>;
     abstract getNodesBounds(nodes: readonly (Node_2 | InternalNode | string)[]): Rect;
