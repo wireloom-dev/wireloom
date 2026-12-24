@@ -22,6 +22,8 @@ describe('stubs of the viewport', () => {
     end();
     expect(shown()).toEqual({ x: 0, y: 0, zoom: 1 });
     state.attachElement(document.body)();
+    state.setSize({ width: 1, height: 1 });
+    expect(state.size()).toEqual({ width: 1, height: 1 });
     expectNotImplemented('WP-103', [
       () => state.setViewport(viewport),
       () => state.zoomBy(2),
@@ -35,9 +37,6 @@ describe('stubs of the viewport', () => {
       },
       () => state.screenToFlowPosition({ x: 0, y: 0 }),
       () => state.flowToScreenPosition({ x: 0, y: 0 }),
-      () => {
-        state.setSize({ width: 1, height: 1 });
-      },
       () => {
         state.markInitialized();
       },

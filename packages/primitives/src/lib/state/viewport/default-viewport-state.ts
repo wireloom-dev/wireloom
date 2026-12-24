@@ -11,7 +11,7 @@ export class DefaultViewportState extends ViewportState {
   private readonly source = signal<ViewportSource | null>(null);
 
   override readonly viewport = computed(() => this.source()?.value() ?? this.defaultViewport());
-  override readonly size = signal<Dimensions>({ width: 0, height: 0 }).asReadonly();
+  override readonly size = signal<Dimensions>({ width: 0, height: 0 });
   override readonly initialized = signal(false).asReadonly();
 
   override setViewport(): Promise<boolean> {
@@ -44,8 +44,8 @@ export class DefaultViewportState extends ViewportState {
   override flowToScreenPosition(): XYPosition {
     return notImplemented('WP-103');
   }
-  override setSize(): void {
-    notImplemented('WP-103');
+  override setSize(size: Dimensions): void {
+    this.size.set(size);
   }
   override markInitialized(): void {
     notImplemented('WP-103');
