@@ -11,6 +11,7 @@ out-tsc/
 
 # Test output
 coverage/
+.vitest/
 test-results/
 playwright-report/
 blob-report/

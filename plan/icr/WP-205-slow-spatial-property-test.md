@@ -1,6 +1,6 @@
 # WP-205: a property test of the spatial service times out on a busy machine
 
-Status: open
+Status: accepted
 Requested by: agent-205 on 2026-12-23
 Blocks: nothing; `pnpm verify` needed its test stage run again
 
@@ -19,3 +19,5 @@ Fewer runs of the property weakens the test.
 The stage was run again.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. The number of runs stays.

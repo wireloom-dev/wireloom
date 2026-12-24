@@ -348,7 +348,8 @@ describe.each<[string, SpatialIndexFactory]>([
     vi.spyOn(console, 'warn').mockReturnValue();
   });
 
-  it('answers like a scan after any writes', async () => {
+  // 500 flows with coverage take about a second, and several on a busy machine.
+  it('answers like a scan after any writes', { timeout: 30_000 }, async () => {
     await fc.assert(
       fc.property(
         fc.array(fc.record({ writes: fc.array(write, { minLength: 1, maxLength: 6 }), question }), { maxLength: 12 }),

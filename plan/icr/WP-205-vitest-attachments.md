@@ -1,6 +1,6 @@
 # WP-205: the screenshots of failed browser tests are tracked
 
-Status: open
+Status: accepted
 Requested by: agent-205 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -18,3 +18,5 @@ Doing nothing leaves the next agent to stage them by mistake.
 Files are staged by name.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.
