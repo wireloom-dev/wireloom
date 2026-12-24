@@ -187,7 +187,8 @@ describe('ten thousand nodes', () => {
   }
 
   it('run only the edges of the one that moves', { timeout: 60_000 }, async () => {
-    const { fixture, element } = await render(Page);
+    // Measurements would arrive while the changes are counted.
+    const { fixture, element } = await render(Page, [{ provide: FLOW_OVERRIDES, useValue: [unmeasured] }]);
     const changed: MutationRecord[] = [];
     const observer = new MutationObserver((records) => changed.push(...records));
     observer.observe(element('.angular-flow__edges'), { attributes: true, childList: true, subtree: true });
