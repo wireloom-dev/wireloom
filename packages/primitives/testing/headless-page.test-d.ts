@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { Connection, Edge, Node } from '@wireloom/kernel';
+import type { Connection, ConnectionMode, Edge, Node } from '@wireloom/kernel';
 import {
   EdgesState,
   FlowProvider,
@@ -67,6 +67,7 @@ class Canvas {
         wlFlow
         id="plan"
         [beforeConnect]="guard()"
+        [connectionMode]="connectionMode()"
         [width]="width()"
         [snapToGrid]="snap()"
         [nodeDragThreshold]="threshold()"
@@ -97,6 +98,7 @@ export class HeadlessPage {
   ];
   readonly edges: Edge[] = [{ id: 'a-c', source: 'a', target: 'c' }];
   readonly guard = signal<BeforeConnect | undefined>(undefined);
+  readonly connectionMode = signal<ConnectionMode | undefined>(undefined);
   readonly width = signal<number | undefined>(undefined);
   readonly snap = signal(false);
   readonly threshold = signal(1);

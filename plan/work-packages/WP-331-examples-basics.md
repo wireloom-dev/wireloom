@@ -68,6 +68,7 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `apps/examples/src/app/examples/basics/**`
+- `e2e/examples/basics.spec.ts`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-331*`, `plan/icr/WP-331*`, `docs/adr/proposed/WP-331*`, `.changeset/WP-331*`, `e2e/parity/passing/WP-331*`.
 
@@ -75,7 +76,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - One directory per example under `examples/basics/<kebab-name>/`; the route registry is generated, so no shared file is edited.
 - Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
+- A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/basics.spec.ts`; `pnpm verify` runs both.
 
 ## Acceptance
 

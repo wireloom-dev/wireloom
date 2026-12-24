@@ -348,6 +348,8 @@ importers:
 
   e2e/declarative: {}
 
+  e2e/examples: {}
+
   e2e/parity: {}
 
   e2e/ssr: {}

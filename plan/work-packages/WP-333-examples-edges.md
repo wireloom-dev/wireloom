@@ -78,6 +78,7 @@ What somebody can do when this work package is done. Every story must be met, an
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `apps/examples/src/app/examples/edges/**`
+- `e2e/examples/edges.spec.ts`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-333*`, `plan/icr/WP-333*`, `docs/adr/proposed/WP-333*`, `.changeset/WP-333*`, `e2e/parity/passing/WP-333*`.
 
@@ -85,7 +86,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - One directory per example under `examples/edges/<kebab-name>/`; the route registry is generated, so no shared file is edited.
 - Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
+- A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/edges.spec.ts`; `pnpm verify` runs both.
 
 ## Acceptance
 

@@ -78,7 +78,7 @@ it('validation: isValidConnection lets only node B be the target', async () => {
 
 it('undirectional: in the loose mode a source is connected to a source', async () => {
   const { flow } = await open(Undirectional);
-  await flow.node('10').handle('source', 'right').connectTo(flow.node('02').handle('source', 'top'));
+  await flow.connect({ source: '10', sourceHandle: 'right', target: '02', targetHandle: 'top' });
   expect(flow.edgeIds()).toHaveLength(13);
 });
 

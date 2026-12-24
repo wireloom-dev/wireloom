@@ -1,6 +1,7 @@
 // The harnesses, on markup that has no class of the kit.
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ConnectionMode } from '@wireloom/kernel';
 import { WlFlow, provideFlowCommand, type BeforeConnect } from '@wireloom/primitives';
 import { FlowHarness, provideWireloomTesting } from '@wireloom/primitives/testing';
 import { describeDragging, openHeadlessPage } from './headless-page.test-d';
@@ -176,6 +177,19 @@ describe('HandleHarness', () => {
     expect(flow.edge('test-edge-2').data()).toMatchObject({ source: 'c', sourceHandle: 'no', target: 'b' });
     expect(flow.edge('test-edge-1').element.querySelector('path')?.getAttribute('d')).toMatch(/^M153,20/);
     expect(names().filter((name) => name === 'connect')).toHaveLength(2);
+  });
+
+  it('takes a handle of the other type in the loose mode, when the node has no such handle', async () => {
+    const { flow, page } = openHeadlessPage();
+    const toSource = { source: 'a', target: 'c', targetHandle: 'no' };
+    await expect(flow.connect(toSource)).rejects.toThrow('There is no target handle "no" on node "c".');
+    page.connectionMode.set(ConnectionMode.Loose);
+    await flow.settle();
+    await flow.connect(toSource);
+    expect(flow.edge('test-edge-1').data()).toMatchObject(toSource);
+    await expect(flow.connect({ source: 'a', target: 'c', targetHandle: 'maybe' })).rejects.toThrow(
+      'There is no target handle "maybe" on node "c".',
+    );
   });
 
   const guards: Record<string, BeforeConnect> = {

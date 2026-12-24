@@ -1,8 +1,9 @@
 import { ApplicationRef, runInInjectionContext, type DebugElement } from '@angular/core';
-import type { Connection, Viewport, XYPosition } from '@wireloom/kernel';
+import type { Connection, HandleType, Viewport, XYPosition } from '@wireloom/kernel';
 import { ManualClock, WlFlow, injectFlowRuntime, type FlowRuntime } from '@wireloom/primitives';
 import { act, found, toContainer } from './acting';
 import { EdgeHarness } from './edge-harness';
+import type { HandleHarness } from './handle-harness';
 import { NodeHarness } from './node-harness';
 import { SampleDriver } from './sample-driver';
 
@@ -114,14 +115,15 @@ export class FlowHarness {
   }
 
   /**
-   * Drags from a source handle to a target handle, as `HandleHarness.connectTo()` does.
+   * Drags from a source handle to a target handle, as `HandleHarness.connectTo()` does. In the loose
+   * `connectionMode`, where a node has no such handle, its handle of the other type with that id is taken.
    *
    * @param connection - the nodes, and the ids of the handles where a node has several
    */
   async connect(connection: Pick<Connection, 'source' | 'target'> & Partial<Connection>): Promise<void> {
     const { source, target, sourceHandle, targetHandle } = connection;
-    const end = this.node(target).handle('target', targetHandle);
-    await this.node(source).handle('source', sourceHandle).connectTo(end);
+    const end = this.endOf(target, 'target', targetHandle);
+    await this.endOf(source, 'source', sourceHandle).connectTo(end);
   }
 
   /**
@@ -198,5 +200,16 @@ export class FlowHarness {
     this.application.tick();
     await Promise.resolve();
     this.application.tick();
+  }
+
+  /** The handle a connection of `connect()` starts or ends at. */
+  private endOf(nodeId: string, type: HandleType, id: string | null = null): HandleHarness {
+    const node = this.node(nodeId);
+    if (this.runtime.options.get('connectionMode')() !== 'loose') return node.handle(type, id);
+    const other = type === 'source' ? 'target' : 'source';
+    const handles = node.handles();
+    const has = (wanted: HandleType): boolean =>
+      handles.some((handle) => handle.type === wanted && (id === null || handle.id === id));
+    return node.handle(!has(type) && has(other) ? other : type, id);
   }
 }

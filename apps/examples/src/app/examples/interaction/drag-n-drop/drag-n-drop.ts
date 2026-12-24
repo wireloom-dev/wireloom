@@ -2,8 +2,6 @@ import { Component, ElementRef, signal, viewChild } from '@angular/core';
 import { Wireloom, injectFlow, provideFlow, type Edge, type Node, type XYPosition } from '@wireloom/core';
 import { Controls } from '@wireloom/core/controls';
 
-const FORMAT = 'application/wireloom';
-
 /**
  * New nodes from a palette: drag one onto the canvas, or press it to add one in the middle. The place of a drop
  * becomes a position of the flow with `screenToFlowPosition`.
@@ -28,7 +26,13 @@ const FORMAT = 'application/wireloom';
       <aside aria-label="Palette">
         <p>Drag a node onto the canvas.</p>
         @for (type of types; track type) {
-          <button type="button" draggable="true" (dragstart)="start($event, type)" (click)="addInTheMiddle(type)">
+          <button
+            type="button"
+            draggable="true"
+            (dragstart)="start($event, type)"
+            (dragend)="dragged = undefined"
+            (click)="addInTheMiddle(type)"
+          >
             {{ type }} node
           </button>
         }
@@ -62,6 +66,8 @@ export default class DragNDrop {
   private readonly flow = injectFlow();
   private readonly canvas = viewChild.required('canvas', { read: ElementRef<HTMLElement> });
   private added = 0;
+  /** The type being dragged from the palette. No other drag may be dropped. */
+  protected dragged: string | undefined;
 
   protected readonly types = ['input', 'default', 'output'];
   protected readonly nodes = signal<Node[]>([
@@ -70,20 +76,20 @@ export default class DragNDrop {
   protected readonly edges = signal<Edge[]>([]);
 
   protected start(event: DragEvent, type: string): void {
-    event.dataTransfer?.setData(FORMAT, type);
+    this.dragged = type;
+    // Not every browser hands a type of the application's own to the drop, so this is plain text.
+    event.dataTransfer?.setData('text/plain', type);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = 'move';
   }
 
   protected allow(event: DragEvent): void {
-    // Only what comes from the palette may be dropped.
-    if (event.dataTransfer?.types.includes(FORMAT)) event.preventDefault();
+    if (this.dragged) event.preventDefault();
   }
 
   protected drop(event: DragEvent): void {
-    const type = event.dataTransfer?.getData(FORMAT);
-    if (!type || !this.types.includes(type)) return;
+    if (!this.dragged) return;
     event.preventDefault();
-    this.add(type, { x: event.clientX, y: event.clientY });
+    this.add(this.dragged, { x: event.clientX, y: event.clientY });
   }
 
   protected addInTheMiddle(type: string): void {

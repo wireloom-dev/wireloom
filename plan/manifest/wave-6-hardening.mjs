@@ -15,7 +15,7 @@ export const wave6 = [
     ...lane,
     size: 'XL',
     deps: ['WP-003', 'WP-304', 'WP-131', 'WP-150', 'WP-160', 'WP-170', 'WP-180', 'WP-190', 'WP-196', 'WP-201', 'WP-202', 'WP-203', 'WP-204', 'WP-205', 'WP-206', 'WP-207'],
-    owns: [...STABILISATION_SCOPE, 'e2e/conformance/**', 'apps/reference/**', 'e2e/declarative/**', examples('declarative'), 'e2e/agents/**', examples('agents')],
+    owns: [...STABILISATION_SCOPE, 'e2e/conformance/**', 'apps/reference/**', 'e2e/declarative/**', examples('declarative'), 'e2e/agents/**', examples('agents'), 'e2e/examples/package.json', 'e2e/examples/playwright.config.ts', 'e2e/examples/support.ts'],
     summary:
       'First step of the serial lane that is allowed to touch all three library packages. Make the whole vendored upstream suite pass on three browsers, classify every finding of the conformance suite, close every open interface change request, and review the public API row by row against plan/PARITY.md and story by story against plan/STORIES.md.',
     upstream: ['repo:tests/playwright', 'react:index.ts', 'svelte:index.ts', 'vue:index.ts', 'system:index.ts'],

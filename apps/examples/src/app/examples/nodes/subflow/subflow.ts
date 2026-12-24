@@ -52,7 +52,6 @@ import { initialEdges, initialNodes } from './subflow-graph';
       position: absolute;
       top: 2px;
       left: 2px;
-      color: #889;
       font-size: 10px;
     }
   `,

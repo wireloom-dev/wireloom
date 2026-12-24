@@ -122,12 +122,12 @@ SSR, performance, accessibility and conformance suites, docs, schematics, the ex
 | [WP-304](work-packages/WP-304-conformance-suite.md) | Differential conformance suite | L | agent | 10 | WP-005, WP-003, WP-111, WP-130, WP-131, WP-140, WP-150, WP-160, WP-203, WP-204 | `apps/reference/**`<br>`e2e/conformance/**` |
 | [WP-320](work-packages/WP-320-docs-site.md) | Documentation site and guides | L | agent | 8 | WP-170, WP-190, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `apps/docs/**`<br>`docs/guides/**` |
 | [WP-321](work-packages/WP-321-schematics.md) | Schematics | M | agent | 5 | WP-170, WP-190 | `packages/schematics/**` |
-| [WP-331](work-packages/WP-331-examples-basics.md) | Examples: basics and state | M | agent | 4 | WP-170, WP-180, WP-201, WP-202, WP-203 | `apps/examples/src/app/examples/basics/**` |
-| [WP-332](work-packages/WP-332-examples-nodes.md) | Examples: nodes | M | agent | 5 | WP-170, WP-204, WP-205 | `apps/examples/src/app/examples/nodes/**` |
-| [WP-333](work-packages/WP-333-examples-edges.md) | Examples: edges and connections | M | agent | 5 | WP-170, WP-131, WP-206 | `apps/examples/src/app/examples/edges/**` |
-| [WP-334](work-packages/WP-334-examples-interaction.md) | Examples: interaction and accessibility | M | agent | 5 | WP-170, WP-203 | `apps/examples/src/app/examples/interaction/**` |
-| [WP-335](work-packages/WP-335-examples-composition.md) | Examples: composition API | M | agent | 5 | WP-170 | `apps/examples/src/app/examples/composition/**` |
-| [WP-336](work-packages/WP-336-examples-advanced.md) | Examples: advanced and integrations | M | agent | 5 | WP-170, WP-202, WP-203 | `apps/examples/src/app/examples/advanced/**` |
+| [WP-331](work-packages/WP-331-examples-basics.md) | Examples: basics and state | M | agent | 4 | WP-170, WP-180, WP-201, WP-202, WP-203 | `apps/examples/src/app/examples/basics/**`<br>`e2e/examples/basics.spec.ts` |
+| [WP-332](work-packages/WP-332-examples-nodes.md) | Examples: nodes | M | agent | 5 | WP-170, WP-204, WP-205 | `apps/examples/src/app/examples/nodes/**`<br>`e2e/examples/nodes.spec.ts` |
+| [WP-333](work-packages/WP-333-examples-edges.md) | Examples: edges and connections | M | agent | 5 | WP-170, WP-131, WP-206 | `apps/examples/src/app/examples/edges/**`<br>`e2e/examples/edges.spec.ts` |
+| [WP-334](work-packages/WP-334-examples-interaction.md) | Examples: interaction and accessibility | M | agent | 5 | WP-170, WP-203 | `apps/examples/src/app/examples/interaction/**`<br>`e2e/examples/interaction.spec.ts` |
+| [WP-335](work-packages/WP-335-examples-composition.md) | Examples: composition API | M | agent | 5 | WP-170 | `apps/examples/src/app/examples/composition/**`<br>`e2e/examples/composition.spec.ts` |
+| [WP-336](work-packages/WP-336-examples-advanced.md) | Examples: advanced and integrations | M | agent | 5 | WP-170, WP-202, WP-203 | `apps/examples/src/app/examples/advanced/**`<br>`e2e/examples/advanced.spec.ts` |
 
 ### Wave 6 · Hardening and release
 
@@ -135,7 +135,7 @@ Serial stabilisation lane that turns every suite green, then 1.0.
 
 | Work package | Title | Size | Who | Stories | Depends on | Owns |
 |---|---|---|---|---|---|---|
-| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 21 more |
+| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 24 more |
 | [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | 4 | WP-310, WP-301 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
 | [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | 7 | WP-311, WP-302, WP-320 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 18 more |
 | [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | 4 | WP-312, WP-303 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |

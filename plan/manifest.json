@@ -4467,7 +4467,8 @@
         "WP-203"
       ],
       "owns": [
-        "apps/examples/src/app/examples/basics/**"
+        "apps/examples/src/app/examples/basics/**",
+        "e2e/examples/basics.spec.ts"
       ],
       "summary": "Port the \"basics\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -4524,7 +4525,7 @@
       "deliverables": [
         "One directory per example under `examples/basics/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job."
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/basics.spec.ts`; `pnpm verify` runs both."
       ],
       "acceptance": [
         "Every listed upstream example has an Angular counterpart, or a written reason in the report why it does not apply.",
@@ -4564,7 +4565,8 @@
         "WP-205"
       ],
       "owns": [
-        "apps/examples/src/app/examples/nodes/**"
+        "apps/examples/src/app/examples/nodes/**",
+        "e2e/examples/nodes.spec.ts"
       ],
       "summary": "Port the \"nodes\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -4645,7 +4647,7 @@
       "deliverables": [
         "One directory per example under `examples/nodes/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job."
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/nodes.spec.ts`; `pnpm verify` runs both."
       ],
       "acceptance": [
         "Every listed upstream example has an Angular counterpart, or a written reason in the report why it does not apply.",
@@ -4686,7 +4688,8 @@
         "WP-206"
       ],
       "owns": [
-        "apps/examples/src/app/examples/edges/**"
+        "apps/examples/src/app/examples/edges/**",
+        "e2e/examples/edges.spec.ts"
       ],
       "summary": "Port the \"edges\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -4759,7 +4762,7 @@
       "deliverables": [
         "One directory per example under `examples/edges/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job."
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/edges.spec.ts`; `pnpm verify` runs both."
       ],
       "acceptance": [
         "Every listed upstream example has an Angular counterpart, or a written reason in the report why it does not apply.",
@@ -4799,7 +4802,8 @@
         "WP-203"
       ],
       "owns": [
-        "apps/examples/src/app/examples/interaction/**"
+        "apps/examples/src/app/examples/interaction/**",
+        "e2e/examples/interaction.spec.ts"
       ],
       "summary": "Port the \"interaction\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -4852,7 +4856,7 @@
       "deliverables": [
         "One directory per example under `examples/interaction/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.",
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/interaction.spec.ts`; `pnpm verify` runs both.",
         "An extra example that adds a gesture of its own (a lasso) with `provideFlowGesture()`, and one that rebinds keys and adds a command."
       ],
       "acceptance": [
@@ -4892,7 +4896,8 @@
         "WP-170"
       ],
       "owns": [
-        "apps/examples/src/app/examples/composition/**"
+        "apps/examples/src/app/examples/composition/**",
+        "e2e/examples/composition.spec.ts"
       ],
       "summary": "Port the \"composition\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -4949,7 +4954,7 @@
       "deliverables": [
         "One directory per example under `examples/composition/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.",
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/composition.spec.ts`; `pnpm verify` runs both.",
         "An extra example that composes library behaviours through `hostDirectives` and one that writes a flow-level plugin directive.",
         "The Middlewares example is written with `injectChangeInterceptor()`; the two batching examples show `transact()` and explain why there is no implicit batching."
       ],
@@ -4992,7 +4997,8 @@
         "WP-203"
       ],
       "owns": [
-        "apps/examples/src/app/examples/advanced/**"
+        "apps/examples/src/app/examples/advanced/**",
+        "e2e/examples/advanced.spec.ts"
       ],
       "summary": "Port the \"advanced\" group of upstream examples to Angular. Each example is a small, idiomatic, signals-only standalone component that doubles as documentation and as a regression page.",
       "upstream": [
@@ -5037,7 +5043,7 @@
       "deliverables": [
         "One directory per example under `examples/advanced/<kebab-name>/`; the route registry is generated, so no shared file is edited.",
         "Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.",
-        "A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.",
+        "A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/advanced.spec.ts`; `pnpm verify` runs both.",
         "The Redux and Pinia examples become one \"external state\" example using NgRx SignalStore and one using a plain signal service."
       ],
       "acceptance": [
@@ -5115,7 +5121,10 @@
         "e2e/declarative/**",
         "apps/examples/src/app/examples/declarative/**",
         "e2e/agents/**",
-        "apps/examples/src/app/examples/agents/**"
+        "apps/examples/src/app/examples/agents/**",
+        "e2e/examples/package.json",
+        "e2e/examples/playwright.config.ts",
+        "e2e/examples/support.ts"
       ],
       "summary": "First step of the serial lane that is allowed to touch all three library packages. Make the whole vendored upstream suite pass on three browsers, classify every finding of the conformance suite, close every open interface change request, and review the public API row by row against plan/PARITY.md and story by story against plan/STORIES.md.",
       "upstream": [

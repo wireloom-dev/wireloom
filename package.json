@@ -41,7 +41,7 @@
     "api:update": "node tools/build/api.mjs --update",
     "size": "node tools/build/size.mjs",
     "check:upstream": "node tools/build/check-upstream.mjs",
-    "e2e": "node tools/build/e2e.mjs parity ssr a11y bench conformance declarative",
+    "e2e": "node tools/build/e2e.mjs parity ssr a11y bench conformance declarative examples",
     "e2e:parity": "node e2e/parity/run.mjs",
     "e2e:agents": "node tools/build/e2e.mjs agents"
   },

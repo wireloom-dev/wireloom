@@ -14,6 +14,7 @@ Which test goes where, and what "tested" means for a work package. Why it looks 
 | Parity e2e | Playwright | Chromium, Firefox, WebKit | `upstream/tests/playwright/e2e` (vendored, unmodified), configured in `e2e/parity` | Behavioural parity of the kit with xyflow |
 | Conformance e2e | Playwright | Chromium | `e2e/conformance` against `apps/reference` and `apps/examples` | One scripted interaction replayed against a React Flow page and an Angular page; results compared |
 | Declarative e2e | Playwright | Chromium | `e2e/declarative` | The declarative authoring mode behaves like the data-driven mode |
+| Examples e2e | Playwright + axe-core | Chromium; all three with `E2E_BROWSERS` | `e2e/examples` against `apps/examples` | Every page of the example groups renders, writes nothing to the console, has no new axe finding, and does what it shows |
 | Agents e2e | Playwright | a Chromium started with the WebMCP flag, in its own CI job | `e2e/agents` | The tools of a flow called through the browser API. Reported, not blocking, until WebMCP ships without a flag |
 | SSR e2e | Playwright | server + browser | `e2e/ssr` against `apps/ssr-fixture` | Server HTML, hydration, event replay. Against a development build, because a production build does not report a hydration mismatch; `e2e/ssr/expect-hydrates.ts` compares the elements before and after |
 | Accessibility e2e | Playwright + axe-core | browser | `e2e/a11y` | Automated rules, keyboard walkthroughs, announcements |

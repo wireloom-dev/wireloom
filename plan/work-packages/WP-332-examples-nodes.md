@@ -78,6 +78,7 @@ Note: The upstream MovingHandles example calls `useUpdateNodeInternals`, and so 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `apps/examples/src/app/examples/nodes/**`
+- `e2e/examples/nodes.spec.ts`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-332*`, `plan/icr/WP-332*`, `docs/adr/proposed/WP-332*`, `.changeset/WP-332*`, `e2e/parity/passing/WP-332*`.
 
@@ -85,7 +86,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 
 - One directory per example under `examples/nodes/<kebab-name>/`; the route registry is generated, so no shared file is edited.
 - Each example uses only public API, has a short description, and shows the Angular way (signals, `inject` functions, templates, directives) rather than a transliteration of JSX.
-- A smoke test per example: renders without console output and without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job.
+- A smoke test per example: renders without console output and without hydration errors. It is rendered on the server and hydrated in `pages.spec.ts`, and checked in a browser in `e2e/examples/nodes.spec.ts`; `pnpm verify` runs both.
 
 ## Acceptance
 

@@ -118,6 +118,9 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `apps/examples/src/app/examples/declarative/**`
 - `e2e/agents/**`
 - `apps/examples/src/app/examples/agents/**`
+- `e2e/examples/package.json`
+- `e2e/examples/playwright.config.ts`
+- `e2e/examples/support.ts`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-310*`, `plan/icr/WP-310*`, `docs/adr/proposed/WP-310*`, `.changeset/WP-310*`, `e2e/parity/passing/WP-310*`.
 
