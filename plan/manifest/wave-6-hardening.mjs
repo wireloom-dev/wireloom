@@ -82,7 +82,11 @@ export const wave6 = [
       'A performance guide section listing the measured cost of each opt-in feature.',
     ],
     acceptance: ['Performance and size jobs green and blocking.', 'Before and after numbers for every optimisation recorded in the report.'],
-    notes: [],
+    notes: [
+'Final numbers of WP-302 are still to be taken: `node e2e/bench/run.mjs` twice in a row on a quiet machine, about an hour and a half each, for its criterion of 5 percent.',
+'Known from the smoke runs (`plan/reports/WP-302.md`): React Flow is faster at the first render, replacing all nodes, selecting all and the marquee, and the heap of this library is 1.5 to 1.8 times as large.',
+'Connecting at 10,000 nodes: what is left of the script time is `document.elementFromPoint`, 15 ms at rest and up to 53 ms while the line is drawn. The pointer is captured, so the browser has no hit test of its own that could be reused; React Flow captures nothing and pays for it outside of its script. A connection needs the element under the pointer only when a handle can be there, so asking the spatial index first would save most of these calls. The time to paint of the harness starts at the listener and leaves out what the browser did before.',
+],
   },
   {
     id: 'WP-313',
