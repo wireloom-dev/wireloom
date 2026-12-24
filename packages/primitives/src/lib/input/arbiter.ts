@@ -170,7 +170,7 @@ export class GestureArbiter {
       this.afterGesture = true;
       if (running.pointers.size > 0) running.session.move(sample);
       else {
-        this.finish(running, () => {
+        this.finish(running, sample.pointerId, () => {
           running.session.end(sample);
         });
         this.afterGesture = !running.session.isClick?.();
@@ -187,7 +187,7 @@ export class GestureArbiter {
   lose(pointerId: number): void {
     const tracked = this.tracked.get(pointerId);
     if (!tracked) return;
-    if (tracked.running) this.cancel(tracked.running);
+    if (tracked.running) this.cancel(tracked.running, pointerId);
     this.forget(pointerId);
     this.host.released(pointerId);
     this.publish();
@@ -198,7 +198,7 @@ export class GestureArbiter {
     const tracked = this.tracked.get(pointerId);
     if (!tracked) return;
     tracked.pending = tracked.pending.filter(({ gesture }) => !about(gesture));
-    if (tracked.running && about(tracked.running.gesture)) this.cancel(tracked.running);
+    if (tracked.running && about(tracked.running.gesture)) this.cancel(tracked.running, pointerId);
   }
 
   /** Ends everything a gesture does, because it is taken out of the flow. */
@@ -250,7 +250,7 @@ export class GestureArbiter {
     if (ngDevMode) this.trace?.('starts', gesture.name, sample.pointerId);
     for (const running of inTheWay) {
       if (ngDevMode) this.trace?.('gives way', running.gesture.name, sample.pointerId);
-      this.finish(running, () => {
+      this.finish(running, sample.pointerId, () => {
         if (running.session.yield) running.session.yield();
         else running.session.cancel();
       });
@@ -275,16 +275,16 @@ export class GestureArbiter {
     return true;
   }
 
-  private cancel(running: Running): void {
-    this.finish(running, () => {
+  private cancel(running: Running, pointerId: number): void {
+    this.finish(running, pointerId, () => {
       running.session.cancel();
     });
   }
 
   /** Takes a session out before it hears about it, so nothing it does can reach it again. */
-  private finish(running: Running, tell: () => void): void {
+  private finish(running: Running, pointerId: number, tell: () => void): void {
     this.sessions.delete(running);
-    if (ngDevMode) this.trace?.('ends', running.gesture.name, Math.min(...running.pointers));
+    if (ngDevMode) this.trace?.('ends', running.gesture.name, pointerId);
     for (const id of running.pointers) {
       const tracked = this.tracked.get(id);
       if (tracked) tracked.running = null;
