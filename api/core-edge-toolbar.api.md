@@ -7,6 +7,7 @@
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
+import { Signal } from '@angular/core';
 
 // @public
 export class EdgeToolbar {
@@ -14,6 +15,7 @@ export class EdgeToolbar {
     readonly alignY: InputSignal<"bottom" | "center" | "top">;
     readonly edgeId: InputSignal<string | undefined>;
     readonly isVisible: InputSignal<boolean | undefined>;
+    protected readonly placement: Signal<Placement | undefined>;
     readonly selectEdgeOnClick: InputSignalWithTransform<boolean, unknown>;
     readonly x: InputSignalWithTransform<number, unknown>;
     readonly y: InputSignalWithTransform<number, unknown>;

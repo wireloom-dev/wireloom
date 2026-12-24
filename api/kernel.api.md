@@ -975,7 +975,7 @@ export const getEdgeId: GetEdgeId;
 export function getEdgesInRect<T>(index: SpatialIndex<T>, rect: Readonly<Rect>): string[];
 
 // @public
-export const getEdgeToolbarTransform: (x: number, y: number, zoom: number, alignX?: 'left' | 'center' | 'right', alignY?: 'top' | 'center' | 'bottom') => string;
+export function getEdgeToolbarTransform(x: number, y: number, zoom: number, alignX?: 'left' | 'center' | 'right', alignY?: 'top' | 'center' | 'bottom'): string;
 
 // @public
 export function getElementsToRemove<NodeType extends NodeBase, EdgeType extends EdgeBase>(input: {
