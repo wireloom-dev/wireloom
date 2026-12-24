@@ -78,6 +78,8 @@ export interface ElementsQuery {
   cursor?: string;
   /** How many to read. */
   limit?: number;
+  /** How many characters the answer has at most. */
+  maxLength?: number;
 }
 
 /** An element a command left as it was, and why. */
@@ -137,7 +139,7 @@ export interface FlowCommandMap {
   'flow.setInteractive': { input: { interactive: boolean }; result: undefined };
   /** Describes the flow in a compact form, page by page. */
   'graph.describe': {
-    input: { type?: string; search?: string; around?: string; cursor?: string; limit?: number } | undefined;
+    input: (Omit<ElementsQuery, 'connectedTo'> & { around?: string; rect?: Rect }) | undefined;
     result: string;
   };
   /** Reads nodes. */

@@ -12,6 +12,7 @@ import {
 } from '@wireloom/primitives';
 import { createFlowInjector, fake } from '../src/lib/testing-internal';
 import { builtInTools } from './built-in-tools';
+import { graphCommands } from './graph-commands';
 import { AGENT_TOOL_OPTIONS, injectFlowTools, withAgentTools } from './public-api';
 
 const command = (id: string, answer: unknown = id): FlowCommand => ({ id, execute: () => answer });
@@ -50,13 +51,15 @@ describe('injectFlowTools()', () => {
     readonly inside = viewChild.required(Inside);
   }
 
-  it.each([
-    ['with', [provideWireloom(withAgentTools())]],
-    ['without', []],
-  ])('is the catalogue of the flow around it, %s agent tools', async (_, providers) => {
-    TestBed.configureTestingModule({ providers });
+  it('is the catalogue of the flow around it', async () => {
+    TestBed.configureTestingModule({ providers: [provideWireloom(withAgentTools())] });
     const { tools } = TestBed.createComponent(Page).componentInstance.inside();
-    // The stub of WP-195 has no tools yet.
+    expect(tools.tools().map(({ command: id }) => id)).toContain('graph.describe');
+    expect(await tools.call('graph_describe', {})).toMatchObject({ ok: true });
+  });
+
+  it('is empty without agent tools', async () => {
+    const { tools } = TestBed.createComponent(Page).componentInstance.inside();
     expect(tools.tools()).toEqual([]);
     expect(await tools.call('graph_describe', {})).toMatchObject({ ok: false, error: { code: 'unknown-tool' } });
   });
@@ -71,22 +74,46 @@ describe('the commands of the library', () => {
     const ids = setup()
       .commands.list()
       .map(({ id }) => id);
-    expect([...builtInTools.keys()].sort()).toEqual([...ids].sort());
+    const added = graphCommands.map(({ id }) => id);
+    expect([...builtInTools.keys(), ...added].sort()).toEqual([...ids].sort());
   });
 
-  it.each([...builtInTools.keys()])('%s is described for an agent', (id) => {
+  it.each([...builtInTools.keys(), ...graphCommands.map(({ id }) => id)])('%s is described for an agent', (id) => {
     const { find, problems } = setup();
     const { title, tool } = find(id) ?? {};
     expect(title).toBeTruthy();
-    expect(tool?.title).toBe(title);
+    if (builtInTools.has(id)) expect(tool?.title).toBe(title);
     expect(tool?.description.length).toBeGreaterThan(80);
     expect(tool?.inputSchema.type).toBe('object');
     expect(validateSchema(tool?.inputSchema ?? {})).toEqual([]);
     expect(validateSchema(tool?.outputSchema ?? {})).toEqual([]);
     expect(problems).toEqual([]);
-    // These two ask first.
-    if (id === 'selection.delete' || id === 'flow.setInteractive') return;
-    expect(tool).toMatchObject({ readOnly: false, consequential: false, untrustedContent: false });
+  });
+
+  it('say what they do: read, destroy work, or return texts of the diagram', () => {
+    const { commands } = setup();
+    const having = (flag: 'readOnly' | 'untrustedContent' | 'consequential') =>
+      commands.list().flatMap(({ id, tool }) => (tool?.[flag] ? [id] : []));
+    const texts = ['graph.describe', 'graph.getNodes', 'graph.getEdges', 'graph.find', 'selection.get'];
+    expect(having('untrustedContent')).toEqual(texts);
+    expect(having('readOnly')).toEqual([...texts, 'viewport.get']);
+    expect(having('consequential').sort()).toEqual([
+      'flow.setInteractive',
+      'graph.patch',
+      'graph.remove',
+      'selection.delete',
+    ]);
+  });
+
+  it('are the same as the ones that were reviewed: a change of a text changes what agents do', async () => {
+    const { commands } = setup();
+    const texts = commands.list().map(({ id, title, tool }) => ({ id, title, tool }));
+    const asText = JSON.stringify(
+      texts,
+      (_, value: unknown) => (typeof value === 'function' ? 'depends on the input' : value),
+      2,
+    );
+    await expect(`${asText}\n`).toMatchFileSnapshot('./catalogue.snap.txt');
   });
 
   it('ask before they delete, and before they unlock', () => {

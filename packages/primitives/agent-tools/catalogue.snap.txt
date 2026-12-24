@@ -1,0 +1,1912 @@
+[
+  {
+    "id": "flow.setInteractive",
+    "title": "Lock or unlock the diagram",
+    "tool": {
+      "title": "Lock or unlock the diagram",
+      "description": "Locks or unlocks the diagram for the person who uses it. While it is locked, nodes cannot be dragged, handles cannot be connected and nothing can be selected; the viewport can still be moved. It changes no node and no edge, and returns nothing. Use it only when the user asks for it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "interactive": {
+            "type": "boolean",
+            "description": "`true` unlocks the diagram, `false` locks it."
+          }
+        },
+        "required": [
+          "interactive"
+        ],
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": "depends on the input",
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.zoomIn",
+    "title": "Zoom in",
+    "tool": {
+      "title": "Zoom in",
+      "description": "Zooms into the diagram by one step, a factor of 1.2, around the centre of what is visible. It changes only what the user sees, not the diagram, and stops at the largest zoom level. Returns `true` when it was done, and `false` when the user or another change interrupted the animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the movement is animated, in milliseconds. Without it the change is immediate."
+          }
+        },
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.zoomOut",
+    "title": "Zoom out",
+    "tool": {
+      "title": "Zoom out",
+      "description": "Zooms out of the diagram by one step, a factor of 1.2, around the centre of what is visible. It changes only what the user sees, not the diagram, and stops at the smallest zoom level. Returns `true` when it was done, and `false` when the user or another change interrupted the animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "duration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the movement is animated, in milliseconds. Without it the change is immediate."
+          }
+        },
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.zoomTo",
+    "title": "Zoom to a level",
+    "tool": {
+      "title": "Zoom to a level",
+      "description": "Zooms the diagram to a level around the centre of what is visible. 1 is the natural size, 0.5 half of it. A level outside the limits of the diagram becomes the nearest limit. It changes only what the user sees. Returns `true` when it was done, and `false` when the user or another change interrupted the animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "zoom": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The zoom level; 1 is the natural size."
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the movement is animated, in milliseconds. Without it the change is immediate."
+          }
+        },
+        "required": [
+          "zoom"
+        ],
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.panBy",
+    "title": "Move the view",
+    "tool": {
+      "title": "Move the view",
+      "description": "Moves the visible part of the diagram by a distance in screen pixels, at once. A positive `x` moves the content to the right and a positive `y` moves it down. It changes only what the user sees, not the position of any node. Returns whether the view moved; `false` means that it is at the edge of the area it may show.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Screen pixels to the right; negative to the left."
+          },
+          "y": {
+            "type": "number",
+            "description": "Screen pixels down; negative up."
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.set",
+    "title": "Set the view",
+    "tool": {
+      "title": "Set the view",
+      "description": "Shows an exact part of the diagram. `x` and `y` are where the origin of the diagram is on the screen, in pixels from the top left corner of the canvas, and `zoom` is the scale. A field that is left out keeps its value. The limits for the user do not apply. It changes only what the user sees. Returns `true` when it was done, and `false` when the user or another change interrupted the animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "Screen pixels from the left edge of the canvas to the origin."
+          },
+          "y": {
+            "type": "number",
+            "description": "Screen pixels from the top edge of the canvas to the origin."
+          },
+          "zoom": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The zoom level; 1 is the natural size."
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the movement is animated, in milliseconds. Without it the change is immediate."
+          }
+        },
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "selection.selectAll",
+    "title": "Select everything",
+    "tool": {
+      "title": "Select everything",
+      "description": "Selects every node and every edge of the diagram that is shown and can be selected. What is selected already stays selected. It changes only the selection, not the content of the diagram, and returns nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "selection.clear",
+    "title": "Clear the selection",
+    "tool": {
+      "title": "Clear the selection",
+      "description": "Deselects every node and every edge. It deletes nothing and changes only the selection. It can run only while something is selected, and returns nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "connection.cancel",
+    "title": "Stop connecting",
+    "tool": {
+      "title": "Stop connecting",
+      "description": "Gives up the connection the user is making right now, whether it is dragged from a handle or waits for the second click. No edge is added and no existing edge changes. It can only run while the user is making a connection; it does not remove edges. It takes no input and returns nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "selection.delete",
+    "title": "Delete the selection",
+    "tool": {
+      "title": "Delete the selection",
+      "description": "Deletes the selected nodes and edges, the children of a deleted node and every edge connected to a deleted node. Elements the application has marked as not deletable stay, and the application may refuse the deletion or reduce it. It can run only while something is selected, takes no input, and returns the ids of the nodes and edges that were deleted; both lists are empty when nothing was.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ]
+      },
+      "readOnly": false,
+      "consequential": true,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "selection.move",
+    "title": "Move the selection",
+    "tool": {
+      "title": "Move the selection",
+      "description": "Moves every selected node that can be dragged by the same distance, in units of the diagram: a positive x moves to the right, a positive y moves down. The nodes may move less, because they stay inside their areas and on the grid when there is one. It can run only while such a node is selected, and returns nothing.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "How far to the right."
+          },
+          "y": {
+            "type": "number",
+            "description": "How far down."
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "selection.set",
+    "title": "Select elements",
+    "tool": {
+      "title": "Select elements",
+      "description": "Selects exactly the given nodes and edges and deselects everything else. Ids that do not exist and elements that cannot be selected are left out. It changes only the selection, not the content of the diagram. The result names what is selected now by id, and in `skipped` what is not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the nodes to select, as the diagram has them. None by default."
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the edges to select, as the diagram has them. None by default."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "nodes",
+          "edges",
+          "skipped"
+        ],
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "viewport.fitView",
+    "title": "Fit the diagram into view",
+    "tool": {
+      "title": "Fit the diagram into view",
+      "description": "Moves and zooms the view so that the whole diagram is visible, or only the nodes named in `nodeIds`. Use it after adding or moving nodes, or to show a node to the user. The zoom stays within the limits of the diagram, so a very large one may not fit completely. It changes only what the user sees, not the diagram. Returns `true` when it was done, and `false` when there was no visible node to show or the user interrupted the animation.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "The id of a node."
+            },
+            "minItems": 1,
+            "description": "The nodes to show. Without it, all of them. Ids that do not exist are ignored."
+          },
+          "padding": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The space to keep free around the nodes, in screen pixels. Without it, 5% of the canvas."
+          },
+          "duration": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the movement is animated, in milliseconds. Without it the change is immediate."
+          }
+        },
+        "additionalProperties": false
+      },
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false
+    }
+  },
+  {
+    "id": "graph.describe",
+    "title": "Describe the diagram",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": true,
+      "description": "Describes the diagram as compact text: how many nodes and edges there are, then one line per node with its id, type, position, size and label, then the edges that start at these nodes. Start here to learn what is in the diagram and which ids it has. Every filter narrows the nodes. When there is more, the last line has the cursor for the next call. For all fields and `data` of an element use graph_getNodes or graph_getEdges.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Only the nodes with these ids.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Only the nodes of this type."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the nodes with this text in their id or label, in upper or lower case."
+          },
+          "around": {
+            "type": "string",
+            "description": "Only the node with this id and the nodes an edge connects it to."
+          },
+          "rect": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "description": "The left side, in flow units."
+              },
+              "y": {
+                "type": "number",
+                "description": "The top side, in flow units."
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The width, in flow units."
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The height, in flow units."
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false,
+            "description": "Only the nodes that touch this rectangle, in flow units."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Where the page before ended, from its result. Leave the other fields as they were."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many to return at most, 20 by default."
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": 1200,
+            "maximum": 16000,
+            "description": "How many characters to return at most, 1500 by default."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    }
+  },
+  {
+    "id": "graph.getNodes",
+    "title": "Read nodes",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": true,
+      "description": "Returns nodes with all their fields and their `data`, by id, type, text or connection. Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`. The result is a page: when it has a `cursor` there is more, and the same call with that `cursor` returns it. To see what is in the diagram use graph_describe, which is much shorter.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Only the elements with these ids.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Only the elements of this type."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the elements with this text in their id, label or data, in upper or lower case."
+          },
+          "connectedTo": {
+            "type": "string",
+            "description": "The id of a node: only its edges, and the nodes at their other ends."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Where the page before ended, from its result. Leave the other fields as they were."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many to return at most, 20 by default."
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": 1200,
+            "maximum": 16000,
+            "description": "How many characters to return at most, 1500 by default."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodes"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.getEdges",
+    "title": "Read edges",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": true,
+      "description": "Returns edges with all their fields and their `data`, by id, type, text or connection. `source` and `target` are the ids of the nodes an edge connects. The result is a page: when it has a `cursor` there is more, and the same call with that `cursor` returns it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Only the elements with these ids.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Only the elements of this type."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the elements with this text in their id, label or data, in upper or lower case."
+          },
+          "connectedTo": {
+            "type": "string",
+            "description": "The id of a node: only its edges, and the nodes at their other ends."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Where the page before ended, from its result. Leave the other fields as they were."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many to return at most, 20 by default."
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": 1200,
+            "maximum": 16000,
+            "description": "How many characters to return at most, 1500 by default."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.find",
+    "title": "Find nodes and edges",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": true,
+      "description": "Finds nodes and edges at once, by a text in their id, label or `data`, by type, or by the node they are connected to. Use it to turn what the user calls something into an id. An element must pass every filter. The result is a page: when it has a `cursor` there is more, and the same call with that `cursor` returns it.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Only the elements with these ids.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string",
+            "description": "Only the elements of this type."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only the elements with this text in their id, label or data, in upper or lower case."
+          },
+          "connectedTo": {
+            "type": "string",
+            "description": "The id of a node: only its edges, and the nodes at their other ends."
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Where the page before ended, from its result. Leave the other fields as they were."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many to return at most, 20 by default."
+          },
+          "maxLength": {
+            "type": "integer",
+            "minimum": 1200,
+            "maximum": 16000,
+            "description": "How many characters to return at most, 1500 by default."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "selection.get",
+    "title": "Read the selection",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": true,
+      "description": "Returns the ids of the nodes and edges that are selected. This is what the user means by \"this\" or \"these\". Both lists are empty when nothing is selected.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "viewport.get",
+    "title": "Read the viewport",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Returns what the user is looking at: `visible` is the rectangle of the diagram on the screen, in flow units like the positions of nodes, and `zoom` the scale. To list the nodes there, pass `visible` to graph_describe as `rect`. The size is 0 while the diagram is not on the screen.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "description": "How far the flow is moved to the right, in screen pixels."
+          },
+          "y": {
+            "type": "number",
+            "description": "How far the flow is moved down, in screen pixels."
+          },
+          "zoom": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The scale: 1 is the original size, 2 is twice as large."
+          },
+          "visible": {
+            "type": "object",
+            "properties": {
+              "x": {
+                "type": "number",
+                "description": "The left side, in flow units."
+              },
+              "y": {
+                "type": "number",
+                "description": "The top side, in flow units."
+              },
+              "width": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The width, in flow units."
+              },
+              "height": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The height, in flow units."
+              }
+            },
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "additionalProperties": false,
+            "description": "A rectangle: its top left corner and its size."
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "zoom",
+          "visible"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.addNodes",
+    "title": "Add nodes",
+    "tool": {
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Adds nodes. Leave out `id` to get a new one; the result has it. Leave out `position` unless the place matters: such nodes are put in rows below the others. Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`. Use a `type` and the fields of `data` that nodes of the diagram have already; most show `data.label`. A parent must exist or be in the same call. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "description": "The nodes to add, at least one.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The id of the node, unique among all nodes. Edges and children refer to it."
+                },
+                "position": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "description": "Distance to the right, in flow units."
+                    },
+                    "y": {
+                      "type": "number",
+                      "description": "Distance down, in flow units."
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Where the node is, in flow units. For a node with a parentId, measured from the parent."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The kind of node, which decides how it looks. Without it, \"default\"."
+                },
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "What the node holds. The application defines the fields; the built-in types show data.label."
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "A fixed width. Without it the content decides."
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "A fixed height. Without it the content decides."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "Whether the node is left out of the picture."
+                },
+                "sourcePosition": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "top",
+                    "right",
+                    "bottom"
+                  ],
+                  "description": "The side where edges leave the node."
+                },
+                "targetPosition": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "top",
+                    "right",
+                    "bottom"
+                  ],
+                  "description": "The side where edges enter the node."
+                },
+                "zIndex": {
+                  "type": "number",
+                  "description": "The stacking order: a node with a larger number is drawn above."
+                },
+                "ariaLabel": {
+                  "type": "string",
+                  "description": "What a screen reader says for the node."
+                },
+                "parentId": {
+                  "type": "string",
+                  "description": "The id of the node this one is inside of. The parent must exist."
+                }
+              },
+              "required": [],
+              "additionalProperties": false,
+              "description": "A box of the diagram."
+            }
+          }
+        },
+        "required": [
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "added",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.addEdges",
+    "title": "Connect nodes",
+    "tool": {
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Connects nodes with edges, from `source` to `target`. Both nodes must exist. Leave out the handles when a node has one of a kind; the first one is taken. The rules for a connection made by hand apply, and the application may refuse one. Two handles are connected only once. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "edges": {
+            "description": "The edges to add, at least one.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The id of the edge, unique among all edges."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The kind of edge, which decides its path. Built in: default, straight, step, smoothstep, simplebezier. Without it, \"default\"."
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "description": "The text on the edge."
+                },
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "What the edge holds. The application defines the fields."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "Whether the edge is left out of the picture."
+                },
+                "animated": {
+                  "type": "boolean",
+                  "description": "Whether the line is drawn as moving dashes."
+                },
+                "zIndex": {
+                  "type": "number",
+                  "description": "The stacking order: an edge with a larger number is drawn above."
+                },
+                "ariaLabel": {
+                  "type": "string",
+                  "description": "What a screen reader says for the edge."
+                },
+                "source": {
+                  "type": "string",
+                  "description": "The id of the node the edge starts at. The node must exist."
+                },
+                "target": {
+                  "type": "string",
+                  "description": "The id of the node the edge ends at. The node must exist."
+                },
+                "sourceHandle": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The id of the handle it starts at, when the source node has several."
+                },
+                "targetHandle": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The id of the handle it ends at, when the target node has several."
+                }
+              },
+              "required": [
+                "source",
+                "target"
+              ],
+              "additionalProperties": false,
+              "description": "A line between two nodes."
+            }
+          }
+        },
+        "required": [
+          "edges"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "added",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.updateNodes",
+    "title": "Change nodes",
+    "tool": {
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Changes fields of nodes. Name only the fields to change; the others stay, and so do the fields of `data` that are not named. A field cannot be removed. A `position` is a move and follows the rules of graph_moveNodes. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "description": "The nodes to change, at least one.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The id of the node, unique among all nodes. Edges and children refer to it."
+                },
+                "position": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "description": "Distance to the right, in flow units."
+                    },
+                    "y": {
+                      "type": "number",
+                      "description": "Distance down, in flow units."
+                    }
+                  },
+                  "required": [
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Where the node is, in flow units. For a node with a parentId, measured from the parent."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The kind of node, which decides how it looks. Without it, \"default\"."
+                },
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "What the node holds. The application defines the fields; the built-in types show data.label."
+                },
+                "width": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "A fixed width. Without it the content decides."
+                },
+                "height": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "A fixed height. Without it the content decides."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "Whether the node is left out of the picture."
+                },
+                "sourcePosition": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "top",
+                    "right",
+                    "bottom"
+                  ],
+                  "description": "The side where edges leave the node."
+                },
+                "targetPosition": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "top",
+                    "right",
+                    "bottom"
+                  ],
+                  "description": "The side where edges enter the node."
+                },
+                "zIndex": {
+                  "type": "number",
+                  "description": "The stacking order: a node with a larger number is drawn above."
+                },
+                "ariaLabel": {
+                  "type": "string",
+                  "description": "What a screen reader says for the node."
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "description": "A box of the diagram."
+            }
+          }
+        },
+        "required": [
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "updated",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.updateEdges",
+    "title": "Change edges",
+    "tool": {
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Changes fields of edges, such as the `label`. Name only the fields to change; the others stay, and so do the fields of `data` that are not named. A field cannot be removed. To connect other nodes, remove the edge and add a new one. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "edges": {
+            "description": "The edges to change, at least one.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The id of the edge, unique among all edges."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The kind of edge, which decides its path. Built in: default, straight, step, smoothstep, simplebezier. Without it, \"default\"."
+                },
+                "label": {
+                  "type": [
+                    "string",
+                    "number"
+                  ],
+                  "description": "The text on the edge."
+                },
+                "data": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "What the edge holds. The application defines the fields."
+                },
+                "hidden": {
+                  "type": "boolean",
+                  "description": "Whether the edge is left out of the picture."
+                },
+                "animated": {
+                  "type": "boolean",
+                  "description": "Whether the line is drawn as moving dashes."
+                },
+                "zIndex": {
+                  "type": "number",
+                  "description": "The stacking order: an edge with a larger number is drawn above."
+                },
+                "ariaLabel": {
+                  "type": "string",
+                  "description": "What a screen reader says for the edge."
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "additionalProperties": false,
+              "description": "A line between two nodes."
+            }
+          }
+        },
+        "required": [
+          "edges"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "updated",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.moveNodes",
+    "title": "Move nodes",
+    "tool": {
+      "readOnly": false,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Moves nodes to new positions. Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`. The children of a node move with it. A node that the user cannot drag stays. A node ends as near as the grid and the area it may be in allow, so read it again when the exact place matters. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "description": "The nodes to move, at least one.",
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The id of the node."
+                },
+                "x": {
+                  "type": "number",
+                  "description": "Distance to the right, in flow units."
+                },
+                "y": {
+                  "type": "number",
+                  "description": "Distance down, in flow units."
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false,
+              "description": "A node and its new position, in flow units. For a node with a parentId, measured from the parent."
+            }
+          }
+        },
+        "required": [
+          "nodes"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "moved": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "moved",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.remove",
+    "title": "Delete nodes and edges",
+    "tool": {
+      "readOnly": false,
+      "consequential": true,
+      "untrustedContent": false,
+      "description": "Deletes nodes and edges by id. The children of a deleted node and every edge connected to one go with it, and the result names them too. What the user cannot delete stays, and the application may refuse. The user may be asked first. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "description": "The ids of the nodes.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "description": "The ids of the edges.",
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "nodes",
+          "edges",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "id": "graph.patch",
+    "title": "Edit the diagram",
+    "tool": {
+      "readOnly": false,
+      "consequential": "depends on the input",
+      "untrustedContent": false,
+      "description": "Adds, changes and removes nodes and edges in one step, which the user can undo as one. Use it when the parts belong together, such as new nodes and the edges between them: give these nodes an `id` and name it in the edges. It removes first, then adds, then changes, each by the rules of the tool for it alone. The user may be asked first when something is removed. The result names what was done by id, and in `skipped` what was not and why.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "add": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "description": "The nodes to add, at least one.",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the node, unique among all nodes. Edges and children refer to it."
+                    },
+                    "position": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "description": "Distance to the right, in flow units."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Distance down, in flow units."
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Where the node is, in flow units. For a node with a parentId, measured from the parent."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The kind of node, which decides how it looks. Without it, \"default\"."
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "What the node holds. The application defines the fields; the built-in types show data.label."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "A fixed width. Without it the content decides."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "A fixed height. Without it the content decides."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "Whether the node is left out of the picture."
+                    },
+                    "sourcePosition": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "top",
+                        "right",
+                        "bottom"
+                      ],
+                      "description": "The side where edges leave the node."
+                    },
+                    "targetPosition": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "top",
+                        "right",
+                        "bottom"
+                      ],
+                      "description": "The side where edges enter the node."
+                    },
+                    "zIndex": {
+                      "type": "number",
+                      "description": "The stacking order: a node with a larger number is drawn above."
+                    },
+                    "ariaLabel": {
+                      "type": "string",
+                      "description": "What a screen reader says for the node."
+                    },
+                    "parentId": {
+                      "type": "string",
+                      "description": "The id of the node this one is inside of. The parent must exist."
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "description": "A box of the diagram."
+                }
+              },
+              "edges": {
+                "description": "The edges to add, at least one.",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the edge, unique among all edges."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The kind of edge, which decides its path. Built in: default, straight, step, smoothstep, simplebezier. Without it, \"default\"."
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "number"
+                      ],
+                      "description": "The text on the edge."
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "What the edge holds. The application defines the fields."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "Whether the edge is left out of the picture."
+                    },
+                    "animated": {
+                      "type": "boolean",
+                      "description": "Whether the line is drawn as moving dashes."
+                    },
+                    "zIndex": {
+                      "type": "number",
+                      "description": "The stacking order: an edge with a larger number is drawn above."
+                    },
+                    "ariaLabel": {
+                      "type": "string",
+                      "description": "What a screen reader says for the edge."
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "The id of the node the edge starts at. The node must exist."
+                    },
+                    "target": {
+                      "type": "string",
+                      "description": "The id of the node the edge ends at. The node must exist."
+                    },
+                    "sourceHandle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The id of the handle it starts at, when the source node has several."
+                    },
+                    "targetHandle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The id of the handle it ends at, when the target node has several."
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "target"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A line between two nodes."
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "update": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "description": "The nodes to change, at least one.",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the node, unique among all nodes. Edges and children refer to it."
+                    },
+                    "position": {
+                      "type": "object",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "description": "Distance to the right, in flow units."
+                        },
+                        "y": {
+                          "type": "number",
+                          "description": "Distance down, in flow units."
+                        }
+                      },
+                      "required": [
+                        "x",
+                        "y"
+                      ],
+                      "additionalProperties": false,
+                      "description": "Where the node is, in flow units. For a node with a parentId, measured from the parent."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The kind of node, which decides how it looks. Without it, \"default\"."
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "What the node holds. The application defines the fields; the built-in types show data.label."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "A fixed width. Without it the content decides."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "A fixed height. Without it the content decides."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "Whether the node is left out of the picture."
+                    },
+                    "sourcePosition": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "top",
+                        "right",
+                        "bottom"
+                      ],
+                      "description": "The side where edges leave the node."
+                    },
+                    "targetPosition": {
+                      "type": "string",
+                      "enum": [
+                        "left",
+                        "top",
+                        "right",
+                        "bottom"
+                      ],
+                      "description": "The side where edges enter the node."
+                    },
+                    "zIndex": {
+                      "type": "number",
+                      "description": "The stacking order: a node with a larger number is drawn above."
+                    },
+                    "ariaLabel": {
+                      "type": "string",
+                      "description": "What a screen reader says for the node."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A box of the diagram."
+                }
+              },
+              "edges": {
+                "description": "The edges to change, at least one.",
+                "minItems": 1,
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the edge, unique among all edges."
+                    },
+                    "type": {
+                      "type": "string",
+                      "description": "The kind of edge, which decides its path. Built in: default, straight, step, smoothstep, simplebezier. Without it, \"default\"."
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "number"
+                      ],
+                      "description": "The text on the edge."
+                    },
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true,
+                      "description": "What the edge holds. The application defines the fields."
+                    },
+                    "hidden": {
+                      "type": "boolean",
+                      "description": "Whether the edge is left out of the picture."
+                    },
+                    "animated": {
+                      "type": "boolean",
+                      "description": "Whether the line is drawn as moving dashes."
+                    },
+                    "zIndex": {
+                      "type": "number",
+                      "description": "The stacking order: an edge with a larger number is drawn above."
+                    },
+                    "ariaLabel": {
+                      "type": "string",
+                      "description": "What a screen reader says for the edge."
+                    }
+                  },
+                  "required": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A line between two nodes."
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "remove": {
+            "type": "object",
+            "properties": {
+              "nodes": {
+                "description": "The ids of the nodes.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "edges": {
+                "description": "The ids of the edges.",
+                "maxItems": 500,
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skipped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "What was left as it was, and why."
+          }
+        },
+        "required": [
+          "added",
+          "updated",
+          "removed",
+          "skipped"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+]

@@ -324,6 +324,7 @@ export interface ElementsQuery {
     cursor?: string;
     ids?: string[];
     limit?: number;
+    maxLength?: number;
     search?: string;
     type?: string;
 }
@@ -467,13 +468,10 @@ export interface FlowCommandMap {
         };
     };
     'graph.describe': {
-        input: {
-            type?: string;
-            search?: string;
+        input: (Omit<ElementsQuery, 'connectedTo'> & {
             around?: string;
-            cursor?: string;
-            limit?: number;
-        } | undefined;
+            rect?: Rect;
+        }) | undefined;
         result: string;
     };
     'graph.find': {

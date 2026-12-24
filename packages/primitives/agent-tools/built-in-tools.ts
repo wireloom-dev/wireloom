@@ -1,5 +1,6 @@
 import type { JsonSchema } from '@wireloom/kernel';
 import type { FlowCommandInput, FlowCommandMap, ToolMetadata } from '@wireloom/primitives';
+import { skipped } from './graph-schemas';
 
 type BuiltInTools = { readonly [Id in keyof FlowCommandMap]?: ToolMetadata<FlowCommandInput<Id>> };
 
@@ -13,6 +14,12 @@ const duration: JsonSchema = {
   description: 'How long the movement is animated, in milliseconds. Without it the change is immediate.',
 };
 const ids = { type: 'array', items: { type: 'string' } } as const;
+const selectionAnswer: JsonSchema = {
+  type: 'object',
+  properties: { nodes: ids, edges: ids, skipped },
+  required: ['nodes', 'edges', 'skipped'],
+  additionalProperties: false,
+};
 const idsToSelect = (kind: string): JsonSchema => ({
   type: 'array',
   items: { type: 'string' },
@@ -142,13 +149,14 @@ const texts: BuiltInTools = {
   'selection.set': {
     description:
       'Selects exactly the given nodes and edges and deselects everything else. Ids that do not exist and elements ' +
-      'that cannot be selected are left out. It changes only the selection, not the content of the diagram, and ' +
-      'returns nothing.',
+      'that cannot be selected are left out. It changes only the selection, not the content of the diagram. The result ' +
+      'names what is selected now by id, and in `skipped` what is not and why.',
     inputSchema: {
       type: 'object',
       properties: { nodes: idsToSelect('nodes'), edges: idsToSelect('edges') },
       additionalProperties: false,
     },
+    outputSchema: selectionAnswer,
     ...harmlessChange,
   },
   'selection.delete': {

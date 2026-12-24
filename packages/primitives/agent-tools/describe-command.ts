@@ -1,5 +1,8 @@
 import type { FlowCommand, FlowDiagnostics } from '@wireloom/primitives';
+import { forAgent, type AgentCommand } from './agent-command';
 import { builtInTools } from './built-in-tools';
+import { graphCommands } from './graph-commands';
+import { selectForAgent } from './select-for-agent';
 import { toolProblem } from './tool-metadata';
 
 declare const ngDevMode: unknown;
@@ -17,9 +20,14 @@ const titleOf = ({ title }: FlowCommand): { readonly title?: string } => (title 
 export function describeCommand(command: FlowCommand, builtIn: boolean, diagnostics: FlowDiagnostics): FlowCommand {
   if (builtIn) {
     const tool = builtInTools.get(command.id);
-    return tool ? { ...command, tool: { ...titleOf(command), ...tool } } : command;
+    if (!tool) return command;
+    const described: AgentCommand = { ...command, tool: { ...titleOf(command), ...tool } };
+    if (command.id !== 'selection.set') return described;
+    const answering: AgentCommand = { ...described, [forAgent]: selectForAgent };
+    return answering;
   }
-  const problem = toolProblem(command);
+  // Those of this entry point are checked by a test, not again for each flow.
+  const problem = graphCommands.includes(command) ? undefined : toolProblem(command);
   if (!problem) return command;
   if (ngDevMode) {
     diagnostics.report('invalid-tool', `The command "${command.id}" is not offered to agents: ${problem}.`);
