@@ -18,7 +18,7 @@ import {
  */
 
 /** Gives a headless flow its nodes and edges from two arrays, as the kit does. */
-@Directive({ selector: '[wlFlow][appArrays]', providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }] })
+@Directive({ selector: '[wlFlow][appArrays]' })
 export class Arrays implements OnChanges {
   readonly nodes = model<Node[]>();
   readonly edges = model<Edge[]>();
@@ -47,6 +47,8 @@ export class Arrays implements OnChanges {
 /** Shows every node and edge of the flow around it. */
 @Component({
   selector: 'app-canvas',
+  // Below the element of the flow, which provides it too: the nodes and edges here only show the arrays.
+  providers: [{ provide: ENTITY_ORIGIN, useValue: 'array' }],
   encapsulation: ViewEncapsulation.None,
   imports: [WlEdge, WlEdgeLayer, WlHandle, WlNode, WlPane, WlViewport],
   template: `

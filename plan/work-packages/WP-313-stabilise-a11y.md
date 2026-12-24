@@ -70,6 +70,7 @@ Integrator work package: besides the paths below it may change shared paths and 
 - `packages/primitives/src/**`
 - `packages/primitives/testing/**`
 - `packages/primitives/styles/**`
+- `packages/primitives/agent-tools/**`
 - `packages/primitives/webmcp/**`
 - `packages/core/src/**`
 - `packages/core/background/**`

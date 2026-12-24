@@ -135,10 +135,10 @@ Serial stabilisation lane that turns every suite green, then 1.0.
 
 | Work package | Title | Size | Who | Stories | Depends on | Owns |
 |---|---|---|---|---|---|---|
-| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 20 more |
-| [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | 4 | WP-310, WP-301 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 16 more |
-| [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | 7 | WP-311, WP-302, WP-320 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
-| [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | 4 | WP-312, WP-303 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 16 more |
+| [WP-310](work-packages/WP-310-stabilise-parity.md) | Stabilisation: full upstream parity and conformance | XL | integrator | 7 | WP-003, WP-304, WP-131, WP-150, WP-160, WP-170, WP-180, WP-190, WP-196, WP-201, WP-202, WP-203, WP-204, WP-205, WP-206, WP-207 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 21 more |
+| [WP-311](work-packages/WP-311-stabilise-ssr.md) | Stabilisation: SSR and hydration | L | integrator | 4 | WP-310, WP-301 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
+| [WP-312](work-packages/WP-312-stabilise-perf.md) | Stabilisation: performance and size | L | integrator | 7 | WP-311, WP-302, WP-320 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 18 more |
+| [WP-313](work-packages/WP-313-stabilise-a11y.md) | Stabilisation: accessibility | M | integrator | 4 | WP-312, WP-303 | `packages/kernel/src/**`<br>`packages/primitives/src/**`<br>`packages/primitives/testing/**`<br>… 17 more |
 | [WP-322](work-packages/WP-322-release.md) | Release 1.0 | M | integrator | 8 | WP-313, WP-320, WP-321, WP-004, WP-331, WP-332, WP-333, WP-334, WP-335, WP-336 | `.changeset/**` |
 
 ### Wave 7 · Beyond parity

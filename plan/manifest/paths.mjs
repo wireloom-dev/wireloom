@@ -56,6 +56,7 @@ export const STABILISATION_SCOPE = [
   'packages/primitives/src/**',
   primEntry('testing'),
   primEntry('styles'),
+  primEntry('agent-tools'),
   primEntry('webmcp'),
   'packages/core/src/**',
   ...CORE_ENTRIES.map(entry),

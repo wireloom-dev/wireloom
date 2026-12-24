@@ -189,6 +189,9 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 
 ## Notes and pitfalls
 
+- The entry point `@wireloom/primitives/agent-tools` exists, with a stub: replace `DefaultFlowTools` there. `withAgentTools()` creates it once per flow, in the injection context of the flow. The main entry must not import it, so an application without agents does not load it.
+- The texts of the built-in commands are in `built-in-tools.ts`, and a spec fails when a command has none or an entry has no command. Provide the `graph.*` commands from `withAgentTools()`, not from the main entry. The title of a tool is `tool.title ?? command.title`.
+- Call `validateSchema` at registration, read a missing input as `{}`, and take the schemas of edits from `pickProperties` without `domAttributes`, `style` and `class`. Cap the length of an input before it is parsed.
 - The built-in commands get their tool metadata in the work packages that register them (WP-103, WP-107, WP-130, WP-140, WP-150, WP-160). This work package checks that none is missing, and owns the graph commands.
 - Descriptions and schemas are public API and part of the API golden: changing one changes what agents do.
 - No protocol package is imported here. The adapters are WP-196 (WebMCP), WP-418 (AG-UI) and WP-419 (A2UI).
