@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { WlSelectionBox } from '@wireloom/primitives';
 
-/** The rectangle the user draws. The shell renders it while there is one. Stub of WP-140. */
+/** The rectangle the user draws, with the classes of upstream. The shell renders it while there is one. */
 @Component({
   selector: 'div[wlKitSelectionBox]',
   template: '',

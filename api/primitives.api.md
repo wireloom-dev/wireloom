@@ -2768,8 +2768,11 @@ export class WlNode implements OnInit {
 
 // @public
 export class WlNodesSelection {
+    constructor();
     readonly active: Signal<boolean>;
     readonly bounds: Signal<Rect | null>;
+    protected transform(): string | null;
+    protected readonly withoutKeyboard: Signal<boolean>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodesSelection, "[wlNodesSelection]", ["wlNodesSelection"], {}, {}, never, never, true, never>;
     // (undocumented)
@@ -2842,6 +2845,10 @@ export class WlNoWheel {
 
 // @public
 export class WlPane {
+    constructor();
+    readonly draggable: Signal<boolean>;
+    readonly dragging: Signal<boolean>;
+    readonly selecting: Signal<boolean>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlPane, "[wlPane]", ["wlPane"], {}, {}, never, never, true, never>;
     // (undocumented)
@@ -2986,6 +2993,7 @@ export class WlResizeControl {
 // @public
 export class WlSelectionBox {
     readonly rect: Signal<SelectionRect | null>;
+    protected transform(): string | null;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlSelectionBox, "[wlSelectionBox]", ["wlSelectionBox"], {}, {}, never, never, true, never>;
     // (undocumented)

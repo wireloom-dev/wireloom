@@ -1,0 +1,25 @@
+click-connect.spec.ts › Click connections › pane click cancels a pending connection (click-connect)
+click-connect.spec.ts › Click connections › pane click cancels a pending connection (click-connect-selection)
+click-connect.spec.ts › Click connections › dragging a selection does not cancel a pending click connection
+click-connect.spec.ts › Click connections › dropping a dragged connection on the pane does not fire pane click
+edges.spec.ts › Edges › selection › selecting an edge by click
+edges.spec.ts › Edges › selection › selecting multiple edges by meta-click
+edges.spec.ts › Edges › properties › selectable=false prevents selecting of edges
+edges.spec.ts › Edges › properties › interactionWidth is working
+edges.spec.ts › elevate edges on select for overlapping reconnect anchors › selected edge gets elevated z-index above non-selected overlapping edge
+nodes.spec.ts › Nodes › selection › selecting a node by click
+nodes.spec.ts › Nodes › selection › selecting multiple nodes with shift drag
+nodes.spec.ts › Nodes › selection › selectable=false prevents selection
+nodes.spec.ts › Nodes › dragging › dragging one node of a selection moves the whole selection
+pane.spec.ts › Pane default › pan & zoom › panning the pane moves it
+pane.spec.ts › Pane default › pan & zoom › scrolling the default pane zooms it
+pane.spec.ts › Pane default › minZoom & maxZoom › minZoom
+pane.spec.ts › Pane default › minZoom & maxZoom › maxZoom
+pane.spec.ts › Pane non-default › pan & zoom › panOnScroll pans the pane on scrolling
+pane.spec.ts › Pane non-default › pan & zoom › intialViewport
+pane.spec.ts › Pane non-default › pan & zoom › touch input › touch drag pans when primary mouse drag is reserved for selection
+pane.spec.ts › Pane non-default › pan & zoom › touch input › selection key keeps touch drag in selection mode
+pane.spec.ts › Pane non-default › pan & zoom › primary mouse drag still creates a selection marquee
+pane.spec.ts › Pane activation keys › Control and primary-button drag pans the pane
+node-toolbar.spec.ts › Node Toolbar › all toolbars are positioned correctly
+node-toolbar.spec.ts › Node Toolbar › toolbar default behaviour

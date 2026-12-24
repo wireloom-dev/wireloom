@@ -1,12 +1,15 @@
-import { Component, ViewEncapsulation } from '@angular/core';
-import { WlNodesSelection } from '@wireloom/primitives';
+import { Component, ViewEncapsulation, inject } from '@angular/core';
+import { FlowOptions, WlNodesSelection } from '@wireloom/primitives';
 
-/** The box around the selected nodes. The shell renders it while it is active. Stub of WP-140. */
+/** The box around the selected nodes, with the classes of upstream. The shell renders it while it is active. */
 @Component({
   selector: 'div[wlKitNodesSelection]',
-  template: '',
+  imports: [WlNodesSelection],
+  template: '<div wlNodesSelection class="angular-flow__nodesselection-rect"></div>',
   encapsulation: ViewEncapsulation.None,
-  hostDirectives: [WlNodesSelection],
-  host: { class: 'angular-flow__nodesselection angular-flow__container' },
+  host: { class: 'angular-flow__nodesselection angular-flow__container', '[class]': 'noPanClass()' },
 })
-export class NodesSelection {}
+export class NodesSelection {
+  /** The class of an area that does not move the viewport. */
+  protected readonly noPanClass = inject(FlowOptions).get('noPanClass');
+}
