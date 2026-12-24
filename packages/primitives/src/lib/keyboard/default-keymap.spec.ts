@@ -1,8 +1,12 @@
 import {
   Component,
+  Directive,
   ElementRef,
+  EnvironmentInjector,
   Injector,
   PLATFORM_ID,
+  createComponent,
+  createEnvironmentInjector,
   inject,
   input,
   signal,
@@ -11,7 +15,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { KeyCode } from '@wireloom/kernel';
-import { provideFlowCommand, provideWireloom, withCommands, withKeymap } from '../config';
+import { provideFlowCommand, provideFlowKeys, provideWireloom, withCommands, withKeymap } from '../config';
 import { FlowClock, FlowCommands, FlowDiagnostics, FlowOptions, InputPipeline, Keymap } from '../contracts';
 import { WlFlow } from '../flow';
 import { WlNoKey } from '../input';
@@ -107,6 +111,40 @@ describe('the bindings of commands', () => {
     const { press, ran } = setup({ bindings: [...library, ...provideWireloom(withKeymap({ b: 'app.two', c: null }))] });
     for (const key of ['a', 'b', 'c', 'x']) press(key);
     expect(ran).toEqual(['app.one', 'app.two', ['app.one', { key: 'x' }]]);
+  });
+
+  it('of a plugin lose to the ones of the application, a route and a component, and stay where nobody rebinds', () => {
+    const keys = ['a', 'b', 'c', 'd'].map((keyCode): KeyBinding => ({ keyCode, command: 'app.one' }));
+    TestBed.configureTestingModule({ providers: provideWireloom(withKeymap({ a: 'app.two' })) });
+    const route = createEnvironmentInjector(
+      provideWireloom(withKeymap({ b: null })),
+      TestBed.inject(EnvironmentInjector),
+    );
+    const ran: string[] = [];
+    const record = (id: string) => provideFlowCommand({ id, execute: () => void ran.push(id) });
+
+    @Directive({ selector: '[appPlugin]', providers: provideFlowKeys(keys) })
+    class Plugin {
+      readonly driver = new SampleDriver(inject(InputPipeline), inject(FlowClock));
+    }
+    @Component({
+      imports: [Plugin, WlFlow],
+      providers: [provideWireloom(withKeymap({ c: 'app.three' })), ...['app.one', 'app.two', 'app.three'].map(record)],
+      template: '<div wlFlow appPlugin></div>',
+    })
+    class Page {
+      readonly plugin = viewChild.required(Plugin);
+    }
+
+    const fixture = createComponent(Page, { environmentInjector: route });
+    fixture.changeDetectorRef.detectChanges();
+    const { driver } = fixture.instance.plugin();
+    for (const key of ['a', 'b', 'c', 'd']) {
+      driver.key(key);
+      driver.key(key, false);
+    }
+    expect(ran).toEqual(['app.two', 'app.three', 'app.one']);
+    fixture.destroy();
   });
 
   it('come and go while the flow runs, and are the nearest then', () => {

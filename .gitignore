@@ -19,6 +19,7 @@ __screenshots__/.tmp/
 
 # Generated at build time (never commit; see tools/examples)
 apps/examples/src/app/examples.generated.ts
+apps/docs/src/app/examples.generated.ts
 
 # Agent worktrees (one per work package; see plan/PROTOCOL.md)
 .worktrees/

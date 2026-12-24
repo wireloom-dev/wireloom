@@ -1608,6 +1608,9 @@ export function provideFlowCommand<Input, Result>(command: FlowCommand<Input, Re
 export function provideFlowGesture(gesture: FlowGestureClass): Provider[];
 
 // @public
+export function provideFlowKeys(bindings: readonly KeyBinding[]): Provider[];
+
+// @public
 export function provideNodeBehavior(behavior: FlowBehavior): Provider[];
 
 // @public

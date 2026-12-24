@@ -1,6 +1,6 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 import { loadContent } from './content.server';
-import { EXAMPLES } from './examples';
+import { EXAMPLES } from './examples.generated';
 
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
@@ -13,7 +13,7 @@ export const serverRoutes: ServerRoute[] = [
       for (const [slug, guide] of Object.entries(guides)) {
         for (const block of guide?.blocks ?? []) {
           if (block.kind === 'example' && !EXAMPLES[block.name]) {
-            throw new Error(`docs/guides/${slug}.md: apps/docs/src/app/examples.ts does not list "${block.name}".`);
+            throw new Error(`docs/guides/${slug}.md: the example "${block.name}" is not listed: run pnpm examples:generate.`);
           }
         }
       }

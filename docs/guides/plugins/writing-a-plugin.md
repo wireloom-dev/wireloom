@@ -15,7 +15,7 @@ A directive on the element of the flow is in the injector of the flow. `injectFl
 
 ## Providers and `<wl-flow-provider>`
 
-A directive may also **provide**: a drag modifier, a path function, an edge layer. Inside `<wl-flow-provider>` it is the provider that makes the services of the flow, so a directive on `<wire-loom>` comes too late, and what it provides is ignored. Two rules follow:
+A directive may also **provide**: keys, a drag modifier, a path function, an edge layer. Inside `<wl-flow-provider>` it is the provider that makes the services of the flow, so a directive on `<wire-loom>` comes too late, and what it provides is ignored. Two rules follow:
 
 - Name `wl-flow-provider` in the selector of a directive that provides something.
 - Put the directive on `<wl-flow-provider>` where there is one, and on the flow where there is none.
@@ -41,6 +41,8 @@ A feature is an object with `providers`. `provideFlowBehavior()` runs a function
 A command has an id with the name of your plugin in front, and `execute`. Bind a key to it, and a button or a menu can run it as well. With `tool`, a description and a schema, an [agent](/guides/agents) can call it too, with the same guards and as one step.
 
 ::sample plugins/align.ts
+
+A directive brings its keys with `provideFlowKeys()` in its providers. The application can then rebind them with `withKeymap()`; what `keymap.bind()` binds while the flow runs is stronger than both.
 
 ## A gesture
 

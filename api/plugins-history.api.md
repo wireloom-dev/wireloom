@@ -4,6 +4,66 @@
 
 ```ts
 
+import { CommittedTransaction } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Signal } from '@angular/core';
+
+// @public
+export interface FlowHistory {
+    readonly canRedo: Signal<boolean>;
+    readonly canUndo: Signal<boolean>;
+    clear(): void;
+    redo(): boolean;
+    undo(): boolean;
+}
+
+// @public
+export type HistoryFilter = (transaction: CommittedTransaction) => boolean;
+
+// @public
+export type HistoryGroup = (previous: CommittedTransaction, next: CommittedTransaction, elapsed: number) => boolean;
+
+// @public
+export function injectHistory(): FlowHistory;
+
+// @public
+export function joinKeyMoves(previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean;
+
+// @public
+export class WlHistory implements FlowHistory {
+    constructor();
+    readonly canRedo: Signal<boolean>;
+    readonly canUndo: Signal<boolean>;
+    clear(): void;
+    readonly historyFilter: InputSignal<HistoryFilter | undefined>;
+    readonly historyGroup: InputSignal<HistoryGroup>;
+    readonly historyLimit: InputSignalWithTransform<number, unknown>;
+    redo(): boolean;
+    undo(): boolean;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlHistory, "wire-loom[wlHistory], [wlFlow][wlHistory], wl-flow-provider[wlHistory]", ["wlHistory"], {
+        "historyLimit": {
+            "alias": "historyLimit";
+            "required": false;
+            "isSignal": true;
+        };
+        "historyFilter": {
+            "alias": "historyFilter";
+            "required": false;
+            "isSignal": true;
+        };
+        "historyGroup": {
+            "alias": "historyGroup";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlHistory, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

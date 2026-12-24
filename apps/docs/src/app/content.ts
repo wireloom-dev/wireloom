@@ -2,7 +2,7 @@
 // (apps/docs/tools), and hands each page its part through the state of hydration.
 import { InjectionToken, TransferState, inject, makeStateKey, type Type } from '@angular/core';
 import type { ResolveFn } from '@angular/router';
-import { EXAMPLES } from './examples';
+import { EXAMPLES } from './examples.generated';
 
 export type Inline = string | { code: string } | { strong: true; parts: Inline[] } | { href: string; parts: Inline[] };
 
@@ -81,7 +81,7 @@ export const pageResolver: ResolveFn<{ page: Page; examples: Record<string, Type
   const loaded = await Promise.all(
     names.map(async (name) => {
       const load = EXAMPLES[name];
-      if (!load) throw new Error(`apps/docs/src/app/examples.ts does not list the example "${name}".`);
+      if (!load) throw new Error(`The example "${name}" is not listed: run pnpm examples:generate.`);
       return [name, (await load()).default] as const;
     }),
   );

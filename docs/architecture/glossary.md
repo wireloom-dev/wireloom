@@ -167,6 +167,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `withGestures(…)`, `provideFlowGesture()` | Gestures: add, replace, remove. |
 | `withCommands(…)`, `provideFlowCommand()` | Commands. |
 | `withKeymap({ … })` | Key bindings. |
+| `provideFlowKeys([…])` | The keys of a plugin. `withKeymap()` wins over them. |
 | `withGuards({ canConnect, beforeConnect, beforeReconnect, beforeDelete })` | Guards. |
 | `withChangeInterceptors(…)` | Change interceptors. |
 | `withDragModifiers(…)` | Drag modifiers. |
@@ -181,6 +182,15 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 **guard**: a function that answers "may the user do this?" before a transaction is built. `canConnect` is upstream's `isValidConnection`; the `before*` guards may rewrite, veto and be asynchronous. Guards run in the injection context of the flow.
 **interceptor**: a function `(changes, next) => next(changes)` that sees every transaction before the application does.
 **behaviour**: code that runs in the injection context of each node, edge or flow, registered with `provideNodeBehavior()` and its siblings; the hook for plugins that attach to every element.
+
+## Plugins
+
+| Name | Meaning |
+|---|---|
+| `WlHistory`, `[wlHistory]`, `#x="wlHistory"` | The directive that gives a flow undo and redo. Inputs `historyLimit`, `historyFilter`, `historyGroup`. |
+| `injectHistory()`, `FlowHistory` | `undo`, `redo`, `canUndo`, `canRedo`, `clear`. |
+| `HistoryFilter`, `HistoryGroup` | Whether a transaction is a step, and whether it belongs to the step before it. |
+| `joinKeyMoves` | The grouping by default: arrow-key moves that follow each other within a second. |
 
 ## Testing an application
 

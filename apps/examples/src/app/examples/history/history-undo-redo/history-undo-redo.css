@@ -1,0 +1,19 @@
+/* The flow is styled by the stylesheet of the application. */
+app-history-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.note {
+  display: block;
+  padding: 12px;
+  border: 1px solid #d5c36a;
+  border-radius: 4px;
+  background: #fff7cc;
+  color: #222;
+}
+
+.note input {
+  width: 120px;
+}

@@ -8,6 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { readGuides } from './content.mjs';
+import { exampleList } from './examples.mjs';
 import { parseMarkdown } from './markdown.mjs';
 import { buildReference, readGolden } from './reference.mjs';
 
@@ -64,6 +65,13 @@ test('a link to no page, an unknown example and a guide outside the navigation a
   assert.doesNotThrow(() => readGuides(guides('# A\n\n## Part\n\n[a](/guides/a#part)'), []));
   assert.throws(() => readGuides(guides('# A\n\n::example none'), []), /no example "none"/);
   assert.throws(() => readGuides(guides('# A', { 'docs/guides/b.md': '# B' }), []), /does not list "b"/);
+});
+
+test('the live examples are the ones the guides name', () => {
+  const page = 'apps/examples/src/app/examples/history/undo/undo.ts';
+  const list = exampleList(guides('# A\n\n::example undo', { [page]: '', 'docs/guides/plugins/b.md': '# B\n\n::example undo' }));
+  assert.equal(list.split("'undo': () => import('../../../examples/src/app/examples/history/undo/undo'),").length, 2);
+  assert.throws(() => exampleList(guides('# A\n\n::example none')), /docs\/guides\/a\.md: .*no example "none"/);
 });
 
 test('a section with a directory takes in the pages nobody listed', () => {

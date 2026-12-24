@@ -29,11 +29,12 @@ import type {
   FlowMessages,
   GestureRegistration,
   IdFactory,
+  KeyBinding,
   KeyBindings,
   SpatialIndexFactory,
 } from '../types';
 import type { Provider } from '@angular/core';
-import { provideExtension, type ExtensionToken } from '../utils/extensions';
+import { provideBuiltIn, provideExtension, type ExtensionToken } from '../utils/extensions';
 import type { WireloomFeature } from './feature';
 
 const each = <T>(token: ExtensionToken<T>, values: readonly T[]): Provider[] =>
@@ -92,6 +93,21 @@ export function provideFlowCommand<Input, Result>(command: FlowCommand<Input, Re
  */
 export function withKeymap(bindings: KeyBindings): WireloomFeature {
   return { providers: provideExtension(FLOW_KEY_BINDINGS, () => bindings) };
+}
+
+/**
+ * Adds the keys of a plugin, for a directive or a library that provides its own. `withKeymap()` wins over them
+ * wherever it is provided, so the application can rebind or remove each one.
+ *
+ * @param bindings - the keys and their commands
+ *
+ * @example
+ * ```ts
+ * providers: [provideFlowKeys([{ keyCode: 'Mod+z', command: 'history.undo' }])]
+ * ```
+ */
+export function provideFlowKeys(bindings: readonly KeyBinding[]): Provider[] {
+  return provideBuiltIn(FLOW_KEY_BINDINGS, () => bindings);
 }
 
 /**

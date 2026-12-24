@@ -3,6 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { exampleFile } from './examples.mjs';
 import { parseInline, parseMarkdown, plain, slug } from './markdown.mjs';
 import { buildReference } from './reference.mjs';
 
@@ -37,7 +38,6 @@ function linksOf(value) {
 export function readGuides(root, entries) {
   const directory = join(root, 'docs/guides');
   const samples = join(root, 'apps/docs/src/samples');
-  const examples = join(root, 'apps/examples/src/app/examples');
   const sections = JSON.parse(readFileSync(join(directory, 'nav.json'), 'utf8'));
   const guides = {};
   const used = new Set();
@@ -55,11 +55,7 @@ export function readGuides(root, entries) {
     }
     // A live example is the component of the examples application; the page shows its source beside it.
     for (const block of blocks.filter((candidate) => candidate.kind === 'example')) {
-      const group = readdirSync(examples).find((candidate) =>
-        existsSync(join(examples, candidate, block.name, `${block.name}.ts`)),
-      );
-      if (!group) throw new Error(`${file}: the examples application has no example "${block.name}".`);
-      block.file = `apps/examples/src/app/examples/${group}/${block.name}/${block.name}.ts`;
+      block.file = exampleFile(root, block.name, file);
       block.text = readSource(join(root, block.file));
     }
     // `plugins/history.md` is the page `plugins-history`.

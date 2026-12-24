@@ -25,7 +25,7 @@ Both libraries let your template be the diagram and your application own the sta
 | `f-selection-area` | the marquee, on by default with the selection key |
 | `f-minimap`, `f-background` | `<wl-minimap>`, `<wl-background>` of the kit |
 | `fZoom`, `fitToScreen` | zoom is built in; `fitView()`, `zoomIn()`, `zoomOut()` |
-| `withFlowState()` undo and redo | not in the library; a change interceptor sees every transaction |
+| `withFlowState()` undo and redo | `wlHistory` of `@wireloom/plugins/history`, see [Undo and redo](/guides/plugins-history) |
 
 ## Steps
 

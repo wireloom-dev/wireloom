@@ -95,10 +95,10 @@ describe('undo and redo with public API', () => {
     const found = (id: string) => nodes()?.find((node) => node.id === id);
 
     write('before undo');
-    commands.execute('history.undo');
+    void commands.execute('history.undo');
     expect([found('a')?.position, found('b')?.data]).toEqual([{ x: 0, y: 0 }, { label: 'before undo' }]);
     write('before redo');
-    commands.execute('history.redo');
+    void commands.execute('history.redo');
     expect([found('a')?.position, found('b')?.data]).toEqual([{ x: 30, y: 40 }, { label: 'before redo' }]);
     await flow.settle();
     expect(found('b')?.data).toEqual({ label: 'before redo' });
