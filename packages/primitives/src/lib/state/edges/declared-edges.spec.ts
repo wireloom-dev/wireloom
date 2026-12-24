@@ -153,3 +153,25 @@ describe('one id', () => {
     expect(state.edge('a')?.label).toBe('listed');
   });
 });
+
+it('an edge that comes or goes does not look at the ones that are there', () => {
+  const { state } = setup();
+  let reads = 0;
+  const attach = (id: string) => {
+    const read = new Proxy(signal(edge(id)).asReadonly(), {
+      apply: (target) => {
+        reads++;
+        return target();
+      },
+    });
+    return state.attach({ read, write: noop });
+  };
+  const detach = Array.from({ length: 100 }, (_, i) => attach(`e${i.toString()}`));
+  // Its id, once each. A look at the whole list would read all of them each time.
+  expect(reads).toBe(100);
+  expect(state.ids()).toHaveLength(100);
+  reads = 0;
+  for (const end of detach) end();
+  expect(reads).toBe(0);
+  expect(state.ids()).toEqual([]);
+});

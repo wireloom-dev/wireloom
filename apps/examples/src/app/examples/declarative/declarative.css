@@ -1,0 +1,96 @@
+/* The look of the pages in this directory. The flow itself needs the first line only. */
+@import '@wireloom/primitives/styles/primitives.css';
+
+.sketch {
+  color: #223;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}
+
+.sketch .wl-node {
+  min-width: 120px;
+  padding: 10px 16px;
+  border: 1px solid #99a;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.sketch .wl-node.selected {
+  border-color: #36c;
+  box-shadow: 0 0 0 2px #36c4;
+}
+
+.sketch .wl-node:focus-visible,
+.sketch .wl-edge:focus-visible {
+  outline: 2px solid #36c;
+}
+
+.sketch .wl-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #556;
+  transform: translate(-50%, -50%);
+}
+
+/* Each handle in the middle of its side, where the flow expects it until it has measured the page. */
+.sketch .wl-handle[position='top'],
+.sketch .wl-handle[position='bottom'] {
+  left: 50%;
+}
+
+.sketch .wl-handle[position='left'],
+.sketch .wl-handle[position='right'] {
+  top: 50%;
+}
+
+.sketch .wl-handle[position='top'] {
+  top: 0;
+}
+
+.sketch .wl-handle[position='bottom'] {
+  top: 100%;
+}
+
+.sketch .wl-handle[position='left'] {
+  left: 0;
+}
+
+.sketch .wl-handle[position='right'] {
+  left: 100%;
+}
+
+.sketch .wl-edge path,
+.sketch .wl-connection-line path {
+  fill: none;
+  stroke: #778;
+  stroke-width: 2;
+}
+
+.sketch .wl-edge.selected path {
+  stroke: #36c;
+}
+
+.sketch .wl-reconnect-anchor {
+  fill: #36c3;
+  cursor: move;
+}
+
+.sketch .wl-selection-box,
+.sketch .wl-nodes-selection {
+  z-index: 3;
+  border: 1px dashed #36c;
+  background: #36c1;
+}
+
+/* What an application puts over its flow. */
+.sketch .tools {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 8px;
+}

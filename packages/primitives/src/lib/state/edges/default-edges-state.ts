@@ -308,11 +308,12 @@ export class DefaultEdgesState extends EdgesState {
 
   override attach(source: EntitySource<Edge>): Unregister {
     const { id } = untracked(source.read);
-    if (untracked(() => this.raw(id))) this.problems.suspect(id);
+    // Not whether the id is taken: that would go through all declared edges, for each one that comes.
+    this.problems.suspect(id);
     const detach = this.declared.attach(source);
     return () => {
       detach();
-      if (!untracked(() => this.raw(id))) this.facts.delete(id);
+      this.facts.delete(id);
     };
   }
 

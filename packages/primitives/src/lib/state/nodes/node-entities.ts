@@ -98,6 +98,8 @@ export class NodeEntities {
   private readonly slots = new Map<string, NodeSlot>();
   /** Counts the ids that came. Only a read of an unknown id follows it. */
   private readonly arrivals = signal(0);
+  /** Whether somebody has asked for an unknown id since the last arrival was told. */
+  private awaited = false;
   /** Counts the writes to nodes of the array. */
   private readonly version = signal(0);
   /** Counts what changes a geometry. */
@@ -183,7 +185,7 @@ export class NodeEntities {
   private readonly directiveIssues = computed((): readonly GraphIssue[] => {
     const ids = this.directiveIds().filter((id) => this.placeOf(id).parentId);
     if (ids.length === 0) return NOTHING;
-    this.arrivals();
+    this.await();
     this.hierarchy();
     return untracked(() => this.parentIssues(ids));
   });
@@ -522,7 +524,7 @@ export class NodeEntities {
   /** The slot of an id. A reader of an unknown one hears when it comes. */
   private follow(id: string): NodeSlot | undefined {
     const slot = this.slots.get(id);
-    if (!slot) this.arrivals();
+    if (!slot) this.await();
     return slot;
   }
 
@@ -701,8 +703,15 @@ export class NodeEntities {
 
   private arrive(slot: NodeSlot): NodeSlot {
     this.slots.set(slot.id, slot);
-    this.arrivals.update(increment);
+    // Told once to all who wait, however many nodes come together: each signal write goes through all of them.
+    if (this.awaited) this.arrivals.update(increment);
+    this.awaited = false;
     return slot;
+  }
+
+  private await(): void {
+    this.awaited = true;
+    this.arrivals();
   }
 
   /** Empties a slot, or hands it to the directive that has waited for it. */

@@ -206,6 +206,23 @@ describe('an id with two sources (US-101-11)', () => {
   });
 });
 
+it('a hundred nodes that come together are told once to those who wait for an id', () => {
+  const { state } = declarative([]);
+  const { nodes } = state as unknown as { nodes: { arrivals: WritableSignal<number> } };
+  // Each write goes through everybody who waits, which in the first render is every node and every edge.
+  const told = vi.spyOn(nodes.arrivals, 'update');
+  const attach = (from: number): void => {
+    for (let i = from; i < from + 100; i++) state.attach(directive(testNode(`n${i.toString()}`, i, 0)).source);
+  };
+  const last = computed(() => state.node('n199')?.position.x);
+  attach(0);
+  expect(told).not.toHaveBeenCalled();
+  expect(last()).toBeUndefined();
+  attach(100);
+  expect(told).toHaveBeenCalledTimes(1);
+  expect(last()).toBe(199);
+});
+
 describe('problems of directives', () => {
   it('are reported after the template has run', () => {
     const { reported, state, directives } = declarative([

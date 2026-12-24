@@ -6,8 +6,9 @@ import type { EdgeDirectiveInputs, NodeDirectiveInputs } from '../types';
  * - **Invariant.** An entity exists as long as its directive. Changes go back through the models of
  *   the directive, so the signals of the application are written directly.
  *   A node takes `position`, `selected`, `width` and `height`, an edge `selected`; every other change
- *   reaches the application through the changeset only.
- * - **Updates.** The entity is there for the first render of the directive.
+ *   reaches the application through the changeset only. What only the flow writes, `dragging`, `resizing`
+ *   and `measured`, is kept here and is no input.
+ * - **Updates.** The entity is there before the first render is done: all that come in one pass come together.
  * - **Server.** The same as in the browser.
  */
 export abstract class DirectiveSources {
