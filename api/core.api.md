@@ -367,7 +367,9 @@ export class EdgeReconnectAnchor {
     readonly position: InputSignal<XYPosition | undefined>;
     readonly reconnecting: ModelSignal<boolean>;
     readonly size: InputSignalWithTransform<number, unknown>;
+    protected readonly transform: Signal<string>;
     readonly type: InputSignal<HandleType>;
+    protected readonly zIndex: Signal<number>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<EdgeReconnectAnchor, "wl-edge-reconnect-anchor", never, {
         "type": {
@@ -397,7 +399,7 @@ export class EdgeReconnectAnchor {
         };
     }, {
         "reconnecting": "reconnectingChange";
-    }, never, never, true, never>;
+    }, never, ["*"], true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<EdgeReconnectAnchor, never>;
 }

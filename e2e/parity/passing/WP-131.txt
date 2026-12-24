@@ -1,0 +1,5 @@
+edges.spec.ts › elevate edges on select for overlapping reconnect anchors › selected edge gets elevated z-index above non-selected overlapping edge
+reconnect-edge.spec.ts › reconnectEdge › replaces the id when no options are passed
+reconnect-edge.spec.ts › reconnectEdge › keeps the id when shouldReplaceId is false
+reconnect-edge.spec.ts › reconnectEdge › replaces the id with getEdgeId when shouldReplaceId is omitted
+reconnect-edge.spec.ts › reconnectEdge › replaces the id when only onError is passed

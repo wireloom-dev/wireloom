@@ -3,6 +3,7 @@ import { EdgesState, SpatialService, WlEdgeLayer } from '@wireloom/primitives';
 import { EdgeLooks } from './edge-looks';
 import { EdgeWrapper } from './edge-wrapper';
 import { MarkerDefinitions } from './marker-definitions';
+import { ReconnectHover } from './reconnect-hover';
 
 /** The edges of a flow, one `svg` each, and the markers they use. The active `EdgeLayer` may draw some of them. */
 @Component({
@@ -18,7 +19,7 @@ import { MarkerDefinitions } from './marker-definitions';
   `,
   encapsulation: ViewEncapsulation.None,
   hostDirectives: [WlEdgeLayer],
-  providers: [EdgeLooks],
+  providers: [EdgeLooks, ReconnectHover],
   host: { class: 'angular-flow__edges' },
 })
 export class EdgeRenderer {

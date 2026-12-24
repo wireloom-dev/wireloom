@@ -2891,6 +2891,7 @@ export class WlPortalOutlet {
 
 // @public
 export class WlReconnectAnchor {
+    constructor();
     readonly dragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly reconnecting: ModelSignal<boolean>;
     readonly type: InputSignal<HandleType>;

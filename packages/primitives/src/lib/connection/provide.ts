@@ -6,17 +6,17 @@ import { provideBuiltIn } from '../utils/extensions';
 import { cancelConnection } from './commands';
 import { Connecting } from './connecting';
 import { DefaultConnectionState } from './default-connection-state';
-import { ClickConnect, Connect } from './gestures';
+import { ClickConnect, Connect, Reconnect } from './gestures';
 import { MadeConnections } from './made-connections';
 import { startConnection } from './start-connection';
 
-/** The connection, the gestures `connect` and `click-connect` and the command `connection.cancel`, for the scope of a flow. */
+/** The connection, the gestures `connect`, `click-connect` and `reconnect` and the command `connection.cancel`, for the scope of a flow. */
 export function provideConnection(): Provider[] {
   return [
     { provide: ConnectionState, useClass: DefaultConnectionState },
     Connecting,
     MadeConnections,
-    ...[Connect, ClickConnect].flatMap((gesture) => provideBuiltIn(FLOW_GESTURES, () => gesture)),
+    ...[Connect, ClickConnect, Reconnect].flatMap((gesture) => provideBuiltIn(FLOW_GESTURES, () => gesture)),
     ...provideBuiltIn(FLOW_COMMANDS, () => cancelConnection as FlowCommand),
     ...provideBuiltIn(FLOW_BEHAVIORS, () => startConnection),
   ];

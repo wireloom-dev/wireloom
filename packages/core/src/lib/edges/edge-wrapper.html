@@ -1,6 +1,8 @@
 @if (shown(); as edge) {
   <svg:g wlEdge [id]="id()" [class]="classes()" [wlKitAttributes]="attributes()" #line="wlEdge">
-    @if (look().view; as view) {
+    @if (reconnecting()) {
+      <!-- The connection line stands for the edge, as upstream. -->
+    } @else if (look().view; as view) {
       <ng-container [wlKitEdgeView]="view" />
     } @else {
       <!-- What g[wlBaseEdge] draws, without an element and a view of its own: most edges are this. -->
@@ -34,6 +36,19 @@
           [labelBgBorderRadius]="edge.labelBgBorderRadius"
         />
       }
+    }
+    @for (anchor of anchors(); track anchor.type) {
+      <svg:circle
+        wlReconnectAnchor
+        stroke="transparent"
+        fill="transparent"
+        [class]="'angular-flow__edgeupdater angular-flow__edgeupdater-' + anchor.type"
+        [type]="anchor.type"
+        [(reconnecting)]="reconnecting"
+        [attr.cx]="anchor.x"
+        [attr.cy]="anchor.y"
+        [attr.r]="reconnectRadius()"
+      />
     }
   </svg:g>
 }

@@ -101,7 +101,10 @@ export function createConnectFlow(setup: Setup = {}) {
   const pipeline = injector.get(InputPipeline);
   const events = injector.get(FlowEvents);
   const log: { readonly name: string; readonly event: object }[] = [];
-  for (const name of ['connect', 'connectStart', 'connectEnd', 'clickConnectStart', 'clickConnectEnd'] as const) {
+  for (const name of [
+    ...(['connect', 'connectStart', 'connectEnd', 'clickConnectStart', 'clickConnectEnd'] as const),
+    ...(['reconnect', 'reconnectStart', 'reconnectEnd'] as const),
+  ] as const) {
     events.on(name, (event) => log.push({ name, event }));
   }
   const committed: CommittedTransaction[] = [];

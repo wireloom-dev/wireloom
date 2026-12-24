@@ -6,6 +6,7 @@ import {
   EdgesState,
   FLOW_OVERRIDES,
   FlowEvents,
+  InputPipeline,
   NodesState,
   SpatialService,
   ViewportState,
@@ -25,6 +26,8 @@ import {
   provideFake,
   render,
   renderOnServer,
+  SampleDriver,
+  targetOf,
   testNode,
 } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
@@ -43,12 +46,17 @@ import {
 
 const SVG = 'http://www.w3.org/2000/svg';
 const renders = new RenderCounter();
-let runtime: { edges: EdgesState; nodes: NodesState; events: FlowEvents };
+let runtime: { edges: EdgesState; nodes: NodesState; events: FlowEvents; input: InputPipeline };
 
 @Component({ selector: 'app-probe', template: '' })
 class Probe {
   constructor() {
-    runtime = { edges: inject(EdgesState), nodes: inject(NodesState), events: inject(FlowEvents) };
+    runtime = {
+      edges: inject(EdgesState),
+      nodes: inject(NodesState),
+      events: inject(FlowEvents),
+      input: inject(InputPipeline),
+    };
   }
 }
 
@@ -97,6 +105,8 @@ class HtmlEdge {
       [edgeTypes]="types()"
       [elementsSelectable]="selectable()"
       [edgesFocusable]="focusable()"
+      [edgesReconnectable]="reconnectable()"
+      [reconnectRadius]="radius()"
       [defaultMarkerColor]="markerColor()"
       (flowError)="errors.push($event)"
     >
@@ -115,6 +125,8 @@ class Page {
   readonly types = signal<EdgeTypes>({ button: ButtonEdge, html: HtmlEdge, counting: Counted, still: Still });
   readonly selectable = signal(true);
   readonly focusable = signal(true);
+  readonly reconnectable = signal<boolean | undefined>(undefined);
+  readonly radius = signal<number | undefined>(undefined);
   readonly markerColor = signal<string | null>('#b1b1b7');
   readonly errors: FlowErrorEvent[] = [];
 }
@@ -278,6 +290,85 @@ describe('the path of an edge', () => {
       { code: '011', message: 'Edge type "nobody" not found. Using fallback type "default".' },
     ]);
     warn.mockRestore();
+  });
+});
+
+describe('the reconnect anchors of an edge', () => {
+  it('are there with edgesReconnectable, for the ends the edge allows', async () => {
+    const { all, component, fixture, show } = await setup();
+    const kinds = () =>
+      all('.angular-flow__edgeupdater').map(({ classList }) => /updater-(\w+)/.exec(classList.value)?.[1]);
+    const [source, target] = ['source', 'target'];
+    expect(kinds()).toEqual([]);
+    await show({ id: 'e', reconnectable: true });
+    expect(kinds()).toEqual([source, target]);
+    component.reconnectable.set(true);
+    await show({ id: 'e' });
+    expect(kinds()).toEqual([source, target]);
+    await show({ id: 'e', reconnectable: 'source' });
+    expect(kinds()).toEqual([source]);
+    await show({ id: 'e', reconnectable: 'target' });
+    expect(kinds()).toEqual([target]);
+    await show({ id: 'e', reconnectable: false });
+    expect(kinds()).toEqual([]);
+    component.reconnectable.set(undefined);
+    await fixture.whenStable();
+    expect(kinds()).toEqual([]);
+  });
+
+  it('are circles of reconnectRadius beside the handles, on top of the look of any type', async () => {
+    const { all, component, fixture, group, show } = await setup({ reconnectable: true });
+    const values = () =>
+      all('.angular-flow__edgeupdater').map((circle) =>
+        ['cx', 'cy', 'r'].map((name) => Number(circle.getAttribute(name))),
+      );
+    expect(values()).toEqual([
+      [ends.sourceX, ends.sourceY + 10, 10],
+      [ends.targetX, ends.targetY - 10, 10],
+    ]);
+    component.radius.set(15);
+    await fixture.whenStable();
+    expect(values()[0]).toEqual([ends.sourceX, ends.sourceY + 15, 15]);
+    const [a, b, c] = component.nodes();
+    if (!a || !b || !c) throw new Error('The page has three nodes.');
+    const handles = [
+      { type: 'source', position: 'right', x: 100, y: 20, width: 0, height: 0 },
+      { type: 'target', position: 'left', x: 0, y: 20, width: 0, height: 0 },
+    ] as Node['handles'];
+    component.nodes.set([{ ...a, handles }, { ...b, handles }, c] as Node[]);
+    await show({ id: 'e', reconnectable: true, type: 'button' });
+    expect(values()).toEqual([
+      [115, 20, 15],
+      [185, 120, 15],
+    ]);
+    expect(group().lastElementChild?.classList).toContain('angular-flow__edgeupdater-target');
+  });
+
+  it('mark the edge while the pointer is on one, and replace its look while they move', async () => {
+    const { component, fixture, group, line } = await setup({ reconnectable: true });
+    const driver = new SampleDriver(runtime.input, { now: () => 0 });
+    const anchor = targetOf({ kind: 'reconnect-anchor', edgeId: 'e', type: 'target' });
+    driver.move({ x: 250, y: 90 }, anchor);
+    await fixture.whenStable();
+    expect(group().classList).toContain('updating');
+    driver.move({ x: 0, y: 200 }, targetOf({ kind: 'pane' }));
+    await fixture.whenStable();
+    expect(group().classList).not.toContain('updating');
+
+    driver.down({ x: 250, y: 90 }, anchor);
+    driver.move({ x: 150, y: 200 }, targetOf({ kind: 'pane' }));
+    await fixture.whenStable();
+    expect(line()).toBeNull();
+    driver.up();
+    await fixture.whenStable();
+    expect(line()).not.toBeNull();
+
+    driver.down({ x: 250, y: 90 }, anchor);
+    driver.move({ x: 50, y: 300 }, targetOf({ kind: 'handle', nodeId: 'c', handleId: null, type: 'target' }));
+    driver.up();
+    await fixture.whenStable();
+    expect(component.edges()).toMatchObject([{ id: 'xy-edge__a-c', source: 'a', target: 'c', reconnectable: true }]);
+    expect(line()).not.toBeNull();
   });
 });
 

@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 
-/** The gesture `reconnect`, for the scope of a flow. */
+/** Nothing: `provideConnection()` has the gesture `reconnect`, beside `connect` (plan/icr/WP-131-provide-reconnect.md). */
 export function provideReconnect(): Provider[] {
   return [];
 }
