@@ -1,0 +1,41 @@
+/* The look of the pages in this directory. The flow is styled by the stylesheet of the application. */
+.advanced {
+  position: relative;
+  height: 100%;
+}
+
+.advanced .dark {
+  background: #2d3748;
+  color: #fff;
+}
+
+.advanced .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 560px;
+}
+
+.advanced .readout {
+  padding: 4px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fffc;
+  color: #222;
+  font-size: 12px;
+}
+
+.advanced .readout:empty {
+  display: none;
+}
+
+.advanced .card {
+  display: block;
+  padding: 10px;
+  border: 1px solid #222;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+  font-size: 12px;
+}
