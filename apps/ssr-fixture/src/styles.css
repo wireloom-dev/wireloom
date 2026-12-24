@@ -1,3 +1,5 @@
+/* For the headless flow. Before the kit: its elements have the headless classes too, and its rules win. */
+@import '@wireloom/primitives/styles/primitives.css';
 @import '@wireloom/core/styles/style.css';
 
 html,

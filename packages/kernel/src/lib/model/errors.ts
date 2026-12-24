@@ -26,7 +26,7 @@ export const errorMessages = {
   error012: (id: string): string =>
     `Node with id "${id}" does not exist, it may have been removed. This can happen when a node is deleted before the "onNodeClick" handler is called.`,
   error013: (): string =>
-    "It seems that you haven't loaded the styles. Please import '@wireloom/core/styles/style.css' or base.css to make sure everything is working properly.",
+    "It seems that you haven't loaded the styles. Please import '@wireloom/core/styles/style.css' or base.css, or '@wireloom/primitives/styles/primitives.css' for a headless flow, to make sure everything is working properly.",
   error014: (): string =>
     'injectNodeConnections: No node ID found. Call injectNodeConnections inside a custom Node or provide a node ID.',
   error015: (): string =>

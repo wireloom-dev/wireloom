@@ -43,7 +43,7 @@ export class Editor {
 }
 ```
 
-With `[(nodes)]` and `[(edges)]` the flow writes changes back, and a new connection becomes an edge without any handler. Styles are imported once: `@wireloom/core/styles/style.css`.
+With `[(nodes)]` and `[(edges)]` the flow writes changes back, and a new connection becomes an edge without any handler. Styles are imported once: `@wireloom/core/styles/style.css`. An application that also has a headless flow imports `@wireloom/primitives/styles/primitives.css` **before** the stylesheet of the kit: the elements of the kit have the headless classes too, and its rules have to win (a handle of the kit takes the pointer only when a connection may start there).
 
 ## Mapping rules
 
