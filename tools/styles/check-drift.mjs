@@ -16,6 +16,10 @@ import { readStylesheet } from './css.mjs';
 
 export const FILES = ['style.css', 'base.css', 'xy-theme.css'];
 
+/** Selectors of the kit that upstream's React stylesheets do not have, on purpose. */
+const OWN = ['.angular-flow__edge-label'];
+const isOwn = (fact) => OWN.some((selector) => fact.startsWith('selector ') && fact.endsWith(` ${selector}`));
+
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const FORK = join(root, 'packages/core/styles');
 
@@ -53,7 +57,7 @@ export function checkDrift({ upstream = pinnedUpstream(), fork = FORK } = {}) {
     const ours = facts(join(fork, file));
     return [
       ...[...theirs].filter((fact) => !ours.has(fact)).map((fact) => ({ file, kind: 'missing', fact })),
-      ...[...ours].filter((fact) => !theirs.has(fact)).map((fact) => ({ file, kind: 'added', fact })),
+      ...[...ours].filter((fact) => !theirs.has(fact) && !isOwn(fact)).map((fact) => ({ file, kind: 'added', fact })),
     ];
   });
 }

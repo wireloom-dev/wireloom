@@ -1,6 +1,6 @@
 # WP-121: rules for `.angular-flow__edge-label` in the stylesheets of the kit
 
-Status: open
+Status: accepted
 Requested by: agent-121 on 2026-12-23
 Blocks: nothing. `<wl-edge-label>` works; without the rules it has no background, colour or font size of its own.
 
@@ -44,3 +44,5 @@ In `packages/core/styles/style.css` and `xy-theme.css`:
 The component writes the class, and inline only what it cannot work without: `position: absolute`, `pointer-events: all`, the transform, the size, and `background: transparent` when it is transparent.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. The drift check lists the selector in `OWN`; any other addition is still reported.

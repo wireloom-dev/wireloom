@@ -441,6 +441,16 @@
     }
   }
 
+  /* From Svelte Flow, whose EdgeLabel React Flow does not have. Not in upstream's React stylesheet. */
+  .angular-flow__edge-label {
+    text-align: center;
+    position: absolute;
+    padding: 2px;
+    font-size: 10px;
+    color: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
+    background: var(--xy-edge-label-background-color, var(--xy-edge-label-background-color-default));
+  }
+
   .angular-flow__edgelabel-renderer {
     position: absolute;
     width: 100%;
