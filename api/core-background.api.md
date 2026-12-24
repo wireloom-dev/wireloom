@@ -8,18 +8,26 @@ import { BackgroundVariant } from '@wireloom/kernel';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
+import { Signal } from '@angular/core';
 
 // @public
 export class Background {
     readonly bgColor: InputSignal<string | undefined>;
     readonly color: InputSignal<string | undefined>;
-    readonly gap: InputSignal<number | [number, number]>;
+    protected readonly dots: Signal<boolean>;
+    readonly gap: InputSignalWithTransform<number | [number, number], string | number | [number, number] | undefined>;
+    protected readonly geometry: Signal<PatternGeometry>;
     readonly id: InputSignal<string | undefined>;
     readonly lineWidth: InputSignalWithTransform<number, unknown>;
-    readonly offset: InputSignal<number | [number, number]>;
+    readonly offset: InputSignalWithTransform<number | [number, number], string | number | [number, number] | undefined>;
+    protected readonly origin: Signal<Pair>;
+    protected readonly path: Signal<string>;
     readonly patternClass: InputSignal<string | undefined>;
-    readonly size: InputSignal<number | undefined>;
-    readonly variant: InputSignal<BackgroundVariant>;
+    protected readonly patternClasses: Signal<string>;
+    protected readonly patternId: Signal<string>;
+    readonly size: InputSignalWithTransform<number | undefined, unknown>;
+    protected readonly translation: Signal<string>;
+    readonly variant: InputSignalWithTransform<BackgroundVariant, BackgroundVariant | undefined>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<Background, "wl-background", never, {
         "id": {
