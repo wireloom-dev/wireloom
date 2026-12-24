@@ -1,0 +1,17 @@
+/* The flow is styled by the stylesheet of the application. */
+.saved-flow {
+  height: 100%;
+}
+
+.saved-flow .angular-flow__panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  max-width: 600px;
+  background: #fff;
+  color: #222;
+  font:
+    14px/1.4 system-ui,
+    sans-serif;
+}

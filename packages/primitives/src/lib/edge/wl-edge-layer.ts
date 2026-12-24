@@ -25,6 +25,8 @@ interface Drawing {
   readonly scene: EdgeSceneWriter;
   readonly draw: () => void;
   readonly end: () => void;
+  /** What the scene was made of. Moving the viewport changes nothing in it. */
+  synced?: { readonly edges: readonly Edge[]; readonly epoch: number };
 }
 
 /**
@@ -105,20 +107,23 @@ export class WlEdgeLayer {
     const edges = this.wanted();
     const { width } = this.viewport.size();
     this.viewport.viewport();
-    this.edges.geometryEpoch();
+    const epoch = this.edges.geometryEpoch();
     if (width === 0) return;
     untracked(() => {
       try {
         if (edges.length > 0 && !this.drawing()) this.start();
         const drawing = this.drawing();
         if (!drawing) return;
-        drawing.scene.sync(
-          edges.map((edge) => ({
-            edge,
-            endpoints: this.edges.endpoints(edge.id),
-            interaction: edge.interactionWidth ?? defaults.edgeInteractionWidth,
-          })),
-        );
+        if (drawing.synced?.edges !== edges || drawing.synced.epoch !== epoch) {
+          drawing.scene.sync(
+            edges.map((edge) => ({
+              edge,
+              endpoints: this.edges.endpoints(edge.id),
+              interaction: edge.interactionWidth ?? defaults.edgeInteractionWidth,
+            })),
+          );
+          drawing.synced = { edges, epoch };
+        }
         drawing.draw();
       } catch (error) {
         this.giveUp();

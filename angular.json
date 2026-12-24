@@ -38,7 +38,8 @@
           "options": {
             "buildTarget": "examples:build:development",
             "tsConfig": "apps/examples/tsconfig.spec.json",
-            "watch": false
+            "watch": false,
+            "isolate": true
           }
         },
         "serve": {

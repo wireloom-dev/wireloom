@@ -4,6 +4,59 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+
+// @public
+export interface FlowExport {
+    toPng(options?: PngOptions): Promise<FlowPicture>;
+    toSvg(options?: PictureOptions): Promise<FlowPicture>;
+}
+
+// @public
+export interface FlowPicture {
+    readonly blob: Blob;
+    readonly height: number;
+    readonly problems: readonly PictureProblem[];
+    readonly width: number;
+}
+
+// @public
+export function injectExport(): FlowExport;
+
+// @public
+export interface PictureOptions {
+    readonly area?: 'diagram' | 'visible';
+    readonly background?: string;
+    readonly filter?: (element: Element) => boolean;
+    readonly include?: readonly PicturePart[];
+    readonly padding?: number;
+}
+
+// @public
+export type PicturePart = 'pattern' | 'handles' | 'selection' | 'panels' | 'minimap';
+
+// @public
+export interface PictureProblem {
+    readonly kind: 'node' | 'edge' | 'image' | 'font' | 'content';
+    readonly name: string;
+}
+
+// @public
+export interface PngOptions extends PictureOptions {
+    readonly pixelRatio?: number;
+}
+
+// @public
+export class WlExport implements FlowExport {
+    constructor();
+    toPng(input?: PngOptions): Promise<FlowPicture>;
+    toSvg(options?: PictureOptions): Promise<FlowPicture>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlExport, "wire-loom[wlExport], [wlFlow][wlExport]", ["wlExport"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlExport, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

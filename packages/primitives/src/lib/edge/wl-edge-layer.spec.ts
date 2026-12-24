@@ -159,9 +159,12 @@ describe('wlEdgeLayer with a renderer', () => {
     const layer = new SpyLayer();
     const { element, fixture } = await setup(layer);
     layer.log.length = 0;
+    const asked = vi.spyOn(state.edges, 'endpoints');
     await state.viewport.setViewport({ x: 10, y: 20, zoom: 2 });
     await fixture.whenStable();
     expect(layer.log).toEqual(['draw']);
+    // With thousands of edges, asking each of them for its place costs more than drawing them.
+    expect(asked).not.toHaveBeenCalled();
     expect(layer.view).toMatchObject({ x: 10, y: 20, zoom: 2 });
     expect(element('canvas').style.transform).toBe('scale(0.5) translate(-10px, -20px)');
   });

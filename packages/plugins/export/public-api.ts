@@ -1,4 +1,13 @@
 /*
- * Public API of @wireloom/plugins/export. Empty until WP-407.
+ * Public API of @wireloom/plugins/export: pictures of a flow.
  */
-export {};
+export {
+  type FlowExport,
+  type FlowPicture,
+  type PictureOptions,
+  type PicturePart,
+  type PictureProblem,
+  type PngOptions,
+} from './flow-export';
+export { injectExport } from './inject-export';
+export { WlExport } from './wl-export';

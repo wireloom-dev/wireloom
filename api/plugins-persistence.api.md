@@ -4,6 +4,144 @@
 
 ```ts
 
+import { Edge } from '@wireloom/kernel';
+import { FlowDocument } from '@wireloom/primitives';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { Viewport } from '@wireloom/kernel';
+
+// @public
+export interface FlowPersistence {
+    readonly error: Signal<PersistenceError | undefined>;
+    readonly loading: Signal<boolean>;
+    remove(): Promise<boolean>;
+    restore(options?: RestoreOptions): Promise<boolean>;
+    save(): Promise<boolean>;
+    saveSoon(): void;
+    readonly unsaved: Signal<boolean>;
+}
+
+// @public
+export interface FlowSnapshot {
+    readonly edges: readonly Edge[];
+    readonly format: 1;
+    readonly nodes: readonly Node_2[];
+    readonly type: 'wireloom/flow';
+    readonly version: number;
+    readonly viewport: Viewport;
+}
+
+// @public
+export function fromSnapshot(value: unknown, version?: number, migrations?: SnapshotMigrations): FlowDocument;
+
+// @public
+export function indexedDbAdapter(database?: string): StorageAdapter;
+
+// @public
+export function injectPersistence(): FlowPersistence;
+
+// @public
+export function localStorageAdapter(): StorageAdapter;
+
+// @public
+export class PersistenceError extends Error {
+    constructor(
+    code: PersistenceErrorCode, message: string, cause?: unknown);
+    readonly code: PersistenceErrorCode;
+    readonly name = "PersistenceError";
+}
+
+// @public
+export type PersistenceErrorCode = 'storage' | 'data' | 'invalid' | 'newer' | 'migration';
+
+// @public
+export interface RestoreOptions {
+    readonly viewport?: boolean;
+}
+
+// @public
+export type SnapshotMigration = (document: StoredDocument) => StoredDocument;
+
+// @public
+export type SnapshotMigrations = Readonly<Record<number, SnapshotMigration>>;
+
+// @public
+export interface StorageAdapter {
+    load(key: string): unknown;
+    remove(key: string): void | Promise<void>;
+    save(key: string, snapshot: FlowSnapshot): void | Promise<void>;
+}
+
+// @public
+export interface StoredDocument {
+    readonly edges: readonly StoredElement[];
+    readonly nodes: readonly StoredElement[];
+    readonly viewport: Viewport;
+}
+
+// @public
+export type StoredElement = Readonly<Record<string, unknown>>;
+
+// @public
+export function toSnapshot(input: FlowDocument, version?: number): FlowSnapshot;
+
+// @public
+export class WlPersistence implements FlowPersistence {
+    constructor();
+    readonly autosave: InputSignalWithTransform<boolean, unknown>;
+    readonly autosaveDelay: InputSignalWithTransform<number, unknown>;
+    readonly error: Signal<PersistenceError | undefined>;
+    protected flush(): void;
+    readonly loading: Signal<boolean>;
+    remove(): Promise<boolean>;
+    restore(options?: RestoreOptions): Promise<boolean>;
+    save(): Promise<boolean>;
+    saveSoon(): void;
+    readonly snapshotMigrations: InputSignal<Readonly<Record<number, SnapshotMigration>>>;
+    readonly snapshotVersion: InputSignalWithTransform<number, unknown>;
+    readonly storageAdapter: InputSignal<StorageAdapter>;
+    readonly unsaved: Signal<boolean>;
+    readonly wlPersistence: InputSignal<string>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlPersistence, "wire-loom[wlPersistence], [wlFlow][wlPersistence], wl-flow-provider[wlPersistence]", ["wlPersistence"], {
+        "wlPersistence": {
+            "alias": "wlPersistence";
+            "required": true;
+            "isSignal": true;
+        };
+        "storageAdapter": {
+            "alias": "storageAdapter";
+            "required": false;
+            "isSignal": true;
+        };
+        "snapshotVersion": {
+            "alias": "snapshotVersion";
+            "required": false;
+            "isSignal": true;
+        };
+        "snapshotMigrations": {
+            "alias": "snapshotMigrations";
+            "required": false;
+            "isSignal": true;
+        };
+        "autosave": {
+            "alias": "autosave";
+            "required": false;
+            "isSignal": true;
+        };
+        "autosaveDelay": {
+            "alias": "autosaveDelay";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPersistence, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

@@ -225,6 +225,16 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `NodeSourceItem` | A node without its position and, unless given, without an id. |
 | `DndInsertOptions` | The input of the command `dnd.insert`: a `NodeSourceItem` and a `position`. |
 | `NodeSourcePreviewContext` | What the preview template gets: the item and `over`. |
+| `WlExport`, `[wlExport]`, `#x="wlExport"` | The directive that makes pictures of a flow. No inputs. |
+| `injectExport()`, `FlowExport` | `toSvg`, `toPng`. |
+| `PictureOptions`, `PngOptions`, `PicturePart` | What a picture shows; with a pixel ratio; what can be left out of it. |
+| `FlowPicture`, `PictureProblem` | A picture with its size; what it does not show. |
+| `WlPersistence`, `[wlPersistence]`, `#x="wlPersistence"` | The directive that saves and restores a flow. Its value is the key. Inputs `storageAdapter`, `snapshotVersion`, `snapshotMigrations`, `autosave`, `autosaveDelay`. |
+| `injectPersistence()`, `FlowPersistence`, `RestoreOptions` | `save`, `saveSoon`, `restore`, `remove`, `loading`, `unsaved`, `error`. |
+| `FlowSnapshot`, `toSnapshot()`, `fromSnapshot()` | A stored diagram with its versions; from and to a `FlowDocument`. |
+| `StorageAdapter`, `localStorageAdapter()`, `indexedDbAdapter()` | Where snapshots are stored. |
+| `SnapshotMigration`, `SnapshotMigrations`, `StoredDocument`, `StoredElement` | From one version to the next; a document of an older version, of which only the outline is known. |
+| `PersistenceError`, `PersistenceErrorCode` | Why something was not saved or restored: `storage`, `data`, `invalid`, `newer`, `migration`. |
 
 ## Edge routing (`@wireloom/routing`)
 
@@ -237,6 +247,14 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `workerRouter()`, `serveRouter()`, `RouterPort` | A router in a worker of the application: the side of the page, the side of the worker, and what carries the messages. |
 | `routedEdgePath` | The path function that draws the corners in `pathOptions.points`. |
 | **bridge** | The small arc of an edge where it crosses another one. |
+
+## Renderers (`@wireloom/renderers`)
+
+| Name | Meaning |
+|---|---|
+| `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `labelFontSize`, `levelOfDetail`, `messages`. |
+| `NodeLevelOfDetail` | Below which zoom nodes are rectangles on the canvas. |
+| `CanvasEdgeLayerMessages` | The texts of the tab stop in front of the edges on the canvas. |
 
 ## Layout
 

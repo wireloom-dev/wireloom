@@ -81,6 +81,8 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 
 - Read docs/guides/plugins/writing-a-plugin.md first, and the test of your seam in packages/plugins/src/seams. The package is registered: build, tests, coverage, size, API golden, reference and lint find your files by themselves. A page of `docs/guides/plugins` is listed in the documentation by itself too.
 - A library you need is an optional peer dependency. Ask for it in an interface change request before you start; the report of WP-400 says which ones to expect.
+- Measure first: SVG and Canvas from 1,000 to 100,000 edges on a quiet machine. The sizes of ADR-0023 come from a spike, and WP-421 did not find one from which its canvas wins (`plan/reports/WP-421.md`). If WebGL has no size where it is clearly faster either, say so in the report before you build all of it.
+- The parts of WP-421 for the pointer, the keyboard, the theme and the level of detail do not depend on the 2D context. Share them, and do not write them again.
 
 ## Start and finish
 

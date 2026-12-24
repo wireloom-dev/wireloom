@@ -13,6 +13,16 @@ The decision below stands. The names and points in this section replace the text
 - **WASM fallback.** It agrees with the WASM kernel within a stated tolerance and need not be identical; ADR-0007 is corrected.
 - WebGPU and an OffscreenCanvas worker are not planned. The contract does not stand in their way, except that `create` is synchronous.
 
+## After WP-421
+
+The Canvas layer was measured in the library against its own SVG layer, with the scenarios of the benchmark, 1,000 to 10,000 nodes and one to ten edges per node ([report](../../plan/reports/WP-421.md)). **The sizes in the table of section 1 are not confirmed. They are replaced by this:**
+
+- SVG is the choice for every size measured, unless one of the two cases below applies. The SVG layer of the library moves one transform for a pan, while that of the spike did more, and a canvas is painted again for each step.
+- Canvas is faster where many edges change at once: selecting everything takes 0.5 to 0.7 of the time of SVG. One dragged node, a pan, a zoom and the first render are as fast as SVG or slower.
+- The level of detail for nodes (section 5) is what makes a large graph fast from far away: 0.2 to 0.4 of the time for pan and zoom.
+
+The runs shared a machine, and the layer wrote its scene again for each step of a pan, which it does not any more (`plan/icr/WP-421-sync-only-changes.md`). WP-422 measures SVG and Canvas again on a quiet machine, above 10,000 edges as well, before it builds on a size from which WebGL wins.
+
 ## Context
 
 ADR-0007 asked for a renderer seam and left open the `EdgeLayer` surface, the level-of-detail rule, the crossover points and which WASM kernels pay. WP-014 built SVG, Canvas 2D and WebGL2 edge layers behind one prototype contract in `spikes/014-gpu-renderer` (Angular 22.3.4, zoneless, server rendered) and measured them: `node spikes/014-gpu-renderer/run.mjs` (behaviour and WASM), `node spikes/014-gpu-renderer/measure.mjs` (frame times).
@@ -54,6 +64,8 @@ Both found a hit or a miss at the same points (100%) and the same edge at 99% of
 ## Decision
 
 ### 1. Backends
+
+These sizes come from the spike and do not hold for the library, see "After WP-421".
 
 | Backend | Use it | Why |
 |---|---|---|

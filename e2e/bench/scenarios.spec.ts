@@ -3,6 +3,9 @@ import { FlowPage, LIBRARIES } from './flow-page';
 import { SCENARIOS } from './scenarios';
 import { url } from './settings';
 
+// A canvas leaves the edges of the selection and those inside a group to SVG, and 100 nodes have no others here.
+const NEEDS_MORE = ['drag-selection', 'drag-parent'];
+
 for (const { library, edges } of [
   ...LIBRARIES.map((name) => ({ library: name, edges: 'svg' })),
   // The scenarios do not know the edge layer.
@@ -12,7 +15,8 @@ for (const { library, edges } of [
     for (const scenario of SCENARIOS) {
       test(`does the scenario ${scenario.name}`, async ({ browser }) => {
         const { graph, view } = scenario;
-        const flow = await FlowPage.open(browser, url, { library, size: 100, graph, view, edges });
+        const size = edges === 'canvas' && NEEDS_MORE.includes(scenario.name) ? 1200 : 100;
+        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges });
         // Fails when the flow does not do what the scenario is about.
         const sample = await scenario.run(flow, 8);
         await expect(flow.page.locator('canvas')).toHaveCount(edges === 'canvas' && scenario.name !== 'leak' ? 1 : 0);

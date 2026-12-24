@@ -35,6 +35,18 @@ const NO_WEBMCP =
   'problems: [Wireloom] webmcp-unavailable: WebMCP is not available, so no tool is registered. ' +
   'It needs a browser that has it, and https or localhost.';
 
+/** Every element of an edge with a label. */
+const replacedEdge = (id: string): string[] =>
+  [
+    'circle wl-reconnect-anchor',
+    'g angular-flow__edge-textwrapper',
+    'g wl-edge',
+    'path angular-flow__edge-interaction',
+    'path angular-flow__edge-path',
+    'rect angular-flow__edge-textbg',
+    'text angular-flow__edge-text',
+  ].map((part) => `replaced: ${id}: ${part}`);
+
 export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   // The pages themselves: one adds a node once it is ready, one shows that an edge without its nodes is reported.
   'examples/nesting': ['9 nodes from the server, 10 now'],
@@ -43,6 +55,10 @@ export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   'examples/agent-confirm-delete': [NO_WEBMCP],
   'examples/agent-tools': [NO_WEBMCP],
   'examples/agent-two-flows': [NO_WEBMCP],
+
+  // A canvas takes over the edges after the hydration, and their SVG goes (ADR-0023). Nodes stay what they were.
+  'examples/canvas-edges': ['replaced: svg', ...['1', '2', '3', '4'].flatMap(replacedEdge)],
+  'examples/canvas-level-of-detail': ['replaced: svg'],
 
   // Not supported (ADR-0020), and worse than the ADR says when the portal has projected content. For WP-311.
   'deferred part of a node': ['its toolbar goes away', 'it does not hydrate'],

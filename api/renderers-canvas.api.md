@@ -4,6 +4,29 @@
 
 ```ts
 
+import { Provider } from '@angular/core';
+
+// @public
+export interface CanvasEdgeLayerMessages {
+    readonly edges: (count: number) => string;
+    readonly instructions: string;
+}
+
+// @public
+export interface CanvasEdgeLayerOptions {
+    readonly labelFontSize?: number;
+    readonly levelOfDetail?: NodeLevelOfDetail;
+    readonly messages?: Partial<CanvasEdgeLayerMessages>;
+}
+
+// @public
+export interface NodeLevelOfDetail {
+    readonly below: number;
+}
+
+// @public
+export function provideCanvasEdgeLayer(options?: CanvasEdgeLayerOptions): Provider[];
+
 // (No @packageDocumentation comment for this package)
 
 ```

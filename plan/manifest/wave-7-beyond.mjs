@@ -345,6 +345,12 @@ export const wave7 = [
       'Instanced node sprites for low zoom levels with cached text.',
     ],
     ['Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.'],
+    {
+      notes: [
+        'Measure first: SVG and Canvas from 1,000 to 100,000 edges on a quiet machine. The sizes of ADR-0023 come from a spike, and WP-421 did not find one from which its canvas wins (`plan/reports/WP-421.md`). If WebGL has no size where it is clearly faster either, say so in the report before you build all of it.',
+        'The parts of WP-421 for the pointer, the keyboard, the theme and the level of detail do not depend on the 2D context. Share them, and do not write them again.',
+      ],
+    },
   ),
   ext(
     'WP-423',
