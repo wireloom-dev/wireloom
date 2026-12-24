@@ -28,6 +28,8 @@ export interface FlowToolCall {
   readonly title?: string;
   /** The input, already checked against the schema. */
   readonly input: unknown;
+  /** Aborts when nobody waits for the answer any more: the agent ended the call, or the flow has gone. */
+  readonly signal: AbortSignal;
 }
 
 /** Options of `withAgentTools()`. */

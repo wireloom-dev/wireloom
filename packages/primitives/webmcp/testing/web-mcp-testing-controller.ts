@@ -1,4 +1,3 @@
-import type { Provider } from '@angular/core';
 import type { FlowToolResult, JsonSchema } from '@wireloom/kernel';
 import type { FlowToolCallOptions } from '@wireloom/primitives';
 
@@ -34,11 +33,7 @@ export abstract class WebMcpTestingController {
    * @param name - the name of the tool
    * @param input - what the agent sends
    * @param options - how to cancel the call
+   * @returns the answer of the flow. Rejects when no tool has that name now
    */
   abstract call(name: string, input: unknown, options?: FlowToolCallOptions): Promise<FlowToolResult>;
-}
-
-/** Registers the tools of `withWebMcp()` with a `WebMcpTestingController` and not with the browser. */
-export function provideWebMcpTesting(): Provider[] {
-  throw new Error('Not implemented yet: WP-196.');
 }

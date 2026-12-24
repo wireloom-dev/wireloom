@@ -167,7 +167,7 @@ export class DefaultFlowTools extends FlowTools {
       }
       return undefined;
     }
-    const call = { name, command, ...(title !== undefined && { title }), input };
+    const call = { name, command, ...(title !== undefined && { title }), input, signal: AbortSignal.any([...ends]) };
     const asked = runInInjectionContext(this.injector, () => confirm(call));
     const answer = await until(Promise.resolve(asked), ends);
     // When the wait has ended, the question whether the tool is available has the answer.

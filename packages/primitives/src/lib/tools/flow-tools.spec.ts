@@ -522,7 +522,13 @@ describe('a consequential command', () => {
     expect(asked).toEqual([]);
     expect(await result('graph_remove', { nodes: ['a'] })).toMatchObject({ nodes: ['a'], edges: ['ab'] });
     expect(asked).toEqual([
-      { name: 'graph_remove', command: 'graph.remove', title: 'Delete nodes and edges', input: { nodes: ['a'] } },
+      {
+        name: 'graph_remove',
+        command: 'graph.remove',
+        title: 'Delete nodes and edges',
+        input: { nodes: ['a'] },
+        signal: expect.any(AbortSignal) as AbortSignal,
+      },
     ]);
     expect(await call('graph_remove', { nodes: ['b'] })).toMatchObject({ error: { code: 'rejected' } });
     // Wrong input asks nobody.

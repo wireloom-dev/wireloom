@@ -26,8 +26,16 @@ const TESTS = ['**/*.spec.ts', '**/*.test-d.ts', '**/testing/**', '**/testing-in
 
 const SIGNAL_MEMBERS = 'input|output|model|inject|viewChild|viewChildren|contentChild|contentChildren';
 
+/** WebMCP is a draft and Angular's functions for it are experimental, so one file names them (ADR-0017). */
+const WEB_MCP = '/^(modelContext|toolManager|WebMCP|.*ExperimentalWebMcp.*|experimentalWebMcp.*)$/';
+const webMcp = {
+  selector: `:matches(Identifier[name=${WEB_MCP}], Literal[value=${WEB_MCP}])`,
+  message: 'Only packages/primitives/webmcp/web-mcp-binding.ts names the browser API or the Angular API of WebMCP.',
+};
+
 /** Restrictions that hold for every TypeScript file, tests included. */
 const everywhere = [
+  webMcp,
   {
     selector:
       'Decorator > CallExpression[callee.name=/^(Input|Output|ViewChild|ViewChildren|ContentChild|ContentChildren|HostBinding|HostListener|NgModule)$/]',
@@ -167,6 +175,15 @@ export default tseslint.config(
     // handle selector and editable targets (ICR WP-016, ICR WP-107, ADR-0014).
     files: ['packages/primitives/src/lib/input/element-registry.ts', 'packages/primitives/src/lib/utils/is-typing.ts'],
     rules: { 'wl/no-dom-behaviour': 'off' },
+  },
+  {
+    files: ['packages/primitives/webmcp/web-mcp-binding.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...library.filter((rule) => rule !== webMcp)] },
+  },
+  {
+    // A stand-in for the browser, and the suite against the real one.
+    files: ['packages/primitives/webmcp/**/*.spec.ts', 'e2e/agents/**/*.ts'],
+    rules: { 'no-restricted-syntax': ['error', ...everywhere.filter((rule) => rule !== webMcp)] },
   },
   {
     files: ['packages/primitives/src/lib/clock/**/*.ts'],

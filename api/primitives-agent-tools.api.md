@@ -34,6 +34,7 @@ export interface FlowToolCall {
     readonly command: string;
     readonly input: unknown;
     readonly name: string;
+    readonly signal: AbortSignal;
     readonly title?: string;
 }
 

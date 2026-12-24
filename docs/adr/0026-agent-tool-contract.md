@@ -107,10 +107,10 @@ The binding is direct registration, as ADR-0017 section 6 proposed. Both binding
 | Two flows, no prefix | The second is rejected per tool (`InvalidStateError: Duplicate tool name`), reported; the first keeps the names, and the second does not take them over | Same |
 | Application tool of the same name | Whoever registers second is rejected | Same. `provideExperimentalWebMcpTools` does not await, so in an application the rejection is unhandled (read in the source, not run) |
 | Removing one tool while the flow lives | Abort that tool's signal | Only by destroying the injector |
-| `exposedTo`, `title`, `outputSchema` | Passed through | Only `signal` is passed as an option |
+| `exposedTo`, `title`, `outputSchema` | Passed through. The draft calls the first one `exposedToOrigins`. The schema describes the whole answer, `{ ok, result, error }`, because that is what the browser receives | Only `signal` is passed as an option |
 | Rename of the Angular function | No effect | `TS2305` and esbuild `No matching export`: the entry point stops building for every consumer |
 
-The browser does not abort the `execute` signal when a tool is unregistered; the call runs on and its result reaches the caller. The binding therefore combines the flow's signal with the browser's.
+The browser does not abort the `execute` signal when a tool is unregistered; the call runs on and its result reaches the caller. The binding passes the browser's signal on, and `FlowTools` ends a waiting call when the flow goes. The signal of the registration is not passed on: a delete makes itself unavailable while it runs, and must still answer.
 
 Detection: `document.modelContext ?? navigator.modelContext` with `registerTool`, otherwise `window.toolManager` with `registerTool`. Annotations: for Chrome `readOnlyHint`, `consequentialHint`, `untrustedContentHint`; for the draft `naturalLanguageProperties.annotations` with `effectHint` (`none`, `modifies`, `consequential`) and `outputTrustHint` (`trusted`, `untrusted`), and `outputSchema` is required there. The draft half was tested against a fake only: no browser at hand has it.
 

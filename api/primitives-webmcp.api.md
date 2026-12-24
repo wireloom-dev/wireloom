@@ -4,11 +4,34 @@
 
 ```ts
 
+import { InjectionToken } from '@angular/core';
+import { JsonSchema } from '@wireloom/kernel';
 import { Provider } from '@angular/core';
+
+// @internal
+export const WEB_MCP_BINDING: InjectionToken<WebMcpBinding>;
+
+// @internal
+export interface WebMcpBinding {
+    available(): boolean;
+    register(tool: WebMcpTool, registration: WebMcpRegistration): Promise<void>;
+}
 
 // @public
 export interface WebMcpOptions {
     readonly exposedTo?: readonly string[];
+}
+
+// @internal
+export interface WebMcpRegistration {
+    readonly exposedTo: readonly string[];
+    readonly signal: AbortSignal;
+}
+
+// @internal
+export interface WebMcpTool extends FlowTool {
+    readonly execute: (input: unknown, signal?: AbortSignal) => Promise<unknown>;
+    readonly outputSchema: JsonSchema;
 }
 
 // @public

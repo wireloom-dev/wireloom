@@ -1,0 +1,5 @@
+@import '@wireloom/core/styles/style.css';
+
+wire-loom {
+  height: 400px;
+}

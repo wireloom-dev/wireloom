@@ -1,14 +1,14 @@
-import type { WireloomFeature } from '@wireloom/primitives';
-
-/** Options of `withWebMcp()`. */
-export interface WebMcpOptions {
-  /** Other origins that may call the tools, when the page is in a frame. None by default. */
-  readonly exposedTo?: readonly string[];
-}
+import { provideFlowBehavior, type WireloomFeature } from '@wireloom/primitives';
+import { registerTools } from './register-tools';
+import { WEB_MCP_OPTIONS, type WebMcpOptions } from './web-mcp-options';
 
 /**
- * Registers the tools of `withAgentTools()` with the browser while a flow exists. It does nothing on
- * the server and in a browser without WebMCP.
+ * Registers the tools of `withAgentTools()` with the browser while a flow exists, for the agent of the browser.
+ * A tool is registered while it can run. It does nothing on the server and in a browser without WebMCP.
+ *
+ * On a page with several flows give each one a `prefix` in `withAgentTools()`: the browser takes a name once.
+ *
+ * WebMCP is a draft. What a browser shows of a tool may change with it.
  *
  * @param options - who may call the tools
  *
@@ -20,5 +20,7 @@ export interface WebMcpOptions {
  * ```
  */
 export function withWebMcp(options: WebMcpOptions = {}): WireloomFeature {
-  throw new Error('Not implemented yet: WP-196.', { cause: options });
+  return {
+    providers: [{ provide: WEB_MCP_OPTIONS, useValue: options }, ...provideFlowBehavior(registerTools)],
+  };
 }

@@ -23,6 +23,7 @@ const eslint = new ESLint({
 
 const KERNEL = 'packages/kernel/src/lib/graph/fixture.ts';
 const PRIM = 'packages/primitives/src/lib/node/fixture.ts';
+const WEBMCP = 'packages/primitives/webmcp/fixture.ts';
 const KIT = 'packages/core/src/lib/nodes/fixture.ts';
 
 /** [name, file, code, rule that must fire] */
@@ -100,6 +101,14 @@ const bad = [
     'no-restricted-globals',
   ],
   ['raw HTML', KIT, "export const f = (e: Element) => { e.innerHTML = ''; };", 'no-restricted-syntax'],
+  ['the browser API of WebMCP', WEBMCP, 'export const f = (d: any) => d.modelContext;', 'no-restricted-syntax'],
+  ['the draft of WebMCP by its name', WEBMCP, "export const name = 'toolManager';", 'no-restricted-syntax'],
+  [
+    'the WebMCP functions of Angular',
+    'apps/examples/src/app/fixture.ts',
+    "export { declareExperimentalWebMcpTool } from '@angular/core';",
+    'no-restricted-syntax',
+  ],
   ['a class suffix', KIT, 'export class NodeComponent { readonly id = 1; }', 'no-restricted-syntax'],
   [
     'a writable injected dependency',
@@ -133,6 +142,11 @@ const good = [
     'the test helpers of the primitives in a spec of the kit',
     'packages/core/src/lib/panel/fixture.spec.ts',
     "export * from '../../../../primitives/src/lib/testing-internal';",
+  ],
+  [
+    'WebMCP in its binding',
+    'packages/primitives/webmcp/web-mcp-binding.ts',
+    'export const f = (d: { modelContext: unknown }) => d.modelContext;',
   ],
   ['the kit importing a public entry', KIT, "export * from '@wireloom/primitives';"],
 ];
