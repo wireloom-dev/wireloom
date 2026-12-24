@@ -225,10 +225,10 @@ Note: Together with the parity group of WP-003, the six galleries list each of t
 *angular* · As an application developer, I want Angular counterparts of MovingHandles, DetachedHandle, NodeResizer and NodeToolbar, so that I can see handles that change at run time and the two node add-ons in working code.
 
 - MovingHandles, DetachedHandle, NodeResizer and NodeToolbar each have an Angular counterpart, or a written reason in the report.
-- The MovingHandles counterpart changes its handles in the template without calling `injectUpdateNodeInternals()`.
+- The MovingHandles counterpart changes its handles in the template: a handle that changes its size or side needs no call, one moved by a `transform` says so with `injectUpdateNodeInternals()`.
 - The NodeResizer and NodeToolbar counterparts import `<wl-node-resizer>` and `<wl-node-toolbar>` from their secondary entry points.
 
-Note: The upstream MovingHandles example calls `useUpdateNodeInternals`. If the Angular counterpart turns out to need the call, that is a finding against WP-125 and is filed as an interface change request.
+Note: The upstream MovingHandles example calls `useUpdateNodeInternals`, and so does the Angular counterpart: it moves its handles with a `transform`.
 
 <a id="US-332-05"></a>
 

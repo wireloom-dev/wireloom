@@ -21,6 +21,42 @@ class Task {
   readonly data = input.required<Record<string, unknown>>();
 }
 
+/** Every optional input bound to `undefined`, as a binding to missing data does. */
+@Component({
+  selector: 'app-unset',
+  imports: [NodeResizeControl, NodeResizer, Wireloom],
+  template: `
+    <wire-loom [(nodes)]="nodes">
+      <wl-node-resizer
+        nodeId="plain"
+        [isVisible]="unset"
+        [autoScale]="unset"
+        [keepAspectRatio]="unset"
+        [minWidth]="unset"
+        [minHeight]="unset"
+        [maxWidth]="unset"
+        [maxHeight]="unset"
+      />
+      <wl-node-resize-control
+        nodeId="plain"
+        class="single"
+        [variant]="unset"
+        [autoScale]="unset"
+        [minWidth]="unset"
+        [minHeight]="unset"
+        [maxWidth]="unset"
+        [maxHeight]="unset"
+      />
+    </wire-loom>
+  `,
+})
+class Unset {
+  readonly unset = undefined;
+  readonly nodes = signal<Node[]>([testNode('plain', 0, 0)]);
+  readonly control = viewChild.required(NodeResizeControl);
+  readonly resizer = viewChild.required(NodeResizer);
+}
+
 @Component({
   selector: 'app-root',
   imports: [NodeResizeControl, NodeResizer, Wireloom],
@@ -201,6 +237,19 @@ describe('<wl-node-resizer>', () => {
 });
 
 describe('<wl-node-resize-control>', () => {
+  it('takes `undefined` for the default of an input, as the resizer does', async () => {
+    const { component, host } = await render(Unset);
+    for (const of of [component.resizer(), component.control()]) {
+      expect([of.minWidth(), of.minHeight()]).toEqual([10, 10]);
+      expect([of.maxWidth(), of.maxHeight()]).toEqual([Number.MAX_VALUE, Number.MAX_VALUE]);
+      expect(of.autoScale()).toBe(true);
+    }
+    expect(component.resizer().isVisible()).toBe(true);
+    expect(component.resizer().keepAspectRatio()).toBe(false);
+    expect(component.control().variant()).toBe('handle');
+    expect(host.querySelector('.single')?.classList).toContain('handle');
+  });
+
   it('is a handle at the bottom right or a line at the right, with its content', async () => {
     const { drag, element, fixture, set, size } = await page((at) => {
       at.control.set(true);

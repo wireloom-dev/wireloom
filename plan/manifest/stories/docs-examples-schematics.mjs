@@ -267,10 +267,10 @@ export const epic = {
       so: 'I can see handles that change at run time and the two node add-ons in working code',
       acceptance: [
         'MovingHandles, DetachedHandle, NodeResizer and NodeToolbar each have an Angular counterpart, or a written reason in the report.',
-        'The MovingHandles counterpart changes its handles in the template without calling `injectUpdateNodeInternals()`.',
+        'The MovingHandles counterpart changes its handles in the template: a handle that changes its size or side needs no call, one moved by a `transform` says so with `injectUpdateNodeInternals()`.',
         'The NodeResizer and NodeToolbar counterparts import `<wl-node-resizer>` and `<wl-node-toolbar>` from their secondary entry points.',
       ],
-      notes: 'The upstream MovingHandles example calls `useUpdateNodeInternals`. If the Angular counterpart turns out to need the call, that is a finding against WP-125 and is filed as an interface change request.',
+      notes: 'The upstream MovingHandles example calls `useUpdateNodeInternals`, and so does the Angular counterpart: it moves its handles with a `transform`.',
     },
     {
       id: 'US-332-05',

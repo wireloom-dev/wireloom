@@ -268,6 +268,8 @@ Every xyflow hook has an `inject…()` counterpart that returns signals. They wo
 | `injectUpdateNodeInternals()` | Re-measure nodes after a change the library cannot observe |
 | `injectFlowRuntime()` | The runtime contracts, for advanced use |
 
+A handle that changes its size or side is measured again by itself; one that is moved by a `transform` changes nothing the library can observe, so its node says so with `injectUpdateNodeInternals()`, as in React Flow.
+
 Ids may be plain values or signals. Selector-style hooks (`useStore(selector)`) are just `computed(() => ...)` over the contracts; `shallowEqual` is exported for equality.
 
 ```ts

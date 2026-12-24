@@ -1,6 +1,7 @@
-import { Component, ViewEncapsulation, booleanAttribute, computed, input } from '@angular/core';
-import { ResizeControlVariant, type ControlPosition } from '@wireloom/kernel';
+import { Component, ViewEncapsulation, computed, input } from '@angular/core';
+import { ResizeControlVariant, defaults, type ControlPosition } from '@wireloom/kernel';
 import { WlResizeControl, injectViewport } from '@wireloom/primitives';
+import { maxSize, minSize, onByDefault } from './defaults';
 
 /*
  * The classes, the styles and the default positions are those of React Flow,
@@ -45,7 +46,9 @@ export class NodeResizeControl extends WlResizeControl {
    *
    * @default 'handle'
    */
-  readonly variant = input<ResizeControlVariant>(ResizeControlVariant.Handle);
+  readonly variant = input(ResizeControlVariant.Handle as ResizeControlVariant, {
+    transform: (value: ResizeControlVariant | undefined) => value ?? ResizeControlVariant.Handle,
+  });
 
   /** The colour. */
   readonly color = input<string>();
@@ -55,7 +58,16 @@ export class NodeResizeControl extends WlResizeControl {
    *
    * @default true
    */
-  readonly autoScale = input(true, { transform: booleanAttribute });
+  readonly autoScale = input(true, { transform: onByDefault });
+
+  /** The smallest width; 10 by default. */
+  override readonly minWidth = input(defaults.resizeMinSize, { transform: minSize });
+  /** The smallest height; 10 by default. */
+  override readonly minHeight = input(defaults.resizeMinSize, { transform: minSize });
+  /** The largest width; no limit by default. */
+  override readonly maxWidth = input(defaults.resizeMaxSize, { transform: maxSize });
+  /** The largest height; no limit by default. */
+  override readonly maxHeight = input(defaults.resizeMaxSize, { transform: maxSize });
 
   /** Whether it is a line, for the classes and the colour. */
   protected readonly isLine = computed(() => this.variant() === ResizeControlVariant.Line);

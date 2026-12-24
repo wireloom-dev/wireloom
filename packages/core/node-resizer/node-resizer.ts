@@ -1,12 +1,4 @@
-import {
-  Component,
-  ViewEncapsulation,
-  booleanAttribute,
-  computed,
-  input,
-  numberAttribute,
-  output,
-} from '@angular/core';
+import { Component, ViewEncapsulation, booleanAttribute, computed, input, output } from '@angular/core';
 import {
   ResizeControlVariant,
   defaults,
@@ -17,6 +9,7 @@ import {
 import type { ResizeControlDirection, ResizeEvent, ShouldResize } from '@wireloom/primitives';
 import { NodeResizeControl } from './node-resize-control';
 import { toCssDeclarations } from './css-declarations';
+import { maxSize, minSize, onByDefault } from './defaults';
 
 /*
  * Ported from packages/react/src/additional-components/NodeResizer/NodeResizer.tsx of xyflow at
@@ -94,35 +87,35 @@ export class NodeResizer {
    *
    * @default true
    */
-  readonly isVisible = input(true, { transform: booleanAttribute });
+  readonly isVisible = input(true, { transform: onByDefault });
 
   /**
    * The smallest width.
    *
    * @default 10
    */
-  readonly minWidth = input(defaults.resizeMinSize, { transform: numberAttribute });
+  readonly minWidth = input(defaults.resizeMinSize, { transform: minSize });
 
   /**
    * The smallest height.
    *
    * @default 10
    */
-  readonly minHeight = input(defaults.resizeMinSize, { transform: numberAttribute });
+  readonly minHeight = input(defaults.resizeMinSize, { transform: minSize });
 
   /**
    * The largest width.
    *
    * @default no limit
    */
-  readonly maxWidth = input(defaults.resizeMaxSize, { transform: numberAttribute });
+  readonly maxWidth = input(defaults.resizeMaxSize, { transform: maxSize });
 
   /**
    * The largest height.
    *
    * @default no limit
    */
-  readonly maxHeight = input(defaults.resizeMaxSize, { transform: numberAttribute });
+  readonly maxHeight = input(defaults.resizeMaxSize, { transform: maxSize });
 
   /**
    * Whether width and height keep their ratio.
@@ -136,7 +129,7 @@ export class NodeResizer {
    *
    * @default true
    */
-  readonly autoScale = input(true, { transform: booleanAttribute });
+  readonly autoScale = input(true, { transform: onByDefault });
 
   /** The direction the node may be resized in. Both by default. */
   readonly resizeDirection = input<ResizeControlDirection>();

@@ -25,8 +25,12 @@ export class NodeResizeControl extends WlResizeControl {
     readonly color: InputSignal<string | undefined>;
     protected readonly defaultPosition: Signal<ControlPosition>;
     protected readonly isLine: Signal<boolean>;
+    readonly maxHeight: InputSignalWithTransform<number, unknown>;
+    readonly maxWidth: InputSignalWithTransform<number, unknown>;
+    readonly minHeight: InputSignalWithTransform<number, unknown>;
+    readonly minWidth: InputSignalWithTransform<number, unknown>;
     protected readonly scale: Signal<number | undefined>;
-    readonly variant: InputSignal<ResizeControlVariant>;
+    readonly variant: InputSignalWithTransform<ResizeControlVariant, ResizeControlVariant | undefined>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<NodeResizeControl, "wl-node-resize-control", never, {
         "variant": {
@@ -41,6 +45,26 @@ export class NodeResizeControl extends WlResizeControl {
         };
         "autoScale": {
             "alias": "autoScale";
+            "required": false;
+            "isSignal": true;
+        };
+        "minWidth": {
+            "alias": "minWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "minHeight": {
+            "alias": "minHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxWidth": {
+            "alias": "maxWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxHeight": {
+            "alias": "maxHeight";
             "required": false;
             "isSignal": true;
         };
