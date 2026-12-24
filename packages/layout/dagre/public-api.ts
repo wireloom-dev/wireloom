@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/layout/dagre. Empty until WP-404.
+ * Public API of @wireloom/layout/dagre.
  */
-export {};
+export { dagreEngine, type DagreEngineOptions } from './dagre-engine';

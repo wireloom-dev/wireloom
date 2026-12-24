@@ -4,6 +4,16 @@
 
 ```ts
 
+// @public
+export function dagreEngine(input?: DagreEngineOptions): LayoutEngine;
+
+// @public
+export interface DagreEngineOptions {
+    readonly align?: 'UL' | 'UR' | 'DL' | 'DR';
+    readonly edgeSpacing?: number;
+    readonly ranker?: 'network-simplex' | 'tight-tree' | 'longest-path';
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

@@ -4,6 +4,105 @@
 
 ```ts
 
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+
+// @public
+export interface AutoLayout {
+    cancel(): void;
+    run(options?: AutoLayoutRunOptions): Promise<boolean>;
+    readonly running: Signal<boolean>;
+}
+
+// @public
+export interface AutoLayoutOptions {
+    readonly auto?: boolean;
+    readonly direction?: LayoutDirection;
+    readonly duration?: number;
+    readonly engine: LayoutEngine;
+    readonly fixed?: (node: Node_2) => boolean;
+    readonly layerSpacing?: number;
+    readonly nodeSpacing?: number;
+    readonly padding?: number | LayoutPadding;
+    readonly turnHandles?: boolean;
+}
+
+// @public
+export interface AutoLayoutRunOptions extends Partial<Omit<AutoLayoutOptions, 'auto'>> {
+    readonly restart?: boolean;
+}
+
+// @public
+export function injectAutoLayout(options: AutoLayoutOptions | (() => AutoLayoutOptions)): AutoLayout;
+
+// @public
+export type LayoutDirection = 'TB' | 'LR' | 'BT' | 'RL';
+
+// @public
+export interface LayoutEdge {
+    readonly id: string;
+    readonly source: string;
+    readonly target: string;
+}
+
+// @public
+export interface LayoutEngine {
+    layout(graph: LayoutGraph, signal: AbortSignal): LayoutResult | Promise<LayoutResult>;
+    release?(): void;
+}
+
+// @public
+export interface LayoutGraph {
+    readonly direction: LayoutDirection;
+    readonly edges: readonly LayoutEdge[];
+    readonly incremental: boolean;
+    readonly layerSpacing: number;
+    readonly nodes: readonly LayoutNode[];
+    readonly nodeSpacing: number;
+}
+
+// @public
+export interface LayoutNode {
+    readonly fixed: boolean;
+    readonly height: number;
+    readonly id: string;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+}
+
+// @public
+export interface LayoutPadding {
+    readonly bottom: number;
+    readonly left: number;
+    readonly right: number;
+    readonly top: number;
+}
+
+// @public
+export interface LayoutPort {
+    addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void;
+    postMessage(message: unknown): void;
+}
+
+// @public
+export interface LayoutPosition {
+    readonly id: string;
+    readonly x: number;
+    readonly y: number;
+}
+
+// @public
+export interface LayoutResult {
+    readonly positions: readonly LayoutPosition[];
+}
+
+// @public
+export function serveLayout(engine: LayoutEngine, port?: LayoutPort): void;
+
+// @public
+export function workerEngine(create: () => Worker): LayoutEngine;
+
 // (No @packageDocumentation comment for this package)
 
 ```

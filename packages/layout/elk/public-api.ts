@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/layout/elk. Empty until WP-404.
+ * Public API of @wireloom/layout/elk.
  */
-export {};
+export { elkEngine, type ElkEngineOptions } from './elk-engine';

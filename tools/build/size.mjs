@@ -11,6 +11,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { EXTENSIONS, readExtension } from './extensions.mjs';
 import { entryPoints } from './packages.mjs';
 import { root } from './run.mjs';
 
@@ -49,6 +50,8 @@ const library = {
   },
 };
 const peers = ['@angular/*', 'rxjs', 'rxjs/*', 'tslib'];
+/** The libraries an application installs for an extension, such as dagre. */
+const libraries = EXTENSIONS.flatMap((name) => [...readExtension(root, name).optional]);
 
 async function bundle(input) {
   const result = await build({
@@ -60,7 +63,7 @@ async function bundle(input) {
     // What the Angular CLI sets in a production build. Code behind it must cost nothing.
     define: { ngDevMode: 'false', ngJitMode: 'false' },
     plugins: [link],
-    external: ['@wireloom/*', ...peers],
+    external: ['@wireloom/*', ...peers, ...libraries],
     ...input,
   });
   return result.outputFiles[0];

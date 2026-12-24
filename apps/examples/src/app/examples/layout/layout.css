@@ -1,0 +1,16 @@
+.layout-page {
+  height: 100%;
+}
+
+.layout-page .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.layout-page output {
+  display: block;
+  padding: 4px 8px;
+  background: #fff;
+  color: #222;
+}

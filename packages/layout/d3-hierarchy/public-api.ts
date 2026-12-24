@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/layout/d3-hierarchy. Empty until WP-404.
+ * Public API of @wireloom/layout/d3-hierarchy.
  */
-export {};
+export { treeEngine, type TreeEngineOptions } from './tree-engine';

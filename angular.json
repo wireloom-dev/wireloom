@@ -19,7 +19,8 @@
             "tsConfig": "apps/examples/tsconfig.app.json",
             "outputPath": "dist/examples",
             "index": "apps/examples/src/index.html",
-            "styles": ["apps/examples/src/styles.css"]
+            "styles": ["apps/examples/src/styles.css"],
+            "allowedCommonJsDependencies": ["elkjs"]
           },
           "configurations": {
             "production": {

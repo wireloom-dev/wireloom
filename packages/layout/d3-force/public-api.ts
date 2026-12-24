@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/layout/d3-force. Empty until WP-404.
+ * Public API of @wireloom/layout/d3-force.
  */
-export {};
+export { forceEngine, type ForceEngineOptions } from './force-engine';

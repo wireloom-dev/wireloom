@@ -4,6 +4,14 @@
 
 ```ts
 
+// @public
+export function treeEngine(input?: TreeEngineOptions): LayoutEngine;
+
+// @public
+export interface TreeEngineOptions {
+    readonly shape?: 'tree' | 'cluster';
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

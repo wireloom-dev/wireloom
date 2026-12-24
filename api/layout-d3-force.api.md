@@ -4,6 +4,15 @@
 
 ```ts
 
+// @public
+export function forceEngine(input?: ForceEngineOptions): LayoutEngine;
+
+// @public
+export interface ForceEngineOptions {
+    readonly repulsion?: number;
+    readonly steps?: number;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

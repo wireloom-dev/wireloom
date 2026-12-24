@@ -4,6 +4,17 @@
 
 ```ts
 
+import { ELK } from 'elkjs/lib/elk-api';
+
+// @public
+export function elkEngine(input: ElkEngineOptions): LayoutEngine;
+
+// @public
+export interface ElkEngineOptions {
+    readonly elk: () => ELK | Promise<ELK>;
+    readonly layoutOptions?: Readonly<Record<string, string>>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

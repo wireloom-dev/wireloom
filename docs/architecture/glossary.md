@@ -192,6 +192,14 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `HistoryFilter`, `HistoryGroup` | Whether a transaction is a step, and whether it belongs to the step before it. |
 | `joinKeyMoves` | The grouping by default: arrow-key moves that follow each other within a second. |
 
+## Layout
+
+| Name | Meaning |
+|---|---|
+| `LayoutEngine`, `LayoutGraph`, `LayoutResult` | The contract of an algorithm: plain data in, positions out. `dagreEngine()`, `elkEngine()`, `treeEngine()` and `forceEngine()` implement it. |
+| `injectAutoLayout()`, `AutoLayout` | `run`, `cancel` and `running`, for the flow the caller is inside. |
+| `workerEngine()`, `serveLayout()` | An engine in a worker of the application: the side of the page, and the side of the worker. |
+
 ## Testing an application
 
 Exported by `@wireloom/primitives/testing`, and by `@wireloom/core/testing`, which adds nothing.
