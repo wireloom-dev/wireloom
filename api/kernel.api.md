@@ -164,7 +164,62 @@ export type CommittedTransaction<NodeType extends Node_2 = Node_2, EdgeType exte
 }>;
 
 // @public
+export type ConnectDrag = Readonly<{
+    press: PointerSample;
+    from: HandleRef;
+    reconnecting: ReconnectingEdge | null;
+    origin: ConnectionInProgress<Node_2>;
+    end: Readonly<XYPosition>;
+    result: Connection | null;
+    autoPan: Readonly<XYPosition> | null;
+}>;
+
+// @public
+export type ConnectEffect = ConnectionEffect | AutoPanEffect | ConnectEvent;
+
+// @public
+export type ConnectEvent = EventEffect<'connectStart' | 'clickConnectStart', OnConnectStartParams> | EventEffect<'connect', Connection> | EventEffect<'connectEnd' | 'clickConnectEnd', FinalConnectionState<Node_2>> | EventEffect<'reconnectStart', Readonly<{
+    edgeId: string;
+    handleType: HandleType;
+}>> | EventEffect<'reconnect', Readonly<{
+    edgeId: string;
+    connection: Connection;
+}>> | EventEffect<'reconnectEnd', Readonly<{
+    edgeId: string;
+    handleType: HandleType;
+    connectionState: FinalConnectionState<Node_2>;
+}>>;
+
+// @public
+export type ConnectGeometry = Readonly<{
+    nodes: SpatialIndex<InternalNode>;
+    handle: (handle: HandleRef) => ConnectHandle | undefined;
+    size: Readonly<Dimensions>;
+}>;
+
+// @public
+export type ConnectHandle = HandleRef & Readonly<{
+    position?: Position | undefined;
+    connectable?: boolean | undefined;
+    connectableStart?: boolean | undefined;
+    connectableEnd?: boolean | undefined;
+}>;
+
+// @public
 export type ConnectingEdge = Readonly<Pick<EdgeBase, 'id' | 'source' | 'target' | 'sourceHandle' | 'targetHandle'>>;
+
+// @public
+export type ConnectInput = Readonly<{
+    sample: PointerSample;
+}> & Readonly<{
+    kind: 'drag';
+    handle: ConnectHandle;
+} | {
+    kind: 'click';
+    handle: ConnectHandle;
+} | ({
+    kind: 'reconnect';
+} & ReconnectingEdge)>;
 
 // @public
 export type Connection = {
@@ -217,13 +272,52 @@ export const ConnectionMode: {
 export type ConnectionMode = (typeof ConnectionMode)[keyof typeof ConnectionMode];
 
 // @public
+export type ConnectionProgress = Readonly<{
+    connection: Readonly<ConnectionState<Node_2>>;
+    clickStart: HandleRef | null;
+    connectionMode: ConnectionMode;
+}>;
+
+// @public
 export type ConnectionState<NodeType extends NodeBase = NodeBase> = ConnectionInProgress<NodeType> | NoConnection;
 
 // @public
-export const connectSession: SessionProtocol<unknown, ConnectState, unknown, unknown>;
+export type ConnectOptions = Readonly<{
+    connectionMode: ConnectionMode;
+    connectionRadius: number;
+    connectionDragThreshold: number;
+    autoPanOnConnect: boolean;
+    autoPanSpeed: number;
+    isValidConnection?: ((connection: Connection) => boolean) | undefined;
+}>;
 
 // @public
-export type ConnectState = SessionState;
+export const connectSession: SessionProtocol<ConnectInput, ConnectState, ConnectGeometry, ConnectOptions, ConnectEffect, PointerSample>;
+
+// @public
+export type ConnectState = Readonly<{
+    connectionMode: ConnectionMode;
+}> & Readonly<{
+    status: 'pending';
+    connection: Readonly<NoConnection>;
+    clickStart: null;
+    drag: ConnectDrag;
+} | {
+    status: 'pending';
+    connection: Readonly<NoConnection>;
+    clickStart: HandleRef;
+    drag: null;
+} | {
+    status: 'active';
+    connection: ConnectionInProgress<Node_2>;
+    clickStart: null;
+    drag: ConnectDrag;
+} | {
+    status: 'ended' | 'cancelled';
+    connection: Readonly<NoConnection>;
+    clickStart: null;
+    drag: null;
+}>;
 
 // @public
 export function constrain(viewport: Viewport, size: Readonly<Dimensions>, minZoom: number, maxZoom: number, translateExtent: CoordinateExtent): Viewport;
@@ -782,6 +876,9 @@ export function getElevatedEdgeZIndex(input: {
 }): number;
 
 // @public
+export function getHandleConnectionFlags(progress: ConnectionProgress, handle: ConnectHandle): HandleConnectionFlags;
+
+// @public
 export function getHandlePosition(node: Pick<NodeGeometry, 'positionAbsolute' | 'dimensions'>, handle: Readonly<HandleBounds> | null, fallbackPosition?: Position, center?: boolean): XYPosition;
 
 // @public
@@ -951,6 +1048,15 @@ export type HandleBounds = {
 export function handleConnectionChange(a: ReadonlyMap<string, NodeConnection>, b: ReadonlyMap<string, NodeConnection>, callback?: (difference: NodeConnection[]) => void): void;
 
 // @public
+export type HandleConnectionFlags = Readonly<{
+    connectingFrom: boolean;
+    connectingTo: boolean;
+    valid: boolean;
+    clickConnecting: boolean;
+    connectionIndicator: boolean;
+}>;
+
+// @public
 export type HandleRef = Readonly<{
     nodeId: string;
     handleId: string | null;
@@ -1016,15 +1122,10 @@ export function isAncestorSelected(id: string, lookup: ReadonlyMap<string, Hiera
 }>>): boolean;
 
 // @public
-export const isConnectionValid: (from: HandleRef & {
-    connectable?: boolean;
-}, to: HandleRef & {
-    connectable?: boolean;
-    connectableEnd?: boolean;
-}, options: {
+export function isConnectionValid(from: HandleRef & Pick<ConnectHandle, 'connectable'>, to: HandleRef & Pick<ConnectHandle, 'connectable' | 'connectableEnd'>, options: Readonly<{
     connectionMode: ConnectionMode;
-    isValidConnection?: IsValidConnection;
-}) => boolean;
+    isValidConnection?: ((connection: Connection) => boolean) | undefined;
+}>): boolean;
 
 // @public
 export function isCoordinateExtent(extent?: CoordinateExtent | 'parent' | null): extent is CoordinateExtent;
@@ -1455,6 +1556,12 @@ export function reconnectEdge<E extends EdgeBase = Edge>(oldEdge: E, connection:
 export type ReconnectEdgeOptions = AddEdgeOptions & {
     shouldReplaceId?: boolean;
 };
+
+// @public
+export type ReconnectingEdge = Readonly<{
+    edge: ConnectingEdge;
+    fixedEnd: HandleType;
+}>;
 
 // @public
 export type Rect = Dimensions & XYPosition;
