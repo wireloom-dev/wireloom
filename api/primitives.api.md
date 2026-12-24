@@ -297,7 +297,7 @@ export abstract class EdgesState {
     abstract readonly markers: Signal<readonly MarkerProps[]>;
     abstract readonly selectedIds: Signal<readonly string[]>;
     abstract setEdges(edges: ListUpdate<Edge>): void;
-    abstract takeChangedIds(): readonly string[];
+    abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
     abstract updateEdge(id: string, update: ElementUpdate<Edge>, options?: UpdateOptions): void;
     abstract updateEdgeData(id: string, update: ElementUpdate<Edge, Partial<NonNullable<Edge['data']>>>, options?: UpdateOptions): void;
     abstract zIndex(id: string): number;

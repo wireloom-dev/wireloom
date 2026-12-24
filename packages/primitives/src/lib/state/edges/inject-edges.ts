@@ -1,9 +1,17 @@
-import { computed, inject, type Signal } from '@angular/core';
-import type { Edge, HandleType, NodeConnection } from '@wireloom/kernel';
+import { computed, effect, inject, untracked, type Signal } from '@angular/core';
+import {
+  errorMessages,
+  handleConnectionChange,
+  type Edge,
+  type HandleType,
+  type NodeConnection,
+} from '@wireloom/kernel';
 import { EdgesState } from '../../contracts';
+import { NODE_ID } from '../../tokens';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
-import { notImplemented } from '../../utils/not-implemented';
+import { shallowEqual } from '../../utils/shallow-equal';
+import { sameItems } from './same';
 
 /** The part of an edge {@link injectEdgesData} returns. */
 export type EdgeDataView<EdgeType extends Edge = Edge> = EdgeType extends unknown
@@ -16,7 +24,7 @@ export interface NodeConnectionsOptions {
   readonly id?: MaybeSignal<string>;
   /** Only the handles of this type. */
   readonly handleType?: MaybeSignal<HandleType | undefined>;
-  /** Only the handle with this id. It needs a `handleType`. */
+  /** Only the handle with this id. It needs a `handleType`; `null` and no id mean every handle of the type. */
   readonly handleId?: MaybeSignal<string | null | undefined>;
   /** Hears connections that were added. */
   readonly onConnect?: (connections: NodeConnection[]) => void;
@@ -24,14 +32,14 @@ export interface NodeConnectionsOptions {
   readonly onDisconnect?: (connections: NodeConnection[]) => void;
 }
 
-/** All edges. */
+/** All edges, as the application has them. */
 export function injectEdges<EdgeType extends Edge = Edge>(): Signal<EdgeType[]> {
   const edges = inject(EdgesState);
-  return computed(() => edges.list() as EdgeType[]);
+  return computed(() => [...edges.list()] as EdgeType[]);
 }
 
 /**
- * One edge.
+ * One edge, with the default edge options filled in. It changes with that edge only.
  *
  * @param id - its id, or a signal of it
  */
@@ -58,14 +66,68 @@ export function injectEdgesData<EdgeType extends Edge = Edge>(
 ): Signal<EdgeDataView<EdgeType>[]>;
 /** Both forms. */
 export function injectEdgesData(ids: MaybeSignal<string | readonly string[]>): Signal<unknown> {
-  return notImplemented('WP-102', ids);
+  const edges = inject(EdgesState);
+  const view = (id: string): EdgeDataView | undefined => {
+    const edge = edges.edge(id);
+    if (!edge) return undefined;
+    const { source, target, type, data } = edge;
+    return { id, ...(type !== undefined && { type }), source, target, ...(data && { data }) };
+  };
+  return computed(
+    () => {
+      const wanted = readMaybeSignal(ids);
+      return typeof wanted === 'string' ? view(wanted) : wanted.flatMap((id) => view(id) ?? []);
+    },
+    {
+      equal: (a: unknown, b: unknown) =>
+        Array.isArray(a) && Array.isArray(b) ? sameItems<unknown>(a, b, shallowEqual) : shallowEqual(a, b),
+    },
+  );
 }
 
 /**
  * The connections of a node or of one of its handles.
  *
+ * `onConnect` and `onDisconnect` hear what has changed since the last change detection; what is there at
+ * the start is not reported.
+ *
  * @param options - the node, the handle, and who hears about changes
+ * @throws when there is neither an `id` nor a node around the caller, with the message of error 014
+ *
+ * @example
+ * ```ts
+ * readonly inputs = injectNodeConnections({ handleType: 'target' });
+ * readonly full = computed(() => this.inputs().length >= 3);
+ * ```
  */
 export function injectNodeConnections(options: NodeConnectionsOptions = {}): Signal<NodeConnection[]> {
-  return notImplemented('WP-102', options);
+  const { handleType, handleId, onConnect, onDisconnect } = options;
+  const edges = inject(EdgesState);
+  const nodeId = options.id ?? inject(NODE_ID, { optional: true });
+  if (nodeId === null) throw new Error(errorMessages.error014());
+
+  const connections = computed(
+    () => [
+      ...edges.connections({
+        nodeId: readMaybeSignal(nodeId),
+        type: readMaybeSignal(handleType),
+        handleId: readMaybeSignal(handleId),
+      }),
+    ],
+    { equal: (a, b) => sameItems(a, b, shallowEqual) },
+  );
+
+  if (onConnect || onDisconnect) {
+    let before: ReadonlyMap<string, NodeConnection> | undefined;
+    effect(() => {
+      const now = new Map(connections().map((connection) => [connection.edgeId, connection]));
+      const previous = before ?? now;
+      before = now;
+      untracked(() => {
+        handleConnectionChange(previous, now, onDisconnect);
+        handleConnectionChange(now, previous, onConnect);
+      });
+    });
+  }
+  return connections;
 }

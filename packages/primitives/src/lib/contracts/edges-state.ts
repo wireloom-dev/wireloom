@@ -113,8 +113,14 @@ export abstract class EdgesState {
    * @returns ends the draft and puts back what was there before, the very same objects in the same order
    */
   abstract draft(): Unregister;
-  /** The ids of the edges whose end points changed, that came or went since the last call. For the `SpatialService` only. */
-  abstract takeChangedIds(): readonly string[];
+  /**
+   * The ids of the edges whose end points changed, that came or went since the last call. For the
+   * `SpatialService` only.
+   *
+   * @param nodeIds - the nodes that have changed, from `NodesState.takeChangedIds()`. Without them every
+   *   node that has an edge is looked at. A caller passes them always or never.
+   */
+  abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
   /**
    * Fills the state from an array and writes changes back to it.
    *
