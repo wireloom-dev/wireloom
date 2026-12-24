@@ -98,6 +98,8 @@ The flow finds nodes, handles and edges through a `SpatialIndex`. `withSpatialIn
 
 Keep the objects you are given as entries, and give them back from `entries()` in the order they came in.
 
+[Spatial indexes](/guides/plugins-spatial-index) has three that are ready to use.
+
 ## Packages and workers
 
 - An extension of this repository imports `@wireloom/kernel`, `@wireloom/primitives` and `@wireloom/core` by their entry points, and nothing by a path inside them. The lint fails on anything else.

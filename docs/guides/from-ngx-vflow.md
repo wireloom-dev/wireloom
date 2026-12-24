@@ -41,4 +41,4 @@ The main differences: nodes and edges are plain objects and not objects of signa
 
 ## Check before you move
 
-Wireloom has no counterpart to ngx-vflow's alignment helper or its lazily imported node components.
+The alignment helper of ngx-vflow is [`wlHelperLines`](/guides/plugins-helper-lines). Wireloom has no counterpart to its lazily imported node components.

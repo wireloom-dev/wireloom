@@ -1,4 +1,6 @@
 /*
- * Public API of @wireloom/plugins/spatial-index. Empty until WP-420.
+ * Public API of @wireloom/plugins/spatial-index: indexes for `withSpatialIndex()`.
  */
-export {};
+export { dynamicRTree } from './dynamic-r-tree';
+export { hierarchicalGrid } from './hierarchical-grid';
+export { packedRTree } from './packed-r-tree';

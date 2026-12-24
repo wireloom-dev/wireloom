@@ -1,0 +1,28 @@
+.spatial-indexes {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.spatial-indexes .choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px;
+}
+
+.spatial-indexes .choice [aria-pressed='true'] {
+  font-weight: bold;
+}
+
+.spatial-indexes app-regions-flow {
+  flex: 1;
+  min-height: 0;
+}
+
+.spatial-indexes output {
+  display: block;
+  padding: 4px 8px;
+  background: #fff;
+  color: #222;
+}

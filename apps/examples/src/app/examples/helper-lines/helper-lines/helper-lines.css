@@ -1,0 +1,11 @@
+/* The flow is styled by the stylesheet of the application. */
+.box {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  height: 100%;
+  border: 1px solid #8aa0b8;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+}

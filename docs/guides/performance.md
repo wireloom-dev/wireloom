@@ -15,6 +15,7 @@
 5. Use `injectNodesData()` where only the data matters; it does not notify on moves.
 6. Try `onlyRenderVisibleElements` when most of the diagram is off the screen. Nodes are then made as they come into view.
 7. Give nodes `initialWidth` and `initialHeight` when you know them.
+8. With tens of thousands of nodes, look at the [spatial indexes](/guides/plugins-spatial-index).
 
 ::sample large-flow.ts
 

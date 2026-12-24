@@ -50,6 +50,7 @@ export const wave6 = [
       'While this lane is open no agent work package may own a path inside its scope; plugin work in wave 7 goes through interface change requests.',
       'Accepted and not applied yet: `plan/icr/WP-412-node-types-of-a-plugin.md` (a plugin brings its node types; then take `[nodeTypes]` out of the guide and the example of the freehand strokes). Report the bytes: `application` has almost none left.',
       'Accepted and not applied yet: `plan/icr/WP-411-nodes-of-a-template.md`, `NodesState.isDeclared(id)`: `changeParent()` and `wlGrouping` leave a node of a template alone instead of moving it. Test `changeParent()` first, the request only read its code.',
+      'Accepted and not applied yet: `plan/icr/WP-403-resize-limits.md`, resize modifiers beside the drag modifiers, run before the limits of the control. Then `(resize)` and `(resizeEnd)` tell the snapped size, and most of `resize-frames.ts` of the helper lines goes. If the bytes do not allow it, the limits in the meta of the transaction.',
       '`AutoPan` is not public, so a lasso that replaces the marquee does not pan at the edge (`plan/reports/WP-412.md`). Decide in the API review.',
     ],
   },
@@ -90,6 +91,7 @@ export const wave6 = [
     notes: [
 'Final numbers of WP-302 are still to be taken: `node e2e/bench/run.mjs` twice in a row on a quiet machine, about an hour and a half each, for its criterion of 5 percent.',
 'Selecting all of 5,000 nodes with the lasso takes 160 to 310 ms in the handler of the release, of which 34 ms are the lasso; the rest is the write of the selection, as for the marquee (`plan/reports/WP-412.md`, development build). The criterion of US-412-01 is one frame: measure it again after one writer per flow.',
+'Try in `GridIndex` what the indexes of WP-420 do: sort the answer by number and test boxes from numbers at hand. A part of their gain comes from there, and every flow would have it (`plan/reports/WP-420.md`, `spatial-index.bench.mjs`). Mind the bytes.',
 'Moving all of 5,000 nodes at once blocks the page for 43 to 167 ms per step, or 250 to 330 ms in one go (`plan/reports/WP-404.md`, measured before one writer per flow). It is what is open of US-404-04: measure it again with the page `auto-layout-large`, and with `onlyRenderVisibleElements`.',
 'Known from the smoke runs (`plan/reports/WP-302.md`): React Flow is faster at the first render, replacing all nodes, selecting all and the marquee, and the heap of this library is 1.5 to 1.8 times as large.',
 'Connecting at 10,000 nodes: what is left of the script time is `document.elementFromPoint`, 15 ms at rest and up to 53 ms while the line is drawn. The pointer is captured, so the browser has no hit test of its own that could be reused; React Flow captures nothing and pays for it outside of its script. A connection needs the element under the pointer only when a handle can be there, so asking the spatial index first would save most of these calls. The time to paint of the harness starts at the listener and leaves out what the browser did before.',

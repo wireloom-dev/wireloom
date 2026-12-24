@@ -4,6 +4,17 @@
 
 ```ts
 
+import { SpatialIndex } from '@wireloom/kernel';
+
+// @public
+export function dynamicRTree<Value>(): SpatialIndex<Value>;
+
+// @public
+export function hierarchicalGrid<Value>(): SpatialIndex<Value>;
+
+// @public
+export function packedRTree<Value>(): SpatialIndex<Value>;
+
 // (No @packageDocumentation comment for this package)
 
 ```

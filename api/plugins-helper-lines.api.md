@@ -4,6 +4,49 @@
 
 ```ts
 
+import { DragModifier } from '@wireloom/kernel';
+import { DragModifierContext } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { KeyCode } from '@wireloom/kernel';
+
+// @public
+export class WlHelperLines {
+    constructor();
+    // @internal
+    drag(positions: Parameters<DragModifier>[0], input: DragModifierContext): ReturnType<DragModifier>;
+    readonly helperLinesOffKey: InputSignal<KeyCode | null>;
+    readonly helperLinesReach: InputSignalWithTransform<number, unknown>;
+    readonly helperLinesTolerance: InputSignalWithTransform<number, unknown>;
+    readonly wlHelperLines: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlHelperLines, "wire-loom[wlHelperLines], [wlFlow][wlHelperLines], wl-flow-provider[wlHelperLines]", ["wlHelperLines"], {
+        "wlHelperLines": {
+            "alias": "wlHelperLines";
+            "required": false;
+            "isSignal": true;
+        };
+        "helperLinesTolerance": {
+            "alias": "helperLinesTolerance";
+            "required": false;
+            "isSignal": true;
+        };
+        "helperLinesReach": {
+            "alias": "helperLinesReach";
+            "required": false;
+            "isSignal": true;
+        };
+        "helperLinesOffKey": {
+            "alias": "helperLinesOffKey";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlHelperLines, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

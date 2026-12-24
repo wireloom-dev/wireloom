@@ -209,6 +209,10 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `CreateGroupOptions`, `GroupTargets`, `CollapseOptions` | What an operation is about: the nodes, the data of a new group, and whether `by: 'children'` or `by: 'edges'` is hidden. |
 | `parentsFirst` | The nodes with each parent before its children, for a `controlled` application. |
 | `data.wlGrouping` | The reserved key under which a node and an edge keep what is collapsed. |
+| `packedRTree`, `dynamicRTree`, `hierarchicalGrid` | Factories for `withSpatialIndex()`, from `@wireloom/plugins/spatial-index`. |
+| `WlHelperLines`, `[wlHelperLines]`, `#x="wlHelperLines"` | The directive that lines nodes up while they are dragged or resized. Inputs `helperLinesTolerance`, `helperLinesReach`, `helperLinesOffKey`. |
+| **guide** (helper lines) | A line through edges or centres that are in line, or a gap that is as wide as another one. |
+| `--wl-helper-lines-color` | The colour of the guides. |
 
 ## Layout
 

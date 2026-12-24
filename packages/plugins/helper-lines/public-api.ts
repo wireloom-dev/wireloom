@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/plugins/helper-lines. Empty until WP-403.
+ * Public API of @wireloom/plugins/helper-lines: guides and snapping to other nodes.
  */
-export {};
+export { WlHelperLines } from './wl-helper-lines';
