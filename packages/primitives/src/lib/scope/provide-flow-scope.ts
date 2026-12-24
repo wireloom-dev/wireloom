@@ -1,5 +1,5 @@
-import { DestroyRef, Injector, inject, type Provider, type ProviderToken } from '@angular/core';
-import { FLOW_ID, FLOW_INSTANCE } from '../tokens';
+import { DestroyRef, ElementRef, Injector, inject, type Provider, type ProviderToken } from '@angular/core';
+import { EDGE_CONTEXT, ENTITY_ORIGIN, FLOW_ID, FLOW_INSTANCE, NODE_CONTEXT, NODE_ID } from '../tokens';
 import { flowContracts } from './flow-runtime';
 import { FlowScope } from './flow-scope';
 
@@ -11,15 +11,29 @@ function createScope(): FlowScope {
   return scope;
 }
 
-/** The scope of the nearest `<wl-flow-provider>` without a flow, or a new one. */
+/** The scope of the nearest `<wl-flow-provider>` without a flow, or a new one. Either is taken from then on. */
 function adoptScope(): FlowScope {
+  const element = inject(ElementRef);
   const outer = inject(FlowScope, { skipSelf: true, optional: true });
-  if (!outer?.claim()) return createScope();
-  inject(DestroyRef).onDestroy(() => {
-    outer.release();
-  });
-  return outer;
+  if (outer?.claim(element)) {
+    inject(DestroyRef).onDestroy(() => {
+      outer.release();
+    });
+    return outer;
+  }
+  const own = createScope();
+  // Taken at once, or a flow inside a node of this one would share it.
+  own.claim(element);
+  return own;
 }
+
+/** A flow inside a node of another flow is not inside that node for its own parts. */
+const isolation: readonly Provider[] = [
+  { provide: NODE_ID, useValue: null },
+  { provide: NODE_CONTEXT, useValue: null },
+  { provide: EDGE_CONTEXT, useValue: null },
+  { provide: ENTITY_ORIGIN, useValue: 'directive' },
+];
 
 /**
  * The services of a flow, for the element that owns it. Every contract is injectable from there on
@@ -33,6 +47,7 @@ export function provideFlowScope(options: { readonly adopt: boolean }): Provider
     useFactory: () => inject(FlowScope).injector.get(token),
   });
   return [
+    ...isolation,
     { provide: FlowScope, useFactory: options.adopt ? adoptScope : createScope },
     ...Object.values(flowContracts).map((contract) => fromScope(contract as ProviderToken<unknown>)),
     fromScope(FLOW_INSTANCE),

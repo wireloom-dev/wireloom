@@ -1,4 +1,5 @@
 import { inject, type ProviderToken } from '@angular/core';
+import { errorMessages } from '@wireloom/kernel';
 import {
   ConnectionState,
   DirectiveSources,
@@ -119,10 +120,11 @@ export interface FlowRuntime {
  * The services of the flow the caller is inside, for plugins that need more than `injectFlow()`.
  * A service is made when it is first read.
  *
- * @throws when there is no flow around the caller
+ * @throws when there is no flow around the caller, with the message of error 001
  */
 export function injectFlowRuntime(): FlowRuntime {
-  const scope = inject(FlowScope);
+  const scope = inject(FlowScope, { optional: true });
+  if (!scope) throw new Error(errorMessages.error001());
   const runtime = {};
   for (const [name, contract] of Object.entries(flowContracts)) {
     Object.defineProperty(runtime, name, {

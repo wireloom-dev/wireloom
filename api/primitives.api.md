@@ -53,6 +53,7 @@ import { NodeHandle } from '@wireloom/kernel';
 import { NodeHandleBounds } from '@wireloom/kernel';
 import { NodeOrigin } from '@wireloom/kernel';
 import { OnConnectStartParams } from '@wireloom/kernel';
+import { OnInit } from '@angular/core';
 import { OutputEmitterRef } from '@angular/core';
 import { PanelPosition } from '@wireloom/kernel';
 import { PanOnScrollMode } from '@wireloom/kernel';
@@ -944,7 +945,8 @@ export type FlowPart = {
 export type FlowPartKind = FlowPart['kind'];
 
 // @public
-export class FlowProvider<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+export class FlowProvider<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> implements OnInit {
+    constructor();
     readonly initialEdges: InputSignal<EdgeType[] | undefined>;
     readonly initialFitViewOptions: InputSignal<FitViewOptions<NodeType> | undefined>;
     readonly initialHeight: InputSignalWithTransform<number | undefined, NumberInput>;
@@ -952,6 +954,7 @@ export class FlowProvider<NodeType extends Node_2 = Node_2, EdgeType extends Edg
     readonly initialMinZoom: InputSignalWithTransform<number | undefined, NumberInput>;
     readonly initialNodes: InputSignal<NodeType[] | undefined>;
     readonly initialWidth: InputSignalWithTransform<number | undefined, NumberInput>;
+    ngOnInit(): void;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<FlowProvider<any, any>, "wl-flow-provider", never, {
         "initialNodes": {

@@ -105,4 +105,34 @@ describe('provideWireloom', () => {
     expect(added(EDGE_BEHAVIORS, provideEdgeBehavior(step))).toEqual([step]);
     expect(added(FLOW_BEHAVIORS, provideFlowBehavior(step))).toEqual([step]);
   });
+
+  it('adds to what the levels above have', () => {
+    const guards = [{ canConnect: () => true }, { canConnect: () => false }] as const;
+    const other = () => undefined;
+    const app = Injector.create({
+      providers: provideWireloom(
+        withGestures(gesture),
+        withCommands(command),
+        withKeymap({ 'Mod+s': 'app.save' }),
+        withGuards(guards[0]),
+        withChangeInterceptors(step),
+      ),
+    });
+    const component = Injector.create({
+      parent: app,
+      providers: provideWireloom(
+        withGestures({ remove: 'pan' }),
+        withCommands({ ...command, id: 'app.print' }),
+        withKeymap({ 'Mod+p': 'app.print' }),
+        withGuards(guards[1]),
+        withChangeInterceptors(other),
+      ),
+    });
+    const all = <T>(token: ExtensionToken<T>) => runInInjectionContext(component, () => injectExtensions(token));
+    expect(all(FLOW_GESTURES)).toEqual([gesture, { remove: 'pan' }]);
+    expect(all(FLOW_COMMANDS).map(({ id }) => id)).toEqual(['app.save', 'app.print']);
+    expect(all(FLOW_KEY_BINDINGS)).toEqual([{ 'Mod+s': 'app.save' }, { 'Mod+p': 'app.print' }]);
+    expect(all(FLOW_GUARDS)).toEqual(guards);
+    expect(all(CHANGE_INTERCEPTORS)).toEqual([step, other]);
+  });
 });
