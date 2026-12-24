@@ -46,13 +46,15 @@ test('a drag, a connection and a deletion are taken back and brought back with t
   await expect(edges(page)).toHaveCount(0);
   states.push(await state());
 
+  // WebKit reports a Mac on every system, so the flow listens to another key there than the browser itself.
+  const mod = await page.evaluate(() => (navigator.userAgent.includes('Mac') ? 'Meta' : 'Control'));
   for (const expected of [states[2], states[1], states[0]]) {
-    await page.keyboard.press('ControlOrMeta+z');
+    await page.keyboard.press(`${mod}+z`);
     await expect.poll(state).toEqual(expected);
   }
   await expect(button(page, 'undo')).toBeDisabled();
   for (const [index, expected] of states.slice(1).entries()) {
-    await page.keyboard.press(index === 0 ? 'Control+y' : 'ControlOrMeta+Shift+z');
+    await page.keyboard.press(index === 0 ? 'Control+y' : `${mod}+Shift+z`);
     await expect.poll(state).toEqual(expected);
   }
   await expect(button(page, 'redo')).toBeDisabled();

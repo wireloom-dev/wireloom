@@ -4,6 +4,87 @@
 
 ```ts
 
+import { Edge } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export interface ClipboardContent {
+    readonly edges: readonly Edge[];
+    readonly nodes: readonly Node_2[];
+}
+
+// @public
+export type ClipboardFilter = (content: ClipboardContent, outside: boolean) => ClipboardContent | null;
+
+// @public
+export interface ClipboardResult {
+    readonly edges: readonly string[];
+    readonly nodes: readonly string[];
+}
+
+// @public
+export interface FlowClipboard {
+    readonly canCopy: Signal<boolean>;
+    readonly canPaste: Signal<boolean>;
+    copy(): Promise<ClipboardResult>;
+    cut(): Promise<ClipboardResult>;
+    duplicate(): Promise<ClipboardResult>;
+    paste(options?: PasteOptions): Promise<ClipboardResult>;
+}
+
+// @public
+export function injectClipboard(): FlowClipboard;
+
+// @public
+export interface PasteOptions {
+    readonly position?: XYPosition;
+}
+
+// @public
+export class WlClipboard implements FlowClipboard {
+    constructor();
+    readonly canCopy: Signal<boolean>;
+    readonly canPaste: Signal<boolean>;
+    readonly clipboardFilter: InputSignal<ClipboardFilter | undefined>;
+    readonly clipboardOffset: InputSignalWithTransform<number, unknown>;
+    readonly clipboardPlacement: InputSignal<"offset" | "pointer">;
+    copy(): Promise<ClipboardResult>;
+    cut(): Promise<ClipboardResult>;
+    duplicate(): Promise<ClipboardResult>;
+    paste(input?: PasteOptions): Promise<ClipboardResult>;
+    readonly systemClipboard: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlClipboard, "wire-loom[wlClipboard], [wlFlow][wlClipboard], wl-flow-provider[wlClipboard]", ["wlClipboard"], {
+        "clipboardOffset": {
+            "alias": "clipboardOffset";
+            "required": false;
+            "isSignal": true;
+        };
+        "clipboardPlacement": {
+            "alias": "clipboardPlacement";
+            "required": false;
+            "isSignal": true;
+        };
+        "clipboardFilter": {
+            "alias": "clipboardFilter";
+            "required": false;
+            "isSignal": true;
+        };
+        "systemClipboard": {
+            "alias": "systemClipboard";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlClipboard, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

@@ -135,6 +135,9 @@ export const wave6 = [
       'A fresh Angular application can `ng add` the published release candidate, render a flow on the server and hydrate it.',
       'All gates blocking and green on the release commit.',
     ],
-    notes: ['Publishing is outward-facing and irreversible: it needs explicit confirmation from the repository owner at the time, regardless of what this plan says.'],
+    notes: [
+      'Publishing is outward-facing and irreversible: it needs explicit confirmation from the repository owner at the time, regardless of what this plan says.',
+      'The extension packages are `private`, so Changesets skips them. Take the flag off a package when every entry point in it is finished (`plan/icr/WP-413-publish-plugins.md`).',
+    ],
   },
 ];

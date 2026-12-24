@@ -136,6 +136,7 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 ## Notes and pitfalls
 
 - Publishing is outward-facing and irreversible: it needs explicit confirmation from the repository owner at the time, regardless of what this plan says.
+- The extension packages are `private`, so Changesets skips them. Take the flag off a package when every entry point in it is finished (`plan/icr/WP-413-publish-plugins.md`).
 
 ## Start and finish
 

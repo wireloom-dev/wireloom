@@ -4,6 +4,116 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import * as i1 from '@wireloom/primitives';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { OutputEmitterRef } from '@angular/core';
+import { Signal } from '@angular/core';
+import { TemplateRef } from '@angular/core';
+import { XYPosition } from '@wireloom/primitives';
+
+// @public
+export type ContextMenuKind = 'node' | 'edge' | 'selection' | 'pane';
+
+// @public
+export interface ContextMenuTarget {
+    readonly edges: string[];
+    readonly kind: ContextMenuKind;
+    readonly nodes: string[];
+    readonly position: XYPosition;
+}
+
+// @public
+export type ContextMenuTemplates = TemplateRef<unknown> | Readonly<Partial<Record<ContextMenuKind, TemplateRef<unknown>>>>;
+
+// @public
+export class WlContextMenu {
+    constructor();
+    close(restore?: boolean): void;
+    readonly wlContextMenu: InputSignal<ContextMenuTemplates>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlContextMenu, "wire-loom[wlContextMenu], wl-flow-provider[wlContextMenu], [wlFlow][wlContextMenu]", ["wlContextMenu"], {
+        "wlContextMenu": {
+            "alias": "wlContextMenu";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlContextMenu, never>;
+}
+
+// @public
+export class WlMenu {
+    constructor();
+    close(): void;
+    protected readonly direction: "ltr" | "rtl";
+    // @internal
+    isCurrent(item: WlMenuItem): boolean;
+    protected readonly maxHeight: number | null;
+    protected readonly maxWidth: number | null;
+    target(): ContextMenuTarget;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlMenu, "[wlMenu]", ["wlMenu"], {}, {}, ["items"], never, true, [{
+        directive: typeof i1.WlNoDrag;
+        inputs: {};
+        outputs: {};
+    }, {
+        directive: typeof i1.WlNoKey;
+        inputs: {};
+        outputs: {};
+    }, {
+        directive: typeof i1.WlNoPan;
+        inputs: {};
+        outputs: {};
+    }, {
+        directive: typeof i1.WlNoWheel;
+        inputs: {};
+        outputs: {};
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlMenu, never>;
+}
+
+// @public
+export class WlMenuItem {
+    readonly activate: OutputEmitterRef<ContextMenuTarget>;
+    readonly element: HTMLButtonElement;
+    readonly isDisabled: Signal<boolean>;
+    protected readonly menu: WlMenu;
+    run(): void;
+    protected readonly shortcut: Signal<    {
+    readonly label: string;
+    readonly aria: string;
+    } | null>;
+    readonly wlMenuDisabled: InputSignalWithTransform<boolean, unknown>;
+    readonly wlMenuInput: InputSignal<unknown>;
+    readonly wlMenuItem: InputSignal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<WlMenuItem, "button[wlMenuItem]", ["wlMenuItem"], {
+        "wlMenuItem": {
+            "alias": "wlMenuItem";
+            "required": false;
+            "isSignal": true;
+        };
+        "wlMenuInput": {
+            "alias": "wlMenuInput";
+            "required": false;
+            "isSignal": true;
+        };
+        "wlMenuDisabled": {
+            "alias": "wlMenuDisabled";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "activate": "activate";
+    }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlMenuItem, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

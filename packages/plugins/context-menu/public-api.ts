@@ -1,4 +1,6 @@
 /*
- * Public API of @wireloom/plugins/context-menu. Empty until WP-413.
+ * Public API of @wireloom/plugins/context-menu.
  */
-export {};
+export { WlContextMenu } from './context-menu';
+export { WlMenu, WlMenuItem } from './menu';
+export type { ContextMenuKind, ContextMenuTarget, ContextMenuTemplates } from './types';

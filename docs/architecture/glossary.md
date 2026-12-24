@@ -191,6 +191,14 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `injectHistory()`, `FlowHistory` | `undo`, `redo`, `canUndo`, `canRedo`, `clear`. |
 | `HistoryFilter`, `HistoryGroup` | Whether a transaction is a step, and whether it belongs to the step before it. |
 | `joinKeyMoves` | The grouping by default: arrow-key moves that follow each other within a second. |
+| `WlClipboard`, `[wlClipboard]`, `#x="wlClipboard"` | The directive that gives a flow copy, cut, paste and duplicate. Inputs `clipboardOffset`, `clipboardPlacement`, `clipboardFilter`, `systemClipboard`. |
+| `injectClipboard()`, `FlowClipboard` | `copy`, `cut`, `paste`, `duplicate`, `canCopy`, `canPaste`. |
+| `ClipboardContent`, `ClipboardResult` | Nodes and edges that are pasted; the ids an operation was about. |
+| `PasteOptions` | Where to paste. |
+| `ClipboardFilter` | What of a content may be pasted, and whether it comes from outside of the page. |
+| `WlContextMenu`, `[wlContextMenu]`, `#x="wlContextMenu"` | The directive that opens a menu for a node, an edge, the selection or the pane. Takes one template, or one per kind. |
+| `WlMenu`, `[wlMenu]`; `WlMenuItem`, `button[wlMenuItem]` | The element of a menu, and an entry that runs a command. |
+| `ContextMenuTarget`, `ContextMenuKind`, `ContextMenuTemplates` | What was right-clicked and where; its kind; the templates per kind. |
 
 ## Layout
 
