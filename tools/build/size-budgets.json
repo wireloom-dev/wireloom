@@ -1,7 +1,7 @@
 {
   "kernel": 42000,
   "kernel-without-tools": 34000,
-  "primitives": 60000,
+  "primitives": 61500,
   "primitives-testing": 8000,
   "primitives-agent-tools": 13000,
   "primitives-webmcp": 6000,

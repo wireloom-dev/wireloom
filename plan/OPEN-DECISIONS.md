@@ -122,7 +122,8 @@ The owner's words: "I need react level or even better performance, or use WASM /
 - **Requirement.** No scenario of the benchmark is slower than React Flow 13 at 1k and 5k nodes, with the default options. The margin of 20 percent for the first render is gone.
 - **When.** Not only at the end: the work starts now, on a branch of the integrator. WP-312 finishes it, takes the final numbers on a quiet machine and makes them blocking.
 - **Canvas, WebGL, WebAssembly.** Used where a profile shows that they help. Nodes are Angular templates, so they stay elements; a canvas can draw edges.
-- **Size gives way to speed and to correctness, up to a limit.** On 2026-12-24 the owner raised the budget of `application` from 86,700 to 90,000 B (gzip). React Flow is 86,764 B by the same measurement. It pays for the repair of lost writes ([ADR-0031](../docs/adr/0031-when-both-write.md), about 800 B) and for one writer per flow: its prototype drew 1,000 nodes in about three quarters of the time. Going above 90,000 B is another decision of the owner.
+- **Size gives way to speed and to correctness, up to a limit.** On 2026-12-24 the owner raised the budget of `application` from 86,700 to 90,000 B (gzip). React Flow is 86,764 B by the same measurement. It pays for the repair of lost writes ([ADR-0031](../docs/adr/0031-when-both-write.md), about 800 B) and for one writer per flow. Going above 90,000 B is another decision of the owner.
+- **The same for `primitives`.** On 2026-12-24 the owner raised its budget from 60,000 to 61,500 B for the writer, which makes it 60,707 B. Measured side by side on a shared machine, as a share of the time of React Flow: first render of 5,000 nodes from 1.54 to 1.19, of 1,000 nodes from 1.40 to 1.35, replacing 1,000 nodes from 1.26 to 1.17; replacing 5,000 nodes was not settled. The prototype had promised more. Going above 61,500 B is another decision of the owner.
 
 ## Prerequisites on the development machine
 
