@@ -1,6 +1,6 @@
-# A resize that changes nothing writes nothing
+# ADR-0029: A resize that changes nothing writes nothing
 
-Status: Proposed · Date: 2026-12-23 · Proposed by WP-204
+Status: Accepted · Date: 2026-12-23 · Proposed by WP-204
 
 ## Context
 

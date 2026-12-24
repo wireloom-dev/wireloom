@@ -127,7 +127,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - Conformance: every difference reported by WP-304 is fixed or recorded as a deliberate deviation in an ADR; the conformance job becomes blocking with an empty "difference" list.
 - All interface change requests in `plan/icr` resolved (implemented or rejected with a reason).
 - API review: every row of plan/PARITY.md is implemented and tested, or is recorded as an intentional deviation in an ADR. Story review: every story of waves 0 to 4 is met with evidence in a report.
-- Cross-cutting clean-up that single work packages could not do: duplicated helpers merged into `utils/`, inconsistent names fixed, dead stubs removed, layer rules re-checked.
+- Cross-cutting clean-up that single work packages could not do: duplicated helpers merged into `utils/` (known: three functions that turn `StyleDeclarations` into CSS, see `plan/icr/WP-204-share-style-declarations.md`, two attribute writers of the kit, and the click that selects an edge in the edge label and the edge toolbar), inconsistent names fixed, dead stubs removed, layer rules re-checked.
 - API goldens of the kernel, the primitives and the kit re-baselined and declared the 1.0 release candidate surface.
 
 ## Acceptance

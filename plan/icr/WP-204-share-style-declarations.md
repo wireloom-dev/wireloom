@@ -1,6 +1,6 @@
 # WP-204: one function that turns `StyleDeclarations` into CSS
 
-Status: open
+Status: declined
 Requested by: agent-204 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -27,3 +27,5 @@ Then `css-declarations.ts` goes, and `node-resizer.ts` calls `toDeclarations`. T
 The third copy is in use and tested.
 
 ## Outcome
+
+Declined 2026-12-23 for now: a public name for a helper is a high price before 1.0. WP-310 brings the three copies together, with the two attribute writers of the kit (`nodes/node-attributes.ts` and `edges/element-attributes.ts`), and decides where the shared one lives.
