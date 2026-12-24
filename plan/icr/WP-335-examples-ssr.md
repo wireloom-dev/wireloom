@@ -1,6 +1,6 @@
 # WP-335: serve the composition examples through the SSR fixture
 
-Status: open
+Status: accepted
 Requested by: agent-335 on 2026-12-24
 Blocks: "each example renders [...] without hydration errors through the SSR fixture" (US-335-05), in part
 
@@ -15,3 +15,5 @@ Blocks: "each example renders [...] without hydration errors through the SSR fix
 document, and fails on a replaced element or anything on the console.
 
 ## Outcome
+
+Accepted 2026-12-24, together with `WP-331-examples-ssr`: the server suite of WP-301 opens every page of the registry.

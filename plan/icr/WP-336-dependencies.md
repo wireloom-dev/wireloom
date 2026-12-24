@@ -1,6 +1,6 @@
 # WP-336: NgRx SignalStore, a layout library and an image exporter for the advanced examples
 
-Status: open
+Status: declined
 Requested by: agent-336 on 2026-12-24
 Blocks: US-336-01 in part (the store is a stand-in)
 Concerns: the root `package.json`, `pnpm-lock.yaml` (integrator)
@@ -29,3 +29,5 @@ Leaving the pages out: the story asks for them.
 Each page says in its description or its file that it uses a stand-in.
 
 ## Outcome
+
+Declined 2026-12-24. The owner wants new packages only where they are really necessary. The pages show how the flow is joined to such a library, and each stand-in has the inputs and outputs of the call that replaces it. A layout library comes with the layout extension, as an optional peer.

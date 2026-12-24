@@ -1,6 +1,6 @@
 # WP-335: replacing all edges or nodes makes Angular warn (NG0956)
 
-Status: open
+Status: done
 Requested by: agent-335 on 2026-12-24
 Blocks: nothing since 029dc5c
 Concerns: WP-110 (nodes), WP-120 (edges)
@@ -25,3 +25,5 @@ Nothing: since main at 029dc5c (a list that is replaced as a whole ends as one v
 the smoke test of the page asserts that nothing at all is written. This request can be closed.
 
 ## Outcome
+
+Done 2026-12-24: repaired on `main` before this request was read.
