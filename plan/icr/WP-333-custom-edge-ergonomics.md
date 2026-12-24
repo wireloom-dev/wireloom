@@ -1,6 +1,6 @@
 # WP-333: two things that are awkward in public API, seen while porting the edge examples
 
-Status: open
+Status: accepted
 Requested by: agent-333 on 2026-12-24
 Blocks: nothing
 
@@ -22,3 +22,7 @@ Blocks: nothing
 ## Meanwhile
 
 The examples write the six fields out.
+
+## Outcome
+
+Accepted 2026-12-24. The context of an edge gets the signal `endpoints`, which the path functions take as it is, after the branch `perf/react-level`, which works in the same files. `FlowHarness.connect()` falls back to a handle of the other type in the loose mode, on the branch `chore/examples-suite`.

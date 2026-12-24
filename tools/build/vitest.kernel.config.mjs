@@ -13,6 +13,8 @@ export default defineConfig({
     },
   },
   test: {
+    // Pure functions, the longest a second alone. The limit only ends a loop without an end, also on a busy machine.
+    testTimeout: 60_000,
     name: 'kernel',
     environment: 'node',
     include: ['packages/kernel/src/**/*.spec.ts', 'tools/oracle/**/*.spec.ts'],

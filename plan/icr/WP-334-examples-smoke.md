@@ -1,6 +1,6 @@
 # WP-334: a browser suite for the pages of the examples
 
-Status: open
+Status: accepted
 Requested by: agent-334 on 2026-12-24
 Blocks: "each example ... no hydration errors through the SSR fixture" as a test that runs in a browser (WP-334,
 US-334-05)
@@ -26,3 +26,7 @@ branch with a temporary spec (24 tests, then removed), which the suite should ke
 - confirm delete: a modal dialog, with Escape keeping everything.
 
 And no console output on any page.
+
+## Outcome
+
+Accepted 2026-12-24, together with `WP-333-examples-smoke`.
