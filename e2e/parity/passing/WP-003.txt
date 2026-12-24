@@ -1,0 +1,8 @@
+# The upstream tests that must pass: one title path per line, in the file of the work package that made it pass.
+#
+#   nodes.spec.ts › Nodes › dragging › dragging a node
+#
+# `node e2e/parity/run.mjs --report` prints the title paths and marks those that pass but are not listed yet.
+# A listed test has to pass in every browser it runs in, forever: only the integrator removes a line.
+#
+# WP-003 lists none. It built the harness; no behaviour existed.

@@ -1,0 +1,7 @@
+/* For Playwright only: the built kernel, as an application sees it. */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "paths": { "@wireloom/kernel": ["../../dist/kernel/public-api.js"] }
+  }
+}
