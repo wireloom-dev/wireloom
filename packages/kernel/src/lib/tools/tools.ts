@@ -1,16 +1,31 @@
-import type { Edge, JsonSchema, Node, ValidationResult, Viewport } from '../model/index.js';
-import { notImplemented } from '../model/stub.js';
+/* The two answers of a tool call, in the shape the kernel model fixes. */
+import type { FlowToolErrorCode, FlowToolIssue, FlowToolRefusal, FlowToolSuccess } from '../model/index.js';
 
-const todo = (): never => notImplemented('WP-031');
+/**
+ * The answer of a call that did what it was asked.
+ *
+ * @param result - what the tool returns, as plain data
+ */
+export function toolResult<Result>(result: Result): FlowToolSuccess<Result> {
+  return { ok: true, result };
+}
 
-/** The JSON Schemas of the data model, by type name. */
-export const modelSchemas: (
-  name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument',
-) => JsonSchema = todo;
-/** Checks untrusted input against a schema and applies defaults. */
-export const validateInput: (schema: JsonSchema, value: unknown) => ValidationResult = todo;
-/** A compact, deterministic description of a flow, as text for a model. WP-031 names the options. */
-export const describeFlow: (
-  document: { nodes: readonly Node[]; edges: readonly Edge[]; viewport?: Viewport },
-  options?: unknown,
-) => string = todo;
+/**
+ * The answer of a call that did nothing.
+ *
+ * @param code - why
+ * @param message - what the agent can do about it, written for a model. Never the text of an exception
+ * @param issues - the parts of the input that caused it, when they are known
+ * @example
+ * ```ts
+ * const checked = validateInput(schema, input);
+ * if (!checked.ok) return toolRefusal('invalid-input', 'The input does not match the schema.', checked.issues);
+ * ```
+ */
+export function toolRefusal(
+  code: FlowToolErrorCode,
+  message: string,
+  issues?: readonly FlowToolIssue[],
+): FlowToolRefusal {
+  return { ok: false, error: issues ? { code, message, issues } : { code, message } };
+}

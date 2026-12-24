@@ -51,6 +51,9 @@ export function areSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): bo
 export type AriaLabelConfig = typeof defaultAriaLabelConfig;
 
 // @public
+export function arrayOf(items: JsonSchema, options?: Readonly<Pick<JsonSchema, 'description' | 'minItems' | 'maxItems'>>): JsonSchema;
+
+// @public
 export type AutoPanEffect = Readonly<{
     type: 'autoPan';
     velocity: Readonly<XYPosition> | null;
@@ -417,6 +420,9 @@ export const defaultAriaLabelConfig: {
 export type DefaultEdgeOptions = Omit<Edge, 'id' | 'source' | 'target' | 'sourceHandle' | 'targetHandle' | 'selected'>;
 
 // @public
+export const defaultInputLimits: Readonly<Required<InputLimits>>;
+
+// @public
 export const defaults: {
     readonly minZoom: 0.5;
     readonly maxZoom: 2;
@@ -519,11 +525,25 @@ export const defaults: {
 };
 
 // @public
-export const describeFlow: (document: {
+export function describeFlow(document: Readonly<{
     nodes: readonly Node_2[];
     edges: readonly Edge[];
-    viewport?: Viewport;
-}, options?: unknown) => string;
+    viewport?: Viewport | undefined;
+}>, options?: DescribeFlowOptions): string;
+
+// @public
+export type DescribeFlowOptions = Readonly<{
+    ids?: readonly string[] | undefined;
+    type?: string | undefined;
+    search?: string | undefined;
+    rect?: Rect | undefined;
+    around?: string | undefined;
+    cursor?: string | undefined;
+    limit?: number | undefined;
+    maxLength?: number | undefined;
+    project?: FlowProjection | undefined;
+    nodeOrigin?: NodeOrigin | undefined;
+}>;
 
 // @public
 export function describeMarker(marker: EdgeMarker): MarkerDescription | null;
@@ -842,6 +862,12 @@ export type FitViewOptions<NodeType extends NodeBase = Node_2> = FitBoundsOption
 
 // @public
 export function fitViewport(nodes: ReadonlyMap<string, InternalNode<NodeBase>>, constraints: Omit<ViewportConstraints, 'translateExtent'>, options?: Pick<FitViewOptions<NodeBase>, 'nodes' | 'includeHiddenNodes' | 'padding' | 'minZoom' | 'maxZoom'>): Viewport | null;
+
+// @public
+export type FlowProjection = Readonly<{
+    node?: ((node: Node_2) => object) | undefined;
+    edge?: ((edge: Edge) => object) | undefined;
+}>;
 
 // @public
 export type FlowToolError = Readonly<{
@@ -1189,6 +1215,14 @@ export const infiniteExtent: CoordinateExtent;
 export const initialConnection: Readonly<NoConnection>;
 
 // @public
+export type InputLimits = Readonly<{
+    maxDepth?: number;
+    maxItems?: number;
+    maxStringLength?: number;
+    maxIssues?: number;
+}>;
+
+// @public
 export type InputSample = PointerSample | WheelSample | KeySample;
 
 // @public
@@ -1336,6 +1370,9 @@ export class LinearIndex<T> implements SpatialIndex<T> {
 }
 
 // @public
+export function makeOptional(schema: JsonSchema, names?: readonly string[]): JsonSchema;
+
+// @public
 export type MarkerDescription = Readonly<{
     points: readonly Readonly<XYPosition>[];
     filled: boolean;
@@ -1400,7 +1437,10 @@ export type MiniMapView = Readonly<{
 }>;
 
 // @public
-export const modelSchemas: (name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument') => JsonSchema;
+export type ModelSchemaName = 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument';
+
+// @public
+export const modelSchemas: Readonly<Record<ModelSchemaName, JsonSchema>>;
 
 // @public
 export type ModifierKeys = Readonly<{
@@ -1757,6 +1797,9 @@ export type ParsedKeyCode = readonly (readonly string[])[];
 export const parseKeyCode: (keyCode: KeyCode | null, isMac: boolean) => ParsedKeyCode;
 
 // @public
+export function pickProperties(schema: JsonSchema, names: readonly string[]): JsonSchema;
+
+// @public
 export function placeAt(viewport: Viewport, zoom: number, screen: Readonly<XYPosition>, flow: Readonly<XYPosition>): Viewport;
 
 // @public
@@ -1807,6 +1850,15 @@ export type PressedKey = Readonly<{
 export type PreventDefaultEffect = Readonly<{
     type: 'preventDefault';
 }>;
+
+// @public
+export type ProjectedElement = Readonly<Record<string, JsonValue>>;
+
+// @public
+export function projectEdge(edge: Edge, projection?: FlowProjection): ProjectedElement;
+
+// @public
+export function projectNode(node: Node_2, projection?: FlowProjection): ProjectedElement;
 
 // @public
 export function reconnectEdge<E extends EdgeBase = Edge>(oldEdge: E, connection: Connection, edges: E[], options?: ReconnectEdgeOptions): E[];
@@ -2234,6 +2286,12 @@ export type StyleDeclarations = string | Record<string, string | number | null |
 export function toInternalNode<NodeType extends NodeBase>(node: NodeType, geometry: NodeGeometry, handleBounds?: NodeHandleBounds): InternalNode<NodeType>;
 
 // @public
+export function toolRefusal(code: FlowToolErrorCode, message: string, issues?: readonly FlowToolIssue[]): FlowToolRefusal;
+
+// @public
+export function toolResult<Result>(result: Result): FlowToolSuccess<Result>;
+
+// @public
 export type Transaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = TransactionChanges<NodeType, EdgeType> & Readonly<{
     meta: TransactionMeta;
 }>;
@@ -2299,7 +2357,10 @@ export type UseNodeConnectionsParams = {
 export function validateGraph(nodes: readonly NodeBase[], edges: readonly EdgeBase[]): GraphIssue[];
 
 // @public
-export const validateInput: (schema: JsonSchema, value: unknown) => ValidationResult;
+export function validateInput(schema: JsonSchema, value: unknown, limits?: InputLimits): ValidationResult;
+
+// @public
+export function validateSchema(schema: unknown): readonly FlowToolIssue[];
 
 // @public
 export type ValidationResult<Value = unknown> = Readonly<{
