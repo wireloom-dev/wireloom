@@ -1,0 +1,10 @@
+# Pass in Chromium, Firefox and WebKit since the handles of the built-in nodes are measured.
+edges.spec.ts › Edges › properties › classes get applied
+edges.spec.ts › Edges › properties › styles get applied
+edges.spec.ts › Edges › properties › animated=true add "animated" class
+edges.spec.ts › Edges › properties › zIndex sets z-index of edge svgs
+edges.spec.ts › Edges › properties › aria-lable is working
+edges.spec.ts › Edges › properties › marker-start, marker-end set markers
+edges.spec.ts › Edges › properties › z-index
+edges.spec.ts › Edges › properties › sub flow: normal node to child node, z-index
+edges.spec.ts › Edges › properties › sub flow: child node to child node, z-index

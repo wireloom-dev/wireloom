@@ -2539,11 +2539,12 @@ export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
 
 // @public
 export class WlHandle {
+    constructor();
     readonly connectable: InputSignalWithTransform<boolean, unknown>;
     readonly connectableEnd: InputSignalWithTransform<boolean, unknown>;
     readonly connectableStart: InputSignalWithTransform<boolean, unknown>;
     readonly connection: Signal<HandleConnection>;
-    readonly id: InputSignal<string | null>;
+    readonly id: InputSignalWithTransform<string | null, string | null | undefined>;
     readonly isValidConnection: InputSignal<IsValidConnection<Edge> | undefined>;
     readonly position: InputSignal<Position>;
     readonly type: InputSignal<HandleType>;

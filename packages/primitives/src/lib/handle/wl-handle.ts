@@ -1,5 +1,36 @@
-import { Directive, booleanAttribute, computed, input, type Signal } from '@angular/core';
-import { defaults, type Edge, type HandleType, type IsValidConnection, type Position } from '@wireloom/kernel';
+import {
+  DestroyRef,
+  Directive,
+  ElementRef,
+  booleanAttribute,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+  type Signal,
+} from '@angular/core';
+import {
+  defaults,
+  errorMessages,
+  getHandleConnectionFlags,
+  type Edge,
+  type HandleType,
+  type IsValidConnection,
+  type Position,
+} from '@wireloom/kernel';
+import {
+  ConnectionState,
+  ElementRegistry,
+  FlowDiagnostics,
+  FlowMeasurer,
+  FlowOptions,
+  HandleRegistry,
+} from '../contracts';
+import { NODE_ID } from '../tokens';
+import type { Unregister } from '../types';
+import { shallowEqual } from '../utils/shallow-equal';
+import { connectionProgressOf } from './connection-progress';
 
 /** What a handle has to do with the connection the user is making. */
 export interface HandleConnection {
@@ -17,6 +48,9 @@ export interface HandleConnection {
 
 /**
  * Makes an element a handle: a place on a node where edges start or end.
+ *
+ * Handles may come, go and change at any time: their node is measured again and its edges follow. Only for a
+ * handle that something else moves, such as a stylesheet, call the function of `injectUpdateNodeInternals()`.
  *
  * @example
  * ```html
@@ -43,8 +77,10 @@ export class WlHandle {
    */
   readonly position = input<Position>(defaults.handlePosition);
 
-  /** The id, needed when a node has several handles of one type. */
-  readonly id = input<string | null>(null);
+  /** The id, needed when a node has several handles of one type. An empty one is none, as upstream. */
+  readonly id = input<string | null, string | null | undefined>(null, {
+    transform: (id) => (id === '' ? null : (id ?? null)),
+  });
 
   /**
    * Whether the handle can be connected.
@@ -70,12 +106,76 @@ export class WlHandle {
   /** Whether a connection with this handle may be made. Asked before the check of the flow. */
   readonly isValidConnection = input<IsValidConnection<Edge>>();
 
+  private readonly nodeId = inject(NODE_ID, { optional: true });
+  private readonly progress = connectionProgressOf(inject(ConnectionState), inject(FlowOptions));
+
   /** What the handle has to do with the connection the user is making. */
-  readonly connection: Signal<HandleConnection> = computed(() => ({
-    connectingFrom: false,
-    connectingTo: false,
-    valid: false,
-    clickConnecting: false,
-    connectionIndicator: false,
-  }));
+  readonly connection: Signal<HandleConnection> = computed(
+    () =>
+      getHandleConnectionFlags(this.progress(), {
+        nodeId: this.nodeId?.() ?? '',
+        handleId: this.id(),
+        type: this.type(),
+        connectable: this.connectable(),
+        connectableStart: this.connectableStart(),
+        connectableEnd: this.connectableEnd(),
+      }),
+    { equal: shallowEqual },
+  );
+
+  constructor() {
+    if (this.nodeId) this.follow(this.nodeId);
+    else this.reportMissingNode(inject(FlowDiagnostics));
+  }
+
+  /** Tells the flow what the element is, and has the node measured when the handle may be somewhere else. */
+  private follow(nodeId: Signal<string>): void {
+    const { nativeElement: element } = inject<ElementRef<Element>>(ElementRef);
+    const destroyRef = inject(DestroyRef);
+    const handles = inject(HandleRegistry);
+    const measurer = inject(FlowMeasurer);
+    destroyRef.onDestroy(
+      inject(ElementRegistry).register(element, () => ({
+        kind: 'handle',
+        nodeId: nodeId(),
+        handleId: this.id(),
+        type: this.type(),
+      })),
+    );
+
+    let known: { readonly nodeId: string; readonly id: string | null; readonly type: HandleType } | undefined;
+    let unregister: Unregister | undefined;
+    effect(() => {
+      const next = { nodeId: nodeId(), id: this.id(), type: this.type() };
+      this.position();
+      untracked(() => {
+        // The same handle on another side.
+        if (shallowEqual(known, next)) {
+          measurer.request([next.nodeId]);
+          return;
+        }
+        unregister?.();
+        known = next;
+        unregister = handles.register({
+          ...next,
+          element,
+          position: this.position,
+          connectable: this.connectable,
+          connectableStart: this.connectableStart,
+          connectableEnd: this.connectableEnd,
+          isValidConnection: this.isValidConnection,
+        });
+      });
+    });
+    destroyRef.onDestroy(() => unregister?.());
+  }
+
+  private reportMissingNode(diagnostics: FlowDiagnostics): void {
+    // Not while the view is made: the application may answer with a write to a signal.
+    effect(() => {
+      untracked(() => {
+        diagnostics.report('010', errorMessages.error010());
+      });
+    });
+  }
 }

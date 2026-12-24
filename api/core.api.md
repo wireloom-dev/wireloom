@@ -472,6 +472,7 @@ export type EdgeTypes = Readonly<Record<string, Type<unknown>>>;
 
 // @public
 export class Handle {
+    constructor();
     readonly connect: OutputEmitterRef<Connection>;
     readonly disconnect: OutputEmitterRef<Connection>;
     // (undocumented)
