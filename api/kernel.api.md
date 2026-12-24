@@ -1066,7 +1066,7 @@ export function getNodesInside<Internal extends InternalNode<NodeBase>>(nodes: R
 export function getNodesInViewport<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, pane: Readonly<Rect>, transform: Readonly<Transform>, partially?: boolean, excludeNonSelectableNodes?: boolean): Item[];
 
 // @public
-export const getNodeToolbarTransform: (nodeRect: Rect, viewport: Viewport, position: Position, offset: number, align: Align) => string;
+export function getNodeToolbarTransform(nodeRect: Rect, viewport: Viewport, position: Position, offset: number, align: Align): string;
 
 // @public
 export function getOutgoers<NodeType extends NodeBase>(node: NodeType | {

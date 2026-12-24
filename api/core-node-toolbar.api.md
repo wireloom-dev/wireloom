@@ -9,6 +9,7 @@ import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
 import { Position } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
 
 // @public
 export class NodeToolbar {
@@ -16,6 +17,7 @@ export class NodeToolbar {
     readonly isVisible: InputSignal<boolean | undefined>;
     readonly nodeId: InputSignal<string | readonly string[] | undefined>;
     readonly offset: InputSignalWithTransform<number, unknown>;
+    protected readonly placement: Signal<Placement | undefined>;
     readonly position: InputSignal<Position>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<NodeToolbar, "wl-node-toolbar", never, {
