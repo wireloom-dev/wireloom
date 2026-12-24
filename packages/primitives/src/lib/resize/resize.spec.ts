@@ -210,16 +210,16 @@ describe('a resize', () => {
     expect(committed).toEqual([]);
   });
 
-  it('without a movement is told, writes nothing, and is a click on the node', async () => {
+  it('without a movement is told, resizes nothing, and is a click on the node, which selects it', async () => {
     const { component, committed, input, on } = await page();
     const before = component.nodes();
     input.down({ x: 0, y: 0 }, on('free right'));
     expect(component.log).toEqual([]);
     input.up();
     expect(component.log).toEqual(['start 100 100 100 40', 'end 100 100 100 40', 'click free']);
-    expect(component.changes).toEqual([]);
-    expect(committed).toEqual([]);
-    expect(component.nodes()).toEqual(before);
+    expect(component.changes).toEqual([[{ id: 'free', type: 'select', selected: true }]]);
+    expect(committed).toHaveLength(1);
+    expect(component.nodes().map((node) => ({ ...node, selected: undefined }))).toEqual(before);
   });
 
   it('that changed nothing writes nothing', async () => {

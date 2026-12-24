@@ -1,6 +1,6 @@
 # WP-140: six specs expect a flow in which a click selects nothing
 
-Status: open
+Status: accepted
 Requested by: agent-140 on 2026-12-23
 Blocks: the gate `tests and coverage` of this branch
 
@@ -148,3 +148,5 @@ index 8e9a3b4..0e37553 100644
 These tests fail on this branch, and no others.
 
 ## Outcome
+
+Accepted 2026-12-23, as proposed.

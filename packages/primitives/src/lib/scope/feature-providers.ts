@@ -53,6 +53,8 @@ export function provideFeatures(): Provider[] {
     provideCommands(),
     provideKeyboard(),
     provideViewportGestures(),
+    // Before the outputs of nodes and edges: a click selects, and then it is told, as upstream.
+    provideSelection(),
     provideNodeEvents(),
     providePaneEvents(),
     provideEdgeLayer(),
@@ -61,7 +63,6 @@ export function provideFeatures(): Provider[] {
     provideDrag(),
     provideConnection(),
     provideReconnect(),
-    provideSelection(),
     provideResize(),
     provideDeletion(),
     provideA11y(),

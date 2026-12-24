@@ -32,7 +32,7 @@ describe('<wire-loom>', () => {
     const { element } = await render(Page);
     expect(outline(element('wire-loom'))).toEqual([
       'renderer container',
-      '  wl-pane pane',
+      '  wl-pane pane draggable',
       '    wl-viewport viewport xyflow__viewport container',
       '      viewport-back',
       '      wl-edge-layer edges',
@@ -69,7 +69,10 @@ describe('<wire-loom>', () => {
         provide: FLOW_OVERRIDES,
         useValue: [
           { provide: ConnectionState, useValue: fake(ConnectionState, { connection }) },
-          { provide: SelectionState, useValue: fake(SelectionState, { rect, boxActive }) },
+          {
+            provide: SelectionState,
+            useValue: fake(SelectionState, { rect, boxActive, setBoxActive: () => undefined }),
+          },
         ],
       },
     ]);

@@ -1,6 +1,6 @@
 # WP-140: a click selects before `(nodeClick)` and `(edgeClick)` tell of it
 
-Status: open
+Status: accepted
 Requested by: agent-140 on 2026-12-23
 Blocks: nothing
 
@@ -47,3 +47,5 @@ index e0af6b6..f5f0b0c 100644
 `(nodeClick)` and `(edgeClick)` come before the selection changes.
 
 ## Outcome
+
+Accepted 2026-12-23, as proposed.

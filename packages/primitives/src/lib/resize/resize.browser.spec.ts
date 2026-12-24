@@ -101,6 +101,7 @@ describe('wlResizeControl in a browser', () => {
     await mouse('mousePressed', x, y);
     await mouse('mouseReleased', x, y);
     expect([component.clicks, component.pressed]).toEqual([1, 1]);
-    expect(done).toEqual([]);
+    // The click selects the node, and nothing is resized.
+    expect(done).toMatchObject([{ meta: { origin: 'user' }, nodeChanges: [{ type: 'select' }] }]);
   });
 });

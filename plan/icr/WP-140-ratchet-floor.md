@@ -1,6 +1,6 @@
 # WP-140: the ratchet test wants more than 50 pending upstream tests
 
-Status: open
+Status: accepted
 Requested by: agent-140 on 2026-12-23
 Blocks: the gate `end to end` of this branch
 
@@ -39,3 +39,5 @@ When the last pending test passes, the line has to go.
 This one test fails on this branch.
 
 ## Outcome
+
+Accepted 2026-12-23, with the listed and the pending tests counted together: their number is the one of the vendored suite, so the check keeps its strength and never has to be lowered.

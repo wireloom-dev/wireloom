@@ -63,6 +63,8 @@ const fakes = {
         return ending('input');
       },
       onTarget: () => () => undefined,
+      onKey: () => () => undefined,
+      onFocus: () => () => undefined,
     }),
   ],
 };

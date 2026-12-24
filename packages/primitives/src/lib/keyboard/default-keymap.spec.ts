@@ -522,7 +522,7 @@ describe('the keys of a page', () => {
   });
 
   it('go to a keymap of the application', async () => {
-    const own = fake(Keymap);
+    const own = fake(Keymap, { isActive: () => signal(false) });
     const { fixture } = await render(Flow, [
       { provide: FLOW_OVERRIDES, useValue: [{ provide: Keymap, useValue: own }] },
     ]);

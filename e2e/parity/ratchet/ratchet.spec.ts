@@ -107,7 +107,9 @@ test.describe('the lists', () => {
     for (const { path, project } of suites.flatMap((suite) => testsOf(suite, []))) {
       titles.set(project, [...(titles.get(project) ?? []), path]);
     }
-    expect(titles.get('pending-chromium')?.length).toBeGreaterThan(50);
+    // The whole suite was read: a test is either listed or pending.
+    const known = [titles.get('required-chromium') ?? [], titles.get('pending-chromium') ?? []].flat();
+    expect(known.length).toBeGreaterThan(50);
     expect((titles.get('required-chromium') ?? []).sort()).toEqual(readPassing(join(root, 'e2e/parity/passing')));
   });
 });

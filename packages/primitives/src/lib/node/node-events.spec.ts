@@ -39,11 +39,11 @@ class Inside {
 })
 class Page {
   readonly nodes = signal<readonly Node[]>([testNode('a', 0, 0)]);
-  readonly heard: { name: string; payload: NodeEvent }[] = [];
+  readonly heard: { name: string; payload: NodeEvent; known: Node | undefined }[] = [];
   readonly inside = viewChild.required(Inside);
   readonly pipeline = viewChild.required(WlFlow, { read: InputPipeline });
   hear(name: string, payload: NodeEvent): void {
-    this.heard.push({ name, payload });
+    this.heard.push({ name, payload, known: this.nodes()[0] });
   }
 }
 
@@ -86,10 +86,10 @@ describe('the outputs about nodes', () => {
     expect(heard).toContain('Click');
     expect(heard[0]).toBe('MouseEnter');
     expect(heard.at(-1)).toBe('MouseLeave');
-    for (const { payload } of component.heard) {
+    for (const { payload, known } of component.heard) {
       expect(Object.keys(payload).sort()).toEqual(['event', 'node']);
       expect(payload.event).toBeInstanceOf(MouseEvent);
-      expect(payload.node).toBe(component.nodes()[0]);
+      expect(payload.node).toBe(known);
     }
   });
 
