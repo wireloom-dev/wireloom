@@ -174,6 +174,8 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - Accepted and not applied yet: `plan/icr/WP-412-node-types-of-a-plugin.md` (a plugin brings its node types; then take `[nodeTypes]` out of the guide and the example of the freehand strokes). Report the bytes: `application` has almost none left.
 - Accepted and not applied yet: `plan/icr/WP-411-nodes-of-a-template.md`, `NodesState.isDeclared(id)`: `changeParent()` and `wlGrouping` leave a node of a template alone instead of moving it. Test `changeParent()` first, the request only read its code.
 - Accepted and not applied yet: `plan/icr/WP-403-resize-limits.md`, resize modifiers beside the drag modifiers, run before the limits of the control. Then `(resize)` and `(resizeEnd)` tell the snapped size, and most of `resize-frames.ts` of the helper lines goes. If the bytes do not allow it, the limits in the meta of the transaction.
+- Accepted and not applied yet: `plan/icr/WP-405-origin-of-derived-writes.md`, the transaction origin `derived` for what a plugin computes from the state. The history leaves it out, and the routing uses it instead of `history`.
+- Decide before the first release whether `workerRouter()` and `serveRouter()` get an entry point of their own (about 420 B less for everybody else). The bundle of the routing has 15 B left (`plan/reports/WP-405.md`).
 - `AutoPan` is not public, so a lasso that replaces the marquee does not pan at the edge (`plan/reports/WP-412.md`). Decide in the API review.
 
 ## Start and finish

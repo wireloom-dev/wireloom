@@ -4,6 +4,78 @@
 
 ```ts
 
+import { EdgeEndpoints } from '@wireloom/kernel';
+import { EdgePathFn } from '@wireloom/kernel';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Rect } from '@wireloom/kernel';
+import { WireloomFeature } from '@wireloom/primitives';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export interface EdgeRoute {
+    readonly area?: Readonly<Rect>;
+    readonly points: readonly Readonly<XYPosition>[];
+}
+
+// @public
+export interface EdgeRouter {
+    release?(): void;
+    route(request: RouteRequest): EdgeRoute | null | Promise<EdgeRoute | null>;
+    readonly worker?: boolean;
+}
+
+// @public
+export interface EdgeRoutingOptions {
+    readonly avoid?: (node: Node_2) => boolean;
+    readonly bridge?: number;
+    readonly gap?: number;
+}
+
+// @public
+export function orthogonalRouter(input?: OrthogonalRouterOptions): EdgeRouter;
+
+// @public
+export interface OrthogonalRouterOptions {
+    readonly clearance?: number;
+}
+
+// @public
+export const routedEdgePath: EdgePathFn;
+
+// @public
+export interface RouteObstacle extends Readonly<Rect> {
+    readonly id: string;
+}
+
+// @public
+export interface RoutePoint extends XYPosition {
+    bridge?: number;
+}
+
+// @public
+export interface RouteRequest extends Readonly<EdgeEndpoints> {
+    readonly area: Readonly<Rect>;
+    readonly id: string;
+    readonly obstacles: readonly RouteObstacle[];
+    readonly source: string;
+    readonly target: string;
+}
+
+// @public
+export interface RouterPort {
+    addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void;
+    postMessage(message: unknown): void;
+}
+
+// @public
+export function serveRouter(router: EdgeRouter, port?: RouterPort): void;
+
+// @public
+export function withEdgeRouting(types: Readonly<Record<string, EdgeRouter>>, options?: EdgeRoutingOptions): WireloomFeature;
+
+// @public
+export function workerRouter(create: () => Worker): EdgeRouter;
+
 // (No @packageDocumentation comment for this package)
 
 ```

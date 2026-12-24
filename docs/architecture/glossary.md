@@ -214,6 +214,18 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | **guide** (helper lines) | A line through edges or centres that are in line, or a gap that is as wide as another one. |
 | `--wl-helper-lines-color` | The colour of the guides. |
 
+## Edge routing (`@wireloom/routing`)
+
+| Name | Meaning |
+|---|---|
+| `withEdgeRouting()`, `EdgeRoutingOptions` | The feature that leads the edges of the named types with a router. |
+| **router**, `EdgeRouter` | Finds the way of one edge around nodes. Plain data in, corners out, at once or later. |
+| `RouteRequest`, `RouteObstacle`, `EdgeRoute`, `RoutePoint` | What a router is asked, a node in its way, its answer, and one corner of it. |
+| `orthogonalRouter()`, `OrthogonalRouterOptions` | The router with horizontal and vertical segments. |
+| `workerRouter()`, `serveRouter()`, `RouterPort` | A router in a worker of the application: the side of the page, the side of the worker, and what carries the messages. |
+| `routedEdgePath` | The path function that draws the corners in `pathOptions.points`. |
+| **bridge** | The small arc of an edge where it crosses another one. |
+
 ## Layout
 
 | Name | Meaning |
