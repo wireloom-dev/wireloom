@@ -4,6 +4,31 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import { ModelSignal } from '@angular/core';
+import { Provider } from '@angular/core';
+
+// @public
+export class Devtools {
+    constructor();
+    readonly open: ModelSignal<boolean>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Devtools, "wl-devtools", never, {
+        "open": {
+            "alias": "open";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "open": "openChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Devtools, never>;
+}
+
+// @public
+export function provideDevtools(): Provider[];
+
 // (No @packageDocumentation comment for this package)
 
 ```

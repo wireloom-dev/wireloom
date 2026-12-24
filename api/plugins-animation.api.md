@@ -4,6 +4,127 @@
 
 ```ts
 
+import { BezierPathOptions } from '@wireloom/kernel';
+import { EdgePathResult } from '@wireloom/kernel';
+import { edgePaths } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Position } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { SmoothStepPathOptions } from '@wireloom/kernel';
+import { StyleDeclarations } from '@wireloom/kernel';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export class AnimatedEdge {
+    protected readonly edge: {
+        readonly id: Signal<string>;
+        readonly type: Signal<string | undefined>;
+        readonly source: Signal<string>;
+        readonly target: Signal<string>;
+        readonly animated: Signal<boolean>;
+        readonly deletable: Signal<boolean>;
+        readonly selectable: Signal<boolean>;
+        readonly data: Signal<AnimatedEdgeData | undefined>;
+        readonly selected: Signal<boolean>;
+        readonly interactionWidth: Signal<number | undefined>;
+        readonly label: Signal<string | number | undefined>;
+        readonly labelStyle: Signal<StyleDeclarations | undefined>;
+        readonly labelShowBg: Signal<boolean | undefined>;
+        readonly labelBgStyle: Signal<StyleDeclarations | undefined>;
+        readonly labelBgPadding: Signal<[number, number] | undefined>;
+        readonly labelBgBorderRadius: Signal<number | undefined>;
+        readonly pathOptions: Signal<(SmoothStepPathOptions & BezierPathOptions & {
+        points?: readonly XYPosition[];
+        }) | undefined>;
+        readonly sourceX: Signal<number>;
+        readonly sourceY: Signal<number>;
+        readonly targetX: Signal<number>;
+        readonly targetY: Signal<number>;
+        readonly sourcePosition: Signal<Position>;
+        readonly targetPosition: Signal<Position>;
+        readonly style: Signal<StyleDeclarations | undefined>;
+        readonly sourceHandleId: Signal<string | null | undefined>;
+        readonly targetHandleId: Signal<string | null | undefined>;
+        readonly markerStart: Signal<string | undefined>;
+        readonly markerEnd: Signal<string | undefined>;
+    };
+    protected readonly line: Signal<EdgePathResult>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<AnimatedEdge, "g[wlAnimatedEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<AnimatedEdge, never>;
+}
+
+// @public
+export interface AnimatedEdgeData extends Record<string, unknown> {
+    duration?: number;
+    radius?: number;
+    shape?: keyof typeof edgePaths;
+}
+
+// @public
+export function easeBackOut(t: number): number;
+
+// @public
+export function easeCubicIn(t: number): number;
+
+// @public
+export function easeCubicOut(t: number): number;
+
+// @public
+export function easeLinear(t: number): number;
+
+// @public
+export function easeSineInOut(t: number): number;
+
+// @public
+export function injectNodeAnimation(): NodeAnimation;
+
+// @public
+export interface NodeAnimation {
+    animateNodes(targets: readonly NodeTarget[], options?: NodeAnimationOptions): Promise<boolean>;
+    cancel(): void;
+    readonly reducedMotion: Signal<boolean>;
+    readonly running: Signal<boolean>;
+}
+
+// @public
+export interface NodeAnimationOptions {
+    readonly duration?: number;
+    readonly ease?: (t: number) => number;
+}
+
+// @public
+export interface NodeTarget {
+    readonly id: string;
+    readonly position: Readonly<XYPosition>;
+}
+
+// @public
+export class WlAlongPath {
+    constructor();
+    protected readonly transform: Signal<string>;
+    readonly wlAlongDuration: InputSignalWithTransform<number, number | undefined>;
+    readonly wlAlongPath: InputSignal<string>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlAlongPath, "[wlAlongPath]", never, {
+        "wlAlongPath": {
+            "alias": "wlAlongPath";
+            "required": true;
+            "isSignal": true;
+        };
+        "wlAlongDuration": {
+            "alias": "wlAlongDuration";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlAlongPath, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

@@ -4,6 +4,110 @@
 
 ```ts
 
+import { Connection } from '@wireloom/kernel';
+import { Edge } from '@wireloom/kernel';
+import { HandleRef } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+
+// @public
+export interface FlowPorts {
+    explain(connection: Connection | Edge): PortRefusal | null;
+    readonly refusal: Signal<PortRefusal | null>;
+}
+
+// @public
+export function injectPorts(): FlowPorts;
+
+// @public
+export interface Port {
+    readonly max?: number | undefined;
+    readonly type: string;
+}
+
+// @public
+export type PortMessage = (refusal: Omit<PortRefusal, 'message'>, types: PortTypes) => string;
+
+// @public
+export interface PortRefusal {
+    readonly connection: Connection;
+    readonly handle: HandleRef;
+    readonly max?: number;
+    readonly message: string;
+    readonly reason: 'type' | 'full';
+    readonly source: Port | undefined;
+    readonly target: Port | undefined;
+}
+
+// @public
+export type PortResolver = (handle: HandleRef, node: Node_2) => Port | undefined;
+
+// @public
+export interface PortType {
+    readonly accepts?: readonly string[] | '*';
+    readonly label?: string;
+}
+
+// @public
+export type PortTypes = Readonly<Record<string, PortType>>;
+
+// @public
+export class WlPort {
+    constructor();
+    readonly fits: Signal<boolean | null>;
+    readonly full: Signal<boolean>;
+    readonly portMax: InputSignalWithTransform<number | undefined, string | number | undefined>;
+    readonly wlPort: InputSignal<string>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlPort, "wl-handle[wlPort], [wlHandle][wlPort]", ["wlPort"], {
+        "wlPort": {
+            "alias": "wlPort";
+            "required": true;
+            "isSignal": true;
+        };
+        "portMax": {
+            "alias": "portMax";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPort, never>;
+}
+
+// @public
+export class WlPorts implements FlowPorts {
+    constructor();
+    explain(connection: Connection | Edge): PortRefusal | null;
+    readonly portMessage: InputSignal<PortMessage>;
+    readonly portOf: InputSignal<PortResolver | undefined>;
+    readonly refusal: Signal<PortRefusal | null>;
+    readonly wlPorts: InputSignal<Readonly<Record<string, PortType>>>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlPorts, "wire-loom[wlPorts], [wlFlow][wlPorts], wl-flow-provider[wlPorts]", ["wlPorts"], {
+        "wlPorts": {
+            "alias": "wlPorts";
+            "required": true;
+            "isSignal": true;
+        };
+        "portOf": {
+            "alias": "portOf";
+            "required": false;
+            "isSignal": true;
+        };
+        "portMessage": {
+            "alias": "portMessage";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPorts, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

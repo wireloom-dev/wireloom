@@ -499,6 +499,9 @@ importers:
       '@angular/core':
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
+      '@angular/forms':
+        specifier: '>=22.2.0 <23.0.0'
+        version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@wireloom/core':
         specifier: 0.0.0
         version: link:../core

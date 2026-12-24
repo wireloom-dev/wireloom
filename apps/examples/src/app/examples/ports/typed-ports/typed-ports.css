@@ -1,0 +1,43 @@
+/* The flow is styled by the stylesheet of the application. */
+app-refusal-note {
+  display: block;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+}
+
+.value {
+  display: block;
+  min-width: 90px;
+  padding: 12px;
+  border: 1px solid #8a93a6;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+}
+
+[data-wl-port] {
+  width: 12px;
+  height: 12px;
+}
+
+[data-wl-port='integer'] {
+  background: #1b7f5c;
+}
+
+[data-wl-port='number'] {
+  background: #2458c5;
+}
+
+[data-wl-port='text'] {
+  background: #b3541e;
+}
+
+[data-wl-port-full] {
+  border-radius: 2px;
+}
+
+[data-wl-port-fits='false'] {
+  opacity: 0.25;
+}

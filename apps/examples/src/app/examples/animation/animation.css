@@ -1,0 +1,16 @@
+.animation-page {
+  height: 100%;
+}
+
+.animation-page .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.animation-page output {
+  display: block;
+  padding: 4px 8px;
+  background: #fff;
+  color: #222;
+}

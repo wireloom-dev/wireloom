@@ -1,0 +1,8 @@
+/* Small applications that are built for production by src/production.spec of the end-to-end tests: against the built packages. */
+{
+  "extends": "../../../tsconfig.dist.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["*.test-d.ts"]
+}

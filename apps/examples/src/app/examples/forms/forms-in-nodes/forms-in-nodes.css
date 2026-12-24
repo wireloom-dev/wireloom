@@ -1,0 +1,39 @@
+/* The flow is styled by the stylesheet of the application. */
+app-task-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.task {
+  display: block;
+  padding: 12px;
+  border: 1px solid #8a93a6;
+  border-radius: 4px;
+  background: #fff;
+  color: #222;
+}
+
+.task .fields {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.task input:not([type='checkbox']) {
+  width: 120px;
+}
+
+.task .error {
+  margin: 6px 0 0;
+  color: #a4161a;
+}
+
+.saved {
+  padding: 4px;
+  background: #fff;
+  color: #222;
+  font-family: monospace;
+  font-size: 12px;
+}

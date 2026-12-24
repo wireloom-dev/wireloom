@@ -4,6 +4,112 @@
 
 ```ts
 
+import { HandleType } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeHandle } from '@wireloom/kernel';
+import { Position } from '@wireloom/kernel';
+import { Provider } from '@angular/core';
+import { Rect } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { Type } from '@angular/core';
+import { WritableSignal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export function provideShapeLabels(labels: ShapeLabels): Provider;
+
+// @public
+export interface ShapeAnchor extends XYPosition {
+    readonly side: Position;
+    readonly type: HandleType;
+}
+
+// @public
+export interface ShapeData extends Record<string, unknown> {
+    readonly color?: string;
+    readonly fill?: string;
+    readonly label?: string;
+    readonly stroke?: string;
+    readonly strokeWidth?: number;
+}
+
+// @public
+export function shapeHandles(type: ShapeType, width: number, height: number): NodeHandle[];
+
+// @public
+export interface ShapeLabels {
+    readonly textField: string;
+}
+
+// @public
+export class ShapeNode {
+    constructor();
+    protected readonly aligned: Signal<boolean>;
+    protected readonly color: Signal<string>;
+    protected draft: string;
+    protected readonly editable: Signal<boolean>;
+    protected readonly editing: WritableSignal<boolean>;
+    protected readonly fill: Signal<string>;
+    protected finish(keep: boolean): void;
+    protected readonly hostHeight: Signal<string>;
+    protected readonly hostWidth: Signal<string>;
+    protected key(event: KeyboardEvent): void;
+    protected readonly label: Signal<string>;
+    protected readonly labels: ShapeLabels;
+    protected left(x: number): string;
+    protected readonly node: {
+        readonly id: Signal<string>;
+        readonly data: Signal<ShapeData>;
+        readonly sourcePosition: Signal<Position | undefined>;
+        readonly targetPosition: Signal<Position | undefined>;
+        readonly selected: Signal<boolean>;
+        readonly dragging: Signal<boolean>;
+        readonly draggable: Signal<boolean>;
+        readonly selectable: Signal<boolean>;
+        readonly deletable: Signal<boolean>;
+        readonly dragHandle: Signal<string | undefined>;
+        readonly width: Signal<number | undefined>;
+        readonly height: Signal<number | undefined>;
+        readonly parentId: Signal<string | undefined>;
+        readonly zIndex: Signal<number>;
+        readonly type: Signal<string | undefined>;
+        readonly isConnectable: Signal<boolean>;
+        readonly positionAbsoluteX: Signal<number>;
+        readonly positionAbsoluteY: Signal<number>;
+    };
+    protected readonly outline: Signal<ShapeOutline>;
+    protected readonly stroke: Signal<string>;
+    protected readonly strokeWidth: Signal<number>;
+    protected top(y: number): string;
+    protected readonly viewBox: Signal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ShapeNode, "wl-shape-node", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ShapeNode, never>;
+}
+
+// @public
+export type ShapeNodeType = Node_2<ShapeData>;
+
+// @public
+export const shapeNodeTypes: Readonly<Record<ShapeType, Type<ShapeNode>>>;
+
+// @public
+export interface ShapeOutline {
+    readonly closed: boolean;
+    readonly detail: string;
+    readonly handles: readonly ShapeAnchor[];
+    readonly path: string;
+    readonly textBox: Rect;
+}
+
+// @public
+export function shapeOutline(type: ShapeType, width: number, height: number): ShapeOutline;
+
+// @public
+export type ShapeType = 'rectangle' | 'rounded' | 'ellipse' | 'diamond' | 'hexagon' | 'parallelogram' | 'cylinder' | 'stadium' | 'triangle' | 'note' | 'annotation' | 'text';
+
 // (No @packageDocumentation comment for this package)
 
 ```

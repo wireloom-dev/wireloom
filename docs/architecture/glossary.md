@@ -235,6 +235,28 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `StorageAdapter`, `localStorageAdapter()`, `indexedDbAdapter()` | Where snapshots are stored. |
 | `SnapshotMigration`, `SnapshotMigrations`, `StoredDocument`, `StoredElement` | From one version to the next; a document of an older version, of which only the outline is known. |
 | `PersistenceError`, `PersistenceErrorCode` | Why something was not saved or restored: `storage`, `data`, `invalid`, `newer`, `migration`. |
+| `injectNodeForm(schema, options)` | A Signal Form that edits the `data` of a node (`@wireloom/plugins/forms`). Options `nodeId`, `label`, `defaults`. |
+| `bindNodeForm(group, options)` | Makes a Reactive Form edit the `data` of a node. Options `nodeId`, `label`. |
+| `NodeFormOptions`, `NodeSignalFormOptions` | The options of the two. |
+| `joinFieldEdits` | A `HistoryGroup`: what is typed into one field is one step. |
+| `WlPorts`, `[wlPorts]`, `#x="wlPorts"` | The rules for typed ports (`@wireloom/plugins/ports`), on the flow or its provider. Inputs `portOf`, `portMessage`; `refusal`, `explain()`. |
+| `WlPort`, `[wlPort]`, `#x="wlPort"` | The type of a handle. Input `portMax`; `full`, `fits`. Writes `data-wl-port`, `data-wl-port-full`, `data-wl-port-fits`. |
+| `injectPorts()`, `FlowPorts` | The ports of the flow: `refusal`, `explain(connection)`. |
+| **port** | A handle with a type, and maybe a maximum of connections. |
+| `Port`, `PortType`, `PortTypes` | What a handle is; what a type accepts and is called; the types of a flow by name. |
+| `PortRefusal` | Why a connection is refused: `reason`, `handle`, `source`, `target`, `max`, `message`. |
+| `PortResolver`, `PortMessage` | The functions for `portOf` and `portMessage`. |
+| `ShapeNode`, `shapeNodeTypes` | The one component of the shape, note, annotation and text nodes, and the map for `[nodeTypes]`. |
+| `ShapeType` | `rectangle`, `rounded`, `stadium`, `ellipse`, `diamond`, `hexagon`, `parallelogram`, `triangle`, `cylinder`, `note`, `annotation` or `text`. |
+| `ShapeData`, `ShapeNodeType` | The data of a shape node, and the node. |
+| `shapeOutline`, `ShapeOutline`, `ShapeAnchor` | The pure function for the path, the handles and the box of the text of a shape, and what it returns. |
+| `shapeHandles` | The handles of a shape as `Node.handles`, for edges in the server's HTML. |
+| `provideShapeLabels`, `ShapeLabels` | The texts for assistive technology. |
+| `injectNodeAnimation()`, `NodeAnimation` | `animateNodes`, `cancel`, `running` and `reducedMotion` for the nodes of one flow. |
+| `NodeTarget`, `NodeAnimationOptions` | Where a node goes, and the duration and easing of the way. |
+| `AnimatedEdge`, `AnimatedEdgeData` | The edge type with a travelling marker, and what it reads from `data`: `shape`, `duration`, `radius`. |
+| `WlAlongPath`, `[wlAlongPath]` | The directive that moves an SVG element along a path. Inputs `wlAlongPath`, `wlAlongDuration`. |
+| `easeLinear`, `easeCubicIn`, `easeCubicOut`, `easeSineInOut`, `easeBackOut` | Easings for node animations and viewport transitions. The default is `easeCubicInOut` of the kernel. |
 
 ## Edge routing (`@wireloom/routing`)
 
@@ -263,6 +285,14 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `LayoutEngine`, `LayoutGraph`, `LayoutResult` | The contract of an algorithm: plain data in, positions out. `dagreEngine()`, `elkEngine()`, `treeEngine()` and `forceEngine()` implement it. |
 | `injectAutoLayout()`, `AutoLayout` | `run`, `cancel` and `running`, for the flow the caller is inside. |
 | `workerEngine()`, `serveLayout()` | An engine in a worker of the application: the side of the page, and the side of the worker. |
+
+## Developer tools (`@wireloom/devtools`)
+
+| Name | Meaning |
+|---|---|
+| `Devtools`, `<wl-devtools>` | The developer tools of the flow it is in. Two-way input `open`. An empty element in a production build without `provideDevtools()`. |
+| `provideDevtools()` | Keeps the panel in a production build. |
+| `--wl-devtools-width`, `--wl-devtools-height` | The size of the panel. |
 
 ## Testing an application
 

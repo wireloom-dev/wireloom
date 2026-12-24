@@ -1,4 +1,5 @@
 /*
- * Public API of @wireloom/devtools. Empty until WP-409.
+ * Public API of @wireloom/devtools: a panel for debugging a flow.
  */
-export {};
+export { Devtools } from './devtools';
+export { provideDevtools } from './provide-devtools';
