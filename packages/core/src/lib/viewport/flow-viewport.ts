@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { WlViewport } from '@wireloom/primitives';
 
-/** The layer that moves and zooms. Stub of WP-103. */
+/** The layer that moves and zooms. */
 @Component({
   selector: 'div[wlKitViewport]',
   template: '<ng-content />',

@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 
-/** The box that clips the flow. Stub of WP-103. */
+/** The box that clips the flow. */
 @Component({
   selector: 'div[wlKitRenderer]',
   template: '<ng-content />',

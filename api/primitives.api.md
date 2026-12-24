@@ -2982,7 +2982,7 @@ export class WlSelectionBox {
 
 // @public
 export class WlViewport {
-    protected readonly element: HTMLElement;
+    constructor();
     readonly viewport: Signal<Viewport>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlViewport, "[wlViewport]", ["wlViewport"], {}, {}, never, never, true, never>;
