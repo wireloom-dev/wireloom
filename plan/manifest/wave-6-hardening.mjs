@@ -103,7 +103,11 @@ export const wave6 = [
       'Accessibility guide finalised, including what consumers must do in custom nodes and edges and in flows written with the headless directives.',
     ],
     acceptance: ['Accessibility job green and blocking.'],
-    notes: [],
+    notes: [
+      'The work list is `e2e/a11y/GAPS.md`. A gap that is closed makes the suite fail as "gone": remove its entry in `e2e/a11y/known-findings.ts` in the same commit.',
+      '`plan/icr/WP-303-names-from-the-message-table.md` is accepted and has the diff: names for nodes, the flow and the selection box, and every text from the message table.',
+      'A viewport transition jumps while the user asks for reduced motion (`plan/icr/WP-303-reduced-motion.md`, second part).',
+    ],
   },
   {
     id: 'WP-322',

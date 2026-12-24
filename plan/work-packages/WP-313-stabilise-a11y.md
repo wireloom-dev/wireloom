@@ -106,6 +106,12 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 - [`packages/react/src/components/A11yDescriptions`](https://github.com/xyflow/xyflow/tree/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/react/src/components/A11yDescriptions)
 - [`packages/vue/src/utils/a11y.ts`](https://github.com/xyflow/xyflow/blob/510a0c407862637b4ee4e8c43ef17174e770fce0/packages/vue/src/utils/a11y.ts)
 
+## Notes and pitfalls
+
+- The work list is `e2e/a11y/GAPS.md`. A gap that is closed makes the suite fail as "gone": remove its entry in `e2e/a11y/known-findings.ts` in the same commit.
+- `plan/icr/WP-303-names-from-the-message-table.md` is accepted and has the diff: names for nodes, the flow and the selection box, and every text from the message table.
+- A viewport transition jumps while the user asks for reduced motion (`plan/icr/WP-303-reduced-motion.md`, second part).
+
 ## Start and finish
 
 ```sh

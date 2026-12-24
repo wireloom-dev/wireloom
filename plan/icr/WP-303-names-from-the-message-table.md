@@ -1,6 +1,6 @@
 # WP-303: every name and role description from the message table
 
-Status: open
+Status: accepted
 Requested by: agent-303 on 2026-12-24
 Blocks: US-303-04, both criteria (gaps G4 to G7)
 
@@ -218,3 +218,7 @@ The default name of an added `<wl-control-button>` is the title of its command (
 diff applied and then reverted: `names.spec.ts` fails for "gone" on every entry except the title of the added button,
 and nothing new appears but the labels of the nodes of the fixture, which the spec already counts as the page's.
 The component tests of the kit were not run against it.
+
+## Outcome
+
+Accepted 2026-12-24. It is applied after the branch `perf/react-level`, which works in the same files, by WP-313 at the latest.

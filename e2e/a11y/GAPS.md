@@ -24,10 +24,10 @@ No axe rule is switched off.
 | 2.1.1 Keyboard | A | not met | `walkthroughs.spec.ts`: G11, G20 |
 | 2.1.2 No keyboard trap | A | met | `walkthroughs.spec.ts`: the focus order ends outside of the flow |
 | 2.1.4 Character key shortcuts | A | met | manual: the default keys are Backspace, Enter, Space, Escape, arrows and modifiers |
-| 2.2.2 Pause, stop, hide | A | not met | `motion.spec.ts`: G9 |
+| 2.2.2 Pause, stop, hide | A | met | `motion.spec.ts`: nothing runs for ever with reduced motion |
 | 2.3.1 Three flashes | A | met | manual: nothing flashes |
 | 2.4.3 Focus order | A | partly | `walkthroughs.spec.ts`: G12, G16 |
-| 2.4.7 Focus visible | AA | not met | `walkthroughs.spec.ts`: G2, G3 |
+| 2.4.7 Focus visible | AA | met | `walkthroughs.spec.ts` |
 | 2.4.11 Focus not obscured (minimum) | AA | not checked | G21 |
 | 2.5.1 Pointer gestures | A | met | manual: a pinch has the wheel and the buttons beside it |
 | 2.5.2 Pointer cancellation | A | not checked | |
@@ -47,15 +47,15 @@ authentication and page structure do not concern what a library of diagrams rend
 | Gap | Element | Criterion | What is wrong | Proposed fix, or why the library cannot |
 |---|---|---|---|---|
 | G1 | attribution link | 1.4.3 | #999999: 2.84:1 on white, 4.3:1 in dark mode | upstream's design; #707070 and #a0a0a0 would pass. `proOptions.hideAttribution` removes it |
-| G2 | selected node, selected edge | 2.4.7 | the focus changes nothing | `plan/icr/WP-303-focus-indicator.md` |
-| G3 | node in forced colours | 2.4.7 | the box shadow is dropped and the outline is off | the same request |
+| G2 | selected node, selected edge | 2.4.7 | the focus changes nothing | **closed**: an outline for the keyboard focus, a wider edge |
+| G3 | node in forced colours | 2.4.7 | the box shadow is dropped and the outline is off | **closed** with G2 |
 | G4 | node | 4.1.2 | a focusable `group` without a name, unless `ariaLabel` is set | `plan/icr/WP-303-names-from-the-message-table.md` |
 | G5 | flow, `role="application"` | 4.1.2 | no name | the same request |
 | G6 | box around the selected nodes | 4.1.2 | takes the focus, has no role and no name | the same request |
 | G7 | edge label, "xyflow attribution", `aria-roledescription` of nodes and edges | 4.1.2, 3.1.2 | English whatever the message table holds | the same request |
 | G8 | `<wl-control-button>` with a command and no `ariaLabel` | 4.1.2, 3.1.2 | named after the title of the command, which is English | the application passes `ariaLabel`; or a message per command (contract change) |
-| G9 | animated edge, animated connection line | 2.2.2 | runs for ever, also with reduced motion | `plan/icr/WP-303-reduced-motion.md` |
-| G10 | viewport transitions with a `duration` | 2.3.3 (AAA) | animated with reduced motion | the same request, second part |
+| G9 | animated edge, animated connection line | 2.2.2 | runs for ever, also with reduced motion | **closed**: the dashes stand still |
+| G10 | viewport transitions with a `duration` | 2.3.3 (AAA) | animated with reduced motion | `plan/icr/WP-303-reduced-motion.md`, second part |
 | G11 | minimap with `pannable`, `zoomable`, clicks | 2.1.1 | no key does anything on it; it is not in the tab order | the controls zoom and fit; a keyboard pan of the viewport would close this and G20 |
 | G12 | after a delete | 2.4.3 | the focus falls to the page | focus the next node or the flow after `selection.delete` |
 | G13 | `measurement-race` example | 1.4.3 | black text in a panel on a dark page | the example's: it needs `color-scheme` on its page |

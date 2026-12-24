@@ -1,6 +1,6 @@
 // US-303-03: what still moves when the user asks for reduced motion.
 import { expect, test, type Page } from '@playwright/test';
-import { open, settle } from './flow';
+import { open } from './flow';
 import { MOTION, expectFindings } from './known-findings';
 import { own } from './pages';
 
@@ -38,20 +38,30 @@ test('records what moves with prefers-reduced-motion: reduce', async ({ page }) 
   await page.mouse.up();
 
   // The viewport. Zooming by a button has no duration; the fit of these controls asks for one second.
-  const transform = async (): Promise<string> => {
-    await settle(page);
-    return page.locator('.angular-flow__viewport').evaluate((element) => getComputedStyle(element).transform);
-  };
+  // Every frame is looked at in the page: a slow machine may ask only when the transition is over.
+  const watch = (): Promise<void> =>
+    page.locator('.angular-flow__viewport').evaluate((element) => {
+      const seen = new Set<string>();
+      const look = (): void => {
+        seen.add(getComputedStyle(element).transform);
+        requestAnimationFrame(look);
+      };
+      look();
+      Object.assign(window, { transformsSeen: seen });
+    });
+  const places = (): Promise<number> =>
+    page.evaluate(() => (window as unknown as { transformsSeen: Set<string> }).transformsSeen.size);
   const controls = page.locator('wl-controls.horizontal');
   for (const [name, found] of [
     ['Zoom In', 'viewport transition of the zoom button'],
     ['Fit View', 'viewport transition of the fit view button'],
   ] as const) {
+    await watch();
     await controls.getByRole('button', { name }).press('Enter');
-    const soon = await transform();
     // Longer than the transition that was asked for.
     await page.waitForTimeout(1500);
-    if ((await transform()) !== soon) moving.add(found);
+    // Where it was and where it is now; a place in between is a transition.
+    if ((await places()) > 2) moving.add(found);
   }
 
   expectFindings(moving, MOTION);

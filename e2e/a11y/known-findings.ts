@@ -51,26 +51,6 @@ export function scanFindings(page: string, mode: Mode, browser: string): readonl
 }
 
 /**
- * Elements that have the focus and look as they do without it.
- *
- * - G2: a selected node and a selected edge look the same with and without the focus, in every mode. The theme
- *   draws the focus and the selection alike.
- * - G3: in forced-colours mode the browser drops the box shadow, which is the only focus indicator of a node that
- *   can be selected. A node that cannot keeps the outline of the browser.
- */
-export function invisibleFocus(
-  mode: Mode,
-  walkthrough: 'node' | 'edge' | 'controls',
-  browser: string,
-): readonly string[] {
-  // WebKit has no forced colours.
-  const forced = mode === 'forced-colors' && browser !== 'webkit';
-  if (walkthrough === 'node') return ['selected node a', ...(forced ? ['node a'] : [])];
-  if (walkthrough === 'edge') return ['selected edge a-b'];
-  return [];
-}
-
-/**
  * Interactive elements without an accessible name.
  *
  * - G4: a node is a focusable `group` without a name, unless the application sets `ariaLabel`
@@ -96,10 +76,8 @@ export const NOT_TRANSLATED = [
 ] as const;
 
 /**
- * What still moves with `prefers-reduced-motion: reduce`
- * (plan/icr/WP-303-reduced-motion.md).
+ * What still moves with `prefers-reduced-motion: reduce` (plan/icr/WP-303-reduced-motion.md).
  *
- * - G9: the dashes of an animated edge run for ever.
  * - G10: a viewport transition that was asked for with a `duration` is animated all the same.
  */
-export const MOTION = ['animation dashdraw on an animated edge', 'viewport transition of the fit view button'] as const;
+export const MOTION = ['viewport transition of the fit view button'] as const;

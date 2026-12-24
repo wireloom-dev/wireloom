@@ -3,7 +3,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MODES, emulate, open, settle } from './flow';
 import { focusIsVisible, focused, tabOrder } from './focus';
-import { expectFindings, invisibleFocus } from './known-findings';
+import { expectFindings } from './known-findings';
 import { own } from './pages';
 
 interface State {
@@ -73,7 +73,7 @@ for (const mode of MODES) {
       await open(page, own.walkthrough);
     });
 
-    test('reaches a node, selects it, moves it and deletes it', async ({ page, browserName }) => {
+    test('reaches a node, selects it, moves it and deletes it', async ({ page }) => {
       const { unseen, look } = observer(page);
       for (const stop of ['edge a-b', 'edge b-c', 'node a']) {
         await page.keyboard.press('Tab');
@@ -106,10 +106,10 @@ for (const mode of MODES) {
       expect((await state(page)).edges.map(({ id }) => id)).toEqual(['b-c']);
       // G12: the focus is lost with the element that had it.
       expect(await focused(page)).toBe('body');
-      expectFindings(unseen, invisibleFocus(mode, 'node', browserName));
+      expectFindings(unseen, []);
     });
 
-    test('reaches an edge, selects it and deletes it', async ({ page, browserName }) => {
+    test('reaches an edge, selects it and deletes it', async ({ page }) => {
       const { unseen, look } = observer(page);
       await page.keyboard.press('Tab');
       expect(await focused(page)).toBe('edge a-b');
@@ -123,10 +123,10 @@ for (const mode of MODES) {
       await expect.poll(async () => (await state(page)).edges.map(({ id }) => id)).toEqual(['b-c']);
       expect((await state(page)).nodes).toHaveLength(3);
       expect(await focused(page)).toBe('body');
-      expectFindings(unseen, invisibleFocus(mode, 'edge', browserName));
+      expectFindings(unseen, []);
     });
 
-    test('operates the controls', async ({ page, browserName }) => {
+    test('operates the controls', async ({ page }) => {
       const { unseen, look } = observer(page);
       await tabTo(page, 'Zoom In');
       await look();
@@ -161,7 +161,7 @@ for (const mode of MODES) {
       await tabTo(page, 'node b', 'Shift+Tab');
       await page.keyboard.press('Enter');
       await expect.poll(() => selection(page)).toEqual(['b']);
-      expectFindings(unseen, invisibleFocus(mode, 'controls', browserName));
+      expectFindings(unseen, []);
     });
   });
 }

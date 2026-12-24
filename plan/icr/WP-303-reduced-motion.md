@@ -1,6 +1,6 @@
 # WP-303: respect prefers-reduced-motion
 
-Status: open
+Status: accepted
 Requested by: agent-303 on 2026-12-24
 Blocks: US-313-04; gaps G9, G10
 
@@ -37,3 +37,7 @@ Leave it to applications: each would have to repeat the rule, and cannot reach a
 
 `e2e/a11y/known-findings.ts` (`MOTION`) lists both. With the CSS applied `motion.spec.ts` fails for "gone", and the
 first entry has to be removed.
+
+## Outcome
+
+The stylesheet part is accepted 2026-12-24, in all three stylesheets. The viewport transition is for WP-313.

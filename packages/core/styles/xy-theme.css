@@ -866,3 +866,24 @@
     fill: var(--xy-edge-label-background-color, var(--xy-edge-label-background-color-default));
   }
 }
+
+/* Not upstream's: what a person needs who uses the keyboard, forced colours or reduced motion. */
+@layer xyflow {
+  /* The focus of the theme looks like its selection, and forced colours drop the shadow it is drawn with. */
+  .angular-flow__node.selectable:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .angular-flow__edge.selectable:focus-visible .angular-flow__edge-path {
+    stroke-width: 3;
+  }
+
+  /* The dashes stay, so an animated edge still differs from the others. */
+  @media (prefers-reduced-motion: reduce) {
+    .angular-flow__edge.animated path,
+    .angular-flow__connection .animated {
+      animation: none;
+    }
+  }
+}
