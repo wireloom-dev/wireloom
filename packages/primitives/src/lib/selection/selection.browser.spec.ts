@@ -23,7 +23,9 @@ import { WlNodesSelection, WlSelectionBox } from './index';
         [(appNodes)]="nodes"
         [panOnDrag]="panOnDrag()"
         [selectionOnDrag]="true"
+        [nodeDragThreshold]="threshold()"
         [selectionMode]="'partial'"
+        (nodeClick)="told.push('node click ' + $event.node.id)"
         (paneClick)="told.push('pane click')"
         (paneContextMenu)="$event.preventDefault(); told.push('pane menu')"
         (selectionStart)="told.push('start')"
@@ -55,6 +57,7 @@ class Canvas {
     { id: 'b', position: { x: 200, y: 50 }, data: {} },
   ]);
   readonly panOnDrag = signal<boolean | number[]>([1]);
+  readonly threshold = signal(1);
   readonly told: string[] = [];
   readonly viewport = viewChild.required(WlFlow, { read: ViewportState });
   readonly selection = viewChild.required(WlFlow, { read: SelectionState });
@@ -153,6 +156,31 @@ describe('selecting in a browser', () => {
     await drag(left, [250, 300]);
     expect([seen('.wl-nodes-selection'), told()]).toEqual([null, ['pane click']]);
     expect(component.nodes().some(({ selected }) => selected)).toBe(false);
+  });
+
+  it('keeps the selection when a press on a node comes up beside it', async () => {
+    const { component, fixture, drag, told } = await show();
+    component.threshold.set(20);
+    await fixture.whenStable();
+    await drag(left, [100, 80]);
+    expect(told()).toEqual(['node click a']);
+    await drag(left, [205, 80], [195, 80]);
+    expect(told()).toEqual([]);
+    expect(component.nodes().map(({ selected }) => Boolean(selected))).toEqual([true, false]);
+    // The next press is a press like any other.
+    await drag(left, [195, 80]);
+    expect(told()).toEqual(['pane click']);
+  });
+
+  it('hears of no click after a pan or a marquee that came back to where it began', async () => {
+    const { component, drag, told } = await show();
+    await drag(left, [250, 300], [255, 300], [250, 300]);
+    expect(told()).toEqual(['start', 'end']);
+    component.panOnDrag.set(true);
+    await drag(left, [250, 300], [255, 300], [250, 300]);
+    expect(told()).toEqual([]);
+    await drag(left, [250, 300]);
+    expect(told()).toEqual(['pane click']);
   });
 
   it('moves the viewport with the middle button over the box, which stays around the nodes', async () => {

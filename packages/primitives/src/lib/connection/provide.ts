@@ -2,7 +2,7 @@ import type { Provider } from '@angular/core';
 import { ConnectionState } from '../contracts';
 import { FLOW_BEHAVIORS, FLOW_COMMANDS, FLOW_GESTURES } from '../tokens';
 import type { FlowCommand } from '../types';
-import { provideBuiltIn } from '../utils/extensions';
+import { provideBuiltIns } from '../utils/extensions';
 import { cancelConnection } from './commands';
 import { Connecting } from './connecting';
 import { DefaultConnectionState } from './default-connection-state';
@@ -16,8 +16,8 @@ export function provideConnection(): Provider[] {
     { provide: ConnectionState, useClass: DefaultConnectionState },
     Connecting,
     MadeConnections,
-    ...[Connect, ClickConnect, Reconnect].flatMap((gesture) => provideBuiltIn(FLOW_GESTURES, () => gesture)),
-    ...provideBuiltIn(FLOW_COMMANDS, () => cancelConnection as FlowCommand),
-    ...provideBuiltIn(FLOW_BEHAVIORS, () => startConnection),
+    ...provideBuiltIns(FLOW_GESTURES, Connect, ClickConnect, Reconnect),
+    ...provideBuiltIns(FLOW_COMMANDS, cancelConnection as FlowCommand),
+    ...provideBuiltIns(FLOW_BEHAVIORS, startConnection),
   ];
 }

@@ -1296,7 +1296,7 @@ export const isNode: typeof isNodeBase;
 export function isNodeBase<NodeType extends NodeBase = Node_2>(value: unknown): value is NodeType;
 
 // @public
-export function isNodeIntersecting<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, target: Readonly<{
+export function isNodeIntersecting<Item extends InternalNode<NodeBase>>(index: Pick<SpatialIndex<Item>, 'get'>, target: Readonly<{
     id: string;
 }> | Readonly<Rect>, area: Readonly<Rect>, partially?: boolean): boolean;
 

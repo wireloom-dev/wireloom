@@ -7,13 +7,13 @@
 import { clamp } from '../../geometry/index.js';
 import { defaults, type Viewport, type WheelSample } from '../../model/index.js';
 import { scaleBy, translateBy, wheelPanDelta, wheelZoomFactor } from '../../viewport/index.js';
+import { event } from '../session/steps.js';
 import { wheelPans } from './gate.js';
 import {
   begin,
   grabAt,
   hold,
   interrupt,
-  moved,
   preventDefault,
   regrab,
   show,
@@ -38,15 +38,15 @@ function pan(state: PanZoomState, sample: WheelSample, { viewport, geometry, opt
   const speed = options.panOnScrollSpeed;
   const next = translateBy(viewport, { x: -x * speed, y: -y * speed }, { ...options, ...geometry });
   // Upstream reports the first sample as the start only, with the viewport after it.
-  const event = moved(state.moving ? 'move' : 'moveStart', next, sample);
-  return step(open(state, sample, null), [preventDefault, interrupt(next), event], sample.time);
+  const movement = event(state.moving ? 'move' : 'moveStart', next, sample);
+  return step(open(state, sample, null), [preventDefault, interrupt(next), movement], sample.time);
 }
 
 const zoomed = (state: PanZoomState, sample: WheelSample, before: Viewport, shown: PanZoomViewportEffect) => [
   preventDefault,
   ...begin(state, before, sample),
   shown,
-  moved('move', shown.viewport, sample),
+  event('move', shown.viewport, sample),
 ];
 
 function pinch(state: PanZoomState, sample: WheelSample, context: Context): Step {

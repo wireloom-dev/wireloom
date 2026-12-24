@@ -19,6 +19,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { createContext, useContext, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import type { Methods } from '../src/shared/calls';
 import { details } from '../src/shared/details';
 import '../src/shared/page.css';
 import { pageFrom } from '../src/shared/pages';
@@ -63,12 +64,21 @@ function ResizableNode({ data }: NodeProps<LabelNode>) {
 const nodeTypes = { ports: PortsNode, resizable: ResizableNode };
 
 // Filled in by the component, which owns the state.
-const live: Pick<ProbeSource, 'nodes' | 'edges' | 'set'> = { nodes: () => [], edges: () => [], set: () => undefined };
+const live: Pick<ProbeSource, 'nodes' | 'edges' | 'set'> & { methods: Methods | null } = {
+  nodes: () => [],
+  edges: () => [],
+  set: () => undefined,
+  methods: null,
+};
 const recorder = new Recorder({
   prefix: 'react-flow',
   nodes: () => live.nodes(),
   edges: () => live.edges(),
   set: (next) => live.set(next),
+  methods: () => {
+    if (!live.methods) throw new Error('The flow has not started.');
+    return live.methods;
+  },
 });
 
 const log = (name: string) => () => recorder.log(name);
@@ -163,6 +173,9 @@ function App() {
           edges={edges}
           nodeTypes={nodeTypes}
           isValidConnection={isValidConnection}
+          onInit={(instance) => {
+            live.methods = instance;
+          }}
           onNodesChange={(changes) => {
             recorder.logChanges('node', changes);
             applyNodeChanges(changes);

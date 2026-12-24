@@ -19,6 +19,7 @@ import type {
   ViewportEffect,
   WakeEffect,
 } from '../session/index.js';
+import { event } from '../session/steps.js';
 import type { PanZoomGateOptions, PanZoomGateState, PanZoomTarget } from './gate.js';
 
 /** What the runtime knows about the pane. */
@@ -172,12 +173,6 @@ export const interrupt = (viewport: Readonly<Viewport>): PanZoomViewportEffect =
   viewport,
   interrupt: true,
 });
-export const moved = (
-  name: 'moveStart' | 'move' | 'moveEnd',
-  detail: Readonly<Viewport>,
-  sample: Sample | null,
-): PanZoomEvent => ({ type: 'event', name, detail, sample });
-
 export const targetOf = ({ nodeId, edgeId, noPan = false, noWheel = false }: SampleTarget): PanZoomTarget => ({
   noPan,
   noWheel,
@@ -186,7 +181,7 @@ export const targetOf = ({ nodeId, edgeId, noPan = false, noWheel = false }: Sam
 
 /** The start of a movement, unless one is under way. */
 export const begin = (state: PanZoomState, viewport: Readonly<Viewport>, sample: Sample): PanZoomEvent[] =>
-  state.moving ? [] : [moved('moveStart', viewport, sample)];
+  state.moving ? [] : [event('moveStart', viewport, sample)];
 
 export const grabAt = (point: Readonly<XYPosition>, viewport: Readonly<Viewport>): PanZoomGrab => ({
   point,
@@ -221,6 +216,6 @@ export function settle(
   sample: Sample | null,
 ): [PanZoomState, PanZoomEvent[]] {
   if (state.press || state.wheel) return [state, []];
-  const end = state.moving ? [moved('moveEnd', viewport, sample)] : [];
+  const end = state.moving ? [event('moveEnd', viewport, sample)] : [];
   return [{ ...state, moving: false, latest: null }, end];
 }

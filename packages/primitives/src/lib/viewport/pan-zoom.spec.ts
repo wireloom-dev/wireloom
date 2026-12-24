@@ -205,14 +205,26 @@ describe('pan by dragging', () => {
     expect(viewport().x).toBe(25);
   });
 
-  it('ends a transition, at the latest with the release', async () => {
-    const { driver, state, clock } = setup();
+  it('ends a transition with the press', async () => {
+    const { driver, state, clock, viewport } = setup();
     const animated = state.setViewport({ x: 100, y: 0, zoom: 1 }, { duration: 300 });
     clock.advance(100);
     driver.down(at(0, 0));
-    driver.up();
     expect(await animated).toBe(false);
     expect(clock.scheduled).toBe(0);
+    const { x } = viewport();
+    expect(x).toBeGreaterThan(0);
+    clock.advance(100);
+    driver.up();
+    expect(viewport().x).toBe(x);
+  });
+
+  it('leaves a transition alone that a press on a node does not touch', () => {
+    const { driver, state, clock } = setup();
+    void state.setViewport({ x: 100, y: 0, zoom: 1 }, { duration: 300 });
+    clock.advance(100);
+    driver.down(at(0, 0), targetOf({ kind: 'node', id: 'free' }, { boundaries: ['nopan'] }));
+    expect(clock.scheduled).toBeGreaterThan(0);
   });
 });
 
@@ -393,6 +405,14 @@ describe('two fingers', () => {
     touch('move', 0, 310, 300, node('free'));
     touch('down', 1, 410, 300);
     touch('move', 1, 510, 300);
+    expect(viewport().zoom).toBeCloseTo(2, 9);
+  });
+
+  it('zoom when the first one is on an edge', () => {
+    const { touch, viewport } = setup();
+    touch('down', 0, 300, 300, edge);
+    touch('down', 1, 400, 300);
+    touch('move', 1, 500, 300);
     expect(viewport().zoom).toBeCloseTo(2, 9);
   });
 

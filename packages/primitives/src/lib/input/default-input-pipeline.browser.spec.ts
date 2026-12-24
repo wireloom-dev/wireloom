@@ -608,9 +608,18 @@ describe('a click and a drag', () => {
     await mouse.down('right');
     await mouse.move(170, 200);
     await mouse.up();
-    document.removeEventListener('contextmenu', listen);
     expect(log.at(-1)).toBe('pan end 170,200 pane');
     expect(prevented).toEqual([true, true]);
+    // With the pan key it is the left button that pans.
+    log = [];
+    const space = { key: ' ', code: 'Space', windowsVirtualKeyCode: 32 };
+    await protocol().send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...space });
+    await mouse.down('right');
+    await mouse.up();
+    await protocol().send('Input.dispatchKeyEvent', { type: 'keyUp', ...space });
+    document.removeEventListener('contextmenu', listen);
+    expect(log).toEqual(['menu']);
+    expect(prevented).toEqual([true, true, false]);
   });
 });
 

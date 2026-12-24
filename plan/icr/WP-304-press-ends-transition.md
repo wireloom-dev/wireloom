@@ -1,6 +1,6 @@
 # WP-304: a press on the pane ends a transition at once
 
-Status: open
+Status: accepted
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -58,3 +58,4 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 
 ## Outcome
 
+Accepted 2026-12-24. Applied as proposed. Test: `pan-zoom.spec.ts`, ends a transition with the press.

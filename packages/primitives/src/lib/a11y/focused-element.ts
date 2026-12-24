@@ -1,5 +1,5 @@
 import { Injector, afterNextRender, inject, untracked } from '@angular/core';
-import { getOverlappingArea, isSelectable, rectToRendererRect, type XYPosition } from '@wireloom/kernel';
+import { defaults, getOverlappingArea, isSelectable, rectToRendererRect, type XYPosition } from '@wireloom/kernel';
 import {
   EdgesState,
   ElementRegistry,
@@ -15,15 +15,7 @@ import { injectLazy } from '../utils/inject-lazy';
 
 type Owner = NonNullable<FlowTarget['owner']>;
 
-const arrows: Readonly<Record<string, Readonly<XYPosition>>> = {
-  ArrowUp: { x: 0, y: -1 },
-  ArrowDown: { x: 0, y: 1 },
-  ArrowLeft: { x: -1, y: 0 },
-  ArrowRight: { x: 1, y: 0 },
-};
-/** How far an arrow key moves a node without a grid. */
-const pixels = 5;
-const shiftFactor = 4;
+const { arrowKeyDiffs, arrowKeyStep, arrowKeyShiftFactor } = defaults;
 
 /** The name upstream announces: the key without `Arrow`. */
 const directionOf = ({ x, y }: Readonly<XYPosition>): string =>
@@ -61,10 +53,10 @@ export class FocusedElement {
         actInsideInputWithModifier: false,
       },
       {
-        keyCode: Object.keys(arrows).flatMap((key) => [key, `Shift+${key}`]),
+        keyCode: Object.keys(arrowKeyDiffs).flatMap((key) => [key, `Shift+${key}`]),
         command: 'selection.move',
         when: ({ target }) => this.moves(target),
-        inputFor: ({ key, modifiers }) => this.step(key, modifiers.shift ? shiftFactor : 1),
+        inputFor: ({ key, modifiers }) => this.step(key, modifiers.shift ? arrowKeyShiftFactor : 1),
         actInsideInputWithModifier: false,
       },
     ];
@@ -179,10 +171,10 @@ export class FocusedElement {
   }
 
   private step(key: string, factor: number): XYPosition {
-    const { x = 0, y = 0 } = arrows[key] ?? {};
+    const { x = 0, y = 0 } = arrowKeyDiffs[key] ?? {};
     const [width, height] = untracked(this.options.get('snapToGrid'))
       ? untracked(this.options.get('snapGrid'))
-      : [pixels, pixels];
+      : [arrowKeyStep, arrowKeyStep];
     return { x: x * width * factor, y: y * height * factor };
   }
 }

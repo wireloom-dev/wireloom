@@ -4,7 +4,7 @@
  * components/Handle/index.tsx, components/EdgeWrapper/EdgeUpdateAnchors.tsx and
  * container/Pane/index.tsx at 510a0c407862637b4ee4e8c43ef17174e770fce0.
  */
-import { pointToRendererPoint, rendererPointToPoint } from '../../geometry/index.js';
+import { rendererPointToPoint } from '../../geometry/index.js';
 import type { ConnectingEdge } from '../../graph/index.js';
 import {
   initialConnection,
@@ -23,12 +23,9 @@ import {
   type Node,
   type OnConnectStartParams,
   type PointerSample,
-  type Transform,
-  type Viewport,
   type XYPosition,
 } from '../../model/index.js';
 import { getClosestHandle, type SpatialIndex } from '../../spatial/index.js';
-import { calcAutoPan } from '../../viewport/index.js';
 import type {
   AutoPanEffect,
   ConnectionEffect,
@@ -37,6 +34,16 @@ import type {
   SessionProtocol,
   SessionStep,
 } from '../session/index.js';
+import {
+  autoPan as autoPanEffect,
+  autoPanAt,
+  event,
+  isSamePoint,
+  requestAutoPan,
+  rest,
+  toFlow,
+  transformOf,
+} from '../session/steps.js';
 import { centerOf, findHandle } from './find-handle.js';
 import { connectionBetween, isConnectionValid, type ConnectHandle } from './validity.js';
 
@@ -134,8 +141,6 @@ type Context = SessionContext<ConnectGeometry, ConnectOptions>;
 type Step = SessionStep<ConnectState, ConnectEffect>;
 type Active = Extract<ConnectState, { status: 'active' }>;
 
-const rest = (state: ConnectState): Step => ({ state, effects: [] });
-
 const over = ({ connectionMode }: ConnectState, status: 'ended' | 'cancelled'): ConnectState => ({
   status,
   connectionMode,
@@ -143,11 +148,6 @@ const over = ({ connectionMode }: ConnectState, status: 'ended' | 'cancelled'): 
   clickStart: null,
   drag: null,
 });
-
-const transformOf = ({ x, y, zoom }: Readonly<Viewport>): Transform => [x, y, zoom];
-
-const isSamePoint = (a: Readonly<XYPosition> | null, b: Readonly<XYPosition> | null): boolean =>
-  a?.x === b?.x && a?.y === b?.y;
 
 const startParams = ({ nodeId, handleId, type }: HandleRef): OnConnectStartParams => ({
   nodeId,
@@ -176,24 +176,19 @@ function place(
   // Without its node the connection goes on from where it was, as upstream.
   const node = geometry.nodes.get(connection.fromNode.id)?.value;
   const from = node ? centerOf(node, connection.fromHandle) : connection.from;
-  const to = pointToRendererPoint(end, transformOf(viewport));
+  const to = toFlow(end, viewport);
   return isSamePoint(from, connection.from) && isSamePoint(to, connection.to)
     ? connection
     : { ...connection, from, to };
 }
 
-/** Adds the auto-pan request to a step when the velocity is not the one asked for before. */
-function requestAutoPan(state: Active, effects: readonly ConnectEffect[], { geometry, options }: Context): Step {
-  const [x, y] = options.autoPanOnConnect
-    ? calcAutoPan(state.connection.pointer, geometry.size, options.autoPanSpeed)
-    : [0, 0];
-  const velocity = x === 0 && y === 0 ? null : { x, y };
-  if (isSamePoint(velocity, state.drag.autoPan)) return { state, effects };
-  return {
-    state: { ...state, drag: { ...state.drag, autoPan: velocity } },
-    effects: [...effects, { type: 'autoPan', velocity }],
-  };
-}
+/** The step of a connection that goes on, with the auto-pan its pointer asks for. */
+const goOn = (state: Active, effects: readonly ConnectEffect[], { geometry, options }: Context): Step =>
+  requestAutoPan(
+    state,
+    effects,
+    autoPanAt(options.autoPanOnConnect, state.connection.pointer, geometry.size, options.autoPanSpeed),
+  );
 
 function begin(
   drag: ConnectDrag,
@@ -206,9 +201,9 @@ function begin(
   const effects: ConnectEffect[] = [{ type: 'connection', state: connection }];
   if (reconnecting) {
     const detail = { edgeId: reconnecting.edge.id, handleType: reconnecting.fixedEnd };
-    effects.push({ type: 'event', name: 'reconnectStart', detail, sample });
+    effects.push(event('reconnectStart', detail, sample));
   }
-  effects.push({ type: 'event', name: 'connectStart', detail: startParams(from), sample });
+  effects.push(event('connectStart', startParams(from), sample));
   return { state: { status: 'active', connectionMode, connection, clickStart: null, drag }, effects };
 }
 
@@ -223,6 +218,15 @@ function measuredEnd(
   return handle ? { node, handle: { ...handle, ...centerOf(node, handle) } } : null;
 }
 
+/** What a connection to a handle would be, `null` when it is not allowed. */
+const connectionTo = (
+  from: HandleRef,
+  to: ConnectHandle | null | undefined,
+  connectionMode: ConnectionMode,
+  { isValidConnection }: ConnectOptions,
+): Connection | null =>
+  to && isConnectionValid(from, to, { connectionMode, isValidConnection }) ? connectionBetween(from, to) : null;
+
 /** Looks for the end of the connection at the pointer. */
 function follow(state: Active, sample: PointerSample, context: Context): Step {
   const { connectionMode, connection: previous, drag } = state;
@@ -231,7 +235,7 @@ function follow(state: Active, sample: PointerSample, context: Context): Step {
   const pointer = { ...sample.container };
   const closest = getClosestHandle(
     geometry.nodes,
-    pointToRendererPoint(pointer, transform),
+    toFlow(pointer, viewport),
     options.connectionRadius,
     drag.origin.fromHandle,
   );
@@ -239,23 +243,21 @@ function follow(state: Active, sample: PointerSample, context: Context): Step {
   const hit =
     sample.target.handle ?? (closest && { nodeId: closest.nodeId, handleId: closest.id ?? null, type: closest.type });
   const to = hit && geometry.handle(hit);
-  const isAccepted =
-    !!to && isConnectionValid(drag.from, to, { connectionMode, isValidConnection: options.isValidConnection });
+  const result = connectionTo(drag.from, to, connectionMode, options);
   const measured = to ? measuredEnd(geometry, to, connectionMode) : null;
-  const snapped = isAccepted ? measured?.handle : undefined;
+  const snapped = result ? measured?.handle : undefined;
   const end = snapped ? rendererPointToPoint(snapped, transform) : pointer;
   const next: ConnectionInProgress<Node> = {
     ...previous,
     // As upstream, a refused handle counts only when one is within the radius.
-    isValid: isAccepted || (closest ? false : null),
+    isValid: result !== null || (closest ? false : null),
     toHandle: measured?.handle ?? null,
     toPosition: snapped?.position ?? oppositePosition[drag.origin.fromPosition],
     toNode: measured?.node ?? null,
     pointer,
   };
   const connection = place(next, end, context);
-  const result = isAccepted ? connectionBetween(drag.from, to) : null;
-  return requestAutoPan(
+  return goOn(
     { ...state, connection, drag: { ...drag, end, result } },
     [{ type: 'connection', state: connection }],
     context,
@@ -276,17 +278,17 @@ function finish(
   if (result) {
     effects.push(
       reconnecting
-        ? { type: 'event', name: 'reconnect', detail: { edgeId: reconnecting.edge.id, connection: result }, sample }
-        : { type: 'event', name: 'connect', detail: result, sample },
+        ? event('reconnect', { edgeId: reconnecting.edge.id, connection: result }, sample)
+        : event('connect', result, sample),
     );
   }
-  effects.push({ type: 'event', name: 'connectEnd', detail: connectionState, sample });
+  effects.push(event('connectEnd', connectionState, sample));
   if (reconnecting) {
     const detail = { edgeId: reconnecting.edge.id, handleType: reconnecting.fixedEnd, connectionState };
-    effects.push({ type: 'event', name: 'reconnectEnd', detail, sample });
+    effects.push(event('reconnectEnd', detail, sample));
   }
   effects.push({ type: 'connection', state: initialConnection });
-  if (autoPan) effects.push({ type: 'autoPan', velocity: null });
+  if (autoPan) effects.push(autoPanEffect(null));
   return { state: over(state, status), effects };
 }
 
@@ -298,8 +300,8 @@ function finishClick(
   sample: PointerSample | null,
 ): Step {
   const effects: ConnectEffect[] = [];
-  if (result) effects.push({ type: 'event', name: 'connect', detail: result, sample });
-  effects.push({ type: 'event', name: 'clickConnectEnd', detail: finalState(initialConnection), sample });
+  if (result) effects.push(event('connect', result, sample));
+  effects.push(event('clickConnectEnd', finalState(initialConnection), sample));
   return { state: over(state, status), effects };
 }
 
@@ -345,7 +347,7 @@ export const connectSession: SessionProtocol<
     if (input.kind === 'click') {
       return {
         state: { status: 'pending', connectionMode, connection: initialConnection, clickStart: from, drag: null },
-        effects: [{ type: 'event', name: 'clickConnectStart', detail: startParams(from), sample }],
+        effects: [event('clickConnectStart', startParams(from), sample)],
       };
     }
 
@@ -362,7 +364,7 @@ export const connectSession: SessionProtocol<
       fromHandle,
       fromPosition: position,
       fromNode: node,
-      to: pointToRendererPoint(pointer, transformOf(viewport)),
+      to: toFlow(pointer, viewport),
       toHandle: null,
       toPosition: oppositePosition[position],
       toNode: null,
@@ -395,10 +397,8 @@ export const connectSession: SessionProtocol<
         return isPane ? finishClick(state, 'cancelled', null, sample) : rest(state);
       }
       const to = context.geometry.handle(handle);
-      const { connectionMode, clickStart } = state;
-      const { isValidConnection } = context.options;
-      const isAccepted = !!to && isConnectionValid(clickStart, to, { connectionMode, isValidConnection });
-      return finishClick(state, 'ended', isAccepted ? connectionBetween(clickStart, to) : null, sample);
+      const result = connectionTo(state.clickStart, to, state.connectionMode, context.options);
+      return finishClick(state, 'ended', result, sample);
     }
     if (sample.pointerId !== state.drag?.press.pointerId) return rest(state);
     // What the last move found counts, not where the pointer went up, as upstream.
@@ -417,6 +417,6 @@ export const connectSession: SessionProtocol<
     if (state.status !== 'active') return rest(state);
     const connection = place(state.connection, state.drag.end, context);
     const effects: ConnectEffect[] = connection === state.connection ? [] : [{ type: 'connection', state: connection }];
-    return requestAutoPan({ ...state, connection }, effects, context);
+    return goOn({ ...state, connection }, effects, context);
   },
 };

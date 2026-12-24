@@ -50,6 +50,16 @@ export function provideBuiltIn<T>(token: ExtensionToken<T>, factory: () => T): P
 }
 
 /**
+ * Registers values of the library that need no injection context.
+ *
+ * @param token - the extension point
+ * @param values - the values, in this order
+ */
+export function provideBuiltIns<T>(token: ExtensionToken<T>, ...values: readonly T[]): Provider[] {
+  return values.flatMap((value) => provideBuiltIn(token, () => value));
+}
+
+/**
  * Everything registered for an extension point: the values of the library, then the ones of the
  * application from the outermost injector to the nearest, each in the order it was provided.
  *

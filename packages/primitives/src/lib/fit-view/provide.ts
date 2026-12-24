@@ -2,7 +2,7 @@ import type { Provider } from '@angular/core';
 import { FitViewController } from '../contracts';
 import { FLOW_BEHAVIORS, FLOW_COMMANDS } from '../tokens';
 import type { FlowCommand } from '../types';
-import { provideBuiltIn } from '../utils/extensions';
+import { provideBuiltIns } from '../utils/extensions';
 import { fitView } from './commands';
 import { DefaultFitViewController } from './default-fit-view-controller';
 import { startFitView } from './start-fit-view';
@@ -11,7 +11,7 @@ import { startFitView } from './start-fit-view';
 export function provideFitView(): Provider[] {
   return [
     { provide: FitViewController, useClass: DefaultFitViewController },
-    ...provideBuiltIn(FLOW_COMMANDS, () => fitView as FlowCommand),
-    ...provideBuiltIn(FLOW_BEHAVIORS, () => startFitView),
+    ...provideBuiltIns(FLOW_COMMANDS, fitView as FlowCommand),
+    ...provideBuiltIns(FLOW_BEHAVIORS, startFitView),
   ];
 }

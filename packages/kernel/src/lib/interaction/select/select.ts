@@ -2,7 +2,7 @@
  * The select session: the marquee. Ported from xyflow packages/react/src/container/Pane/index.tsx at
  * 510a0c407862637b4ee4e8c43ef17174e770fce0.
  */
-import { pointToRendererPoint, rectToRendererRect, rendererPointToPoint } from '../../geometry/index.js';
+import { rectToRendererRect, rendererPointToPoint } from '../../geometry/index.js';
 import {
   SelectionMode,
   type Dimensions,
@@ -12,12 +12,9 @@ import {
   type PointerSample,
   type Rect,
   type SelectionRect,
-  type Transform,
-  type Viewport,
   type XYPosition,
 } from '../../model/index.js';
 import { getNodesInViewport, type SpatialIndex } from '../../spatial/index.js';
-import { calcAutoPan } from '../../viewport/index.js';
 import type {
   AutoPanEffect,
   ChangesEffect,
@@ -26,6 +23,15 @@ import type {
   SessionProtocol,
   SessionStep,
 } from '../session/index.js';
+import {
+  autoPan as autoPanEffect,
+  autoPanAt,
+  event,
+  isSamePoint,
+  rest,
+  toFlow,
+  transformOf,
+} from '../session/steps.js';
 import { clearSelection, replaceSelection, type SelectedIds, type SelectionChanges } from './selection.js';
 
 /** What starts a select session: a press, on the pane or anywhere while the selection key is held. */
@@ -93,12 +99,9 @@ export type SelectEvent = EventEffect<'selectionStart', null> | EventEffect<'sel
 export type SelectEffect = ChangesEffect | AutoPanEffect | SelectEvent;
 
 type Context = SessionContext<SelectGeometry, SelectOptions>;
-type Step = SessionStep<SelectState, SelectEffect>;
 type Active = Extract<SelectState, { status: 'active' }>;
 
 const emptySelection: SelectedIds = { nodeIds: [], edgeIds: [] };
-
-const rest = (state: SelectState): Step => ({ state, effects: [] });
 
 const over = ({ pointerId, start }: SelectState, status: 'ended' | 'cancelled'): SelectState => ({
   status,
@@ -106,8 +109,6 @@ const over = ({ pointerId, start }: SelectState, status: 'ended' | 'cancelled'):
   start,
   marquee: null,
 });
-
-const transformOf = ({ x, y, zoom }: Readonly<Viewport>): Transform => [x, y, zoom];
 
 /** The effect of some changes, or none when there are none. */
 const changesEffects = ({ nodeChanges, edgeChanges }: SelectionChanges, live: boolean): ChangesEffect[] =>
@@ -133,13 +134,6 @@ function select(rect: Readonly<Rect>, { geometry, options, viewport }: Context):
     }
   }
   return { nodeIds: nodes.map(({ id }) => id), edgeIds: [...edgeIds] };
-}
-
-/** The velocity to pan with while the pointer is here, `null` for none. */
-function autoPanAt(pointer: Readonly<XYPosition>, { geometry, options }: Context): XYPosition | null {
-  if (!options.autoPanOnSelection) return null;
-  const [x, y] = calcAutoPan(pointer, geometry.size, options.autoPanSpeed);
-  return x === 0 && y === 0 ? null : { x, y };
 }
 
 /**
@@ -177,10 +171,9 @@ function draw(
     }),
     true,
   );
-  const autoPan = autoPanAt(pointer, context);
-  if (autoPan?.x !== last.autoPan?.x || autoPan?.y !== last.autoPan?.y) {
-    effects.push({ type: 'autoPan', velocity: autoPan });
-  }
+  const { geometry, options } = context;
+  const autoPan = autoPanAt(options.autoPanOnSelection, pointer, geometry.size, options.autoPanSpeed);
+  if (!isSamePoint(autoPan, last.autoPan)) effects.push(autoPanEffect(autoPan));
   const marquee: Marquee = {
     rect,
     flowRect: rectToRendererRect(rect, transform),
@@ -228,7 +221,7 @@ export const selectSession: SessionProtocol<
 > = {
   start: ({ sample }, { options, viewport }) => {
     if (sample.button !== 0 || sample.target.noKey || !options.elementsSelectable) return null;
-    const start = pointToRendererPoint(sample.container, transformOf(viewport));
+    const start = toFlow(sample.container, viewport);
     return rest({ status: 'pending', pointerId: sample.pointerId, start, marquee: null });
   },
 
@@ -247,7 +240,7 @@ export const selectSession: SessionProtocol<
       state: frame.state,
       effects: [
         ...changesEffects(clearSelection(geometry.selected), true),
-        { type: 'event', name: 'selectionStart', detail: null, sample },
+        event('selectionStart', null, sample),
         ...frame.effects,
       ],
     };
@@ -258,8 +251,8 @@ export const selectSession: SessionProtocol<
     if (state.status !== 'active') return rest(state.status === 'pending' ? over(state, 'ended') : state);
     // What the last frame found counts, not where the pointer went up, as upstream.
     const { selection, autoPan } = state.marquee;
-    const effects: SelectEffect[] = [{ type: 'event', name: 'selectionEnd', detail: selection, sample }];
-    if (autoPan) effects.push({ type: 'autoPan', velocity: null });
+    const effects: SelectEffect[] = [event('selectionEnd', selection, sample)];
+    if (autoPan) effects.push(autoPanEffect(null));
     return { state: over(state, 'ended'), effects };
   },
 
@@ -268,9 +261,9 @@ export const selectSession: SessionProtocol<
     const { previous, autoPan } = state.marquee;
     const effects: SelectEffect[] = [
       ...changesEffects(replaceSelection(geometry.selected, previous), false),
-      { type: 'event', name: 'selectionEnd', detail: emptySelection, sample: null },
+      event('selectionEnd', emptySelection, null),
     ];
-    if (autoPan) effects.push({ type: 'autoPan', velocity: null });
+    if (autoPan) effects.push(autoPanEffect(null));
     return { state: over(state, 'cancelled'), effects };
   },
 

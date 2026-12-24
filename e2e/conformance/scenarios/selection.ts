@@ -320,6 +320,15 @@ export const selection: readonly Scenario[] = [
     settings: { flow: { snapToGrid: true, snapGrid: [40, 40] } },
     steps: [{ kind: 'pointer', path: [{ node: 'b' }, { move: [4, 3] }] }],
   }),
+  onClicks('a drag with the multi-selection key that moves nothing', {
+    settings: { flow: { snapToGrid: true, snapGrid: [40, 40] } },
+    steps: [
+      { kind: 'pointer', path: [{ node: 'a' }] },
+      { kind: 'pointer', path: [{ node: 'b' }, { move: [4, 3] }], holding: ['Control'] },
+      { kind: 'pointer', path: [{ node: 'a' }, { move: [4, 3] }], holding: ['Control'] },
+      { kind: 'pointer', path: [{ x: 100, y: 500 }, { move: [30, 0] }, { move: [-30, 0] }] },
+    ],
+  }),
   onClicks('context menus while Space pans', {
     settings: { flow: { panOnDrag: [1, 2] } },
     steps: [

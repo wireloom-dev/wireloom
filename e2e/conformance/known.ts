@@ -45,7 +45,7 @@ export interface Moment {
   readonly before: Frame | undefined;
 }
 
-const decisions = 'docs/adr/proposed/WP-304-conformance-deviations.md';
+const decisions = 'docs/adr/0030-conformance-deviations.md';
 const table = 'docs/architecture/public-api.md, deviations from upstream';
 
 const hover = /^events\.(node|edge|pane)Mouse(Enter|Move|Leave)(\.id)?$/;
@@ -77,86 +77,6 @@ const panStepsIn = ({ events }: Frame): number =>
 /** Every entry, the narrower ones first: the first that explains a difference is the one that is reported. */
 export const known: readonly Known[] = [
   {
-    id: 'box-drag-after-marquee',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-native-drag.md',
-    what:
-      'After a marquee drawn with Shift the browser takes a press on the box around the selected nodes for a drag of ' +
-      'its own and cancels the pointer. React Flow prevents that (d3-drag), ours does not and drops the drag.',
-    diverges: true,
-    explains: (_, { pressed, react, ours, before }) =>
-      pressed && Boolean(before?.drawn.selectionBox) && isDragging(react) && !isDragging(ours),
-  },
-  {
-    id: 'selection-order',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-selection-order.md',
-    what: 'React Flow tells the selected elements in the order of the array, ours in the order they were selected in.',
-    explains: ({ path, react, ours }) =>
-      /^events\.selection\w+\.(nodes|edges)$/.test(path) &&
-      String(react).split(' ').sort().join() === String(ours).split(' ').sort().join(),
-  },
-  {
-    id: 'deselecting-keeps-the-focus',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-blur-on-deselect.md',
-    what:
-      'A click or a drag with the multi-selection key that deselects a node or an edge takes the focus from it in ' +
-      'React Flow. Here only the keyboard does that.',
-    diverges: true,
-    explains: ({ path, react, ours }, { pressed, pressedWith, ours: { nodes, edges } }) =>
-      path === 'drawn.focus' &&
-      react === null &&
-      pressed &&
-      pressedWith.has('Control') &&
-      [...nodes, ...edges].some(({ id, selected }) => id === ours && !selected),
-  },
-  {
-    id: 'click-after-a-drag-that-moved-nothing',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-click-after-still-drag.md',
-    what:
-      'A drag that leaves every node where it was, for example within one step of the grid, ends with a click in React ' +
-      'Flow. Here it is no click.',
-    // The click can take the selection away, with the multi-selection key.
-    diverges: true,
-    explains: ({ path }, { input, react, ours }) =>
-      input?.type === 'up' &&
-      has(react, 'nodeClick') &&
-      !has(ours, 'nodeClick') &&
-      has(react, 'nodeDragStop') &&
-      has(ours, 'nodeDragStop') &&
-      (path === 'events.nodeClick' || path === 'drawn.focus' || selecting.test(path)),
-  },
-  {
-    id: 'press-on-a-node-that-ends-beside-it',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-press-that-leaves-its-node.md',
-    what:
-      'A press on a node that comes up beside it, before it was a drag, is no click in React Flow. Here it is a click ' +
-      'on the pane, which clears the selection.',
-    diverges: true,
-    explains: ({ path }, { input, react, ours }) =>
-      input?.type === 'up' &&
-      has(ours, 'paneClick') &&
-      !has(react, 'paneClick') &&
-      (path === 'events.paneClick' || path === 'drawn.focus' || selecting.test(path)),
-  },
-  {
-    id: 'press-during-a-transition',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-press-ends-transition.md',
-    what:
-      'A press on the pane ends a transition of the viewport in React Flow. Here the transition goes on until the ' +
-      'press has become a drag or has come up.',
-    diverges: true,
-    explains: ({ path }, { input, react, ours, before }) =>
-      input?.type === 'down' &&
-      (path.startsWith('drawn.viewport.') || /^events\.move(End)?$/.test(path)) &&
-      before?.drawn.viewport.zoom === react.drawn.viewport.zoom &&
-      react.drawn.viewport.zoom !== ours.drawn.viewport.zoom,
-  },
-  {
     id: 'the-menu-of-a-node-is-not-the-one-of-the-pane',
     kind: 'deviation',
     source: `${decisions}, 20`,
@@ -184,19 +104,9 @@ export const known: readonly Known[] = [
       has(frame.ours, 'moveStart'),
   },
   {
-    id: 'context-menu-while-the-pan-key-is-held',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-context-menu-with-pan-key.md',
-    what:
-      'With panOnDrag for the right button and Space held, only the left button pans. The right one opens the menu in ' +
-      'React Flow; here the pipeline leaves the menu to a pan that never comes.',
-    explains: ({ path, ours }, { options, held }) =>
-      path === 'events.paneContextMenu' && listOf(ours).length === 0 && held.has('Space') && options.panOnDrag !== true,
-  },
-  {
     id: 'click-connect-end-order',
-    kind: 'difference',
-    source: 'plan/icr/WP-304-click-connect-end.md',
+    kind: 'deviation',
+    source: `${decisions}, 23`,
     what: 'A click on the pane that gives up a connection tells clickConnectEnd before paneClick, ours after it.',
     explains: ({ path, react, ours }) =>
       path === 'events.order' &&
@@ -540,17 +450,78 @@ export const known: readonly Known[] = [
     },
   },
   {
+    id: 'a-change-names-what-changes',
+    kind: 'deviation',
+    source: `${decisions}, 24`,
+    what:
+      'updateNode and updateNodeData ask for a change with the fields that change. React Flow asks to replace the ' +
+      'node by a new one.',
+    explains: ({ path }, { input }) =>
+      input?.type === 'call' &&
+      input.call.method.startsWith('updateNode') &&
+      /^changes\.node\.(replace|update|data)$/.test(path),
+  },
+  {
+    id: 'fit-view-does-not-wait-for-a-render',
+    kind: 'deviation',
+    source: `${decisions}, 25`,
+    what:
+      'fitView() begins at once. React Flow begins after its next render, so its transition is one frame behind and ' +
+      'ends at the same viewport.',
+    explains: ({ path }, { input, earlier }) => {
+      const last = input?.type === 'rest' ? earlier.at(-1) : input;
+      return (
+        last?.type === 'call' &&
+        last.call.method === 'fitView' &&
+        last.call.args[0]?.duration !== undefined &&
+        // Once it is still, the viewport has to be the same.
+        (path === 'events.move' || (input?.type === 'call' && path.startsWith('drawn.viewport.')))
+      );
+    },
+  },
+  {
     id: 'every-finger-moves-by-itself',
     kind: 'deviation',
     source: `${decisions}, 10`,
     what:
       'Pointer events tell of one finger after the other, so a movement of two fingers is two steps that end at the ' +
-      'same viewport. React Flow gets one touch event for both.',
-    explains: ({ path, react, ours }, { input }) =>
-      path === 'events.move' &&
-      input?.type === 'touch' &&
-      listOf(react).length < listOf(ours).length &&
-      JSON.stringify(listOf(react).at(-1)) === JSON.stringify(listOf(ours).at(-1)),
+      'same viewport. React Flow gets one touch event for both, or two that tell the same when the fingers went down ' +
+      'on different elements.',
+    explains: ({ path }, { input, react, ours }) => {
+      const [theirs, own] = [react, ours].map(({ events }) => events.filter(({ name }) => name === 'move'));
+      return (
+        /^events\.move(\.(x|y|zoom))?$/.test(path) &&
+        input?.type === 'touch' &&
+        listOf(theirs).length <= listOf(own).length &&
+        JSON.stringify(theirs?.at(-1)) === JSON.stringify(own?.at(-1))
+      );
+    },
+  },
+  {
+    id: 'a-finger-drags-beside-another',
+    kind: 'deviation',
+    source: `${decisions}, 27`,
+    what:
+      'A finger on a node drags it while another finger is down, and the other one does not pan then. React Flow drags ' +
+      'nothing with two fingers on the screen.',
+    diverges: true,
+    explains: (_, { input, react, ours }) =>
+      input?.type === 'touch' && input.points.length > 1 && has(ours, 'nodeDragStart') && !has(react, 'nodeDragStart'),
+  },
+  {
+    id: 'a-pinch-leaves-no-connection-behind',
+    kind: 'deviation',
+    source: `${decisions}, 26`,
+    what:
+      'A pinch with a finger that went down on a handle takes that press over. In React Flow the handle never hears ' +
+      'that the finger came up, and the next movement of any pointer begins a connection.',
+    diverges: true,
+    explains: ({ path }, { input, react, ours, earlier }) =>
+      input?.type === 'move' &&
+      has(react, 'connectStart') &&
+      !has(ours, 'connectStart') &&
+      earlier.some(({ type }) => type === 'touch') &&
+      /^(events\.(connectStart|move|moveEnd|order)|drawn\.(connectionLine|viewport\..+))$/.test(path),
   },
   {
     id: 'escape-without-a-selection',

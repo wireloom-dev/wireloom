@@ -1,16 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { DestroyRef, PLATFORM_ID, inject, untracked } from '@angular/core';
-import { defaults, type XYPosition } from '@wireloom/kernel';
-import {
-  EdgesState,
-  ElementRegistry,
-  FlowClock,
-  FlowOptions,
-  InputPipeline,
-  Keymap,
-  NodesState,
-  ViewportState,
-} from '../contracts';
+import type { XYPosition } from '@wireloom/kernel';
+import { EdgesState, ElementRegistry, FlowClock, InputPipeline, Keymap, NodesState, ViewportState } from '../contracts';
 import type {
   FlowGesture,
   FlowPart,
@@ -26,19 +17,22 @@ import type {
 } from '../types';
 import { injectLazy } from '../utils/inject-lazy';
 import { KeyEvents } from '../utils/key-events';
+import { listen } from '../utils/listen';
 import { noop } from '../utils/noop';
 import { isTyping } from '../utils/is-typing';
+import { injectOptionReader } from '../utils/option-reader';
 import { GestureArbiter } from './arbiter';
 import { DefaultInteractionState } from './default-interaction-state';
 import { DefaultElementRegistry, hasVisibleFocus } from './element-registry';
 import { GestureList } from './gesture-list';
 import { canvasGestures, decidePress } from './rules';
-import { Sampler, pathAt, pointerTypeOf } from './sampler';
-import { nothing, ownerOf, partKey, partsOf } from './target';
+import { Sampler, middleButton, pathAt, pointerTypeOf, rightButton } from './sampler';
+import { SimulatedPointer } from './simulated-pointer';
+import { nothing, ownerOf, partsOf } from './target';
 import { TargetEvents } from './target-events';
 
-const middleButton = 1;
-const rightButton = 2;
+/** Set by Angular: `false` in a production build, where everything behind it is left out. */
+declare const ngDevMode: unknown;
 
 /** The events an inner flow has taken. A flow inside a node of another one never shares a press with it. */
 const taken = new WeakSet<Event>();
@@ -69,10 +63,7 @@ export class DefaultInputPipeline extends InputPipeline {
   private readonly elements = inject(ElementRegistry);
   private readonly ownElements = inject(DefaultElementRegistry);
   private readonly keyEvents = inject(KeyEvents);
-  private readonly keyScope = inject(FlowOptions).get('keyScope');
-  private readonly noKeyClass = inject(FlowOptions).get('noKeyClass');
-  private readonly panOnDrag = inject(FlowOptions).get('panOnDrag');
-  private readonly selectionOnDrag = inject(FlowOptions).get('selectionOnDrag');
+  private readonly options = injectOptionReader('keyScope', 'noKeyClass', 'panOnDrag', 'selectionOnDrag');
   // These use the pipeline themselves.
   private readonly keymap = injectLazy(Keymap);
   private readonly nodes = injectLazy(NodesState);
@@ -94,9 +85,20 @@ export class DefaultInputPipeline extends InputPipeline {
     },
   });
 
+  /** What `dispatch` needs besides, which only tests call. */
+  private readonly simulated = ngDevMode
+    ? new SimulatedPointer(this.arbiter, this.events, {
+        doubleClick: (target, event) => {
+          this.doubleClick(target, event);
+        },
+        isMenuOfPan: (target) => this.isMenuOfPan(target),
+      })
+    : null;
+
   /** The elements a pointer went down on, up to the flow. */
   private readonly pressed = new Map<number, readonly EventTarget[]>();
-  private lastClick: { readonly part: string; readonly time: number; readonly client: XYPosition } | undefined;
+  /** What the press was on that came up last, and whether a gesture had captured it. A click may follow. */
+  private released: { readonly target: FlowTarget; readonly captured: boolean } | null = null;
   private root: HTMLElement | undefined;
   private detach: Unregister = noop;
 
@@ -158,47 +160,10 @@ export class DefaultInputPipeline extends InputPipeline {
   }
 
   override dispatch(sample: PointerSample | WheelSample | KeySample): void {
+    if (!this.simulated) return;
     if (sample.kind === 'key') this.hearKey(sample);
     else if (sample.kind === 'wheel') this.arbiter.wheel(sample);
-    else this.dispatchPointer(sample);
-  }
-
-  /** A pointer without a browser. The events a browser makes of a press and a release are made here. */
-  private dispatchPointer(sample: PointerSample): void {
-    const { pointerId, pointerType, target, event } = sample;
-    switch (sample.type) {
-      case 'down':
-        this.arbiter.down(sample);
-        return;
-      case 'cancel':
-        this.arbiter.lose(pointerId);
-        return;
-      case 'move':
-        this.arbiter.move(sample);
-        if (pointerType !== 'touch' && !this.arbiter.owns(pointerId)) this.events.hover(target, event);
-        return;
-      case 'up': {
-        const press = this.arbiter.pressOf(pointerId);
-        this.arbiter.up(sample);
-        if (!press || this.arbiter.endedGesture || partKey(press.target.part) !== partKey(target.part)) return;
-        if (press.button === rightButton) {
-          if (!this.isMenuOfPan(target)) this.events.report('context-menu', target, event);
-        } else if (press.button === 0) this.click(sample);
-      }
-    }
-  }
-
-  /** Two clicks near each other count as a double click by the numbers of a double tap. */
-  private click({ target, event, time, client }: PointerSample): void {
-    const part = partKey(target.part);
-    const last = this.lastClick;
-    this.events.report('click', target, event);
-    const again =
-      last?.part === part &&
-      time - last.time <= defaults.doubleTapDelay &&
-      Math.hypot(client.x - last.client.x, client.y - last.client.y) <= defaults.doubleTapDistance;
-    this.lastClick = again ? undefined : { part, time, client };
-    if (again) this.doubleClick(target, event);
+    else this.simulated.dispatch(sample);
   }
 
   private doubleClick(target: FlowTarget, event: MouseEvent): void {
@@ -207,7 +172,7 @@ export class DefaultInputPipeline extends InputPipeline {
   }
 
   private hearKey(sample: KeySample | null): void {
-    if (sample && untracked(this.keyScope) === 'element' && !sample.target) return;
+    if (sample && untracked(this.options).keyScope === 'element' && !sample.target) return;
     for (const handler of [...this.keyHandlers]) handler(sample);
   }
 
@@ -229,22 +194,36 @@ export class DefaultInputPipeline extends InputPipeline {
     const isRetargeted = (event: PointerEvent): boolean =>
       this.arbiter.owns(event.pointerId) || pointerTypeOf(event) === 'touch';
 
+    /** The capture of a gesture moves the click that follows to the flow. */
+    const clicked = (event: MouseEvent): FlowTarget =>
+      this.released?.captured && event.detail > 0
+        ? this.hitTest({ x: event.clientX, y: event.clientY })
+        : targetOf(event);
+    /** Whether the press was on a node a drag could begin on, and came up beside it. As upstream that is no click. */
+    const hasLeftNode = (event: MouseEvent): boolean => {
+      const { owner, boundaries } = this.released?.target ?? nothing;
+      return (
+        owner?.kind === 'node' &&
+        boundaries.has('nopan') &&
+        !boundaries.has('nodrag') &&
+        owner.id !== clicked(event).owner?.id
+      );
+    };
+
     const stops: Unregister[] = [];
     const on = <Type extends keyof HTMLElementEventMap>(
       type: Type,
       handler: (event: HTMLElementEventMap[Type]) => void,
       options?: AddEventListenerOptions,
     ): void => {
-      root.addEventListener(type, handler, options);
-      stops.push(() => {
-        root.removeEventListener(type, handler, options);
-      });
+      stops.push(listen(root, type, handler as (event: Event) => void, options));
     };
 
     on(
       'pointerdown',
       () => {
         this.arbiter.newPress();
+        this.released = null;
       },
       { capture: true },
     );
@@ -270,7 +249,10 @@ export class DefaultInputPipeline extends InputPipeline {
       if (target && !this.arbiter.owns(pointerId)) this.events.hover(target, event);
     });
     on('pointerup', (event) => {
-      if (this.arbiter.pressOf(event.pointerId)) this.arbiter.up(pointer('up', event));
+      const press = this.arbiter.pressOf(event.pointerId);
+      if (!press) return;
+      this.released = { target: press.target, captured: this.arbiter.owns(event.pointerId) };
+      this.arbiter.up(pointer('up', event));
     });
     on('pointercancel', (event) => {
       this.arbiter.lose(event.pointerId);
@@ -278,6 +260,11 @@ export class DefaultInputPipeline extends InputPipeline {
     on('lostpointercapture', (event) => {
       // The one a finger has on the element it went down on ends here too, and means nothing.
       if (event.target === root) this.arbiter.lose(event.pointerId);
+    });
+    on('dragstart', (event) => {
+      // The browser would drag what the last press selected, and take the pointer from the gesture.
+      if ([...this.pressed.keys()].some((id) => this.arbiter.owns(id) || this.arbiter.isPending(id)))
+        event.preventDefault();
     });
     on('pointerleave', (event) => {
       const { pointerId } = event;
@@ -301,14 +288,14 @@ export class DefaultInputPipeline extends InputPipeline {
       'click',
       (event) => {
         // A click made with the keyboard or by a program has no detail, and follows no drag.
-        if (!this.arbiter.endedGesture || event.detail === 0) return;
+        if (event.detail === 0 || !(this.arbiter.endedGesture || hasLeftNode(event))) return;
         event.preventDefault();
         event.stopImmediatePropagation();
       },
       { capture: true },
     );
     on('click', (event) => {
-      if (take(event)) this.events.report('click', targetOf(event), event);
+      if (take(event)) this.events.report('click', clicked(event), event);
     });
     on('dblclick', (event) => {
       if (take(event) && !this.arbiter.endedGesture) this.doubleClick(targetOf(event), event);
@@ -345,11 +332,11 @@ export class DefaultInputPipeline extends InputPipeline {
         const path = event.composedPath();
         // With the scope `element` a key belongs to the innermost flow around the focus, as a press does.
         const inside =
-          untracked(this.keyScope) === 'element'
+          untracked(this.options).keyScope === 'element'
             ? path.find((step) => flowRoots.has(step)) === root
             : path.includes(root);
         const target = inside ? this.elements.resolve(path, root) : null;
-        const inInput = isTyping(path, untracked(this.noKeyClass));
+        const inInput = isTyping(path, untracked(this.options).noKeyClass);
         this.hearKey(sampler.key(event, target, inInput));
       }),
     );
@@ -365,7 +352,7 @@ export class DefaultInputPipeline extends InputPipeline {
       () =>
         decidePress(gesture.name, {
           sample: input,
-          options: { panOnDrag: this.panOnDrag(), selectionOnDrag: this.selectionOnDrag() },
+          options: this.options(),
           selectionKey: this.keymap().isActive('selection')(),
           panKey: this.keymap().isActive('pan')(),
         }).accept,
@@ -381,10 +368,12 @@ export class DefaultInputPipeline extends InputPipeline {
 
   /** Whether a press of the right button here is the business of the pan, which reports the menu when it was no drag. */
   private isMenuOfPan(target: FlowTarget): boolean {
-    const pan = untracked(this.panOnDrag);
+    const pan = untracked(this.options).panOnDrag;
     return (
       typeof pan !== 'boolean' &&
       pan.includes(rightButton) &&
+      // With the key the left button pans, and no other.
+      !untracked(this.keymap().isActive('pan')) &&
       (target.part.kind === 'pane' || (target.part.kind === 'root' && this.isCanvas(target))) &&
       !target.boundaries.has('nopan') &&
       this.gestures.all().some(({ name }) => name === 'pane-pan')

@@ -65,7 +65,7 @@ export function getNodesInViewport<Item extends InternalNode<NodeBase>>(
 
 /** The rectangle meant by a target, and the id when it is a node; `undefined` when the index does not have it. */
 function resolve<T>(
-  index: SpatialIndex<T>,
+  index: Pick<SpatialIndex<T>, 'get'>,
   target: Readonly<{ id: string }> | Readonly<Rect>,
 ): { id?: string; rect: Readonly<Rect> } | undefined {
   if (isRectObject(target)) return { rect: target };
@@ -105,13 +105,13 @@ export function getIntersectingNodes<Item extends InternalNode<NodeBase>>(
 /**
  * Whether a node or a rectangle overlaps an area.
  *
- * @param index - the nodes, as {@link getNodeEntry} makes them
+ * @param index - the nodes, as {@link getNodeEntry} makes them, by id. A `Map` will do
  * @param target - a node of the index, or a rectangle in flow coordinates
  * @param area - the area, in flow coordinates
  * @param partially - whether an overlap is enough; otherwise one of the two must contain the other
  */
 export function isNodeIntersecting<Item extends InternalNode<NodeBase>>(
-  index: SpatialIndex<Item>,
+  index: Pick<SpatialIndex<Item>, 'get'>,
   target: Readonly<{ id: string }> | Readonly<Rect>,
   area: Readonly<Rect>,
   partially = true,

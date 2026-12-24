@@ -1128,6 +1128,7 @@ export interface FocusSample {
 export interface GestureClaim {
     readonly adopt?: readonly number[];
     click?(sample: PointerSample): void;
+    pressed?(): void;
     start?(sample: PointerSample): GestureSession;
     readonly threshold?: {
         readonly distance?: number;
@@ -1156,6 +1157,7 @@ export type GestureRegistration = FlowGestureClass | {
 export interface GestureSession {
     cancel(): void;
     end(sample: PointerSample): void;
+    isClick?(): boolean;
     move(sample: PointerSample): void;
     yield?(): void;
 }

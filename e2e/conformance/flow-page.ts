@@ -162,6 +162,10 @@ export class FlowPage {
         return this.page.evaluate((settings) => {
           window.conformance.set(settings);
         }, input.settings);
+      case 'call':
+        return this.page.evaluate((call) => {
+          window.conformance.call(call);
+        }, input.call);
       case 'rest':
         return;
     }

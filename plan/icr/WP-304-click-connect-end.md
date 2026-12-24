@@ -1,6 +1,6 @@
 # WP-304: `clickConnectEnd` before `paneClick`
 
-Status: open
+Status: declined
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -29,3 +29,4 @@ I have no diff I would vouch for. Two places it can go:
 
 ## Outcome
 
+Declined 2026-12-24: no repair. Only a handler that reads the connection in `(paneClick)` can tell, and both ways to repair it cost more than that: gestures at the start of every flow, or a contract between two features. It is point 23 of [ADR-0030](../../docs/adr/0030-conformance-deviations.md), and `known.ts` refers to that.

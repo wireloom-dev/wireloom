@@ -154,6 +154,18 @@ export const viewport: readonly Scenario[] = [
     ],
   }),
   scenario('two fingers spread', { steps: [{ kind: 'pinch', at: { x: 500, y: 450 }, from: 100, to: 180 }] }),
+  scenario('two fingers spread, the first one on an edge', {
+    steps: [{ kind: 'pinch', at: { edge: 'a-c', by: [40, 0] }, from: 80, to: 160 }],
+  }),
+  scenario('two fingers spread, the first one on a handle', {
+    steps: [
+      { kind: 'pinch', at: { handle: 'c', type: 'source', by: [60, 0] }, from: 120, to: 200 },
+      { kind: 'pointer', path: [pane, { move: [-60, 40] }], clicks: 0 },
+    ],
+  }),
+  scenario('two fingers, the second one on a node', {
+    steps: [{ kind: 'pinch', at: { node: 'a', by: [-80, 0] }, from: 160, to: 200 }],
+  }),
   scenario('two fingers spread and move', {
     steps: [{ kind: 'pinch', at: { x: 500, y: 450 }, from: 180, to: 120, by: [60, 40] }],
   }),

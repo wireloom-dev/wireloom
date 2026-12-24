@@ -2,6 +2,7 @@ import { DestroyRef, afterRenderEffect, computed, inject, untracked } from '@ang
 import { isSelectable, selectOnClick, type ClickTarget } from '@wireloom/kernel';
 import {
   EdgesState,
+  ElementRegistry,
   FlowEvents,
   FlowOptions,
   FlowTransactions,
@@ -11,6 +12,8 @@ import {
   SelectionState,
 } from '../contracts';
 import type { FlowSelection } from '../types';
+import { blurDeselected } from '../utils/blur-deselected';
+import { inOrder } from '../utils/in-order';
 import { injectOptionReader } from '../utils/option-reader';
 import { shallowEqual } from '../utils/shallow-equal';
 
@@ -21,6 +24,7 @@ export function startClickSelection(): void {
   const edges = inject(EdgesState);
   const selection = inject(SelectionState);
   const transactions = inject(FlowTransactions);
+  const elements = inject(ElementRegistry);
   const destroyRef = inject(DestroyRef);
   const multiSelection = inject(Keymap).isActive('multi-selection');
   const elementsSelectable = inject(FlowOptions).get('elementsSelectable');
@@ -33,6 +37,8 @@ export function startClickSelection(): void {
       multiSelectionActive: multiSelection(),
     });
     transactions.commit(changes, { origin: 'user' });
+    if (target.kind === 'node') blurDeselected(elements, changes, 'node', target.node.id);
+    else if (target.kind === 'edge') blurDeselected(elements, changes, 'edge', target.edge.id);
   };
   for (const kind of ['node', 'edge'] as const) {
     destroyRef.onDestroy(
@@ -67,10 +73,11 @@ export function startSelectionEvents(): void {
   const selection = inject(SelectionState);
   const destroyRef = inject(DestroyRef);
 
+  /** As upstream, in the order of the arrays and not in the one they were selected in. */
   const selected = (): FlowSelection =>
     untracked(() => ({
-      nodes: nodes.selectedIds().flatMap((id) => nodes.node(id) ?? []),
-      edges: edges.selectedIds().flatMap((id) => edges.edge(id) ?? []),
+      nodes: inOrder(nodes.ids, nodeIds()).flatMap((id) => nodes.node(id) ?? []),
+      edges: inOrder(edges.ids, edgeIds()).flatMap((id) => edges.edge(id) ?? []),
     }));
 
   for (const [type, output] of [

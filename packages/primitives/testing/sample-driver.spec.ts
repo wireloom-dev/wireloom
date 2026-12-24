@@ -144,4 +144,23 @@ describe('SampleDriver', () => {
       ['a', true, true],
     ]);
   });
+
+  it('says so when the build is one for production, which takes no samples', () => {
+    const { driver, pointers, keys } = open();
+    vi.stubGlobal('ngDevMode', false);
+    try {
+      expect(() => {
+        driver.click({ x: 1, y: 1 });
+      }).toThrow('needs a development build');
+      expect(() => {
+        driver.wheel({ y: 1 });
+      }).toThrow('needs a development build');
+      expect(() => {
+        driver.press('x');
+      }).toThrow('needs a development build');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect([...pointers, ...keys]).toEqual([]);
+  });
 });

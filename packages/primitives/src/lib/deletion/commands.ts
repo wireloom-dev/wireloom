@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { FlowDeletion, FlowTransactions, SelectionState } from '../contracts';
 import type { FlowCommand, FlowCommandInput, FlowCommandResult } from '../types';
+import { hasSelection } from '../utils/has-selection';
 
 type DeleteCommand = FlowCommand<FlowCommandInput<'selection.delete'>, FlowCommandResult<'selection.delete'>>;
 
@@ -24,8 +25,5 @@ export const deleteSelection: DeleteCommand = {
     if (deletedNodes.length + deletedEdges.length > 0) selection.setBoxActive(false);
     return { nodes: deletedNodes.map(toId), edges: deletedEdges.map(toId) };
   },
-  canExecute: () => {
-    const { nodeIds, edgeIds } = inject(SelectionState);
-    return nodeIds().length + edgeIds().length > 0;
-  },
+  canExecute: hasSelection,
 };

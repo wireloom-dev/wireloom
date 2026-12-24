@@ -14,7 +14,7 @@ import { PanZoom } from './pan-zoom';
 
 /**
  * The fingers that are down beside this one and may take part in a pinch: not the ones in an area that
- * does not move the viewport. A node has that boundary because it can be dragged, and gives its drag up.
+ * does not move the viewport. A node and an edge have that boundary for a finger alone, and give it up.
  */
 const otherFingers = (sample: PointerSample, { pointers }: GestureContext): PointerSample[] =>
   sample.pointerType === 'touch'
@@ -22,9 +22,25 @@ const otherFingers = (sample: PointerSample, { pointers }: GestureContext): Poin
         ({ pointerId, pointerType, target }) =>
           pointerId !== sample.pointerId &&
           pointerType === 'touch' &&
-          (!target.boundaries.has('nopan') || target.owner?.kind === 'node'),
+          (!target.boundaries.has('nopan') || target.owner !== null),
       )
     : [];
+
+/** The pointers of a pan or a pinch, for the one session both go on with. */
+const sessionOf = (panZoom: PanZoom): GestureSession => ({
+  move: (sample) => {
+    // One of two fingers went up. The one that stays goes on moving the canvas.
+    if (sample.type === 'up') panZoom.lift(sample);
+    else panZoom.move(sample);
+  },
+  end: (sample) => {
+    panZoom.lift(sample);
+  },
+  cancel: () => {
+    panZoom.cancel();
+  },
+  yield: noop,
+});
 
 /** Dragging the canvas moves it. A second finger makes it a pinch, which goes on with the same session. */
 export class PanePan implements FlowGesture {
@@ -46,21 +62,13 @@ export class PanePan implements FlowGesture {
     };
     return {
       threshold: { distance: panZoom.threshold() },
+      pressed: () => {
+        panZoom.stopTransition();
+      },
       start: () => {
         // The sample that crossed the threshold follows as a move.
         press();
-        return {
-          move: (sample) => {
-            panZoom.move(sample);
-          },
-          end: (sample) => {
-            panZoom.lift(sample);
-          },
-          cancel: () => {
-            panZoom.cancel();
-          },
-          yield: noop,
-        };
+        return sessionOf(panZoom);
       },
       // It ends a transition, may be the second of two taps, and asks for a menu with the right button.
       click: (sample) => {
@@ -89,26 +97,8 @@ export class Pinch implements FlowGesture {
         // The first finger may have waited for its threshold, or dragged a node.
         if (!panZoom.holds(first.pointerId)) panZoom.press(first, second.target);
         panZoom.press(second);
-        return this.session();
+        return sessionOf(panZoom);
       },
-    };
-  }
-
-  private session(): GestureSession {
-    const { panZoom } = this;
-    return {
-      move: (sample) => {
-        // The finger that stays goes on moving the canvas.
-        if (sample.type === 'up') panZoom.lift(sample);
-        else panZoom.move(sample);
-      },
-      end: (sample) => {
-        panZoom.lift(sample);
-      },
-      cancel: () => {
-        panZoom.cancel();
-      },
-      yield: noop,
     };
   }
 }

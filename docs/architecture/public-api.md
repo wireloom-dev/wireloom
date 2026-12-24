@@ -86,6 +86,7 @@ Deliberate differences. Each has a reason that comes from Angular or from the de
 | React and Vue give a node `pointer-events: none`, and an edge the class `inactive`, when it is not selectable, not draggable or focusable, and no handler is registered | Nodes always take pointer events; the class `inactive` is never written | The rule depends on whether a listener exists, which Angular cannot see. Svelte Flow does the same. |
 | An `add` change may carry an `index`, which `applyNodeChanges` ignores | The `index` is honoured | The field exists in the type; ignoring it is an upstream omission, and undoing a removal needs it. |
 | Key listeners on the document for every flow | The same default; an application may scope keys to the flow element | `keyScope="element"`: only the flow that contains the focus hears a key, so Delete does not empty two diagrams at once ([ADR-0025](../adr/0025-input-rules.md)). |
+| Order, number and time of some events, and the first step of an auto-pan | 27 points, each found by sending the same input to both | They follow from one input pipeline, one transaction for each gesture and a step for each frame ([ADR-0030](../adr/0030-conformance-deviations.md)). |
 
 ## State modes
 

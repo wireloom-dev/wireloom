@@ -1,7 +1,7 @@
 import type { Provider } from '@angular/core';
 import { FlowDiagnostics } from '../contracts';
 import { FLOW_BEHAVIORS } from '../tokens';
-import { provideBuiltIn } from '../utils/extensions';
+import { provideBuiltIns } from '../utils/extensions';
 import { DefaultFlowDiagnostics } from './default-flow-diagnostics';
 import { startDiagnostics } from './start-diagnostics';
 
@@ -9,6 +9,6 @@ import { startDiagnostics } from './start-diagnostics';
 export function provideDiagnostics(): Provider[] {
   return [
     { provide: FlowDiagnostics, useClass: DefaultFlowDiagnostics },
-    ...provideBuiltIn(FLOW_BEHAVIORS, () => startDiagnostics),
+    ...provideBuiltIns(FLOW_BEHAVIORS, startDiagnostics),
   ];
 }

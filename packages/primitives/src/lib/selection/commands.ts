@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { SelectionState } from '../contracts';
 import type { FlowCommand } from '../types';
+import { hasSelection } from '../utils/has-selection';
 
 export const selectAllElements: FlowCommand<undefined, undefined> = {
   id: 'selection.selectAll',
@@ -18,8 +19,5 @@ export const clearSelectedElements: FlowCommand<undefined, undefined> = {
     inject(SelectionState).clear();
     return undefined;
   },
-  canExecute: () => {
-    const { nodeIds, edgeIds } = inject(SelectionState);
-    return nodeIds().length + edgeIds().length > 0;
-  },
+  canExecute: hasSelection,
 };

@@ -4,7 +4,7 @@ import {
   getBoundsOfBoxes,
   getBoundsOfRects,
   getNearestPointOnPath,
-  getPathBounds,
+  getPathCurves,
   type EdgePathFn,
   type Rect,
   type SpatialEntry,
@@ -34,6 +34,17 @@ function measure<T>(path: string | undefined, read: (path: string) => T): T | un
   }
 }
 
+/**
+ * A rectangle around a box and the control points of a path. It can be larger than the one around the line,
+ * but never smaller. That will do for an index, because who looks for a line measures the distance itself.
+ */
+const withControlPoints = (box: Rect, path: string): Rect =>
+  getPathCurves(path).reduce((rect, value, index) => {
+    // The numbers are x and y in turns. Each one makes the rectangle larger in its own direction.
+    const { x, y } = index % 2 === 0 ? { x: value, y: rect.y } : { x: rect.x, y: value };
+    return getBoundsOfRects(rect, { x, y, width: 0, height: 0 });
+  }, box);
+
 /** Finds out where edges are. */
 export class EdgePlaces {
   /**
@@ -60,8 +71,8 @@ export class EdgePlaces {
     if (!source || !target) return undefined;
     const { x, y, width, height } = boxToRect(getBoundsOfBoxes(source.bounds, target.bounds));
     const box = { x, y, width: width || 1, height: height || 1 };
-    const line = withPath ? measure(this.path(id), getPathBounds) : undefined;
-    return { id, rect: line ? getBoundsOfRects(box, line) : box, value: { box, hasPath: line !== undefined } };
+    const around = withPath ? measure(this.path(id), (path) => withControlPoints(box, path)) : undefined;
+    return { id, rect: around ?? box, value: { box, hasPath: around !== undefined } };
   }
 
   /**

@@ -68,6 +68,8 @@ export interface GestureSession {
    * @param sample - where it came up
    */
   end(sample: PointerSample): void;
+  /** Asked after `end`: whether the gesture changed nothing, so that the press is still a click. */
+  isClick?(): boolean;
   /** The gesture was taken away: the browser cancelled the pointer, an element went, the flow ended. Undo it. */
   cancel(): void;
   /** Another gesture takes the pointer. Keep what has been done. Without it, `cancel` is called. */
@@ -88,6 +90,8 @@ export interface GestureClaim {
   };
   /** Further pointers the gesture takes over from the ones that own them, as a pinch does. */
   readonly adopt?: readonly number[];
+  /** The claim waits for its threshold. For what a press does at once, whatever becomes of it. */
+  pressed?(): void;
   /**
    * The claim holds.
    *

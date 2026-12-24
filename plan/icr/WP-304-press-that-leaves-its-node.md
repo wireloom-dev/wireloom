@@ -1,6 +1,6 @@
 # WP-304: a press on a node that comes up beside it clears the selection
 
-Status: open
+Status: accepted
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -51,3 +51,4 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 
 ## Outcome
 
+Accepted 2026-12-24. Applied, but only where a drag of the node could begin, as upstream. Test: `selection.browser.spec.ts`, keeps the selection when a press on a node comes up beside it.

@@ -1,3 +1,4 @@
+import type { Call } from '../../apps/reference/src/shared/calls';
 import type { PageName } from '../../apps/reference/src/shared/pages';
 import type { Settings, XY } from '../../apps/reference/src/shared/settings';
 
@@ -66,7 +67,9 @@ export type Step =
   /** Keys one after the other; `Shift+ArrowUp` is a chord. */
   | { readonly kind: 'keys'; readonly press: readonly Key[] }
   | { readonly kind: 'viewport'; readonly width: number; readonly height: number }
-  | { readonly kind: 'options'; readonly settings: Settings };
+  | { readonly kind: 'options'; readonly settings: Settings }
+  /** The application calls a method of the flow. */
+  | { readonly kind: 'call'; readonly call: Call };
 
 export interface Scenario {
   readonly name: string;
@@ -103,6 +106,7 @@ export type Input =
   | { readonly type: 'keydown' | 'keyup'; readonly key: Key }
   | { readonly type: 'viewport'; readonly width: number; readonly height: number }
   | { readonly type: 'options'; readonly settings: Settings }
+  | { readonly type: 'call'; readonly call: Call }
   /** Nothing happens for some frames of 16 milliseconds. */
   | { readonly type: 'rest'; readonly frames: number };
 

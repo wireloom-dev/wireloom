@@ -1,6 +1,5 @@
 import { inject } from '@angular/core';
 import {
-  LinearIndex,
   evaluateAbsolutePosition,
   getIntersectingNodes,
   getNodePositionWithOrigin,
@@ -11,13 +10,14 @@ import {
   type InternalNode,
   type Node,
   type Rect,
+  type SpatialEntry,
 } from '@wireloom/kernel';
 import { FlowOptions, NodeIntersections, NodesState, SpatialService } from '../contracts';
 
 type Target = { readonly id: string } | Rect;
 
 /** For the kernel, when both sides are rectangles and there is nothing to look up. */
-const noNodes = new LinearIndex<InternalNode>();
+const noNodes = new Map<string, SpatialEntry<InternalNode>>();
 
 const hasArea = ({ width, height }: Rect): boolean => width > 0 && height > 0;
 

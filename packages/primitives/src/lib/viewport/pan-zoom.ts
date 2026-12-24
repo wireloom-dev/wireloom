@@ -25,6 +25,7 @@ import type { FlowTarget, PointerSample, TargetEvent, WheelSample } from '../typ
 import { sameViewport } from '../utils/equality';
 import { injectLazy } from '../utils/inject-lazy';
 import { injectIsMac } from '../utils/is-mac';
+import { modifiersOf } from '../utils/modifiers';
 import { noop } from '../utils/noop';
 import { injectOptionReader } from '../utils/option-reader';
 
@@ -109,6 +110,11 @@ export class PanZoom {
     return this.held.has(pointerId);
   }
 
+  /** A press takes hold of the canvas, which stops where it is. */
+  stopTransition(): void {
+    this.viewport.stop();
+  }
+
   /** A pointer goes down. `on` is where the press counts, when that is not where it is. */
   press(sample: PointerSample, on: FlowTarget = sample.target): void {
     const step = this.start(this.pressOf({ ...sample, target: on }));
@@ -165,7 +171,7 @@ export class PanZoom {
       type: 'doubleClick',
       sample: {
         container: { x: event.clientX - x, y: event.clientY - y },
-        modifiers: { shift: event.shiftKey, control: event.ctrlKey, alt: event.altKey, meta: event.metaKey },
+        modifiers: modifiersOf(event),
         target: this.targetFor(target),
         time,
       },

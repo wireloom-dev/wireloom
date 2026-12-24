@@ -2,7 +2,7 @@
 import { runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { GridIndex } from '@wireloom/kernel';
-import { FlowCommands, FlowTransactions, InteractionState } from '../contracts';
+import { ElementRegistry, FlowCommands, FlowEvents, FlowTransactions, InteractionState } from '../contracts';
 import { provideWireloom, withGestures } from '../config';
 import { at, finger, onBox, onNode } from '../drag/drag-harness.test-d';
 import { chainEdges, gridNodes, paneTarget, targetOf, testNode } from '../testing-internal';
@@ -75,6 +75,39 @@ describe('a click', () => {
       [['b'], ['bc']],
       [['b'], []],
     ]);
+  });
+
+  it('with the multi-selection key after a drag that moved nothing takes back what the drag did, as upstream', () => {
+    const { driver, ids, keys, injector } = createSelectionFlow({ options: { snapToGrid: true, snapGrid: [40, 40] } });
+    keys.set(['multi-selection']);
+    const during: (string[] | undefined)[] = [];
+    injector.get(FlowEvents).on('nodeDragStart', () => during.push(ids()[0]));
+    driver.drag(at(5, 5), at(8, 8), onNode('a'));
+    driver.drag(at(5, 5), at(8, 8), onNode('a'));
+    expect([during, ids()]).toEqual([[['a'], ['a']], none]);
+  });
+
+  it.each([
+    ['a click', onNode('a'), 0],
+    ['a click', onEdge('ab'), 0],
+    ['a drag', onNode('a'), 50],
+  ] as const)('with the multi-selection key that deselects gives the focus back: %s', (_, target, by) => {
+    const nodes = [testNode('a', 0, 0, selected), testNode('b', 200, 0, selected)];
+    const edges = [{ id: 'ab', source: 'a', target: 'b', selected: true }];
+    const { driver, keys, injector } = createSelectionFlow({ nodes, edges });
+    const element = document.createElement('div');
+    element.tabIndex = 0;
+    document.body.append(element);
+    const { part } = target;
+    if (part.kind === 'node' || part.kind === 'edge') injector.get(ElementRegistry).register(element, part);
+    element.focus();
+    // It stays with an element that is still selected.
+    driver.drag(at(5, 5), at(5 + by, 5), target);
+    expect(document.activeElement).toBe(element);
+    keys.set(['multi-selection']);
+    driver.drag(at(5, 5), at(5 + by, 5), target);
+    expect(document.activeElement).toBe(document.body);
+    element.remove();
   });
 
   it.each([
@@ -530,6 +563,26 @@ describe('(selectionChange)', () => {
     ).toEqual([]);
     expect(after(click(paneTarget))).toEqual([none]);
     expect(after(click(paneTarget))).toEqual([]);
+  });
+
+  it('tells of the elements in the order of the arrays, not in the one they were selected in', () => {
+    const { selection, events, driver, told } = createSelectionFlow();
+    for (const [node, edge] of [
+      ['c', 'bc'],
+      ['a', 'ab'],
+    ] as const) {
+      selection.select({ nodes: [node], edges: [edge] });
+      TestBed.tick();
+    }
+    expect(told().at(-1)).toEqual([
+      ['a', 'c'],
+      ['ab', 'bc'],
+    ]);
+    const clicked: string[][] = [];
+    events.on('selectionClick', ({ nodes }) => clicked.push(nodes.map(({ id }) => id)));
+    driver.down(at(5, 5), onBox);
+    driver.up();
+    expect(clicked).toEqual([['a', 'c']]);
   });
 
   it('comes when only edges change', () => {

@@ -1,6 +1,6 @@
 # WP-304: an element that is deselected gives the focus back
 
-Status: open
+Status: accepted
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -56,3 +56,4 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 
 ## Outcome
 
+Accepted 2026-12-24. Applied, with one function for the click and the drag (`utils/blur-deselected.ts`). Test: `selection.spec.ts`, with the multi-selection key that deselects gives the focus back.

@@ -6,13 +6,13 @@
  */
 import { clamp } from '../../geometry/index.js';
 import { defaults, type PointerSample, type XYPosition } from '../../model/index.js';
+import { event } from '../session/steps.js';
 import { doubleClick } from './double-click.js';
 import {
   begin,
   grabAt,
   hold,
   interrupt,
-  moved,
   preventDefault,
   regrab,
   settle,
@@ -38,7 +38,7 @@ const without = <Held extends { pointerId: number }>(pointers: readonly Held[], 
 
 /** The dragging flag changes, for a press that pans. A touch does not have it. */
 export const dragging = (press: PanZoomPress | null, on: boolean, sample: PointerSample | null): PanZoomEvent[] =>
-  press?.dragging && !press.touch ? [{ type: 'event', name: 'paneDragging', detail: on, sample }] : [];
+  press?.dragging && !press.touch ? [event('paneDragging', on, sample)] : [];
 
 /** A press the rules have accepted, or `null` when it cannot join the pointers that are down. */
 export function pressPointer(state: PanZoomState, sample: PointerSample, context: Context): Step | null {
@@ -123,7 +123,7 @@ export function movePointer(state: PanZoomState, sample: PointerSample, context:
       ...begin(state, viewport, sample),
       ...(press.dragging ? [] : dragging(now, true, sample)),
       show(next),
-      moved('move', next, sample),
+      event('move', next, sample),
     ],
     time,
   );
@@ -132,8 +132,8 @@ export function movePointer(state: PanZoomState, sample: PointerSample, context:
 /** What a press without a pan was. */
 function clicked({ button, crossed, taps }: PanZoomPress, sample: PointerSample): PanZoomEvent[] {
   if (crossed || taps === 0) return [];
-  if (button === 0) return [{ type: 'event', name: 'click', detail: null, sample }];
-  return button === 2 ? [{ type: 'event', name: 'paneContextMenu', detail: null, sample }] : [];
+  if (button === 0) return [event('click', null, sample)];
+  return button === 2 ? [event('paneContextMenu', null, sample)] : [];
 }
 
 /** One of the pointers came up. A finger that stays goes on panning. */

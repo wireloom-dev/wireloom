@@ -147,6 +147,10 @@ async function perform(flow: FlowPage, step: Step, send: Send, isLenient = false
       return send({ type: 'viewport', width: step.width, height: step.height });
     case 'options':
       return send({ type: 'options', settings: step.settings });
+    case 'call':
+      await send({ type: 'call', call: step.call });
+      // With a duration it is a transition.
+      return send({ type: 'rest', frames: FRAMES_UNTIL_STILL });
   }
 }
 

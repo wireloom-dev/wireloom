@@ -1,6 +1,6 @@
 # WP-304: CI keeps the conformance report
 
-Status: open
+Status: accepted
 Requested by: agent-304 on 2026-12-24
 Blocks: US-304-02, "produces the report as an artefact". The suite runs in `pnpm verify` and writes the report; only the upload is missing.
 
@@ -35,3 +35,4 @@ The report is written with every run of the suite.
 
 ## Outcome
 
+Accepted 2026-12-24. Applied as proposed. No hosted repository has run it yet.

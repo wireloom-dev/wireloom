@@ -26,6 +26,7 @@ import {
   type WheelSample,
 } from '../types';
 import { provideBuiltIn } from '../utils/extensions';
+import { noop } from '../utils/noop';
 import { WlNoDrag, WlNoKey, WlNoPan, WlNoWheel, injectInteraction } from './index';
 
 @Component({
@@ -269,6 +270,32 @@ describe('the native events', () => {
     pointer('pointerdown', 0);
     expect(click(1)).toBe(true);
     expect(clicks).toEqual([0, 1]);
+  });
+
+  it('look for nothing on the screen after a drag, and leave a click of the keyboard where it is', () => {
+    class Still extends Any {
+      override recognize(): GestureClaim {
+        const session = { move: noop, end: noop, cancel: noop, isClick: () => still };
+        return { threshold: { distance: 1 }, start: () => session };
+      }
+    }
+    let still = false;
+    const { pointer, inner, part, pipeline, registry } = setup(Still);
+    registry.register(part, { kind: 'node', id: 'a' });
+    pipeline.onTarget('node', 'click', ({ part }) => log.push(part.kind));
+    const hit = vi.spyOn(pipeline, 'hitTest');
+    const drag = (): void => {
+      pointer('pointerdown', 0);
+      pointer('pointermove', 10);
+      pointer('pointerup', 10);
+      log = [];
+    };
+    drag();
+    inner.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    still = true;
+    drag();
+    inner.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 0 }));
+    expect([log, hit.mock.calls]).toEqual([['node'], []]);
   });
 
   it('tell what was clicked twice and where a menu was asked for, except while a gesture runs', () => {

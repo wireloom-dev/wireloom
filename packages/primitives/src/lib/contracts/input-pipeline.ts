@@ -73,7 +73,8 @@ export abstract class InputPipeline {
   abstract hitTest(client: Readonly<XYPosition>): FlowTarget;
 
   /**
-   * Handles a sample as if it came from the browser. For the sample driver of tests.
+   * Handles a sample as if it came from the browser. For the sample driver of tests, so a production build
+   * leaves it out: it does nothing there.
    *
    * @param sample - what happens
    */

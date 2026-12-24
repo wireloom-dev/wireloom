@@ -1,6 +1,6 @@
 import type { Provider } from '@angular/core';
 import { FLOW_BEHAVIORS, FLOW_INSTANCE } from '../tokens';
-import { provideBuiltIn } from '../utils/extensions';
+import { provideBuiltIns } from '../utils/extensions';
 import { createInstance } from './create-instance';
 import { startInit } from './start-init';
 
@@ -8,6 +8,6 @@ import { startInit } from './start-init';
 export function provideInstance(): Provider[] {
   return [
     { provide: FLOW_INSTANCE, useFactory: createInstance },
-    ...provideBuiltIn(FLOW_BEHAVIORS, () => startInit),
+    ...provideBuiltIns(FLOW_BEHAVIORS, startInit),
   ];
 }

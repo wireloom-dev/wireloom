@@ -3,6 +3,7 @@ import { dragSession, isSelectable, selectOnDragStart, type DragState, type XYPo
 import type { LiveTransaction } from '../contracts';
 import type { GestureSession, PointerSample } from '../types';
 import { AutoPan } from '../utils/auto-pan';
+import { blurDeselected } from '../utils/blur-deselected';
 import type { DragContext, DragFlow } from './drag-flow';
 
 type Step = NonNullable<ReturnType<typeof dragSession.start>>;
@@ -29,6 +30,8 @@ export class Drag implements GestureSession {
   private readonly live: LiveTransaction;
   private state: DragState | null = null;
   private last: PointerSample;
+  /** Whether any step changed a position. */
+  private moved = false;
   private readonly autoPan: AutoPan | undefined;
 
   constructor(
@@ -93,6 +96,10 @@ export class Drag implements GestureSession {
     this.step((state, context) => dragSession.end(state, sample, context));
   }
 
+  isClick(): boolean {
+    return this.begun.nodeId !== null && !this.moved;
+  }
+
   /** A pinch takes the finger. The nodes stay where they are. */
   yield(): void {
     this.end(this.last);
@@ -131,7 +138,9 @@ export class Drag implements GestureSession {
       const node = nodes.node(id);
       if (!node) return;
       const selected = { nodeIds: nodes.selectedIds(), edgeIds: edges.selectedIds() };
-      this.live.update(selectOnDragStart(selected, node, options));
+      const changes = selectOnDragStart(selected, node, options);
+      this.live.update(changes);
+      blurDeselected(this.flow.elements, changes, 'node', id);
       // As a click on the node does.
       const selects = options.selectNodesOnDrag && isSelectable(node, options.elementsSelectable);
       if (selects && selection.boxActive()) selection.setBoxActive(false);
@@ -151,6 +160,7 @@ export class Drag implements GestureSession {
   /** Carries out what the session asks for. A handler it tells may end the drag. */
   private apply({ state, effects }: Step): void {
     this.state = state;
+    this.moved ||= state.drag?.moved ?? false;
     const isCurrent = (): boolean => this.state === state;
     for (const effect of effects) {
       if (effect.type === 'changes' && isCurrent()) this.live.update({ nodeChanges: effect.nodeChanges });

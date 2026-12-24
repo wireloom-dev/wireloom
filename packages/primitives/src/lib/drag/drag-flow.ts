@@ -2,6 +2,7 @@ import { DestroyRef, Injector, inject, runInInjectionContext, untracked } from '
 import { getAncestorIds, type DragModifier, type InternalNode, type dragSession } from '@wireloom/kernel';
 import {
   EdgesState,
+  ElementRegistry,
   FlowClock,
   FlowDiagnostics,
   FlowEvents,
@@ -14,6 +15,7 @@ import {
 } from '../contracts';
 import { DRAG_MODIFIERS } from '../tokens';
 import { injectExtensions } from '../utils/extensions';
+import { inOrder } from '../utils/in-order';
 import { injectOptionReader } from '../utils/option-reader';
 
 /** What the kernel knows about the flow during a step. */
@@ -30,6 +32,7 @@ export class DragFlow {
   readonly transactions = inject(FlowTransactions);
   readonly events = inject(FlowEvents);
   readonly clock = inject(FlowClock);
+  readonly elements = inject(ElementRegistry);
   private readonly diagnostics = inject(FlowDiagnostics);
   private readonly multiSelection = inject(Keymap).isActive('multi-selection');
 
@@ -106,7 +109,7 @@ export class DragFlow {
       const wanted = new Set(this.nodes.selectedIds());
       if (pressed !== null) wanted.add(pressed);
       // The first one in the order of the flow decides about the grid, and is the node of the events of the box.
-      const ordered = wanted.size > 1 ? this.nodes.ids().filter((id) => wanted.has(id)) : [...wanted];
+      const ordered = inOrder(this.nodes.ids, wanted);
       const found = new Map<string, InternalNode>();
       const add = (id: string): void => {
         const node = all.get(id);

@@ -1,5 +1,6 @@
 // What a page tells the runner: the state of the flow and what happened since the last time it was asked. The DOM is
 // read by the same code in both applications; only the prefix of the classes differs.
+import { perform, type Call, type Methods } from './calls';
 import type { Settings, XY } from './settings';
 
 /** An event of the flow: its name as an output of the library has it, and what it carried, without the native event. */
@@ -77,6 +78,8 @@ export interface Probe {
   look(): Frame;
   /** Changes options while the flow runs. */
   set(settings: Settings): void;
+  /** Calls a method of the flow instance. What it returns is an event. */
+  call(call: Call): void;
   /** The handles as they are drawn, for a recording. */
   handles(): readonly HandleState[];
 }
@@ -94,6 +97,8 @@ export interface ProbeSource {
   nodes(): readonly ApplicationNode[];
   edges(): readonly ApplicationEdge[];
   set(settings: Settings): void;
+  /** The flow instance. */
+  methods(): Methods;
 }
 
 interface ApplicationNode {
@@ -164,6 +169,12 @@ export class Recorder implements Probe {
 
   set(settings: Settings): void {
     this.source.set(settings);
+  }
+
+  call(call: Call): void {
+    void perform(this.source.methods(), call, (name, detail) => {
+      this.log(name, detail);
+    });
   }
 
   handles(): readonly HandleState[] {

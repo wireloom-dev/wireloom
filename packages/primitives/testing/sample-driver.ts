@@ -1,6 +1,9 @@
 import { parseKeyCode, pointToRendererPoint, type KeyCode, type ModifierKeys, type XYPosition } from '@wireloom/kernel';
 import type { FlowRuntime, FlowTarget, KeySample, PointerSample, WheelSample } from '@wireloom/primitives';
 
+/** Set by Angular: `false` in a production build. */
+declare const ngDevMode: unknown;
+
 /**
  * What is special about a pointer sample.
  *
@@ -94,6 +97,8 @@ function pathOf(element: Element): Element[] {
  * Points are pixels of the container, from its top left corner. What is under the pointer is an element the
  * test names, and the flow finds out what part of it that is, as it does for a real event. No event of the
  * browser is dispatched: a listener an application has on a button in a node hears nothing.
+ *
+ * It needs a development build, as tests have. In a production build it throws.
  *
  * The views follow with the next render: `await fixture.whenStable()`. The methods of {@link FlowHarness} and
  * of the other harnesses see to that themselves.
@@ -266,7 +271,7 @@ export class SampleDriver {
     const base = this.base();
     const event = new WheelEvent('wheel', { ...this.eventInit(base.client), deltaX, deltaY });
     const sample: WheelSample = { ...base, kind: 'wheel', deltaX, deltaY, deltaMode: 0, ...this.nativeOf(event) };
-    this.runtime.input.dispatch(sample);
+    this.send(sample);
   }
 
   /**
@@ -322,7 +327,7 @@ export class SampleDriver {
       inInput: target.editable || target.boundaries.has('nokey'),
       ...this.nativeOf(event, focused),
     };
-    this.runtime.input.dispatch(sample);
+    this.send(sample);
   }
 
   private pointer(type: PointerSample['type'], { pointerId = 1, pointerType = 'mouse' }: PointerOptions): void {
@@ -345,6 +350,12 @@ export class SampleDriver {
       buttons,
       ...this.nativeOf(event),
     };
+    this.send(sample);
+  }
+
+  private send(sample: PointerSample | WheelSample | KeySample): void {
+    // The input of a production build has nothing to do it with.
+    if (!ngDevMode) throw new Error('SampleDriver needs a development build: a production build takes no samples.');
     this.runtime.input.dispatch(sample);
   }
 

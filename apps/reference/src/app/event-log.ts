@@ -1,6 +1,7 @@
 import { Directive, DestroyRef, inject } from '@angular/core';
 import {
   FlowEvents,
+  injectFlow,
   type Connection,
   type EdgeEvent,
   type FlowEventMap,
@@ -9,7 +10,7 @@ import {
   type NodeEvent,
 } from '@wireloom/core';
 import { details } from '../shared/details';
-import { recorder } from './session';
+import { instance, recorder } from './session';
 
 type Describe<Name extends FlowOutputName> = (payload: FlowEventMap[Name]) => Readonly<Record<string, unknown>>;
 
@@ -76,10 +77,11 @@ const outputs: {
   delete: ({ nodes, edges }) => details.elements(nodes, edges),
 };
 
-/** Writes down what the outputs of the flow around it emit. The hub feeds the outputs, so it hears the same. */
+/** Gives the page the flow around it, and writes down what its outputs emit. The hub feeds the outputs, so it hears the same. */
 @Directive({ selector: '[appEventLog]' })
 export class EventLog {
   constructor() {
+    instance.set(injectFlow());
     const events = inject(FlowEvents);
     const destroyRef = inject(DestroyRef);
     const on = <Name extends FlowEventName>(name: Name, handler: (payload: FlowEventMap[Name]) => void) => {

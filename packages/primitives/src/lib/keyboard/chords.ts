@@ -1,6 +1,8 @@
 import { parseKeyCode, type ModifierKeys, type ParsedKeyCode, type PressedKey } from '@wireloom/kernel';
 import type { ActivationKey, KeyBinding } from '../types';
 
+declare const ngDevMode: unknown;
+
 /** The names of the activation keys. In a binding they stand where the id of a command does. */
 export const activationKeys: readonly ActivationKey[] = ['selection', 'multi-selection', 'pan', 'zoom'];
 
@@ -41,6 +43,7 @@ export interface ResolvedBindings {
   readonly activation: Readonly<Record<ActivationKey, ParsedKeyCode>>;
   /** Every binding with the chords it has left, in the order of registration. */
   readonly bindings: readonly KeyBinding[];
+  /** Only in development, where they are reported. */
   readonly conflicts: readonly ChordConflict[];
 }
 
@@ -128,7 +131,7 @@ export function resolveBindings(levels: readonly BindingLevel[], isMac: boolean)
           winner = active;
           decided.add(chord);
         } else {
-          if (winner.binding.command !== command) {
+          if (ngDevMode && winner.binding.command !== command) {
             conflicts.push({ chord: written, winner: winner.binding.command, loser: command });
           }
           continue;

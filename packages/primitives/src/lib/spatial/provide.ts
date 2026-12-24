@@ -1,7 +1,7 @@
 import type { Provider } from '@angular/core';
 import { SpatialService } from '../contracts';
 import { FLOW_BEHAVIORS } from '../tokens';
-import { provideBuiltIn } from '../utils/extensions';
+import { provideBuiltIns } from '../utils/extensions';
 import { DefaultSpatialService } from './default-spatial-service';
 import { startSpatial } from './start-spatial';
 
@@ -9,6 +9,6 @@ import { startSpatial } from './start-spatial';
 export function provideSpatial(): Provider[] {
   return [
     { provide: SpatialService, useClass: DefaultSpatialService },
-    ...provideBuiltIn(FLOW_BEHAVIORS, () => startSpatial),
+    ...provideBuiltIns(FLOW_BEHAVIORS, startSpatial),
   ];
 }

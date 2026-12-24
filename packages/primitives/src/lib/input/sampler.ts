@@ -1,5 +1,9 @@
-import { pointToRendererPoint, type ModifierKeys, type Viewport, type XYPosition } from '@wireloom/kernel';
+import { pointToRendererPoint, type Viewport, type XYPosition } from '@wireloom/kernel';
 import type { FlowTarget, KeySample, PointerSample, WheelSample } from '../types';
+import { modifiersOf } from '../utils/modifiers';
+
+export const middleButton = 1;
+export const rightButton = 2;
 
 /** What a sample needs besides the event. */
 export interface SamplerContext {
@@ -7,13 +11,6 @@ export interface SamplerContext {
   readonly now: () => number;
   readonly viewport: () => Viewport;
 }
-
-const modifiersOf = (event: MouseEvent | KeyboardEvent): ModifierKeys => ({
-  shift: event.shiftKey,
-  control: event.ctrlKey,
-  alt: event.altKey,
-  meta: event.metaKey,
-});
 
 /** Events without a pointer type, such as synthetic ones, come from a mouse. */
 export const pointerTypeOf = ({ pointerType }: PointerEvent): PointerSample['pointerType'] =>
@@ -58,9 +55,6 @@ export class Sampler {
       get target() {
         return (found ??= target());
       },
-      preventDefault: () => {
-        event.preventDefault();
-      },
     };
   }
 
@@ -73,9 +67,6 @@ export class Sampler {
       deltaMode: event.deltaMode,
       target,
       event,
-      preventDefault: () => {
-        event.preventDefault();
-      },
     };
   }
 
@@ -110,6 +101,9 @@ export class Sampler {
       flow: pointToRendererPoint(container, [x, y, zoom]),
       modifiers: modifiersOf(event),
       time: this.context.now(),
+      preventDefault: () => {
+        event.preventDefault();
+      },
     };
   }
 }

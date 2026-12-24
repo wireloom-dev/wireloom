@@ -3,7 +3,7 @@
  * 510a0c407862637b4ee4e8c43ef17174e770fce0, without d3-drag, listeners, timers and a store.
  */
 import { invert } from '../../changes/index.js';
-import { pointToRendererPoint, snapPosition } from '../../geometry/index.js';
+import { snapPosition } from '../../geometry/index.js';
 import { getAncestorIds, getNodeExtent } from '../../graph/index.js';
 import type {
   DimensionChange,
@@ -12,10 +12,9 @@ import type {
   NodeChange,
   PointerSample,
   PositionChange,
-  Viewport,
   XYPosition,
 } from '../../model/index.js';
-import { calcAutoPan, constrainAutoPan } from '../../viewport/index.js';
+import { constrainAutoPan } from '../../viewport/index.js';
 import type {
   AutoPanEffect,
   ChangesEffect,
@@ -24,6 +23,7 @@ import type {
   SessionProtocol,
   SessionStep,
 } from '../session/index.js';
+import { autoPan, autoPanAt, event, isSamePoint, requestAutoPan, rest, toFlow, velocityOf } from '../session/steps.js';
 import {
   getDragItemExtent,
   getDragItems,
@@ -112,14 +112,6 @@ type Active = Extract<DragState, { status: 'active' }>;
 /** A step of a drag that goes on, with its nodes. */
 type Frame = Readonly<{ state: Active; dragged: DraggedNodes; effects: readonly DragEffect[] }>;
 
-const rest = (state: DragState): Step => ({ state, effects: [] });
-
-const isSamePoint = (a: Readonly<XYPosition> | null, b: Readonly<XYPosition> | null): boolean =>
-  a?.x === b?.x && a?.y === b?.y;
-
-const toFlow = (container: Readonly<XYPosition>, { x, y, zoom }: Readonly<Viewport>): XYPosition =>
-  pointToRendererPoint(container, [x, y, zoom]);
-
 /** Whether the pressed part can be dragged now. The box can, as long as there is something in it. */
 function canDrag(nodeId: string | null, { geometry, options }: Context): boolean {
   if (nodeId === null) return true;
@@ -143,9 +135,9 @@ function eventEffects(
 ): DragSessionEvent[] {
   const pressed = nodeId === null ? undefined : geometry.nodes.get(nodeId);
   const detail = getEventNodes(dragged, pressed, phase !== 'Stop');
-  const events: DragSessionEvent[] = [{ type: 'event', name: `nodeDrag${phase}`, detail, sample }];
+  const events: DragSessionEvent[] = [event(`nodeDrag${phase}`, detail, sample)];
   if (nodeId === null) {
-    events.push({ type: 'event', name: `selectionDrag${phase}`, detail: { nodes: detail.nodes }, sample });
+    events.push(event(`selectionDrag${phase}`, { nodes: detail.nodes }, sample));
   }
   return events;
 }
@@ -167,7 +159,7 @@ function finish(state: Active, status: 'ended' | 'cancelled', effects: readonly 
   const { nodeId, press, drag } = state;
   return {
     state: { status, nodeId, press, drag: null },
-    effects: drag.autoPan ? [...effects, { type: 'autoPan', velocity: null }] : effects,
+    effects: drag.autoPan ? [...effects, autoPan(null)] : effects,
   };
 }
 
@@ -281,18 +273,12 @@ function* boundedNodes(dragged: DraggedNodes, { geometry, options }: Context) {
   }
 }
 
-/** Adds the auto-pan request to a step when the velocity is not the one asked for before. */
-function requestAutoPan({ state, dragged, effects }: Frame, context: Context): Step {
+/** The step of a drag that goes on, with the auto-pan its pointer asks for. */
+function goOn({ state, dragged, effects }: Frame, context: Context): Step {
   const { autoPanOnNodeDrag, autoPanSpeed } = context.options;
-  const { container, autoPan } = state.drag;
-  let [x, y] = autoPanOnNodeDrag ? calcAutoPan(container, context.geometry.size, autoPanSpeed) : [0, 0];
-  if (x !== 0 || y !== 0) [x, y] = constrainAutoPan([x, y], boundedNodes(dragged, context));
-  const velocity = x === 0 && y === 0 ? null : { x, y };
-  if (isSamePoint(velocity, autoPan)) return { state, effects };
-  return {
-    state: { ...state, drag: { ...state.drag, autoPan: velocity } },
-    effects: [...effects, { type: 'autoPan', velocity }],
-  };
+  const wanted = autoPanAt(autoPanOnNodeDrag, state.drag.container, context.geometry.size, autoPanSpeed);
+  const velocity = wanted && velocityOf(constrainAutoPan([wanted.x, wanted.y], boundedNodes(dragged, context)));
+  return requestAutoPan(state, effects, velocity);
 }
 
 /** The changes that put everything back to where it was when the drag began. */
@@ -338,7 +324,7 @@ export const dragSession: SessionProtocol<DragInput, DragState, DragGeometry, Dr
       if (sample.pointerId !== state.press.pointerId) return rest(state);
       if (state.status === 'active') {
         const dragged = findDragged(state, context);
-        return dragged ? requestAutoPan(follow(state, dragged, sample, context), context) : abandon(state, context);
+        return dragged ? goOn(follow(state, dragged, sample, context), context) : abandon(state, context);
       }
       if (state.status !== 'pending') return rest(state);
       const { client } = state.press;
@@ -379,7 +365,7 @@ export const dragSession: SessionProtocol<DragInput, DragState, DragGeometry, Dr
       if (!dragged) return abandon(state, context);
       const { container, pointer } = state.drag;
       const isStill = isSamePoint(toFlow(container, context.viewport), pointer);
-      return requestAutoPan(
+      return goOn(
         isStill ? { state, dragged, effects: [] } : moveTo(state, dragged, container, null, context),
         context,
       );

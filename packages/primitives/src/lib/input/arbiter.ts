@@ -123,6 +123,7 @@ export class GestureArbiter {
         continue;
       }
       tracked.pending = [...tracked.pending, candidate];
+      claim.pressed?.();
       if (claim.threshold?.duration !== undefined) {
         const hold = (): void => {
           if (tracked.pending.includes(candidate)) this.start(tracked, candidate, tracked.last);
@@ -163,10 +164,12 @@ export class GestureArbiter {
     if (running) {
       this.afterGesture = true;
       if (running.pointers.size > 0) running.session.move(sample);
-      else
+      else {
         this.finish(running, () => {
           running.session.end(sample);
         });
+        this.afterGesture = !running.session.isClick?.();
+      }
     } else {
       this.afterGesture ||= tracked.used;
       clicked?.claim.click?.(sample);

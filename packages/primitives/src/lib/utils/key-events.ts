@@ -1,6 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
 import type { Unregister } from '../types';
+import { listen } from './listen';
 import { noop } from './noop';
 
 /** Hears a key press or release, or `null` when the keys that are held have to be forgotten. */
@@ -50,17 +51,16 @@ export class KeyEvents {
     const reset = (): void => {
       for (const handler of handlers) handler(null);
     };
-    target.addEventListener('keydown', key);
-    target.addEventListener('keyup', key);
-    this.window?.addEventListener('blur', reset);
-    this.window?.addEventListener('contextmenu', reset);
+    const { window } = this;
+    const stops = [
+      listen(target, 'keydown', key),
+      listen(target, 'keyup', key),
+      ...(window ? [listen(window, 'blur', reset), listen(window, 'contextmenu', reset)] : []),
+    ];
     const entry = {
       handlers,
       stop: () => {
-        target.removeEventListener('keydown', key);
-        target.removeEventListener('keyup', key);
-        this.window?.removeEventListener('blur', reset);
-        this.window?.removeEventListener('contextmenu', reset);
+        for (const stop of stops) stop();
       },
     };
     this.targets.set(target, entry);

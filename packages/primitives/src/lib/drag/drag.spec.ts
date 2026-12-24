@@ -62,6 +62,24 @@ describe('dragging a node', () => {
     expect(position('a')).toEqual(at(30, 20));
   });
 
+  it('is still a click when it moved nothing', () => {
+    const flow = createDragFlow({ nodes: three(), options: { snapToGrid: true, snapGrid: [40, 40] } });
+    const clicks: string[] = [];
+    flow.pipeline.onTarget('node', 'click', ({ part }) => clicks.push(part.kind));
+    flow.driver.drag(at(0, 0), at(5, 3), onNode('a'));
+    expect([flow.log.at(-1), clicks, flow.position('a')]).toEqual(['nodeDragStop', ['node'], at(0, 0)]);
+    // There and back is a move.
+    flow.driver.down(at(0, 0), onNode('a'));
+    flow.driver.move(at(50, 0));
+    flow.driver.move(at(100, 0));
+    flow.driver.move(at(50, 0));
+    flow.driver.up();
+    expect([clicks, flow.position('a')]).toEqual([['node'], at(0, 0)]);
+    // The box around the selection moved nothing either, but as upstream that is no click on a node.
+    flow.driver.drag(at(0, 0), at(5, 3), onBox);
+    expect(clicks).toEqual(['node']);
+  });
+
   it('is seen by the state of the interaction', () => {
     const { driver, injector } = createDragFlow({ nodes: three() });
     const { active, dragging } = injector.get(InteractionState);
