@@ -402,7 +402,7 @@ export const describeFlow: (document: {
     nodes: readonly Node_2[];
     edges: readonly Edge[];
     viewport?: Viewport;
-}, options?: unknown) => unknown;
+}, options?: unknown) => string;
 
 // @public
 export function describeMarker(marker: EdgeMarker): MarkerDescription | null;
@@ -429,7 +429,15 @@ export type Dimensions = {
 export type DomAttributes = Record<string, string | number | boolean | null | undefined>;
 
 // @public
-export type DragModifier = (position: XYPosition, nodeId: string) => XYPosition;
+export type DragModifier = (positions: ReadonlyMap<string, Readonly<XYPosition>>, context: DragModifierContext) => ReadonlyMap<string, Readonly<XYPosition>>;
+
+// @public
+export type DragModifierContext = Readonly<{
+    nodes: ReadonlyMap<string, InternalNode>;
+    startPositions: ReadonlyMap<string, Readonly<XYPosition>>;
+    pointer: Readonly<XYPosition> | null;
+    viewport: Readonly<Viewport>;
+}>;
 
 // @public
 export const dragSession: SessionProtocol<unknown, DragState, unknown, unknown>;
@@ -641,6 +649,40 @@ export type FitViewOptions<NodeType extends NodeBase = Node_2> = FitBoundsOption
 export function fitViewport(nodes: ReadonlyMap<string, InternalNode<NodeBase>>, constraints: Omit<ViewportConstraints, 'translateExtent'>, options?: Pick<FitViewOptions<NodeBase>, 'nodes' | 'includeHiddenNodes' | 'padding' | 'minZoom' | 'maxZoom'>): Viewport | null;
 
 // @public
+export type FlowToolError = Readonly<{
+    code: FlowToolErrorCode;
+    message: string;
+    issues?: readonly FlowToolIssue[];
+}>;
+
+// @public
+export type FlowToolErrorCode = 'invalid-input' | 'unknown-tool' | 'unavailable' | 'rejected' | 'failed';
+
+// @public
+export type FlowToolIssue = Readonly<{
+    path: string;
+    message: string;
+}>;
+
+// @public
+export const flowToolNamePattern: RegExp;
+
+// @public
+export type FlowToolRefusal = Readonly<{
+    ok: false;
+    error: FlowToolError;
+}>;
+
+// @public
+export type FlowToolResult<Result = unknown> = FlowToolSuccess<Result> | FlowToolRefusal;
+
+// @public
+export type FlowToolSuccess<Result = unknown> = Readonly<{
+    ok: true;
+    result: Result;
+}>;
+
+// @public
 export function getAncestorIds(id: string, lookup: ReadonlyMap<string, HierarchyNode>): string[];
 
 // @public
@@ -712,6 +754,9 @@ export const getEdgeId: GetEdgeId;
 export function getEdgesInRect<T>(index: SpatialIndex<T>, rect: Readonly<Rect>): string[];
 
 // @public
+export const getEdgeToolbarTransform: (x: number, y: number, zoom: number, alignX?: 'left' | 'center' | 'right', alignY?: 'top' | 'center' | 'bottom') => string;
+
+// @public
 export function getElementsToRemove<NodeType extends NodeBase, EdgeType extends EdgeBase>(input: {
     nodesToRemove?: readonly {
         id: string;
@@ -758,6 +803,9 @@ export function getIntersectingNodes<Item extends InternalNode<NodeBase>>(index:
 export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | null): string;
 
 // @public
+export const getMiniMapView: (nodesBounds: Rect | null, viewport: Viewport, size: Dimensions, minimap: Dimensions, offsetScale?: number) => MiniMapView;
+
+// @public
 export function getNearestPointOnPath(path: string, position: Readonly<XYPosition>): XYPosition;
 
 // @public
@@ -792,6 +840,9 @@ export function getNodesInside<Internal extends InternalNode<NodeBase>>(nodes: R
 
 // @public
 export function getNodesInViewport<Item extends InternalNode<NodeBase>>(index: SpatialIndex<Item>, pane: Readonly<Rect>, transform: Readonly<Transform>, partially?: boolean, excludeNonSelectableNodes?: boolean): Item[];
+
+// @public
+export const getNodeToolbarTransform: (nodeRect: Rect, viewport: Viewport, position: Position, offset: number, align: Align) => string;
 
 // @public
 export function getOutgoers<NodeType extends NodeBase>(node: NodeType | {
@@ -1017,6 +1068,38 @@ export function isRectObject(value: unknown): value is Rect;
 export type IsValidConnection<EdgeType extends EdgeBase = EdgeBase> = (edge: EdgeType | Connection) => boolean;
 
 // @public
+export type JsonSchema = Readonly<{
+    type?: JsonSchemaType | readonly JsonSchemaType[];
+    title?: string;
+    description?: string;
+    default?: JsonValue;
+    enum?: readonly JsonValue[];
+    const?: JsonValue;
+    oneOf?: readonly JsonSchema[];
+    anyOf?: readonly JsonSchema[];
+    properties?: Readonly<Record<string, JsonSchema>>;
+    required?: readonly string[];
+    additionalProperties?: boolean | JsonSchema;
+    items?: JsonSchema;
+    minItems?: number;
+    maxItems?: number;
+    minLength?: number;
+    maxLength?: number;
+    minimum?: number;
+    maximum?: number;
+    exclusiveMinimum?: number;
+    exclusiveMaximum?: number;
+}>;
+
+// @public
+export type JsonSchemaType = 'object' | 'array' | 'string' | 'number' | 'integer' | 'boolean' | 'null';
+
+// @public
+export type JsonValue = string | number | boolean | null | readonly JsonValue[] | {
+    readonly [key: string]: JsonValue | undefined;
+};
+
+// @public
 export type KeyCode = string | string[];
 
 // @public
@@ -1072,13 +1155,34 @@ export const MarkerType: {
 export type MarkerType = (typeof MarkerType)[keyof typeof MarkerType];
 
 // @public
+export const matchKeyCode: (parsed: ParsedKeyCode, pressed: readonly PressedKey[], exact: boolean) => boolean;
+
+// @public
 export function mergeTransactions<N extends Node_2 = Node_2, E extends Edge = Edge>(transactions: readonly [CommittedTransaction<N, E>, ...CommittedTransaction<N, E>[]]): CommittedTransaction<N, E>;
 
 // @public
 export function mergeTransactions<N extends Node_2 = Node_2, E extends Edge = Edge>(transactions: readonly [Transaction<N, E>, ...Transaction<N, E>[]]): Transaction<N, E>;
 
 // @public
-export const modelSchemas: (name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument') => unknown;
+export type MiniMapMoveOptions = Readonly<{
+    scale: number;
+    size: Dimensions;
+    minZoom: number;
+    maxZoom: number;
+    translateExtent: CoordinateExtent;
+    inversePan?: boolean;
+    zoomStep?: number;
+}>;
+
+// @public
+export type MiniMapView = Readonly<{
+    viewBox: Readonly<Rect>;
+    viewport: Readonly<Rect>;
+    scale: number;
+}>;
+
+// @public
+export const modelSchemas: (name: 'Node' | 'Edge' | 'Connection' | 'Viewport' | 'XYPosition' | 'Rect' | 'FitViewOptions' | 'FlowDocument') => JsonSchema;
 
 // @public
 export type ModifierKeys = Readonly<{
@@ -1244,6 +1348,11 @@ export type OnReconnect<EdgeType extends EdgeBase = EdgeBase> = (oldEdge: EdgeTy
 export const oppositePosition: Readonly<Record<Position, Position>>;
 
 // @public
+export function orderElements<T extends {
+    id: string;
+}>(elements: readonly T[], order: readonly string[]): T[];
+
+// @public
 export type Padding = PaddingWithUnit | {
     top?: PaddingWithUnit;
     right?: PaddingWithUnit;
@@ -1258,6 +1367,9 @@ export type PaddingUnit = 'px' | '%';
 
 // @public
 export type PaddingWithUnit = `${number}${PaddingUnit}` | number;
+
+// @public
+export const panByMiniMap: (viewport: Viewport, delta: XYPosition, options: MiniMapMoveOptions) => Viewport;
 
 // @public
 export type PanelPosition = 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right' | 'center-left' | 'center-right';
@@ -1277,6 +1389,12 @@ export const panZoomSession: SessionProtocol<unknown, PanZoomState, unknown, unk
 
 // @public
 export type PanZoomState = SessionState;
+
+// @public
+export type ParsedKeyCode = readonly (readonly string[])[];
+
+// @public
+export const parseKeyCode: (keyCode: KeyCode | null, isMac: boolean) => ParsedKeyCode;
 
 // @public
 export function placeAt(viewport: Viewport, zoom: number, screen: Readonly<XYPosition>, flow: Readonly<XYPosition>): Viewport;
@@ -1318,6 +1436,12 @@ export type PositionChange = {
 
 // @public
 export function positionChange(id: string, position: XYPosition): PositionChange;
+
+// @public
+export type PressedKey = Readonly<{
+    key: string;
+    code: string;
+}>;
 
 // @public
 export type PreventDefaultEffect = Readonly<{
@@ -1603,6 +1727,8 @@ export type Transaction<NodeType extends Node_2 = Node_2, EdgeType extends Edge 
 export type TransactionChanges<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = Readonly<{
     nodeChanges: readonly NodeChange<NodeType>[];
     edgeChanges: readonly EdgeChange<EdgeType>[];
+    nodeOrder?: readonly string[];
+    edgeOrder?: readonly string[];
 }>;
 
 // @public
@@ -1614,7 +1740,7 @@ export type TransactionMeta = Readonly<{
 }>;
 
 // @public
-export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history';
+export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent';
 
 // @public
 export type Transform = [number, number, number];
@@ -1627,6 +1753,7 @@ export type UpdateChange<NodeOrEdge> = {
     id: string;
     item: Partial<NodeOrEdge>;
     type: 'update';
+    unset?: readonly string[];
 };
 
 // @public
@@ -1657,7 +1784,16 @@ export type UseNodeConnectionsParams = {
 export function validateGraph(nodes: readonly NodeBase[], edges: readonly EdgeBase[]): GraphIssue[];
 
 // @public
-export const validateInput: (schema: unknown, value: unknown) => unknown;
+export const validateInput: (schema: JsonSchema, value: unknown) => ValidationResult;
+
+// @public
+export type ValidationResult<Value = unknown> = Readonly<{
+    ok: true;
+    value: Value;
+}> | Readonly<{
+    ok: false;
+    issues: readonly FlowToolIssue[];
+}>;
 
 // @public
 export type Viewport = {
@@ -1740,6 +1876,9 @@ export type XYZPosition = XYPosition & {
 
 // @public
 export type ZIndexMode = 'auto' | 'basic' | 'manual';
+
+// @public
+export const zoomByMiniMap: (viewport: Viewport, sample: Pick<WheelSample, 'deltaY' | 'deltaMode' | 'modifiers'>, options: MiniMapMoveOptions, isMac: boolean) => Viewport;
 
 // @public
 export type ZoomView = readonly [centerX: number, centerY: number, width: number];

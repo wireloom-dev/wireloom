@@ -1,4 +1,5 @@
 /*
- * Public API of @wireloom/core/minimap. Nothing is exported yet.
+ * Public API of @wireloom/core/minimap.
  */
-export {};
+export { MiniMap, type MiniMapClickEvent, type MiniMapNodeValue } from './minimap';
+export { MiniMapNodeTemplate, type MiniMapNodeContext, type MiniMapNodeProps } from './minimap-node';

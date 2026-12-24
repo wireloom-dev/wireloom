@@ -43,7 +43,8 @@ const everywhere = [
 const library = [
   ...everywhere,
   {
-    selector: 'ClassDeclaration[id.name=/.(Component|Directive|Service)$/]',
+    // `SpatialService` is the name of a contract, not an Angular building block (glossary).
+    selector: 'ClassDeclaration[id.name=/^(?!(Default)?SpatialService$).+(Component|Directive|Service)$/]',
     message: 'No Component, Directive or Service suffix.',
   },
   {

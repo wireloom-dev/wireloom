@@ -2,15 +2,16 @@
 import type { EdgeBase, EdgeChange, NodeBase, NodeChange } from '../model/index.js';
 import { changeElement, groupChanges, type AnyChange, type ElementChange } from './apply.js';
 import { addChange, removeChange } from './changes.js';
-import { collectWrites, writesToChanges, type FieldWrites } from './fields.js';
+import { collectWrites, writesToChanges, type FieldWrite, type FieldWrites } from './fields.js';
 
 /**
  * The changes that undo `changes`: applied to what `applyNodeChanges` makes of `before`, they give
  * `before` back, order included.
  *
  * A removed node inverts to an `add` with its old value and its old index, and a write to a field to
- * the same type of change with the old value. No change can take a field away again, so a write to a
- * field that was absent inverts to a `replace` with the old node. A change that is no change is left out.
+ * the same type of change with the old value. A write to a field that was absent inverts to an `update`
+ * that takes the field away again (`unset`), so undoing it leaves the other fields as they are by then.
+ * A change that is no change is left out.
  *
  * The ids must be unique before and after. The one list that has no inverse removes an element and
  * gives its id to another one.
@@ -60,17 +61,27 @@ function restoreElement<T extends { id: string }>(
   const whole: ElementChange<T>[] = [{ id: after.id, type: 'replace', item: before }];
   if (changes.some(({ type }) => type === 'replace')) return whole;
 
-  const { fields, data } = collectWrites(changes);
+  const { fields, unset, data } = collectWrites(changes);
   const old = before as Record<string, unknown>;
   const current = after as Record<string, unknown>;
-  const writes: FieldWrites = { fields: new Map() };
-  for (const [field, { by }] of fields) {
+  const writes: FieldWrites = { fields: new Map(), unset: new Set() };
+  const touched: Touch[] = [
+    ...Array.from(fields, ([field, { by }]) => ({ field, by })),
+    ...Array.from(unset, (field) => ({ field })),
+    ...(data ? [{ field: 'data' }] : []),
+  ];
+  for (const { field, by = 'update' } of touched) {
+    if (!(field in old)) {
+      if (field in current) writes.unset.add(field);
+      continue;
+    }
+    // There, and `undefined`: no change says that in JSON.
     if (old[field] === undefined) return whole;
-    if (!Object.is(old[field], current[field])) writes.fields.set(field, { value: old[field], by });
-  }
-  if (data) {
-    if (old['data'] === undefined) return whole;
-    writes.data = { data: old['data'] as Record<string, unknown>, replace: true };
+    if (field === 'data') writes.data = { data: old['data'] as Record<string, unknown>, replace: true };
+    else if (!Object.is(old[field], current[field])) writes.fields.set(field, { value: old[field], by });
   }
   return writesToChanges(after.id, writes);
 }
+
+/** A field some change wrote or took away. */
+type Touch = { field: string; by?: FieldWrite['by'] };

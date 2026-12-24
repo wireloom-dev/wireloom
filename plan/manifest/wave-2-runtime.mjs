@@ -281,7 +281,7 @@ export const wave2 = [
       'A table test reproduces the behaviour of upstream `useKeyPress` for single keys, combinations, alternatives, modifiers inside inputs, blur and the Meta case.',
       'Keys typed in inputs, text areas and editable elements inside a node never run a command unless the modifier rule allows it.',
       'A plugin adds a command and a binding with providers only; an application rebinds a built-in command without touching the library.',
-      'With two flows on one page a key press reaches the flow chosen by the rule of the WP-016 ADR, and only that flow.',
+      'With two flows on one page every flow hears a key press by default, as upstream; with `keyScope="element"` only the flow that contains the focus does (ADR-0025).',
       SERVER_SAFE,
     ],
     notes: [

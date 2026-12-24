@@ -1,4 +1,5 @@
 /*
- * Public API of @wireloom/core/node-resizer. Nothing is exported yet.
+ * Public API of @wireloom/core/node-resizer.
  */
-export {};
+export { NodeResizeControl } from './node-resize-control';
+export { NodeResizer } from './node-resizer';

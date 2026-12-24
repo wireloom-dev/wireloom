@@ -50,6 +50,7 @@ const edgeOf = (id: fc.Arbitrary<string>): fc.Arbitrary<Edge> =>
 
 const typed = <T extends string>(type: T): fc.Arbitrary<T> => fc.constant(type);
 const index = fc.integer({ min: 0, max: 7 });
+const unsetOf = (...fields: string[]): fc.Arbitrary<string[]> => fc.uniqueArray(fc.constantFrom(...fields));
 
 const sharedChanges = [
   record({ id: anyId, type: typed('select'), selected: flag }),
@@ -70,7 +71,15 @@ const nodeChange: fc.Arbitrary<NodeChange> = fc.oneof(
     },
     { requiredKeys: ['id', 'type'] },
   ),
-  record({ id: anyId, type: typed('update'), item: record(nodeFields, { requiredKeys: [] }) }),
+  record(
+    {
+      id: anyId,
+      type: typed('update'),
+      item: record(nodeFields, { requiredKeys: [] }),
+      unset: unsetOf('selected', 'dragging', 'measured', 'width', 'zIndex'),
+    },
+    { requiredKeys: ['id', 'type', 'item'] },
+  ),
   nodeOf(anyId).map((item) => ({ id: item.id, type: 'replace' as const, item })),
   record({ item: nodeOf(anyId), index }, { requiredKeys: ['item'] }).map((add) => ({
     ...add,
@@ -80,7 +89,15 @@ const nodeChange: fc.Arbitrary<NodeChange> = fc.oneof(
 );
 const edgeChange: fc.Arbitrary<EdgeChange> = fc.oneof(
   ...sharedChanges,
-  record({ id: anyId, type: typed('update'), item: record(edgeFields, { requiredKeys: [] }) }),
+  record(
+    {
+      id: anyId,
+      type: typed('update'),
+      item: record(edgeFields, { requiredKeys: [] }),
+      unset: unsetOf('data', 'selected', 'zIndex'),
+    },
+    { requiredKeys: ['id', 'type', 'item'] },
+  ),
   edgeOf(anyId).map((item) => ({ id: item.id, type: 'replace' as const, item })),
   record({ item: edgeOf(anyId), index }, { requiredKeys: ['item'] }).map((add) => ({
     ...add,

@@ -4,6 +4,16 @@
 
 ```ts
 
+import { Provider } from '@angular/core';
+
+// @public
+export interface WebMcpOptions {
+    readonly exposedTo?: readonly string[];
+}
+
+// @public
+export function withWebMcp(options?: WebMcpOptions): WireloomFeature;
+
 // (No @packageDocumentation comment for this package)
 
 ```

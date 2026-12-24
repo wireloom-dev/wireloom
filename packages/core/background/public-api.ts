@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/core/background. Nothing is exported yet.
+ * Public API of @wireloom/core/background.
  */
-export {};
+export { Background } from './background';

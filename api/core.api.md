@@ -4,6 +4,841 @@
 
 ```ts
 
+import { BezierPathOptions } from '@wireloom/kernel';
+import { ColorMode } from '@wireloom/kernel';
+import { Connection } from '@wireloom/kernel';
+import { ConnectionInProgress } from '@wireloom/kernel';
+import { ConnectionLineType } from '@wireloom/kernel';
+import { ConnectionState } from '@wireloom/kernel';
+import { Edge } from '@wireloom/kernel';
+import { EdgeMarkerType } from '@wireloom/kernel';
+import { EdgeTemplateContext } from '@wireloom/primitives';
+import { HandleType } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import * as i1 from '@wireloom/primitives';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { KeySample } from '@wireloom/primitives';
+import { ModelSignal } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeTemplateContext } from '@wireloom/primitives';
+import { NumberInput } from '@wireloom/primitives';
+import { OfType } from '@wireloom/primitives';
+import { OnChanges } from '@angular/core';
+import { OutputEmitterRef } from '@angular/core';
+import { PanelPosition } from '@wireloom/kernel';
+import { PointerSample } from '@wireloom/primitives';
+import { Position } from '@wireloom/kernel';
+import { ProOptions } from '@wireloom/primitives';
+import { Signal } from '@angular/core';
+import { SmoothStepPathOptions } from '@wireloom/kernel';
+import { StepPathOptions } from '@wireloom/kernel';
+import { StyleDeclarations } from '@wireloom/kernel';
+import { TemplateRef } from '@angular/core';
+import { Type } from '@angular/core';
+import { WheelSample } from '@wireloom/primitives';
+import { WireloomInstance } from '@wireloom/primitives';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export class BaseEdge {
+    readonly id: InputSignal<string | undefined>;
+    readonly interactionWidth: InputSignalWithTransform<number, unknown>;
+    readonly label: InputSignal<string | number | undefined>;
+    readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
+    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
+    readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly labelX: InputSignal<number | undefined>;
+    readonly labelY: InputSignal<number | undefined>;
+    readonly markerEnd: InputSignal<string | undefined>;
+    readonly markerStart: InputSignal<string | undefined>;
+    readonly path: InputSignal<string>;
+    readonly pathStyle: InputSignal<StyleDeclarations | undefined>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<BaseEdge, "g[wlBaseEdge]", never, {
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "path": {
+            "alias": "path";
+            "required": true;
+            "isSignal": true;
+        };
+        "pathStyle": {
+            "alias": "pathStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelStyle": {
+            "alias": "labelStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelShowBg": {
+            "alias": "labelShowBg";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgStyle": {
+            "alias": "labelBgStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgPadding": {
+            "alias": "labelBgPadding";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgBorderRadius": {
+            "alias": "labelBgBorderRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelX": {
+            "alias": "labelX";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelY": {
+            "alias": "labelY";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerStart": {
+            "alias": "markerStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerEnd": {
+            "alias": "markerEnd";
+            "required": false;
+            "isSignal": true;
+        };
+        "interactionWidth": {
+            "alias": "interactionWidth";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<BaseEdge, never>;
+}
+
+// @public
+export class BezierEdge extends BuiltInEdge {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<BezierEdge, "g[wlBezierEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<BezierEdge, never>;
+}
+
+// @public
+export abstract class BuiltInEdge {
+    readonly id: InputSignal<string | undefined>;
+    readonly interactionWidth: InputSignalWithTransform<number, unknown>;
+    readonly label: InputSignal<string | number | undefined>;
+    readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
+    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
+    readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly markerEnd: InputSignal<string | undefined>;
+    readonly markerStart: InputSignal<string | undefined>;
+    readonly pathOptions: InputSignal<SmoothStepPathOptions | BezierPathOptions | StepPathOptions | undefined>;
+    readonly sourceHandleId: InputSignal<string | null | undefined>;
+    readonly sourcePosition: InputSignal<Position>;
+    readonly sourceX: InputSignal<number>;
+    readonly sourceY: InputSignal<number>;
+    readonly style: InputSignal<StyleDeclarations | undefined>;
+    readonly targetHandleId: InputSignal<string | null | undefined>;
+    readonly targetPosition: InputSignal<Position>;
+    readonly targetX: InputSignal<number>;
+    readonly targetY: InputSignal<number>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<BuiltInEdge, never, never, {
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "sourceX": {
+            "alias": "sourceX";
+            "required": true;
+            "isSignal": true;
+        };
+        "sourceY": {
+            "alias": "sourceY";
+            "required": true;
+            "isSignal": true;
+        };
+        "targetX": {
+            "alias": "targetX";
+            "required": true;
+            "isSignal": true;
+        };
+        "targetY": {
+            "alias": "targetY";
+            "required": true;
+            "isSignal": true;
+        };
+        "sourcePosition": {
+            "alias": "sourcePosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "targetPosition": {
+            "alias": "targetPosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "sourceHandleId": {
+            "alias": "sourceHandleId";
+            "required": false;
+            "isSignal": true;
+        };
+        "targetHandleId": {
+            "alias": "targetHandleId";
+            "required": false;
+            "isSignal": true;
+        };
+        "pathOptions": {
+            "alias": "pathOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "style": {
+            "alias": "style";
+            "required": false;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelStyle": {
+            "alias": "labelStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelShowBg": {
+            "alias": "labelShowBg";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgStyle": {
+            "alias": "labelBgStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgPadding": {
+            "alias": "labelBgPadding";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgBorderRadius": {
+            "alias": "labelBgBorderRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerStart": {
+            "alias": "markerStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerEnd": {
+            "alias": "markerEnd";
+            "required": false;
+            "isSignal": true;
+        };
+        "interactionWidth": {
+            "alias": "interactionWidth";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<BuiltInEdge, never>;
+}
+
+// @public
+export interface ConnectionLineContext<NodeType extends Node_2 = Node_2> extends ConnectionLineProps<NodeType> {
+    readonly $implicit: ConnectionInProgress<NodeType>;
+}
+
+// @public
+export interface ConnectionLineProps<NodeType extends Node_2 = Node_2> {
+    readonly connection: ConnectionInProgress<NodeType>;
+    readonly connectionLineStyle: StyleDeclarations | undefined;
+    readonly connectionLineType: ConnectionLineType;
+    readonly connectionStatus: 'valid' | 'invalid' | null;
+    readonly fromX: number;
+    readonly fromY: number;
+    readonly path: string;
+    readonly toX: number;
+    readonly toY: number;
+}
+
+// @public
+export class ConnectionLineTemplate {
+    constructor();
+    static ngTemplateContextGuard(directive: ConnectionLineTemplate, context: unknown): context is ConnectionLineContext;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<ConnectionLineTemplate, "ng-template[wlConnectionLine]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ConnectionLineTemplate, never>;
+}
+
+export { ConnectionState }
+
+// @public
+export class EdgeLabel {
+    readonly height: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly selectEdgeOnClick: InputSignalWithTransform<boolean, unknown>;
+    readonly transparent: InputSignalWithTransform<boolean, unknown>;
+    readonly width: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly x: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly y: InputSignalWithTransform<number | undefined, NumberInput>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<EdgeLabel, "wl-edge-label", never, {
+        "x": {
+            "alias": "x";
+            "required": false;
+            "isSignal": true;
+        };
+        "y": {
+            "alias": "y";
+            "required": false;
+            "isSignal": true;
+        };
+        "width": {
+            "alias": "width";
+            "required": false;
+            "isSignal": true;
+        };
+        "height": {
+            "alias": "height";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectEdgeOnClick": {
+            "alias": "selectEdgeOnClick";
+            "required": false;
+            "isSignal": true;
+        };
+        "transparent": {
+            "alias": "transparent";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<EdgeLabel, never>;
+}
+
+// @public
+export class EdgeLabelRenderer {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<EdgeLabelRenderer, "wl-edge-label-renderer", never, {}, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<EdgeLabelRenderer, never>;
+}
+
+// @public
+export class EdgeReconnectAnchor {
+    readonly dragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly position: InputSignal<XYPosition | undefined>;
+    readonly reconnecting: ModelSignal<boolean>;
+    readonly size: InputSignalWithTransform<number, unknown>;
+    readonly type: InputSignal<HandleType>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<EdgeReconnectAnchor, "wl-edge-reconnect-anchor", never, {
+        "type": {
+            "alias": "type";
+            "required": true;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "dragThreshold": {
+            "alias": "dragThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "reconnecting": {
+            "alias": "reconnecting";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "reconnecting": "reconnectingChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<EdgeReconnectAnchor, never>;
+}
+
+// @public
+export class EdgeText {
+    readonly label: InputSignal<string | number | undefined>;
+    readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
+    readonly labelBgPadding: InputSignal<[number, number]>;
+    readonly labelBgStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly labelShowBg: InputSignalWithTransform<boolean, unknown>;
+    readonly labelStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly x: InputSignal<number>;
+    readonly y: InputSignal<number>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<EdgeText, "g[wlEdgeText]", never, {
+        "x": {
+            "alias": "x";
+            "required": true;
+            "isSignal": true;
+        };
+        "y": {
+            "alias": "y";
+            "required": true;
+            "isSignal": true;
+        };
+        "label": {
+            "alias": "label";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelStyle": {
+            "alias": "labelStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelShowBg": {
+            "alias": "labelShowBg";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgStyle": {
+            "alias": "labelBgStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgPadding": {
+            "alias": "labelBgPadding";
+            "required": false;
+            "isSignal": true;
+        };
+        "labelBgBorderRadius": {
+            "alias": "labelBgBorderRadius";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<EdgeText, never>;
+}
+
+// @public
+export type EdgeTypes = Readonly<Record<string, Type<unknown>>>;
+
+// @public
+export class Handle {
+    readonly connect: OutputEmitterRef<Connection>;
+    readonly disconnect: OutputEmitterRef<Connection>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Handle, "wl-handle", never, {}, {
+        "connect": "connect";
+        "disconnect": "disconnect";
+    }, never, ["*"], true, [{
+        directive: typeof i1.WlHandle;
+        inputs: {
+            "type": "type";
+            "position": "position";
+            "id": "id";
+            "connectable": "connectable";
+            "connectableStart": "connectableStart";
+            "connectableEnd": "connectableEnd";
+            "isValidConnection": "isValidConnection";
+        };
+        outputs: {};
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Handle, never>;
+}
+
+export { KeySample }
+
+// @public
+export type NodeTypes = Readonly<Record<string, Type<unknown>>>;
+
+// @public
+export class Panel {
+    readonly position: InputSignal<PanelPosition>;
+    protected readonly sides: Signal<string>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Panel, "wl-panel", never, {
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Panel, never>;
+}
+
+export { PointerSample }
+
+// @public
+export class SimpleBezierEdge extends BuiltInEdge {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<SimpleBezierEdge, "g[wlSimpleBezierEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<SimpleBezierEdge, never>;
+}
+
+// @public
+export class SmoothStepEdge extends BuiltInEdge {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<SmoothStepEdge, "g[wlSmoothStepEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<SmoothStepEdge, never>;
+}
+
+// @public
+export class StepEdge extends BuiltInEdge {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<StepEdge, "g[wlStepEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<StepEdge, never>;
+}
+
+// @public
+export class StraightEdge extends BuiltInEdge {
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<StraightEdge, "g[wlStraightEdge]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<StraightEdge, never>;
+}
+
+// @public
+export class ViewportPortal {
+    readonly target: InputSignal<"front" | "back">;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ViewportPortal, "wl-viewport-portal", never, {
+        "target": {
+            "alias": "target";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ViewportPortal, never>;
+}
+
+export { WheelSample }
+
+// @public
+export class Wireloom<N extends Node_2 = Node_2, E extends Edge = Edge> implements OnChanges {
+    constructor();
+    protected readonly attribution: Signal<boolean>;
+    readonly attributionPosition: InputSignal<PanelPosition | undefined>;
+    protected readonly colorMode: Signal<string>;
+    protected readonly connecting: Signal<boolean>;
+    readonly connectionLineClass: InputSignal<string | undefined>;
+    readonly connectionLineComponent: InputSignal<Type<unknown> | undefined>;
+    readonly connectionLineContainerStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly connectionLineMarkerEnd: InputSignal<EdgeMarkerType | undefined>;
+    readonly connectionLineMarkerStart: InputSignal<EdgeMarkerType | undefined>;
+    readonly connectionLineStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly defaultEdges: InputSignal<E[] | undefined>;
+    readonly defaultNodes: InputSignal<N[] | undefined>;
+    readonly edges: InputSignal<E[] | undefined>;
+    readonly edgeTypes: InputSignal<Readonly<Record<string, Type<unknown>>>>;
+    readonly forceColorMode: InputSignal<ColorMode | undefined>;
+    get instance(): WireloomInstance<N, E>;
+    ngOnChanges(): void;
+    readonly nodes: InputSignal<N[] | undefined>;
+    protected readonly nodesSelection: Signal<boolean>;
+    readonly nodeTypes: InputSignal<Readonly<Record<string, Type<unknown>>>>;
+    readonly proOptions: InputSignal<ProOptions | undefined>;
+    protected readonly selectionBox: Signal<boolean>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Wireloom<any, any>, "wire-loom", ["wireloom"], {
+        "nodes": {
+            "alias": "nodes";
+            "required": false;
+            "isSignal": true;
+        };
+        "edges": {
+            "alias": "edges";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultNodes": {
+            "alias": "defaultNodes";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultEdges": {
+            "alias": "defaultEdges";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeTypes": {
+            "alias": "nodeTypes";
+            "required": false;
+            "isSignal": true;
+        };
+        "edgeTypes": {
+            "alias": "edgeTypes";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineComponent": {
+            "alias": "connectionLineComponent";
+            "required": false;
+            "isSignal": true;
+        };
+        "attributionPosition": {
+            "alias": "attributionPosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "proOptions": {
+            "alias": "proOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "forceColorMode": {
+            "alias": "forceColorMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineStyle": {
+            "alias": "connectionLineStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineContainerStyle": {
+            "alias": "connectionLineContainerStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineClass": {
+            "alias": "connectionLineClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineMarkerStart": {
+            "alias": "connectionLineMarkerStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineMarkerEnd": {
+            "alias": "connectionLineMarkerEnd";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, [{
+        directive: typeof i1.WlFlow;
+        inputs: {
+            "nodesOf": "nodes";
+            "edgesOf": "edges";
+            "viewport": "viewport";
+            "id": "id";
+            "controlled": "controlled";
+            "debug": "debug";
+            "width": "width";
+            "height": "height";
+            "nodeOrigin": "nodeOrigin";
+            "nodeExtent": "nodeExtent";
+            "elevateNodesOnSelect": "elevateNodesOnSelect";
+            "zIndexMode": "zIndexMode";
+            "onlyRenderVisibleElements": "onlyRenderVisibleElements";
+            "defaultEdgeOptions": "defaultEdgeOptions";
+            "elevateEdgesOnSelect": "elevateEdgesOnSelect";
+            "defaultMarkerColor": "defaultMarkerColor";
+            "defaultViewport": "defaultViewport";
+            "minZoom": "minZoom";
+            "maxZoom": "maxZoom";
+            "translateExtent": "translateExtent";
+            "panOnDrag": "panOnDrag";
+            "panOnScroll": "panOnScroll";
+            "panOnScrollSpeed": "panOnScrollSpeed";
+            "panOnScrollMode": "panOnScrollMode";
+            "zoomOnScroll": "zoomOnScroll";
+            "zoomOnPinch": "zoomOnPinch";
+            "zoomOnDoubleClick": "zoomOnDoubleClick";
+            "preventScrolling": "preventScrolling";
+            "paneDragThreshold": "paneDragThreshold";
+            "noWheelClass": "noWheelClass";
+            "noPanClass": "noPanClass";
+            "noDragClass": "noDragClass";
+            "noKeyClass": "noKeyClass";
+            "nodesDraggable": "nodesDraggable";
+            "nodeDragThreshold": "nodeDragThreshold";
+            "snapToGrid": "snapToGrid";
+            "snapGrid": "snapGrid";
+            "autoPanOnNodeDrag": "autoPanOnNodeDrag";
+            "autoPanSpeed": "autoPanSpeed";
+            "selectNodesOnDrag": "selectNodesOnDrag";
+            "edgesReconnectable": "edgesReconnectable";
+            "reconnectRadius": "reconnectRadius";
+            "nodesConnectable": "nodesConnectable";
+            "connectionMode": "connectionMode";
+            "connectionRadius": "connectionRadius";
+            "connectionDragThreshold": "connectionDragThreshold";
+            "connectOnClick": "connectOnClick";
+            "autoPanOnConnect": "autoPanOnConnect";
+            "connectionLineType": "connectionLineType";
+            "isValidConnection": "isValidConnection";
+            "beforeConnect": "beforeConnect";
+            "beforeReconnect": "beforeReconnect";
+            "beforeDelete": "beforeDelete";
+            "elementsSelectable": "elementsSelectable";
+            "selectionOnDrag": "selectionOnDrag";
+            "selectionMode": "selectionMode";
+            "autoPanOnSelection": "autoPanOnSelection";
+            "deleteKeyCode": "deleteKeyCode";
+            "selectionKeyCode": "selectionKeyCode";
+            "multiSelectionKeyCode": "multiSelectionKeyCode";
+            "panActivationKeyCode": "panActivationKeyCode";
+            "zoomActivationKeyCode": "zoomActivationKeyCode";
+            "keyScope": "keyScope";
+            "nodesFocusable": "nodesFocusable";
+            "edgesFocusable": "edgesFocusable";
+            "disableKeyboardA11y": "disableKeyboardA11y";
+            "ariaLabelConfig": "ariaLabelConfig";
+            "autoPanOnNodeFocus": "autoPanOnNodeFocus";
+            "fitView": "fitView";
+            "fitViewOptions": "fitViewOptions";
+        };
+        outputs: {
+            "nodesOfChange": "nodesChange";
+            "edgesOfChange": "edgesChange";
+            "viewportChange": "viewportChange";
+            "nodeChanges": "nodeChanges";
+            "edgeChanges": "edgeChanges";
+            "flowError": "flowError";
+            "init": "init";
+            "nodesInitialized": "nodesInitialized";
+            "move": "move";
+            "moveStart": "moveStart";
+            "moveEnd": "moveEnd";
+            "paneScroll": "paneScroll";
+            "paneClick": "paneClick";
+            "paneContextMenu": "paneContextMenu";
+            "paneMouseEnter": "paneMouseEnter";
+            "paneMouseMove": "paneMouseMove";
+            "paneMouseLeave": "paneMouseLeave";
+            "nodeClick": "nodeClick";
+            "nodeDoubleClick": "nodeDoubleClick";
+            "nodeContextMenu": "nodeContextMenu";
+            "nodeMouseEnter": "nodeMouseEnter";
+            "nodeMouseMove": "nodeMouseMove";
+            "nodeMouseLeave": "nodeMouseLeave";
+            "nodeDragStart": "nodeDragStart";
+            "nodeDrag": "nodeDrag";
+            "nodeDragStop": "nodeDragStop";
+            "selectionDragStart": "selectionDragStart";
+            "selectionDrag": "selectionDrag";
+            "selectionDragStop": "selectionDragStop";
+            "edgeClick": "edgeClick";
+            "edgeDoubleClick": "edgeDoubleClick";
+            "edgeContextMenu": "edgeContextMenu";
+            "edgeMouseEnter": "edgeMouseEnter";
+            "edgeMouseMove": "edgeMouseMove";
+            "edgeMouseLeave": "edgeMouseLeave";
+            "connect": "connect";
+            "connectStart": "connectStart";
+            "connectEnd": "connectEnd";
+            "clickConnectStart": "clickConnectStart";
+            "clickConnectEnd": "clickConnectEnd";
+            "reconnect": "reconnect";
+            "reconnectStart": "reconnectStart";
+            "reconnectEnd": "reconnectEnd";
+            "selectionChange": "selectionChange";
+            "selectionStart": "selectionStart";
+            "selectionEnd": "selectionEnd";
+            "selectionContextMenu": "selectionContextMenu";
+            "selectionClick": "selectionClick";
+            "nodesDelete": "nodesDelete";
+            "edgesDelete": "edgesDelete";
+            "delete": "delete";
+        };
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Wireloom<any, any>, never>;
+}
+
+// @public
+export class WlEdgeType<EdgeType extends Edge = Edge, Name extends string = string> implements OnChanges {
+    constructor();
+    ngOnChanges(): void;
+    static ngTemplateContextGuard<EdgeType extends Edge, Name extends string>(directive: WlEdgeType<EdgeType, Name>, context: unknown): context is EdgeTemplateContext<OfType<EdgeType, Name>>;
+    readonly template: TemplateRef<unknown>;
+    readonly wlEdgeType: InputSignal<Name>;
+    readonly wlEdgeTypeOf: InputSignal<readonly EdgeType[] | undefined>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeType<any, any>, "ng-template[wlEdgeType]", never, {
+        "wlEdgeType": {
+            "alias": "wlEdgeType";
+            "required": true;
+            "isSignal": true;
+        };
+        "wlEdgeTypeOf": {
+            "alias": "wlEdgeTypeOf";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlEdgeType<any, any>, never>;
+}
+
+// @public
+export class WlNodeType<NodeType extends Node_2 = Node_2, Name extends string = string> implements OnChanges {
+    constructor();
+    ngOnChanges(): void;
+    static ngTemplateContextGuard<NodeType extends Node_2, Name extends string>(directive: WlNodeType<NodeType, Name>, context: unknown): context is NodeTemplateContext<OfType<NodeType, Name>>;
+    readonly template: TemplateRef<unknown>;
+    readonly wlNodeType: InputSignal<Name>;
+    readonly wlNodeTypeOf: InputSignal<readonly NodeType[] | undefined>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodeType<any, any>, "ng-template[wlNodeType]", never, {
+        "wlNodeType": {
+            "alias": "wlNodeType";
+            "required": true;
+            "isSignal": true;
+        };
+        "wlNodeTypeOf": {
+            "alias": "wlNodeTypeOf";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNodeType<any, any>, never>;
+}
+
+
+export * from "@wireloom/kernel";
+export * from "@wireloom/primitives";
+
 // (No @packageDocumentation comment for this package)
 
 ```

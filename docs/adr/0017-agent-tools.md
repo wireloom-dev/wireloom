@@ -1,6 +1,6 @@
 # ADR-0017: Agents are first-class users: one tool catalogue, a thin adapter per protocol
 
-Status: Accepted for the model · the WebMCP binding is Provisional (WP-017) · scope of 1.0 awaits the owner (D13) · Date: 2026-12-23
+Status: Accepted; the contract and the WebMCP binding were confirmed by [ADR-0026](0026-agent-tool-contract.md) (WP-017), and D13 stood on its default · Date: 2026-12-23
 
 The requirement is the owner's (2026-12-23); the design below is the answer to it.
 
@@ -43,15 +43,15 @@ A command may carry **tool metadata**: a description written for a model, a JSON
 
 A command without tool metadata is never offered to an agent. Every built-in command has it. Plugin and application commands get it the same way, so `history.undo` or an application's `tasks.complete` is a tool as soon as its author describes it.
 
-The built-in commands so far are about the viewport and the selection. Agents also need to read and edit the graph, so the runtime adds commands that mirror the flow instance: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `selection.get`, `selection.set` and `viewport.get`. They are ordinary commands: a context menu or a test may run them too.
+The built-in commands so far are about the viewport and the selection. Agents also need to read and edit the graph, so the runtime adds commands that mirror the flow instance: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set` and `viewport.get`. They are ordinary commands: a context menu or a test may run them too.
 
 ### 2. `FlowTools` is the only way in for an agent
 
-A runtime contract with two members: the catalogue of tools that are exposed right now, as a signal, and `call(name, input)`, which returns a promise of a result value. A call does five things in this order, for every protocol:
+A runtime contract with two members: the catalogue of tools that are exposed right now, as a signal, and `call(name, input, { signal })`, which returns a promise of a result value. A call does five things in this order, for every protocol:
 
 1. **Validate.** The input is checked against the schema by the kernel's validator, defaults are applied and unknown properties are refused. Nothing reaches a command unvalidated.
 2. **Check availability.** `canExecute` is asked. A command that cannot run now answers with the reason.
-3. **Confirm.** A consequential command waits for the application's `confirm` function when one is configured. No protocol can skip it.
+3. **Confirm.** A consequential command waits for the application's `confirm` function when one is configured. No protocol can skip it. Availability is asked again afterwards, because the flow may have changed.
 4. **Run as one transaction** with the origin `agent` and the tool name as its label. Guards and interceptors run as for any other origin, and can tell that an agent is asking. The state mode decides who applies, as always. One call is one step for undo.
 5. **Answer with plain data.** A result, `{ ok: true, result }`, that names what changed by id, or a refusal, `{ ok: false, error: { code, message, issues } }`, with the codes `invalid-input`, `unknown-tool`, `unavailable`, `rejected` and `failed`. Errors are values, because a thrown error tells an agent nothing.
 
@@ -62,7 +62,7 @@ A runtime contract with two members: the catalogue of tools that are exposed rig
 - `expose`: which commands. Without it, every command that has tool metadata.
 - `project`: what of a node or an edge an agent may see. Without it, the fields of the public data model and `data` as it is. An application with private data in `data` writes a projection.
 - `confirm`: the function asked before a consequential command runs.
-- `prefix`: put before every tool name, for pages with several flows.
+- `prefix`: put before every tool name, for pages with several flows. The name of a tool is the prefix and the command id with `_` for `.`, such as `graph_addNodes`.
 
 Without `withAgentTools()` a flow has no catalogue, and no adapter has anything to register.
 
@@ -80,18 +80,18 @@ Without `withAgentTools()` a flow has no catalogue, and no adapter has anything 
 
 An adapter contains no flow logic and no validation of its own. It translates names and shapes, and owns the lifecycle its protocol needs.
 
-### 6. The WebMCP binding is one file, and it is provisional
+### 6. The WebMCP binding is one file
 
 Two ways to register a tool exist: the browser API, and Angular's `declareExperimentalWebMcpTool`. Angular's way fits best: tools are bound to an injector and `execute` runs in its injection context. But it is experimental, and a library entry point that imports a symbol Angular renames in a patch release stops compiling for everybody.
 
 - The adapter talks to registration through **one internal binding** with two operations: register a tool until a signal aborts, and report whether WebMCP is there.
-- **Until Angular's functions are stable**, the binding uses the browser API directly, found by feature detection (`document.modelContext`, and what the draft moves to), and runs `execute` in the flow's injection context itself. The WP-017 spike confirms this choice or reverses it with evidence.
+- **Until Angular's functions are stable**, the binding uses the browser API directly, found by feature detection (`document.modelContext`, and what the draft moves to), and runs `execute` in the flow's injection context itself. The WP-017 spike confirmed this choice.
 - **Once they are stable** in the supported Angular range, the binding switches to them. Nothing outside that file changes, and no story changes.
-- Either way the tools of a flow live beside the tools an application declares through Angular and beside its signal-form tools. Duplicate names are found before registration and reported through diagnostics, because the browser's own error does not reach application code.
+- Either way the tools of a flow live beside the tools an application declares through Angular and beside its signal-form tools. A duplicate name makes the browser reject the registration; the adapter reports it through diagnostics, with both owners where it knows them.
 
 ### 7. Safety is part of the model, not of an adapter
 
-- Read commands whose result contains labels or `data` are marked `untrustedContent`. `graph.remove` is `consequential`.
+- Read commands whose result contains labels or `data` are marked `untrustedContent`. `graph.remove` is `consequential`, and `graph.patch` is when it removes something.
 - An agent sees only the projection. It never receives a DOM element, a function or a signal.
 - An agent gets no more than the application allows. `expose` decides which commands exist for it at all. Its edits respect what the application switched off for people: the flags `draggable`, `connectable`, `deletable` and `selectable`, the extents, the guards and the state mode. It cannot switch `withAgentTools()` on, change its own exposure or answer its own confirmation. An application that wants an agent to do more than a person writes a command for it.
 - Every transaction of an agent is tagged, so an application can log, review, restrict or undo agent edits as a group.

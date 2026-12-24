@@ -4,6 +4,32 @@
 
 ```ts
 
+import { FlowToolResult } from '@wireloom/kernel';
+import { JsonSchema } from '@wireloom/kernel';
+import { Provider } from '@angular/core';
+
+// @public
+export function provideWebMcpTesting(): Provider[];
+
+// @public
+export interface RegisteredWebMcpTool {
+    readonly annotations: {
+        readonly readOnlyHint: boolean;
+        readonly consequentialHint: boolean;
+        readonly untrustedContentHint: boolean;
+    };
+    readonly description: string;
+    readonly inputSchema: JsonSchema;
+    readonly name: string;
+    readonly title?: string;
+}
+
+// @public
+export abstract class WebMcpTestingController {
+    abstract call(name: string, input: unknown, options?: FlowToolCallOptions): Promise<FlowToolResult>;
+    abstract tools(): readonly RegisteredWebMcpTool[];
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

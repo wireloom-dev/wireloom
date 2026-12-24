@@ -43,7 +43,10 @@ export type ChangesEffect<NodeType extends Node = Node, EdgeType extends Edge = 
   live: boolean;
 }>;
 
-/** The viewport to show, at once or as a transition. */
+/**
+ * The viewport to show, at once or as a transition. Without `interpolate` a transition uses the way of
+ * the last programmatic one, as upstream does for a double click.
+ */
 export type ViewportEffect = Readonly<{
   type: 'viewport';
   viewport: Readonly<Viewport>;
@@ -94,10 +97,18 @@ export type SessionProtocol<
   Effect extends SessionEffect = SessionEffect,
   Sample extends InputSample = InputSample,
 > = Readonly<{
-  /** `null`: the session declines this input. */
+  /**
+   * `null`: the session declines this input. Every other function takes the state the last step
+   * returned, and the context as it is by then: a viewport the runtime was given by an effect comes
+   * back as the same object, so a session can tell whether something else moved it.
+   */
   start: (input: Input, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect> | null;
   move: (state: State, sample: Sample, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
   end: (state: State, sample: Sample, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
+  /**
+   * Escape, a lost pointer or a destroyed flow. A gesture that yields its pointer to another one calls
+   * `end` instead when what was done so far should stay.
+   */
   cancel: (state: State, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
   tick: (state: State, tick: SessionTick, context: SessionContext<Geometry, Options>) => SessionStep<State, Effect>;
 }>;

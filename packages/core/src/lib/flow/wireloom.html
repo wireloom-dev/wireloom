@@ -1,0 +1,27 @@
+<!-- Final: a work package replaces the parts, not this file (docs/architecture/overview.md, "The kit shell"). -->
+<div wlKitRenderer>
+  <div wlKitPane>
+    <div wlKitViewport>
+      <div wlPortalOutlet="viewport-back" class="angular-flow__viewport-back"></div>
+      <div wlKitEdges></div>
+      @if (connecting()) {
+        <svg wlKitConnectionLine></svg>
+      }
+      <div wlPortalOutlet="edge-labels" class="angular-flow__edgelabel-renderer"></div>
+      <div wlKitNodes></div>
+      <div wlPortalOutlet="viewport-front" class="angular-flow__viewport-portal"></div>
+    </div>
+    @if (nodesSelection()) {
+      <div wlKitNodesSelection></div>
+    }
+    @if (selectionBox()) {
+      <div wlKitSelectionBox></div>
+    }
+  </div>
+  <div wlPortalOutlet="root" style="display: contents"></div>
+</div>
+<ng-content />
+@if (attribution()) {
+  <div wlKitAttribution></div>
+}
+<div wlKitDescriptions></div>

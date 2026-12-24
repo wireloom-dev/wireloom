@@ -31,6 +31,8 @@ const entryOf = (file) =>
 const featureOf = (file) => /^packages\/primitives\/src\/lib\/(state\/[^/.]+|[^/]+)/.exec(file)?.[1] ?? null;
 
 const SHARED_FEATURES = new Set(['contracts', 'tokens', 'types', 'utils']);
+/** Fakes, drivers and render helpers. Specs of the primitives and of the kit use them by path; nothing ships them. */
+const TESTING_INTERNAL = /^packages\/primitives\/src\/lib\/testing-internal(\/|$)/;
 const WIRING_FEATURES = new Set(['flow', 'scope', 'testing-internal']);
 
 export default {
@@ -44,6 +46,8 @@ export default {
       deep: 'Import the public entry point, not "{{source}}".',
       relative: 'Import another package or entry point by its name, not by the path "{{source}}".',
       feature: 'Features of the primitives meet in contracts/ and tokens/; do not import "{{source}}".',
+      contracts:
+        'A contract imports only types/, other contracts, @angular/core and @wireloom/kernel, so that it never pulls in an implementation: "{{source}}".',
     },
   },
   create(context) {
@@ -56,6 +60,17 @@ export default {
       if (typeof source !== 'string') return;
       const report = (messageId) => context.report({ node, messageId, data: { source, from: layer } });
 
+      if (featureOf(file) === 'contracts' && !spec) {
+        const target = featureOf(posix.join(posix.dirname(file), source));
+        const allowed = source.startsWith('.')
+          ? target === 'contracts' || target === 'types'
+          : source === '@angular/core' || source === '@wireloom/kernel';
+        if (!allowed) {
+          report('contracts');
+          return;
+        }
+      }
+
       if (UPSTREAM.test(source)) {
         if (!UPSTREAM_ALLOWED.test(file)) report('upstream');
         return;
@@ -63,6 +78,7 @@ export default {
 
       if (source.startsWith('.')) {
         const target = posix.join(posix.dirname(file), source);
+        if (spec && /^packages\/(primitives|core)\//.test(file) && TESTING_INTERNAL.test(target)) return;
         if (entryOf(file) !== entryOf(target) && (layer || target.startsWith('packages/'))) {
           report('relative');
           return;

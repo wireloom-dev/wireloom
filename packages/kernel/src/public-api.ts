@@ -16,3 +16,7 @@ export * from './lib/interaction/select/index.js';
 export * from './lib/interaction/resize/index.js';
 export * from './lib/interaction/panzoom/index.js';
 export * from './lib/tools/index.js';
+export * from './lib/keys/index.js';
+export * from './lib/minimap/index.js';
+export * from './lib/toolbars/node/index.js';
+export * from './lib/toolbars/edge/index.js';

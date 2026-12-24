@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/core/edge-toolbar. Nothing is exported yet.
+ * Public API of @wireloom/core/edge-toolbar.
  */
-export {};
+export { EdgeToolbar } from './edge-toolbar';

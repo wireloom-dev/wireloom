@@ -1,6 +1,6 @@
 # ADR-0013: A signal per entity; the diagram's dependencies are the signal graph
 
-Status: Provisional, to be confirmed by spike WP-012 · Date: 2026-12-23 · Supersedes [ADR-0003](0003-store-services-and-keyed-signals.md)
+Status: Accepted, confirmed by [ADR-0021](0021-entity-store-rules.md) (WP-012) · Date: 2026-12-23 · Supersedes [ADR-0003](0003-store-services-and-keyed-signals.md)
 
 ## Context
 
@@ -29,7 +29,7 @@ Constraints from Angular 22 ([platform research](../research/angular-platform.md
 | `handles(id)` | Its handles are declared, measured or removed | Edges connected to it, the connect gesture |
 | `endpoints(edgeId)` | One of its two nodes' geometry or handles changes | Its edge view |
 | `connections(nodeId, handle?)` | An edge at that node or handle is added, removed or reconnected | `injectNodeConnections()` |
-| `selectedNodeIds`, `selectedEdgeIds` | The selection changes | Selection UI, commands |
+| `selectedIds` of the nodes and of the edges | The selection changes | Selection UI, commands |
 | `visibleNodeIds`, `visibleEdgeIds` | The viewport or the affected bounds change (when culling is on) | The renderers |
 
 `geometry`, `endpoints` and the visible sets are `computed` values that call pure kernel functions (`resolveNodeGeometry`, `resolveEdgeEndpoints`). A child's geometry reads its parent's, so moving a parent invalidates exactly its subtree and the edges attached to it, lazily. Nothing is "adopted" and nothing is scanned.
@@ -52,18 +52,12 @@ Constraints from Angular 22 ([platform research](../research/angular-platform.md
 - Moving one node among ten thousand re-executes that node's wrapper and the views of its edges; the cost is independent of graph size.
 - Culling is natural: a `computed` nobody reads is never evaluated, so off-screen nodes cost memory, not time.
 - Server rendering uses the same signals with declared sizes; there is no separate "initial" code path.
-- More objects than a plain lookup: several signals per entity. Memory at 50k nodes is the main thing the spike measures.
+- More objects than a plain lookup: several signals per entity. At 50k nodes with everything rendered it is about 135 MB, measured by the spike.
 - Reconciling an array input into entity signals is a deliberate, documented effect: it synchronises signals with a keyed structure, which `computed` cannot express. It is the only place the quality standard's "no effect that copies state" rule is waived.
 
-## To be settled by the spike (WP-012)
+## Settled by the spike
 
-Measured at 1k, 10k and 50k nodes, against two alternatives (one array signal with a `computed` per id; plain records with a version signal per id):
-
-- Memory per entity and time to load, replace and clear a graph.
-- Frame cost of dragging one node, a hundred nodes, and a parent with a thousand children.
-- When the array input is reconciled (view effect, explicit call, or both) and proof of read-after-write consistency.
-- Cost of the two-way write-back per frame, and whether drag frames may defer it.
-- How the spatial service follows geometry without an effect per node.
+A signal per entity is the only design of the three that is both lazy and independent of the size of the graph: 0.004 ms per frame for one dragged node at 50k, against 72 ms for one array signal. The array is reconciled when the input is delivered, in one effect, and on demand before an imperative read or write. Write-back costs 0.55 ms at 50k and needs no deferral. The spatial service takes the written ids and expands them to descendants when it is asked. Measurements, rules and the two points decided by WP-001 (writes in controlled mode, reordering): [ADR-0021](0021-entity-store-rules.md).
 
 ## Alternatives considered
 

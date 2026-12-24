@@ -70,7 +70,7 @@ What somebody can do when this work package is done. Every story must be met, an
 *system* · As an application developer, I want tool names that cannot collide silently, so that two diagrams, my application tools and my form tools all stay callable.
 
 - With a prefix per flow, two flows on one page register two distinct sets of tools; an example page shows it.
-- Two tools that would share a name are found before registration, and the diagnostic names both owners.
+- Two tools that would share a name are reported through diagnostics with both owners where the library knows them; the first one registered keeps the name.
 - The tools of a flow coexist with a tool the application declares through Angular and with a signal-form tool on the same page.
 - A name that the draft does not allow is refused at registration, and development mode warns above the length Chrome recommends.
 
@@ -123,7 +123,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 - The binding decided by the WP-017 ADR, isolated in one file: register a tool until a signal aborts, and report whether WebMCP is available. `execute` runs in the injection context of the flow.
 - Mapping: the tool name from the command id with the configured prefix, the description, the input and result schema, `readOnly` to `readOnlyHint`, `consequential` to `consequentialHint`, `untrustedContent` to `untrustedContentHint`. The abort signal of a call cancels a pending confirmation; a refusal is returned as a value, never thrown.
 - Options: `exposedTo` for other origins, empty by default, and the prefix for pages with several flows.
-- Name checks before registration: the characters and the length the draft allows, a development warning above the length Chrome recommends, and a diagnostic that names both owners when two tools on the page would share a name.
+- Name checks before registration: the characters and the length the draft allows, a development warning above the length Chrome recommends, and a diagnostic, with both owners where the library knows them, when two tools on the page would share a name.
 - `provideWebMcpTesting()` and `WebMcpTestingController` in `@wireloom/primitives/webmcp/testing`: a fake model context that lists what a flow registered and calls a tool as an agent would. An end-to-end suite (`e2e/agents`) that calls the tools through the browser API in Chromium with the WebMCP flag.
 - Example pages in the `agents` group: an editor whose tools are listed and can be run from a panel, a scripted assistant that builds a small diagram tool by tool, a consequential action that asks the user first, and a page with two flows.
 

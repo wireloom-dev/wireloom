@@ -2,8 +2,11 @@ import type { EdgeChange, NodeChange } from './changes.js';
 import type { Node } from './node.js';
 import type { Edge } from './edge.js';
 
-/** Who asked for a transaction. */
-export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history';
+/**
+ * Who asked for a transaction: a person at the canvas (`user`), application code (`api`), another
+ * participant (`remote`), undo and redo (`history`), or software that acts through tools (`agent`).
+ */
+export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent';
 
 /** What is known about a transaction besides its changes. */
 export type TransactionMeta = Readonly<{
@@ -20,6 +23,13 @@ export type TransactionMeta = Readonly<{
 export type TransactionChanges<NodeType extends Node = Node, EdgeType extends Edge = Edge> = Readonly<{
   nodeChanges: readonly NodeChange<NodeType>[];
   edgeChanges: readonly EdgeChange<EdgeType>[];
+  /**
+   * The ids of the nodes in their new order. Present only when a write reorders nodes that stay,
+   * which no change can say. Applies after `nodeChanges`, with `orderElements`.
+   */
+  nodeOrder?: readonly string[];
+  /** The ids of the edges in their new order, as `nodeOrder`. */
+  edgeOrder?: readonly string[];
 }>;
 
 /** A group of changes with their meta. Plain data. */

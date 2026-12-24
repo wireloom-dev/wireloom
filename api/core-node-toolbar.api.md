@@ -4,6 +4,51 @@
 
 ```ts
 
+import { Align } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Position } from '@wireloom/kernel';
+
+// @public
+export class NodeToolbar {
+    readonly align: InputSignal<Align>;
+    readonly isVisible: InputSignal<boolean | undefined>;
+    readonly nodeId: InputSignal<string | readonly string[] | undefined>;
+    readonly offset: InputSignalWithTransform<number, unknown>;
+    readonly position: InputSignal<Position>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<NodeToolbar, "wl-node-toolbar", never, {
+        "nodeId": {
+            "alias": "nodeId";
+            "required": false;
+            "isSignal": true;
+        };
+        "isVisible": {
+            "alias": "isVisible";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "offset": {
+            "alias": "offset";
+            "required": false;
+            "isSignal": true;
+        };
+        "align": {
+            "alias": "align";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<NodeToolbar, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

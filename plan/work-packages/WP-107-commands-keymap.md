@@ -89,12 +89,12 @@ Note: The upstream test for the pan activation key needs the pan gesture and is 
 
 <a id="US-107-07"></a>
 
-### US-107-07 · With several flows on a page, a key reaches one of them
+### US-107-07 · With several flows on a page, the application decides which of them hears a key
 
 *system* · As an end user, I want a shortcut to act on the flow I am working in and on no other, so that pressing Delete next to two diagrams does not empty both.
 
-- With two flows on one page a key press reaches the flow chosen by the rule of the WP-016 ADR, and only that flow.
-- The key scope is the document by default, for parity, and the flow element when the application opts in.
+- With `keyScope="element"` on two flows of one page a key press reaches the flow that contains the focus, and only that flow.
+- The key scope is the document by default: every flow of the page hears the key, as upstream.
 - Key listeners are shared and reference-counted per document: the number of key listeners does not grow with the number of flows or nodes.
 
 <a id="US-107-08"></a>
@@ -136,7 +136,7 @@ In addition to the Definition of Done in [PROTOCOL.md](../PROTOCOL.md#definition
 - A table test reproduces the behaviour of upstream `useKeyPress` for single keys, combinations, alternatives, modifiers inside inputs, blur and the Meta case.
 - Keys typed in inputs, text areas and editable elements inside a node never run a command unless the modifier rule allows it.
 - A plugin adds a command and a binding with providers only; an application rebinds a built-in command without touching the library.
-- With two flows on one page a key press reaches the flow chosen by the rule of the WP-016 ADR, and only that flow.
+- With two flows on one page every flow hears a key press by default, as upstream; with `keyScope="element"` only the flow that contains the focus does (ADR-0025).
 - Constructing the service on the server platform touches no browser global, attaches nothing and schedules nothing (tested by creating the flow scope with the server platform).
 
 ## Upstream reference

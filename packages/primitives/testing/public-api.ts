@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/primitives/testing. Nothing is exported yet.
+ * Public API of @wireloom/primitives/testing.
  */
-export {};
+export { provideWireloomTesting, type WireloomTestingOptions } from './provide-wireloom-testing';

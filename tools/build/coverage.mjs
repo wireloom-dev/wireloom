@@ -17,9 +17,38 @@ export function floorFor(file) {
   return { directory, floor: file.startsWith('packages/core/') ? 85 : 90 };
 }
 
+/**
+ * Gives the branches of `next` the positions they have in `map`. The jsdom and the browser build put
+ * the same branch a column apart, and a merge by position would count it twice, once as never taken.
+ * Branches are paired in order among those of one type, line and number of paths; a branch without
+ * a partner keeps its position and counts on its own.
+ */
+export function alignBranches(map, next) {
+  for (const [path, file] of Object.entries(next)) {
+    if (!map.files().includes(path)) continue;
+    const key = ({ type, loc, locations }) => `${type}:${loc.start.line}:${locations.length}`;
+    const known = new Map();
+    for (const branch of Object.values(map.fileCoverageFor(path).branchMap)) {
+      known.set(key(branch), [...(known.get(key(branch)) ?? []), branch]);
+    }
+    const counts = new Map();
+    const taken = {};
+    for (const branch of Object.values(file.branchMap)) {
+      counts.set(key(branch), (counts.get(key(branch)) ?? 0) + 1);
+    }
+    for (const [id, branch] of Object.entries(file.branchMap)) {
+      const partners = known.get(key(branch));
+      // Different numbers on one line: there is no telling which is which.
+      if (partners?.length !== counts.get(key(branch))) continue;
+      file.branchMap[id] = partners[(taken[key(branch)] = (taken[key(branch)] ?? -1) + 1)];
+    }
+  }
+  return next;
+}
+
 export function checkCoverage(reports) {
   const map = coverage.createCoverageMap({});
-  for (const report of reports) map.merge(JSON.parse(readFileSync(report, 'utf8')));
+  for (const report of reports) map.merge(alignBranches(map, JSON.parse(readFileSync(report, 'utf8'))));
 
   const directories = new Map();
   for (const path of map.files()) {

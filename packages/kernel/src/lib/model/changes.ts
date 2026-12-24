@@ -54,6 +54,11 @@ export type UpdateChange<NodeOrEdge> = {
   id: string;
   item: Partial<NodeOrEdge>;
   type: 'update';
+  /**
+   * Fields to take away again. Upstream has no such change; an inverse needs it to undo a write to a
+   * field that was absent without touching the rest of the element.
+   */
+  unset?: readonly string[];
 };
 
 /** The `data` of a node or an edge was merged, or replaced when `replace` is true. */

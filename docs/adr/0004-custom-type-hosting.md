@@ -1,6 +1,6 @@
 # ADR-0004: Custom nodes and edges as components or templates
 
-Status: Provisional, to be confirmed by spike WP-010 · Date: 2026-12-05
+Status: Accepted, confirmed by [ADR-0019](0019-custom-type-context.md) (WP-010) · Date: 2026-12-05
 
 ## Context
 
@@ -28,9 +28,9 @@ Constraints read from the Angular 22.3.2 sources ([platform research](../researc
 - Edge authors must learn the `svg:` prefix rule; the diagnostics and the documentation carry that.
 - The Angular floor is at least 22.1.4 (decision D8 rounds it to 22.2).
 
-## To be settled by the spike
+## Settled by the spike
 
-Whether declared inputs or context signals are the primary data path (measured), per-node injector cost at 10k nodes, and the exact contract of the type registries.
+Context signals are the primary data path; an input a component declares is bound as well. A per-node injector is not needed: the providers of the wrapper reach the component and, when passed on, the template. The type registries are `NodeTypes` and `EdgeTypes`, a class by name. `inputBinding` does not re-run ancestor templates in a zoneless application; a host binding of the wrapper that reads per-node state does, and is forbidden. Measurements and rules: [ADR-0019](0019-custom-type-context.md).
 
 ## Alternatives considered
 

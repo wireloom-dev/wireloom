@@ -4,6 +4,108 @@
 
 ```ts
 
+import { FitViewOptions } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { OutputEmitterRef } from '@angular/core';
+import { PanelPosition } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+
+// @public
+export class ControlButton {
+    readonly ariaLabel: InputSignal<string | undefined>;
+    readonly command: InputSignal<string | undefined>;
+    readonly commandInput: InputSignal<unknown>;
+    readonly disabled: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<ControlButton, "wl-control-button", never, {
+        "command": {
+            "alias": "command";
+            "required": false;
+            "isSignal": true;
+        };
+        "commandInput": {
+            "alias": "commandInput";
+            "required": false;
+            "isSignal": true;
+        };
+        "disabled": {
+            "alias": "disabled";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "ariaLabel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<ControlButton, never>;
+}
+
+// @public
+export class Controls {
+    readonly ariaLabel: InputSignal<string | undefined>;
+    readonly fitView: OutputEmitterRef<void>;
+    readonly fitViewOptions: InputSignal<FitViewOptions | undefined>;
+    readonly interactiveChange: OutputEmitterRef<boolean>;
+    readonly orientation: InputSignal<"horizontal" | "vertical">;
+    readonly position: InputSignal<PanelPosition>;
+    readonly showFitView: InputSignalWithTransform<boolean, unknown>;
+    readonly showInteractive: InputSignalWithTransform<boolean, unknown>;
+    readonly showZoom: InputSignalWithTransform<boolean, unknown>;
+    protected readonly sides: Signal<string>;
+    readonly zoomIn: OutputEmitterRef<void>;
+    readonly zoomOut: OutputEmitterRef<void>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Controls, "wl-controls", never, {
+        "showZoom": {
+            "alias": "showZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "showFitView": {
+            "alias": "showFitView";
+            "required": false;
+            "isSignal": true;
+        };
+        "showInteractive": {
+            "alias": "showInteractive";
+            "required": false;
+            "isSignal": true;
+        };
+        "fitViewOptions": {
+            "alias": "fitViewOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "orientation": {
+            "alias": "orientation";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "ariaLabel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "zoomIn": "zoomIn";
+        "zoomOut": "zoomOut";
+        "fitView": "fitView";
+        "interactiveChange": "interactiveChange";
+    }, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Controls, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

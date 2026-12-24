@@ -92,6 +92,7 @@ function changeFields<T>(element: Record<string, unknown>, change: ElementChange
     }
     case 'update':
       Object.assign(element, change.item);
+      for (const field of change.unset ?? []) Reflect.deleteProperty(element, field);
       break;
     case 'data':
       element['data'] = change.replace ? change.data : { ...(element['data'] as object | undefined), ...change.data };
@@ -144,6 +145,23 @@ export function applyNodeChanges<N extends NodeBase>(nodes: readonly N[], change
  */
 export function applyEdgeChanges<E extends EdgeBase>(edges: readonly E[], changes: Iterable<EdgeChange<E>>): E[] {
   return applyChanges(edges, changes as Iterable<AnyChange<E>>);
+}
+
+/**
+ * The elements in the order of a transaction that carries one (`nodeOrder`, `edgeOrder`). Elements it
+ * does not name follow behind, in the order they have; ids without an element are ignored.
+ *
+ * @param elements - The nodes, the edges, or their ids wrapped as `{ id }`.
+ * @param order - The ids in their new order.
+ */
+export function orderElements<T extends { id: string }>(elements: readonly T[], order: readonly string[]): T[] {
+  const rest = new Map(elements.map((element) => [element.id, element]));
+  const named = order.flatMap((id) => {
+    const element = rest.get(id);
+    rest.delete(id);
+    return element ? [element] : [];
+  });
+  return [...named, ...rest.values()];
 }
 
 /**

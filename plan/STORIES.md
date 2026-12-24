@@ -236,7 +236,7 @@ Everything a user can do has a name. Keys, toolbar buttons, menus and plugins ru
 | [US-107-04](stories/E05-commands-and-keys.md#US-107-04) | The key options of xyflow work as they do upstream | parity | end-user | [WP-107](work-packages/WP-107-commands-keymap.md) |
 | [US-107-05](stories/E05-commands-and-keys.md#US-107-05) | Typing in a field never triggers a shortcut | parity | end-user | [WP-107](work-packages/WP-107-commands-keymap.md) |
 | [US-107-06](stories/E05-commands-and-keys.md#US-107-06) | Know whether a key is held | parity | app-developer | [WP-107](work-packages/WP-107-commands-keymap.md) |
-| [US-107-07](stories/E05-commands-and-keys.md#US-107-07) | With several flows on a page, a key reaches one of them | system | end-user | [WP-107](work-packages/WP-107-commands-keymap.md) |
+| [US-107-07](stories/E05-commands-and-keys.md#US-107-07) | With several flows on a page, the application decides which of them hears a key | system | end-user | [WP-107](work-packages/WP-107-commands-keymap.md) |
 | [US-107-08](stories/E05-commands-and-keys.md#US-107-08) | Key matching is pure and tested without a browser | system | maintainer | [WP-107](work-packages/WP-107-commands-keymap.md) |
 
 ## E06 · Entity state: nodes and edges as signals

@@ -4,6 +4,74 @@
 
 ```ts
 
+import { BackgroundVariant } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+
+// @public
+export class Background {
+    readonly bgColor: InputSignal<string | undefined>;
+    readonly color: InputSignal<string | undefined>;
+    readonly gap: InputSignal<number | [number, number]>;
+    readonly id: InputSignal<string | undefined>;
+    readonly lineWidth: InputSignalWithTransform<number, unknown>;
+    readonly offset: InputSignal<number | [number, number]>;
+    readonly patternClass: InputSignal<string | undefined>;
+    readonly size: InputSignal<number | undefined>;
+    readonly variant: InputSignal<BackgroundVariant>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<Background, "wl-background", never, {
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "gap": {
+            "alias": "gap";
+            "required": false;
+            "isSignal": true;
+        };
+        "size": {
+            "alias": "size";
+            "required": false;
+            "isSignal": true;
+        };
+        "offset": {
+            "alias": "offset";
+            "required": false;
+            "isSignal": true;
+        };
+        "lineWidth": {
+            "alias": "lineWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "color": {
+            "alias": "color";
+            "required": false;
+            "isSignal": true;
+        };
+        "bgColor": {
+            "alias": "bgColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "patternClass": {
+            "alias": "patternClass";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<Background, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

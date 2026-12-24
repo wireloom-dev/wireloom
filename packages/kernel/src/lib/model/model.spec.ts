@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultAriaLabelConfig, defaults, errorMessages, oppositePosition } from './index.js';
+import { defaultAriaLabelConfig, defaults, errorMessages, flowToolNamePattern, oppositePosition } from './index.js';
 import { notImplemented } from './stub.js';
 
 describe('kernel model', () => {
@@ -47,6 +47,11 @@ describe('kernel model', () => {
     expect(defaultAriaLabelConfig['node.a11yDescription.ariaLiveMessage']({ direction: 'up', x: 1, y: 2 })).toBe(
       'Moved selected node up. New position, x: 1, y: 2',
     );
+  });
+
+  it('allows only tool names that every agent protocol accepts', () => {
+    expect(['graph_addNodes', 'left-viewport_set'].every((name) => flowToolNamePattern.test(name))).toBe(true);
+    expect(['graph.addNodes', '', 'a'.repeat(65)].some((name) => flowToolNamePattern.test(name))).toBe(false);
   });
 
   it('fails a stub with the work package that will write it', () => {

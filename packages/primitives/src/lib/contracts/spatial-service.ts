@@ -1,0 +1,53 @@
+import type { Signal } from '@angular/core';
+import type { HandleBounds, Rect, XYPosition } from '@wireloom/kernel';
+
+/**
+ * Answers "what is here?" for nodes, handles and edges.
+ *
+ * - **Invariant.** The answers are the ones a scan of all nodes would give; an index only makes them
+ *   faster. Hidden elements are left out.
+ * - **Updates.** The index catches up with the state on the next question, so an answer is never
+ *   old. The signals follow the state and the viewport.
+ * - **Server.** The same as in the browser.
+ */
+export abstract class SpatialService {
+  /** The nodes to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */
+  abstract readonly visibleNodeIds: Signal<readonly string[]>;
+  /** The edges to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */
+  abstract readonly visibleEdgeIds: Signal<readonly string[]>;
+
+  /**
+   * The nodes in a rectangle.
+   *
+   * @param rect - the rectangle in flow coordinates
+   * @param partially - whether touching is enough; otherwise a node has to be inside
+   */
+  abstract nodesIn(rect: Rect, partially?: boolean): readonly string[];
+  /**
+   * The nodes at a point, the topmost first.
+   *
+   * @param point - the point in flow coordinates
+   */
+  abstract nodesAt(point: Readonly<XYPosition>): readonly string[];
+  /**
+   * The handles near a point, the nearest first.
+   *
+   * @param point - the point in flow coordinates
+   * @param radius - the distance in flow coordinates
+   */
+  abstract handlesNear(point: Readonly<XYPosition>, radius: number): readonly HandleBounds[];
+  /**
+   * The edges at a point, the topmost first. A canvas or WebGL layer has no elements to hit, so its
+   * edges are found here.
+   *
+   * @param point - the point in flow coordinates
+   * @param tolerance - how far from the line, in flow coordinates
+   */
+  abstract edgesAt(point: Readonly<XYPosition>, tolerance: number): readonly string[];
+  /**
+   * The edges in a rectangle.
+   *
+   * @param rect - the rectangle in flow coordinates
+   */
+  abstract edgesIn(rect: Rect): readonly string[];
+}

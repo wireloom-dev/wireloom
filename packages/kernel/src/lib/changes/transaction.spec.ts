@@ -9,6 +9,7 @@ import {
   dataChange,
   invert,
   mergeTransactions,
+  orderElements,
   positionChange,
   removeChange,
   replaceChange,
@@ -167,5 +168,23 @@ describe('coalesce', () => {
 
   it('leaves a transaction that is not committed without an inverse', () => {
     expect(coalesce(createTransaction(user, {}))).toEqual({ meta: user, nodeChanges: [], edgeChanges: [] });
+  });
+});
+
+describe('the order of a transaction', () => {
+  const nodes = [node('a'), node('b'), node('c')];
+  const order = (after: string[], before: string[]): CommittedTransaction => ({
+    ...createTransaction(user, { nodeOrder: after, edgeOrder: ['e'] }),
+    inverse: { nodeChanges: [], edgeChanges: [], nodeOrder: before },
+  });
+
+  it('puts the named elements first and keeps the others behind them', () => {
+    expect(orderElements(nodes, ['c', 'missing', 'a']).map(({ id }) => id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('survives merging and coalescing, the last one wins', () => {
+    const merged = coalesce(mergeTransactions([order(['b', 'a'], ['a', 'b']), order(['c', 'b'], ['b', 'a'])]));
+    expect(merged).toMatchObject({ nodeOrder: ['c', 'b'], edgeOrder: ['e'], inverse: { nodeOrder: ['a', 'b'] } });
+    expect('edgeOrder' in merged.inverse).toBe(false);
   });
 });

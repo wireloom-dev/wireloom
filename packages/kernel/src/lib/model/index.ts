@@ -6,6 +6,7 @@ export * from './connection.js';
 export * from './options.js';
 export * from './changes.js';
 export * from './transaction.js';
+export * from './tools.js';
 export * from './errors.js';
 export * from './defaults.js';
 export * from './aria.js';

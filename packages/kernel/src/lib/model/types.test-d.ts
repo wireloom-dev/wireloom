@@ -5,7 +5,9 @@ import type {
   CommittedTransaction,
   Edge,
   EdgeChange,
+  FlowToolResult,
   InternalNode,
+  JsonSchema,
   Node,
   NodeChange,
   Position,
@@ -34,9 +36,20 @@ expectTypeOf<InternalNode<Count>['data']>().toEqualTypeOf<{ count: number }>();
 expectTypeOf<InternalNode['internals']['positionAbsolute']>().toEqualTypeOf<Readonly<XYPosition>>();
 
 expectTypeOf<Position>().toEqualTypeOf<'left' | 'top' | 'right' | 'bottom'>();
-expectTypeOf<TransactionOrigin>().toEqualTypeOf<'user' | 'api' | 'remote' | 'history'>();
+expectTypeOf<TransactionOrigin>().toEqualTypeOf<'user' | 'api' | 'remote' | 'history' | 'agent'>();
 expectTypeOf<keyof TransactionMeta>().toEqualTypeOf<'origin' | 'label' | 'gesture' | 'live'>();
 expectTypeOf<CommittedTransaction<Count, Weighted>['inverse']['nodeChanges'][number]>().toEqualTypeOf<
   NodeChange<Count>
 >();
 expectTypeOf<CommittedTransaction<Count, Weighted>['edgeChanges'][number]>().toEqualTypeOf<EdgeChange<Weighted>>();
+
+// The tool vocabulary: an answer narrows on `ok`, a schema holds only the supported keywords.
+declare const answer: FlowToolResult<{ added: string[] }>;
+if (answer.ok) expectTypeOf(answer.result.added).toEqualTypeOf<string[]>();
+else
+  expectTypeOf(answer.error.code).toEqualTypeOf<
+    'invalid-input' | 'unknown-tool' | 'unavailable' | 'rejected' | 'failed'
+  >();
+export const schema: JsonSchema = { type: 'object', properties: { ids: { type: 'array', items: { type: 'string' } } } };
+// @ts-expect-error: `pattern` is outside the supported subset
+export const unsupported: JsonSchema = { type: 'string', pattern: 'a' };

@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/primitives/webmcp. Nothing is exported yet.
+ * Public API of @wireloom/primitives/webmcp.
  */
-export {};
+export { withWebMcp, type WebMcpOptions } from './with-web-mcp';

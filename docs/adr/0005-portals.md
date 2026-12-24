@@ -1,6 +1,6 @@
 # ADR-0005: Portals as a template registry
 
-Status: Provisional, to be confirmed by spike WP-011 · Date: 2026-12-05
+Status: Accepted, confirmed by [ADR-0020](0020-portal-registry.md) (WP-011) · Date: 2026-12-05
 
 ## Context
 
@@ -19,7 +19,7 @@ Angular hydration requires the client to create the same DOM structure as the se
 
 - Portals work with server rendering, hydration, incremental hydration and event replay.
 - Portal content keeps the dependency injection context of where it was written.
-- Ordering inside a target is registration order; the spike defines the rule that keeps it identical on server and client.
+- Ordering inside a target is registration order. [ADR-0020](0020-portal-registry.md) has the rule that keeps it identical on server and client.
 - One extra indirection for a feature that looks trivial in React.
 
 ## Alternatives considered

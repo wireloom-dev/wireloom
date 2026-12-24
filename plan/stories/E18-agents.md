@@ -300,7 +300,7 @@ Note: WebMCP has a hint that asks the agent to confirm with the user. It is a hi
 *system* · As an application developer, I want tool names that cannot collide silently, so that two diagrams, my application tools and my form tools all stay callable.
 
 - With a prefix per flow, two flows on one page register two distinct sets of tools; an example page shows it.
-- Two tools that would share a name are found before registration, and the diagnostic names both owners.
+- Two tools that would share a name are reported through diagnostics with both owners where the library knows them; the first one registered keeps the name.
 - The tools of a flow coexist with a tool the application declares through Angular and with a signal-form tool on the same page.
 - A name that the draft does not allow is refused at registration, and development mode warns above the length Chrome recommends.
 

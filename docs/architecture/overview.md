@@ -2,7 +2,7 @@
 
 How the library is put together and why. The goal behind every choice: **everything xyflow can do, built the way Angular 22 wants code written, flexible in Angular's own terms, and split so that many people can build it at once.**
 
-Names used here are defined in the [glossary](glossary.md). Items marked *(spike)* are design intent that a wave 0 spike confirms before WP-001 freezes them.
+Names used here are defined in the [glossary](glossary.md). The contracts are frozen (WP-001); the measurements behind them are in [ADR-0019 to ADR-0026](../adr/README.md).
 
 ## Why this is not a wrapper
 
@@ -137,6 +137,8 @@ An **interaction session** takes samples, geometry and options as values and ret
 
 One **scope** of services per flow, each behind an abstract class that is also its injection token. `provideFlowScope()` binds each contract to its default class; every default class exists from WP-001 as a stub at its final path, so the wiring file never changes.
 
+**How a feature plugs in.** Every feature directory has a `provide.ts` with one function that returns the providers of the feature: its default classes, its gestures, commands and key bindings (`provideBuiltIn(token, value)`), its outputs and what it does when a flow starts. `scope/feature-providers.ts` lists these functions and is the only file that knows all of them. A work package changes the `provide.ts` it owns and nothing else; what an application registers for the same name comes later and wins. The kit does the same for its type registries.
+
 | Contract | Owns | Implemented by |
 |---|---|---|
 | `FlowOptions` | Every option as a signal: input, then the nearest `withDefaults()`, then the defaults table | WP-100 |
@@ -152,13 +154,16 @@ One **scope** of services per flow, each behind an abstract class that is also i
 | `HandleRegistry` | Handle descriptors by node, type and id | WP-125 |
 | `ConnectionState` | The connection in progress | WP-130 |
 | `SelectionState` | Selected node and edge ids | WP-140 |
+| `FlowDeletion` | `deleteElements`: what goes with what, the guard, one transaction | WP-150 |
 | `FlowAnnouncer` | What is spoken to assistive technology | WP-150 |
 | `FitViewController` | Fit view, initially and on demand | WP-160 |
+| `NodeIntersections` | Which nodes overlap a node or a rectangle | WP-160 |
+| `DirectiveSources` | Nodes and edges defined by `wlNode` and `wlEdge` in a template | WP-190 |
 | `PortalRegistry` | Templates rendered in another layer | WP-121 |
 | `EdgeLayer` | The renderer seam for edges | WP-120 (SVG), WP-421, WP-422 |
 | `FlowTools` | The tool catalogue for agents and `call()`; empty unless `withAgentTools()` is provided | WP-195 |
 
-### Entity signals *(spike WP-012)*
+### Entity signals
 
 There is no central lookup map that every part reads. Each entity has its own signals, and derived values are `computed` per entity:
 
@@ -170,7 +175,7 @@ There is no central lookup map that every part reads. Each entity has its own si
 | `handles(id)` | That node's handles are measured or declared again |
 | `endpoints(edgeId)` | The geometry or handles of the edge's source or target change |
 | `connections(nodeId, filter)` | An edge of that node is added, removed or reconnected |
-| `selectedNodeIds`, `selectedEdgeIds` | The selection changes |
+| `selectedIds` of the nodes and of the edges | The selection changes |
 | `visibleNodeIds`, `visibleEdgeIds` | The viewport or the spatial index changes, with `onlyRenderVisibleElements` |
 
 Rules that follow from how Angular schedules signals:
@@ -214,7 +219,7 @@ The sample is applied synchronously inside the event handler. On pointer up the 
 - **One listener set per flow**, on the flow's root element, attached after the first render in the browser: Pointer Events, a non-passive wheel listener, click, double click, context menu. The number of listeners does not depend on the number of nodes. A running gesture uses pointer capture, not document listeners. Keys come from a shared, reference-counted source.
 - **Samples.** Native events become `PointerSample`, `WheelSample` and `KeySample`: positions in client, container and flow coordinates, buttons, modifiers, pointer kind, time from the clock, and the target.
 - **Targets come from the `ElementRegistry`.** Every part registers its element with a typed target (node, handle, edge, pane, resize control, ...). Boundaries (`wlNoDrag`, `wlNoPan`, `wlNoWheel`, `wlNoKey`, and the xyflow class names for compatibility) are found by walking the composed path once.
-- **Gestures compete.** A `FlowGesture` answers `recognize(sample, context)` with nothing, a claim, or a pending claim with a threshold. The arbiter gives each pointer to at most one gesture, by priority and declared coexistence. Every conflict rule is written down once and tested once *(spike WP-016)*.
+- **Gestures compete.** A `FlowGesture` answers `recognize(sample, context)` with nothing, a claim, or a pending claim with a threshold. The arbiter gives each pointer to at most one gesture, by priority and declared coexistence. Every conflict rule is written down once ([ADR-0025](../adr/0025-input-rules.md)) and tested once.
 - **Built in:** pane pan, wheel zoom, wheel pan, pinch, double-click zoom, node drag, selection drag, marquee, connect, click-connect, reconnect, resize, minimap pan and zoom. Each is registered through the same provider an application uses, and can be replaced or removed with `withGestures()`.
 
 ## Writes, commands and guards
@@ -311,24 +316,25 @@ The template of `<wire-loom>` is fixed by WP-001 and composes primitives; each p
 
 ```
 <wire-loom>                         wlFlow as host directive · class "angular-flow" · colour mode
-  renderer            (WP-103)         class angular-flow__renderer
-    pane              (WP-140)         wlPane · class angular-flow__pane
-      viewport        (WP-103)         wlViewport · class angular-flow__viewport xyflow__viewport
-        portal outlet: viewport-back   (WP-121)
-        edge renderer                  (WP-120)   wlEdgeLayer · one <svg> per edge + marker definitions
-        portal outlet: edge-labels     (WP-121)
-        connection line                (WP-130)   wlConnectionLine
-        node renderer                  (WP-110)   one wlNode host per node
-        portal outlet: viewport-front  (WP-121)
-      marquee rectangle                (WP-140)   wlSelectionBox
-    nodes-selection box                (WP-140)   wlNodesSelection
-  attribution (WP-180) · accessibility descriptions (WP-150) · portal outlet: root (WP-121)
+  renderer                 (WP-103)   div[wlKitRenderer] · class angular-flow__renderer
+    pane                   (WP-140)   div[wlKitPane] · wlPane · class angular-flow__pane
+      viewport             (WP-103)   div[wlKitViewport] · wlViewport · class angular-flow__viewport xyflow__viewport
+        outlet: viewport-back   (WP-121)
+        edges              (WP-120)   div[wlKitEdges] · wlEdgeLayer · one <svg> per edge + marker definitions
+        connection line    (WP-130)   svg[wlKitConnectionLine] · wlConnectionLine, while connecting
+        outlet: edge-labels     (WP-121)
+        nodes              (WP-110)   div[wlKitNodes] · one div[wlKitNode] with wlNode's behaviour per node
+        outlet: viewport-front  (WP-121)
+      nodes-selection box  (WP-140)   div[wlKitNodesSelection] · wlNodesSelection, with a multi-selection
+      marquee rectangle    (WP-140)   div[wlKitSelectionBox] · wlSelectionBox, during a marquee
+    outlet: root           (WP-121)   display: contents
   projected content: background, controls, minimap, panels, node and edge templates
+  attribution (WP-180) · accessibility descriptions and live region (WP-150)
 ```
 
 Internal structural components use attribute selectors on native elements so the DOM matches upstream class for class; public components use `wl-` element selectors.
 
-### Custom node types *(spike WP-010)*
+### Custom node types
 
 - **Component:** `[nodeTypes]="{ task: TaskNode }"`. The node renderer creates it through a `ViewContainerRef` and binds only the inputs the component declares.
 - **Template:** `<ng-template wlNodeType="task" let-node>` inside the flow.
@@ -336,7 +342,7 @@ Internal structural components use attribute selectors on native elements so the
 
 In all three the node's reactive state is available from `injectNodeContext()`, so a node component needs no inputs.
 
-### Custom edge types *(spike WP-010)*
+### Custom edge types
 
 Edges live in SVG, and Angular creates dynamic hosts in the HTML namespace unless told otherwise. The rules:
 
@@ -345,13 +351,13 @@ Edges live in SVG, and Angular creates dynamic hosts in the HTML namespace unles
 - In development mode the edge renderer checks namespaces after render and explains the fix.
 - An edge type can also be just a function: `withEdgePaths({ orthogonal: fn })` registers an `EdgePathFn` and the built-in edge draws it.
 
-### Portals *(spike WP-011)*
+### Portals
 
-Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*wlPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)).
+Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*wlPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)). Entries are only ever appended, so what a flow declares in its first render must be the same on the server and in the browser ([ADR-0020](../adr/0020-portal-registry.md)).
 
-### The renderer seam *(spike WP-014)*
+### The renderer seam
 
-The edge renderer delegates to an `EdgeLayer`. The default is SVG. Canvas 2D and WebGL layers are separate packages enabled with one provider; custom edges stay in SVG (hybrid). WASM is used for compute, not for drawing. Details: [beyond-parity.md](beyond-parity.md#rendering-backends), [ADR-0007](../adr/0007-renderer-seam.md).
+The edge renderer delegates to an `EdgeLayer`. The default is SVG. Canvas 2D and WebGL layers are separate packages enabled with one provider; custom edges stay in SVG (hybrid). WASM is used for compute, not for drawing. Details: [beyond-parity.md](beyond-parity.md#rendering-backends), [ADR-0007](../adr/0007-renderer-seam.md), [ADR-0023](../adr/0023-edge-layer.md).
 
 ## Server rendering and hydration
 

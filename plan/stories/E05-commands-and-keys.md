@@ -79,12 +79,12 @@ Note: The upstream test for the pan activation key needs the pan gesture and is 
 
 <a id="US-107-07"></a>
 
-### US-107-07 · With several flows on a page, a key reaches one of them
+### US-107-07 · With several flows on a page, the application decides which of them hears a key
 
 *system* · As an end user, I want a shortcut to act on the flow I am working in and on no other, so that pressing Delete next to two diagrams does not empty both.
 
-- With two flows on one page a key press reaches the flow chosen by the rule of the WP-016 ADR, and only that flow.
-- The key scope is the document by default, for parity, and the flow element when the application opts in.
+- With `keyScope="element"` on two flows of one page a key press reaches the flow that contains the focus, and only that flow.
+- The key scope is the document by default: every flow of the page hears the key, as upstream.
 - Key listeners are shared and reference-counted per document: the number of key listeners does not grow with the number of flows or nodes.
 
 <a id="US-107-08"></a>

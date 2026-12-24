@@ -4,6 +4,61 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+
+// @public
+export class EdgeToolbar {
+    readonly alignX: InputSignal<"left" | "right" | "center">;
+    readonly alignY: InputSignal<"top" | "bottom" | "center">;
+    readonly edgeId: InputSignal<string | undefined>;
+    readonly isVisible: InputSignal<boolean | undefined>;
+    readonly selectEdgeOnClick: InputSignalWithTransform<boolean, unknown>;
+    readonly x: InputSignalWithTransform<number, unknown>;
+    readonly y: InputSignalWithTransform<number, unknown>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<EdgeToolbar, "wl-edge-toolbar", never, {
+        "edgeId": {
+            "alias": "edgeId";
+            "required": false;
+            "isSignal": true;
+        };
+        "x": {
+            "alias": "x";
+            "required": true;
+            "isSignal": true;
+        };
+        "y": {
+            "alias": "y";
+            "required": true;
+            "isSignal": true;
+        };
+        "isVisible": {
+            "alias": "isVisible";
+            "required": false;
+            "isSignal": true;
+        };
+        "alignX": {
+            "alias": "alignX";
+            "required": false;
+            "isSignal": true;
+        };
+        "alignY": {
+            "alias": "alignY";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectEdgeOnClick": {
+            "alias": "selectEdgeOnClick";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<EdgeToolbar, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

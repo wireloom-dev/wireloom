@@ -2,7 +2,7 @@
 
 What using the library looks like, and the rules that map the xyflow API onto Angular. The complete, row-by-row mapping is generated in [plan/PARITY.md](../../plan/PARITY.md); this document explains the rules behind it. Names are defined in the [glossary](glossary.md).
 
-This is the design that WP-001 freezes. Until then it can change through the wave 0 spikes; after that only through an interface change request. Names use the prefix `wl` (decision D1). Code in this document shows the intended shape; exact signatures are the ones WP-001 commits to the API goldens.
+This API is frozen by WP-001; it changes through an interface change request only. Names use the prefix `wl` (decision D1). Code in this document shows the shape; the exact signatures are in the API goldens (`api/*.api.md`).
 
 There are three ways in, and they share one runtime:
 
@@ -82,7 +82,7 @@ Deliberate differences. Each has a reason that comes from Angular or from the de
 | The pan to a focused node uses the node's relative position (React) | It uses the absolute position | The relative position is wrong for child nodes; Vue Flow already uses the absolute one. |
 | React and Vue give a node `pointer-events: none`, and an edge the class `inactive`, when it is not selectable, not draggable or focusable, and no handler is registered | Nodes always take pointer events; the class `inactive` is never written | The rule depends on whether a listener exists, which Angular cannot see. Svelte Flow does the same. |
 | An `add` change may carry an `index`, which `applyNodeChanges` ignores | The `index` is honoured | The field exists in the type; ignoring it is an upstream omission, and undoing a removal needs it. |
-| Key listeners on the document for every flow | The same default; an application may scope keys to the flow element | Two flows on one page must not both react to Delete. The rule is decided by the WP-016 spike. |
+| Key listeners on the document for every flow | The same default; an application may scope keys to the flow element | `keyScope="element"`: only the flow that contains the focus hears a key, so Delete does not empty two diagrams at once ([ADR-0025](../adr/0025-input-rules.md)). |
 
 ## State modes
 
@@ -348,7 +348,7 @@ provideWireloom(
 );
 ```
 
-How a built-in gesture is named when it is replaced, and the exact form of a key chord, are fixed by WP-001 after the WP-016 spike. The extension packages of wave 7 are built with exactly these tools and nothing else.
+A built-in gesture is replaced by one with the same name (the type `BuiltInGesture` lists them) and removed with `withGestures({ remove: 'marquee' })`. `gesturePriorities` has the priorities of the built-in ones, to place your own between them. A chord is written with its modifiers first, `Mod+Shift+z`; `Mod` is Command on macOS and Control elsewhere, and `null` instead of a command removes a binding. The extension packages of wave 7 are built with exactly these tools and nothing else.
 
 ## Agents
 
@@ -378,7 +378,7 @@ provideWireloom(
 | A2UI | an agent that answers with interface | `flowCatalog()`: a catalog with a `Flow` component for the A2UI renderer | `@wireloom/plugins/a2ui` |
 | anything else, and tests | your code | `injectFlowTools()` | `@wireloom/primitives` |
 
-The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `selection.get`, `selection.set`, `viewport.get`.
+The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set`, `viewport.get`. The name of a tool is the prefix and the command id with `_` for `.`, because some agents accept no dots.
 
 A command of your own becomes a tool by describing itself:
 
@@ -388,7 +388,7 @@ export const completeTasks: FlowCommand<{ ids: string[] }> = {
   execute: ({ ids }) => inject(TaskService).complete(ids), // returns plain data
   tool: {
     description: 'Mark task nodes as done. Use the ids returned by graph.find.',
-    input: {
+    inputSchema: {
       type: 'object',
       properties: { ids: { type: 'array', items: { type: 'string' }, description: 'Ids of task nodes.' } },
       required: ['ids'],
@@ -403,19 +403,21 @@ export const completeTasks: FlowCommand<{ ids: string[] }> = {
 
 ```ts
 const tools = injectFlowTools();
-tools.catalogue(); // the tools exposed right now: name, description, schemas, statements
+tools.tools(); // the tools exposed right now: name, description, schemas, statements
 
-const answer = await tools.call('graph.addNodes', { nodes: [{ type: 'task', data: { label: 'Review' } }] });
+const answer = await tools.call('graph_addNodes', { nodes: [{ type: 'task', data: { label: 'Review' } }] });
 if (answer.ok) {
-  answer.result; // { added: ['task-7'] }
+  answer.result; // { added: ['task-7'], skipped: [] }
 } else {
   answer.error.code; // 'invalid-input' | 'unknown-tool' | 'unavailable' | 'rejected' | 'failed'
 }
 ```
 
+Without `confirm` a consequential command runs, and development mode says so once: undo is then the only safety net.
+
 A call never throws. Its input is checked against the schema before the command sees it, because neither the browser nor Angular does that. Its edit is one transaction with the origin `agent`, so an interceptor, a history plugin and a collaboration binding can tell it from an edit by hand.
 
-WebMCP is a draft standard and Angular's own WebMCP functions are experimental. `withWebMcp()` does nothing on the server and in a browser without WebMCP, and it lives next to tools the application declares through Angular. The exact shape of the tool metadata and of `withAgentTools()` is frozen by WP-001 after the WP-017 spike.
+WebMCP is a draft standard and Angular's own WebMCP functions are experimental. `withWebMcp()` does nothing on the server and in a browser without WebMCP, and it lives next to tools the application declares through Angular. The contract is in [ADR-0026](../adr/0026-agent-tool-contract.md).
 
 ## Typing
 

@@ -4,6 +4,2980 @@
 
 ```ts
 
+import { AriaLabelConfig } from '@wireloom/kernel';
+import { BezierPathOptions } from '@wireloom/kernel';
+import { ColorMode } from '@wireloom/kernel';
+import { CommittedTransaction } from '@wireloom/kernel';
+import { Connection } from '@wireloom/kernel';
+import { ConnectionLineType } from '@wireloom/kernel';
+import { ConnectionMode } from '@wireloom/kernel';
+import { ConnectionState as ConnectionState_2 } from '@wireloom/kernel';
+import { ControlPosition } from '@wireloom/kernel';
+import { CoordinateExtent } from '@wireloom/kernel';
+import { DefaultEdgeOptions } from '@wireloom/kernel';
+import { Dimensions } from '@wireloom/kernel';
+import { DragModifier } from '@wireloom/kernel';
+import { Edge } from '@wireloom/kernel';
+import { EdgeChange } from '@wireloom/kernel';
+import { EdgeChangeset } from '@wireloom/kernel';
+import { EdgeEndpoints } from '@wireloom/kernel';
+import { EdgeLabelOptions } from '@wireloom/kernel';
+import { EdgeMarkerType } from '@wireloom/kernel';
+import { EdgePathFn } from '@wireloom/kernel';
+import { ErrorCode } from '@wireloom/kernel';
+import { FinalConnectionState } from '@wireloom/kernel';
+import { FitBoundsOptions } from '@wireloom/kernel';
+import { FitViewOptions } from '@wireloom/kernel';
+import { FlowToolResult } from '@wireloom/kernel';
+import { HandleBounds } from '@wireloom/kernel';
+import { HandleRef } from '@wireloom/kernel';
+import { HandleType } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InjectionToken } from '@angular/core';
+import { Injector } from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { InternalNode } from '@wireloom/kernel';
+import { IsValidConnection } from '@wireloom/kernel';
+import { JsonSchema } from '@wireloom/kernel';
+import { KeyCode } from '@wireloom/kernel';
+import { KeySample as KeySample_2 } from '@wireloom/kernel';
+import { MarkerProps } from '@wireloom/kernel';
+import { ModelSignal } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeChange } from '@wireloom/kernel';
+import { NodeChangeset } from '@wireloom/kernel';
+import { NodeConnection } from '@wireloom/kernel';
+import { NodeGeometry } from '@wireloom/kernel';
+import { NodeHandle } from '@wireloom/kernel';
+import { NodeHandleBounds } from '@wireloom/kernel';
+import { NodeOrigin } from '@wireloom/kernel';
+import { OnConnectStartParams } from '@wireloom/kernel';
+import { OutputEmitterRef } from '@angular/core';
+import { PanelPosition } from '@wireloom/kernel';
+import { PanOnScrollMode } from '@wireloom/kernel';
+import { PointerSample as PointerSample_2 } from '@wireloom/kernel';
+import { Position } from '@wireloom/kernel';
+import { Provider } from '@angular/core';
+import { Rect } from '@wireloom/kernel';
+import { ResizeParams } from '@wireloom/kernel';
+import { ResizeParamsWithDirection } from '@wireloom/kernel';
+import { SampleTarget } from '@wireloom/kernel';
+import { SelectionMode as SelectionMode_2 } from '@wireloom/kernel';
+import { SelectionRect } from '@wireloom/kernel';
+import { SetCenterOptions } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { SmoothStepPathOptions } from '@wireloom/kernel';
+import { SnapGrid } from '@wireloom/kernel';
+import { SpatialIndex } from '@wireloom/kernel';
+import { StyleDeclarations } from '@wireloom/kernel';
+import { TemplateRef } from '@angular/core';
+import { Transaction } from '@wireloom/kernel';
+import { TransactionChanges } from '@wireloom/kernel';
+import { TransactionMeta } from '@wireloom/kernel';
+import { Viewport } from '@wireloom/kernel';
+import { ViewportHelperFunctionOptions } from '@wireloom/kernel';
+import { WheelSample as WheelSample_2 } from '@wireloom/kernel';
+import { WritableSignal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+import { ZIndexMode } from '@wireloom/kernel';
+
+// @public
+export type ActivationKey = 'selection' | 'multi-selection' | 'pan' | 'zoom';
+
+// @public
+export const AGENT_TOOL_OPTIONS: InjectionToken<AgentToolOptions>;
+
+// @public
+export interface AgentProjection {
+    readonly edge?: (edge: Edge) => object;
+    readonly node?: (node: Node_2) => object;
+}
+
+// @public
+export interface AgentToolOptions {
+    readonly confirm?: (call: FlowToolCall) => MaybePromise<boolean>;
+    readonly expose?: readonly string[];
+    readonly prefix?: string;
+    readonly project?: AgentProjection;
+}
+
+// @public
+export interface ArrayBinding {
+    destroy(): void;
+    sync(): void;
+}
+
+// @public
+export interface ArraySource<Element> {
+    readonly initial: Signal<readonly Element[] | undefined>;
+    readonly value: Signal<readonly Element[] | undefined>;
+    write(next: Element[]): void;
+}
+
+// @public
+export type BeforeConnect<EdgeType extends Edge = Edge> = (connection: Connection) => MaybePromise<EdgeType | Connection | boolean | null | undefined>;
+
+// @public
+export type BeforeReconnect<EdgeType extends Edge = Edge> = (newEdge: EdgeType, oldEdge: EdgeType) => MaybePromise<EdgeType | boolean | null | undefined>;
+
+// @public
+export type BooleanInput = boolean | '' | 'true' | 'false' | null | undefined;
+
+// @public
+export class BrowserClock extends FlowClock {
+    frame(callback: (time: number) => void, key?: unknown): Unregister;
+    now(): number;
+    timeout(callback: (time: number) => void, delay: number): Unregister;
+}
+
+// @public
+export type BuiltInGesture = 'pinch' | 'reconnect' | 'resize' | 'connect' | 'marquee' | 'click-connect' | 'selection-drag' | 'node-drag' | 'minimap-pan' | 'pane-pan' | 'wheel-pan' | 'wheel-zoom' | 'minimap-zoom' | 'double-click-zoom';
+
+// @public
+export type CallFlowTool = (name: string, input: unknown, options?: FlowToolCallOptions) => Promise<FlowToolResult>;
+
+// @public
+export const CHANGE_INTERCEPTORS: ExtensionToken<ChangeInterceptor>;
+
+// @public
+export type ChangeInterceptor<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = (changes: TransactionChanges<NodeType, EdgeType>, next: (changes: TransactionChanges<NodeType, EdgeType>) => void, meta: TransactionMeta) => void;
+
+// @public
+export type CommandInput = object | undefined;
+
+// @public
+export interface ConnectEndEvent<NodeType extends Node_2 = Node_2> {
+    readonly connectionState: FinalConnectionState<NodeType>;
+    readonly event: MouseEvent | null;
+}
+
+// @public
+export abstract class ConnectionState {
+    abstract cancel(): void;
+    abstract readonly clickStart: Signal<HandleRef | null>;
+    abstract readonly connection: Signal<ConnectionState_2>;
+    abstract set(connection: ConnectionState_2): void;
+    abstract setCancel(cancel: (() => void) | null): void;
+    abstract setClickStart(handle: HandleRef | null): void;
+}
+
+// @public
+export interface ConnectStartEvent extends OnConnectStartParams {
+    readonly event: MouseEvent;
+}
+
+// @public
+export interface DeletedElements<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    readonly deletedEdges: EdgeType[];
+    readonly deletedNodes: NodeType[];
+}
+
+// @public
+export interface DeleteElementsOptions {
+    readonly edges?: readonly {
+        readonly id: string;
+    }[];
+    readonly nodes?: readonly {
+        readonly id: string;
+    }[];
+}
+
+// @public
+export abstract class DirectiveSources {
+    abstract defineEdge(edge: EdgeDirectiveInputs): void;
+    abstract defineNode(node: NodeDirectiveInputs): void;
+}
+
+// @public
+export const DRAG_MODIFIERS: ExtensionToken<DragModifier>;
+
+export { DragModifier }
+
+// @public
+export const EDGE_BEHAVIORS: ExtensionToken<FlowBehavior>;
+
+// @public
+export const EDGE_CONTEXT: InjectionToken<EdgeContext>;
+
+// @public
+export const EDGE_LAYER: InjectionToken<EdgeLayer>;
+
+// @public
+export const EDGE_PATHS: ExtensionToken<EdgePathMap>;
+
+// @public
+export type EdgeContext<EdgeType extends Edge = Edge> = EdgeType extends unknown ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]>; } : never;
+
+// @public
+export type EdgeDataView<EdgeType extends Edge = Edge> = EdgeType extends unknown ? Pick<EdgeType, 'id' | 'type' | 'source' | 'target' | 'data'> : never;
+
+// @public
+export type EdgeDirectiveInputs = {
+    readonly id: Signal<string>;
+    readonly source: Signal<string | undefined>;
+    readonly target: Signal<string | undefined>;
+    readonly selected: WritableSignal<boolean>;
+} & { readonly [Field in EdgeInputField]: Signal<Edge[Field] | undefined>; };
+
+// @public
+export interface EdgeEvent<EdgeType extends Edge = Edge> {
+    readonly edge: EdgeType;
+    readonly event: MouseEvent;
+}
+
+// @public
+export const edgeFlags: {
+    readonly selected: 1;
+    readonly hidden: 2;
+};
+
+// @public
+export type EdgeInputField = 'type' | 'data' | 'sourceHandle' | 'targetHandle' | 'hidden' | 'animated' | 'selectable' | 'deletable' | 'focusable' | 'reconnectable' | 'zIndex' | 'interactionWidth' | 'markerStart' | 'markerEnd' | 'pathOptions' | 'ariaLabel' | 'ariaRole';
+
+// @public
+export abstract class EdgeLayer {
+    abstract create(canvas: HTMLCanvasElement): EdgeRenderer | null;
+    abstract draws(edge: Edge): boolean;
+}
+
+// @public
+export type EdgeLayerView = Readonly<Viewport & {
+    width: number;
+    height: number;
+    dpr: number;
+}>;
+
+export { EdgePathFn }
+
+// @public
+export type EdgePathMap = Readonly<Record<string, EdgePathFn>>;
+
+// @public
+export type EdgeProps<EdgeType extends Edge = Edge> = EdgeType extends unknown ? Pick<EdgeType, 'id' | 'data' | 'source' | 'target' | 'pathOptions' | 'interactionWidth'> & Required<Pick<EdgeType, 'type' | 'animated' | 'selected' | 'selectable' | 'deletable'>> & EdgeEndpoints & EdgeLabelOptions & {
+    style?: StyleDeclarations;
+    sourceHandleId?: string | null;
+    targetHandleId?: string | null;
+    markerStart?: string;
+    markerEnd?: string;
+} : never;
+
+// @public
+export interface EdgeRenderer {
+    destroy(): void;
+    draw(view: EdgeLayerView): void;
+    setScene(scene: EdgeScene): void;
+    update(edges: readonly number[]): void;
+}
+
+// @public
+export interface EdgeScene {
+    readonly curves: Float32Array;
+    readonly first: Uint32Array;
+    readonly flags: Uint8Array;
+    readonly interaction: Float32Array;
+}
+
+// @public
+export abstract class EdgesState {
+    abstract addEdges(edges: Edge | readonly Edge[]): void;
+    abstract apply(changes: readonly EdgeChange[], order?: readonly string[]): void;
+    abstract readonly arrayConnected: Signal<boolean>;
+    abstract attach(source: EntitySource<Edge>): Unregister;
+    abstract connectArray(source: ArraySource<Edge>): ArrayBinding;
+    abstract connections(query: NodeConnectionsQuery): readonly NodeConnection[];
+    abstract edge(id: string): Edge | undefined;
+    abstract endpoints(id: string): EdgeEndpoints | undefined;
+    abstract readonly geometryEpoch: Signal<number>;
+    abstract readonly ids: Signal<readonly string[]>;
+    abstract list(): readonly Edge[];
+    abstract readonly markers: Signal<readonly MarkerProps[]>;
+    abstract readonly selectedIds: Signal<readonly string[]>;
+    abstract setEdges(edges: ListUpdate<Edge>): void;
+    abstract takeChangedIds(): readonly string[];
+    abstract updateEdge(id: string, update: ElementUpdate<Edge>, options?: UpdateOptions): void;
+    abstract updateEdgeData(id: string, update: ElementUpdate<Edge, Partial<NonNullable<Edge['data']>>>, options?: UpdateOptions): void;
+    abstract zIndex(id: string): number;
+}
+
+// @public
+export function edgesState<EdgeType extends Edge = Edge>(initial?: EdgeType[]): ElementsSignal<EdgeType, EdgeChange<EdgeType>>;
+
+// @public
+export type EdgeTemplateContext<EdgeType extends Edge = Edge> = EdgeProps<EdgeType> & {
+    $implicit: EdgeProps<EdgeType>;
+};
+
+// @public
+export interface ElementIds {
+    readonly edges?: readonly string[];
+    readonly nodes?: readonly string[];
+}
+
+// @public
+export abstract class ElementRegistry {
+    abstract elementOf(kind: 'node' | 'edge', id: string): Element | null;
+    abstract register(element: Element, part: FlowPart | (() => FlowPart)): Unregister;
+    abstract registerBoundary(element: Element, boundary: InteractionBoundary, enabled?: () => boolean): Unregister;
+    abstract resolve(path: readonly EventTarget[], root: Element): FlowTarget;
+}
+
+// @public
+export interface ElementsQuery {
+    connectedTo?: string;
+    cursor?: string;
+    ids?: string[];
+    limit?: number;
+    search?: string;
+    type?: string;
+}
+
+// @public
+export interface ElementsSignal<Element, Change> extends WritableSignal<Element[]> {
+    apply(changes: Iterable<Change>): void;
+}
+
+// @public
+export type ElementUpdate<Element, Fields = Partial<Element>> = Fields | ((element: Element) => Fields);
+
+// @public
+export const ENTITY_ORIGIN: InjectionToken<EntityOrigin>;
+
+// @public
+export type EntityKind = 'node' | 'edge';
+
+// @public
+export type EntityOrigin = 'array' | 'directive';
+
+// @public
+export interface EntitySource<Element> {
+    readonly read: Signal<Element>;
+    write(next: Element): void;
+}
+
+// @public
+export type Extension<T> = {
+    readonly value: T;
+    readonly builtIn: boolean;
+} | {
+    readonly outer: readonly Extension<T>[] | null;
+};
+
+// @public
+export type ExtensionToken<T> = InjectionToken<readonly Extension<T>[]>;
+
+// @public
+export abstract class FitViewController {
+    abstract fitView(options?: FitViewOptions): Promise<boolean>;
+    abstract readonly pending: Signal<boolean>;
+}
+
+// @public
+export const FLOW_BEHAVIORS: ExtensionToken<FlowBehavior>;
+
+// @public
+export const FLOW_CLOCK: InjectionToken<FlowClock>;
+
+// @public
+export const FLOW_COMMANDS: ExtensionToken<FlowCommand>;
+
+// @public
+export const FLOW_DEFAULTS: ExtensionToken<FlowDefaults>;
+
+// @public
+export const FLOW_GESTURES: ExtensionToken<GestureRegistration>;
+
+// @public
+export const FLOW_GUARDS: ExtensionToken<FlowGuards>;
+
+// @public
+export const FLOW_ID: InjectionToken<Signal<string>>;
+
+// @public
+export const FLOW_INSTANCE: InjectionToken<WireloomInstance>;
+
+// @public
+export const FLOW_KEY_BINDINGS: ExtensionToken<KeyBindings>;
+
+// @public
+export const FLOW_MESSAGES: ExtensionToken<Partial<FlowMessages>>;
+
+// @public
+export const FLOW_OVERRIDES: InjectionToken<readonly Provider[]>;
+
+// @public
+export abstract class FlowAnnouncer {
+    abstract announce(text: string): void;
+    abstract readonly message: Signal<string>;
+    abstract readonly messages: Signal<FlowMessages>;
+}
+
+// @public
+export type FlowBehavior = () => void;
+
+// @public
+export abstract class FlowClock {
+    abstract frame(callback: (time: number) => void, key?: unknown): Unregister;
+    abstract now(): number;
+    abstract timeout(callback: (time: number) => void, delay: number): Unregister;
+}
+
+// @public
+export interface FlowCommand<Input = unknown, Result = unknown> {
+    canExecute?(): boolean;
+    execute(input: Input): MaybePromise<Result>;
+    readonly id: string;
+    readonly tool?: ToolMetadata<Input>;
+}
+
+// @public
+export type FlowCommandArgs<Id> = undefined extends FlowCommandInput<Id> ? [input?: FlowCommandInput<Id>] : [input: FlowCommandInput<Id>];
+
+// @public
+export type FlowCommandId = keyof FlowCommandMap | (string & {});
+
+// @public
+export type FlowCommandInput<Id> = Id extends keyof FlowCommandMap ? FlowCommandMap[Id]['input'] : unknown;
+
+// @public
+export interface FlowCommandMap {
+    'connection.cancel': {
+        input: undefined;
+        result: undefined;
+    };
+    'flow.setInteractive': {
+        input: {
+            interactive: boolean;
+        };
+        result: undefined;
+    };
+    'graph.addEdges': {
+        input: {
+            edges: object[];
+        };
+        result: {
+            added: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.addNodes': {
+        input: {
+            nodes: object[];
+        };
+        result: {
+            added: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.describe': {
+        input: {
+            type?: string;
+            search?: string;
+            around?: string;
+            cursor?: string;
+            limit?: number;
+        } | undefined;
+        result: string;
+    };
+    'graph.find': {
+        input: ElementsQuery;
+        result: {
+            nodes: object[];
+            edges: object[];
+            cursor?: string;
+        };
+    };
+    'graph.getEdges': {
+        input: ElementsQuery | undefined;
+        result: {
+            edges: object[];
+            cursor?: string;
+        };
+    };
+    'graph.getNodes': {
+        input: ElementsQuery | undefined;
+        result: {
+            nodes: object[];
+            cursor?: string;
+        };
+    };
+    'graph.moveNodes': {
+        input: {
+            nodes: {
+                id: string;
+                x: number;
+                y: number;
+            }[];
+        };
+        result: {
+            moved: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.patch': {
+        input: {
+            add?: {
+                nodes?: object[];
+                edges?: object[];
+            };
+            update?: {
+                nodes?: {
+                    id: string;
+                }[];
+                edges?: {
+                    id: string;
+                }[];
+            };
+            remove?: {
+                nodes?: string[];
+                edges?: string[];
+            };
+        };
+        result: {
+            added: string[];
+            updated: string[];
+            removed: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.remove': {
+        input: {
+            nodes?: string[];
+            edges?: string[];
+        };
+        result: {
+            nodes: string[];
+            edges: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.updateEdges': {
+        input: {
+            edges: {
+                id: string;
+            }[];
+        };
+        result: {
+            updated: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'graph.updateNodes': {
+        input: {
+            nodes: {
+                id: string;
+            }[];
+        };
+        result: {
+            updated: string[];
+            skipped: SkippedElement[];
+        };
+    };
+    'selection.clear': {
+        input: undefined;
+        result: undefined;
+    };
+    'selection.delete': {
+        input: undefined;
+        result: {
+            nodes: string[];
+            edges: string[];
+        };
+    };
+    'selection.get': {
+        input: undefined;
+        result: {
+            nodes: string[];
+            edges: string[];
+        };
+    };
+    'selection.move': {
+        input: {
+            x: number;
+            y: number;
+        };
+        result: undefined;
+    };
+    'selection.selectAll': {
+        input: undefined;
+        result: undefined;
+    };
+    'selection.set': {
+        input: {
+            nodes?: string[];
+            edges?: string[];
+        };
+        result: undefined;
+    };
+    'viewport.fitView': {
+        input: {
+            nodeIds?: string[];
+            padding?: number;
+            duration?: number;
+        } | undefined;
+        result: boolean;
+    };
+    'viewport.get': {
+        input: undefined;
+        result: {
+            x: number;
+            y: number;
+            zoom: number;
+            visible: Rect;
+        };
+    };
+    'viewport.panBy': {
+        input: {
+            x: number;
+            y: number;
+        };
+        result: boolean;
+    };
+    'viewport.set': {
+        input: {
+            x?: number;
+            y?: number;
+            zoom?: number;
+            duration?: number;
+        };
+        result: boolean;
+    };
+    'viewport.zoomIn': {
+        input: {
+            duration?: number;
+        } | undefined;
+        result: boolean;
+    };
+    'viewport.zoomOut': {
+        input: {
+            duration?: number;
+        } | undefined;
+        result: boolean;
+    };
+    'viewport.zoomTo': {
+        input: {
+            zoom: number;
+            duration?: number;
+        };
+        result: boolean;
+    };
+}
+
+// @public
+export type FlowCommandResult<Id> = Id extends keyof FlowCommandMap ? FlowCommandMap[Id]['result'] : unknown;
+
+// @public
+export interface FlowCommandRunner {
+    canExecute(id: FlowCommandId): Signal<boolean>;
+    execute<Id extends FlowCommandId>(id: Id, ...args: FlowCommandArgs<Id>): MaybePromise<FlowCommandResult<Id> | undefined>;
+}
+
+// @public
+export abstract class FlowCommands implements FlowCommandRunner {
+    abstract canExecute(id: FlowCommandId): Signal<boolean>;
+    abstract execute<Id extends FlowCommandId>(id: Id, ...args: FlowCommandArgs<Id>): MaybePromise<FlowCommandResult<Id> | undefined>;
+    abstract readonly list: Signal<readonly FlowCommand[]>;
+    abstract register(command: FlowCommand): Unregister;
+}
+
+// @public
+export type FlowDefaults = Partial<Omit<FlowOptionValues, 'id' | 'width' | 'height'>>;
+
+// @public
+export abstract class FlowDeletion {
+    abstract deleteElements(elements: DeleteElementsOptions): Promise<DeletedElements>;
+}
+
+// @public
+export abstract class FlowDiagnostics {
+    abstract log(topic: string, ...details: unknown[]): void;
+    abstract report(code: ErrorCode | (string & {}), message: string): void;
+}
+
+// @public
+export interface FlowDocument<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    edges: EdgeType[];
+    nodes: NodeType[];
+    viewport: Viewport;
+}
+
+// @public
+export interface FlowElements<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    edges: EdgeType[];
+    nodes: NodeType[];
+}
+
+// @public
+export interface FlowErrorEvent {
+    readonly code: string;
+    readonly message: string;
+}
+
+// @public
+export type FlowEventHandler<Payload> = (payload: Payload) => void;
+
+// @public
+export interface FlowEventMap<N extends Node_2 = Node_2, E extends Edge = Edge> extends FlowOutputMap<N, E> {
+    transaction: CommittedTransaction<N, E>;
+    transactionFrame: Transaction<N, E>;
+}
+
+// @public
+export type FlowEventName = keyof FlowEventMap;
+
+// @public
+export abstract class FlowEvents {
+    abstract emit<Name extends FlowEventName>(name: Name, payload: FlowEventMap[Name]): void;
+    abstract on<Name extends FlowEventName>(name: Name, handler: FlowEventHandler<FlowEventMap[Name]>): Unregister;
+}
+
+// @public
+export interface FlowGesture {
+    readonly alongside?: readonly string[] | '*';
+    doubleClick?(event: TargetEvent, context: GestureContext): boolean;
+    readonly name: string;
+    readonly priority: number;
+    recognize?(sample: PointerSample, context: GestureContext): GestureClaim | null;
+    wheel?(sample: WheelSample, context: GestureContext): boolean;
+    readonly yieldsTo?: readonly string[];
+}
+
+// @public
+export type FlowGestureClass = new () => FlowGesture;
+
+// @public
+export interface FlowGuards<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    readonly beforeConnect?: BeforeConnect<EdgeType>;
+    readonly beforeDelete?: OnBeforeDelete<NodeType, EdgeType>;
+    readonly beforeReconnect?: BeforeReconnect<EdgeType>;
+    readonly canConnect?: IsValidConnection<EdgeType>;
+}
+
+// @public
+export abstract class FlowMeasurer {
+    abstract containerRect(): Rect | null;
+    abstract flush(): void;
+    abstract observeContainer(element: HTMLElement): Unregister;
+    abstract observeNode(id: string, element: HTMLElement): Unregister;
+    abstract request(ids?: readonly string[]): void;
+}
+
+// @public
+export type FlowMessages = AriaLabelConfig;
+
+// @public
+export type FlowOptionName = keyof FlowOptionValues;
+
+// @public
+export abstract class FlowOptions {
+    abstract connect(source: FlowOptionSource): Unregister;
+    abstract get<Name extends FlowOptionName>(name: Name): Signal<FlowOptionValues[Name]>;
+    abstract readonly interactive: Signal<boolean>;
+    abstract setInteractivity(options: Partial<Readonly<Record<InteractivityOption, boolean>>>): void;
+}
+
+// @public
+export type FlowOptionSource = { readonly [Name in FlowOptionName]?: () => FlowOptionValues[Name] | undefined; };
+
+// @public
+export interface FlowOptionValues {
+    ariaLabelConfig: Partial<AriaLabelConfig>;
+    attributionPosition: PanelPosition;
+    autoPanOnConnect: boolean;
+    autoPanOnNodeDrag: boolean;
+    autoPanOnNodeFocus: boolean;
+    autoPanOnSelection: boolean;
+    autoPanSpeed: number;
+    beforeConnect: BeforeConnect | undefined;
+    beforeDelete: OnBeforeDelete | undefined;
+    beforeReconnect: BeforeReconnect | undefined;
+    connectionDragThreshold: number;
+    connectionLineClass: string | undefined;
+    connectionLineContainerStyle: StyleDeclarations | undefined;
+    connectionLineMarkerEnd: EdgeMarkerType | undefined;
+    connectionLineMarkerStart: EdgeMarkerType | undefined;
+    connectionLineStyle: StyleDeclarations | undefined;
+    connectionLineType: ConnectionLineType;
+    connectionMode: ConnectionMode;
+    connectionRadius: number;
+    connectOnClick: boolean;
+    controlled: boolean;
+    debug: boolean;
+    defaultEdgeOptions: DefaultEdgeOptions;
+    defaultMarkerColor: string | null;
+    defaultViewport: Viewport;
+    deleteKeyCode: KeyCode | null;
+    disableKeyboardA11y: boolean;
+    edgesFocusable: boolean;
+    edgesReconnectable: boolean;
+    elementsSelectable: boolean;
+    elevateEdgesOnSelect: boolean;
+    elevateNodesOnSelect: boolean;
+    fitView: boolean;
+    fitViewOptions: FitViewOptions;
+    forceColorMode: ColorMode | undefined;
+    height: number | undefined;
+    id: string;
+    isValidConnection: IsValidConnection | undefined;
+    keyScope: KeyScope;
+    maxZoom: number;
+    minZoom: number;
+    multiSelectionKeyCode: KeyCode | null;
+    nodeDragThreshold: number;
+    nodeExtent: CoordinateExtent;
+    nodeOrigin: NodeOrigin;
+    nodesConnectable: boolean;
+    nodesDraggable: boolean;
+    nodesFocusable: boolean;
+    noDragClass: string;
+    noKeyClass: string;
+    noPanClass: string;
+    noWheelClass: string;
+    onlyRenderVisibleElements: boolean;
+    panActivationKeyCode: KeyCode | null;
+    paneDragThreshold: number;
+    panOnDrag: boolean | readonly number[];
+    panOnScroll: boolean;
+    panOnScrollMode: PanOnScrollMode;
+    panOnScrollSpeed: number;
+    preventScrolling: boolean;
+    proOptions: ProOptions;
+    reconnectRadius: number;
+    selectionKeyCode: KeyCode | null;
+    selectionMode: SelectionMode_2;
+    selectionOnDrag: boolean;
+    selectNodesOnDrag: boolean;
+    snapGrid: SnapGrid;
+    snapToGrid: boolean;
+    translateExtent: CoordinateExtent;
+    width: number | undefined;
+    zIndexMode: ZIndexMode;
+    zoomActivationKeyCode: KeyCode | null;
+    zoomOnDoubleClick: boolean;
+    zoomOnPinch: boolean;
+    zoomOnScroll: boolean;
+}
+
+// @public
+export interface FlowOutputMap<N extends Node_2 = Node_2, E extends Edge = Edge> {
+    clickConnectEnd: ConnectEndEvent<N>;
+    clickConnectStart: ConnectStartEvent;
+    connect: Connection;
+    connectEnd: ConnectEndEvent<N>;
+    connectStart: ConnectStartEvent;
+    delete: FlowSelection<N, E>;
+    edgeChanges: EdgeChangeset<E>;
+    edgeClick: EdgeEvent<E>;
+    edgeContextMenu: EdgeEvent<E>;
+    edgeDoubleClick: EdgeEvent<E>;
+    edgeMouseEnter: EdgeEvent<E>;
+    edgeMouseLeave: EdgeEvent<E>;
+    edgeMouseMove: EdgeEvent<E>;
+    edgesDelete: E[];
+    flowError: FlowErrorEvent;
+    init: WireloomInstance<N, E>;
+    move: MoveEvent;
+    moveEnd: MoveEvent;
+    moveStart: MoveEvent;
+    nodeChanges: NodeChangeset<N>;
+    nodeClick: NodeEvent<N>;
+    nodeContextMenu: NodeEvent<N>;
+    nodeDoubleClick: NodeEvent<N>;
+    nodeDrag: NodeDragEvent<N>;
+    nodeDragStart: NodeDragEvent<N>;
+    nodeDragStop: NodeDragEvent<N>;
+    nodeMouseEnter: NodeEvent<N>;
+    nodeMouseLeave: NodeEvent<N>;
+    nodeMouseMove: NodeEvent<N>;
+    nodesDelete: N[];
+    nodesInitialized: undefined;
+    paneClick: MouseEvent;
+    paneContextMenu: MouseEvent;
+    paneMouseEnter: MouseEvent;
+    paneMouseLeave: MouseEvent;
+    paneMouseMove: MouseEvent;
+    paneScroll: WheelEvent | undefined;
+    reconnect: ReconnectEvent<E>;
+    reconnectEnd: ReconnectEndEvent<N, E>;
+    reconnectStart: ReconnectStartEvent<E>;
+    selectionChange: FlowSelection<N, E>;
+    selectionClick: SelectionEvent<N>;
+    selectionContextMenu: SelectionEvent<N>;
+    selectionDrag: SelectionDragEvent<N>;
+    selectionDragStart: SelectionDragEvent<N>;
+    selectionDragStop: SelectionDragEvent<N>;
+    selectionEnd: MouseEvent;
+    selectionStart: MouseEvent;
+}
+
+// @public
+export type FlowOutputName = keyof FlowOutputMap;
+
+// @public
+export type FlowPart = {
+    readonly kind: 'root' | 'pane' | 'nodes-selection' | 'panel' | 'minimap';
+} | {
+    readonly kind: 'node' | 'edge' | 'drag-handle';
+    readonly id: string;
+} | {
+    readonly kind: 'handle';
+    readonly nodeId: string;
+    readonly handleId: string | null;
+    readonly type: HandleType;
+} | {
+    readonly kind: 'reconnect-anchor';
+    readonly edgeId: string;
+    readonly type: HandleType;
+} | {
+    readonly kind: 'resize-control';
+    readonly nodeId: string;
+    readonly position: string;
+} | {
+    readonly kind: 'custom';
+    readonly name: string;
+    readonly id?: string | undefined;
+};
+
+// @public
+export type FlowPartKind = FlowPart['kind'];
+
+// @public
+export class FlowProvider<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    readonly initialEdges: InputSignal<EdgeType[] | undefined>;
+    readonly initialFitViewOptions: InputSignal<FitViewOptions<NodeType> | undefined>;
+    readonly initialHeight: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly initialMaxZoom: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly initialMinZoom: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly initialNodes: InputSignal<NodeType[] | undefined>;
+    readonly initialWidth: InputSignalWithTransform<number | undefined, NumberInput>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<FlowProvider<any, any>, "wl-flow-provider", never, {
+        "initialNodes": {
+            "alias": "initialNodes";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialEdges": {
+            "alias": "initialEdges";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialWidth": {
+            "alias": "initialWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialHeight": {
+            "alias": "initialHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialMinZoom": {
+            "alias": "initialMinZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialMaxZoom": {
+            "alias": "initialMaxZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialFitViewOptions": {
+            "alias": "initialFitViewOptions";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<FlowProvider<any, any>, never>;
+}
+
+// @public
+export interface FlowRuntime {
+    readonly announcer: FlowAnnouncer;
+    readonly clock: FlowClock;
+    readonly commands: FlowCommands;
+    readonly connection: ConnectionState;
+    readonly deletion: FlowDeletion;
+    readonly diagnostics: FlowDiagnostics;
+    readonly directives: DirectiveSources;
+    readonly edgeLayer: EdgeLayer;
+    readonly edges: EdgesState;
+    readonly elements: ElementRegistry;
+    readonly events: FlowEvents;
+    readonly fitView: FitViewController;
+    readonly handles: HandleRegistry;
+    readonly input: InputPipeline;
+    readonly interaction: InteractionState;
+    readonly intersections: NodeIntersections;
+    readonly keymap: Keymap;
+    readonly measurer: FlowMeasurer;
+    readonly nodes: NodesState;
+    readonly options: FlowOptions;
+    readonly portals: PortalRegistry;
+    readonly selection: SelectionState;
+    readonly spatial: SpatialService;
+    readonly tools: FlowTools;
+    readonly transactions: FlowTransactions;
+    readonly viewport: ViewportState;
+}
+
+// @public
+export interface FlowSelection<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    readonly edges: EdgeType[];
+    readonly nodes: NodeType[];
+}
+
+// @public
+export interface FlowTarget extends SampleTarget {
+    readonly boundaries: ReadonlySet<InteractionBoundary>;
+    readonly editable: boolean;
+    readonly inDragHandle: boolean;
+    matches(selector: string): boolean;
+    readonly owner: {
+        readonly kind: 'node' | 'edge';
+        readonly id: string;
+    } | null;
+    readonly part: FlowPart;
+}
+
+// @public
+export interface FlowTool {
+    readonly command: string;
+    readonly consequential: boolean;
+    readonly description: string;
+    readonly inputSchema: JsonSchema;
+    readonly name: string;
+    readonly outputSchema?: JsonSchema;
+    readonly readOnly: boolean;
+    readonly title?: string;
+    readonly untrustedContent: boolean;
+}
+
+// @public
+export interface FlowToolCall {
+    readonly command: string;
+    readonly input: unknown;
+    readonly name: string;
+    readonly title?: string;
+}
+
+// @public
+export interface FlowToolCallOptions {
+    readonly signal?: AbortSignal;
+}
+
+// @public
+export abstract class FlowTools {
+    abstract call(name: string, input: unknown, options?: FlowToolCallOptions): Promise<FlowToolResult>;
+    abstract readonly tools: Signal<readonly FlowTool[]>;
+}
+
+// @public
+export abstract class FlowTransactions {
+    abstract beforeConnect(connection: Connection): MaybePromise<Edge | Connection | null>;
+    abstract beforeDelete(elements: FlowElements): MaybePromise<FlowElements | null>;
+    abstract beforeReconnect(newEdge: Edge, oldEdge: Edge): MaybePromise<Edge | null>;
+    abstract begin(meta: Partial<TransactionMeta>): LiveTransaction;
+    abstract canConnect(connection: Connection | Edge): boolean;
+    abstract commit(changes: Partial<TransactionChanges>, meta?: Partial<TransactionMeta>): CommittedTransaction | undefined;
+    abstract guard(guards: FlowGuards): Unregister;
+    abstract intercept(interceptor: ChangeInterceptor): Unregister;
+    abstract isLive(id: string): boolean;
+    abstract openMeta(): TransactionMeta | undefined;
+    abstract transact<Result>(fn: () => Result, meta?: Partial<TransactionMeta>): Result;
+}
+
+// @public
+export interface FocusSample {
+    readonly event: FocusEvent;
+    readonly fromKeyboard: boolean;
+    readonly target: FlowTarget;
+}
+
+// @public
+export interface GestureClaim {
+    readonly adopt?: readonly number[];
+    click?(sample: PointerSample): void;
+    start?(sample: PointerSample): GestureSession;
+    readonly threshold?: {
+        readonly distance?: number;
+        readonly duration?: number;
+    };
+}
+
+// @public
+export interface GestureContext {
+    readonly pointers: readonly PointerSample[];
+    readonly running: readonly {
+        readonly name: string;
+        readonly pointers: readonly number[];
+    }[];
+}
+
+// @public
+export const gesturePriorities: Readonly<Record<BuiltInGesture, number>>;
+
+// @public
+export type GestureRegistration = FlowGestureClass | {
+    readonly remove: BuiltInGesture | (string & {});
+};
+
+// @public
+export interface GestureSession {
+    cancel(): void;
+    end(sample: PointerSample): void;
+    move(sample: PointerSample): void;
+    yield?(): void;
+}
+
+// @public
+export interface HandleConnection {
+    readonly clickConnecting: boolean;
+    readonly connectingFrom: boolean;
+    readonly connectingTo: boolean;
+    readonly connectionIndicator: boolean;
+    readonly valid: boolean;
+}
+
+// @public
+export interface HandleDescriptor {
+    readonly connectable: () => boolean;
+    readonly connectableEnd: () => boolean;
+    readonly connectableStart: () => boolean;
+    readonly element: Element;
+    readonly id: string | null;
+    readonly isValidConnection: () => IsValidConnection<Edge> | undefined;
+    readonly nodeId: string;
+    readonly position: () => Position;
+    readonly type: 'source' | 'target';
+}
+
+// @public
+export abstract class HandleRegistry {
+    abstract handle(handle: HandleRef): HandleDescriptor | undefined;
+    abstract handlesOf(nodeId: string): readonly HandleDescriptor[];
+    abstract register(handle: HandleDescriptor): Unregister;
+}
+
+// @public
+export const ID_FACTORY: InjectionToken<IdFactory>;
+
+// @public
+export type IdFactory = (kind: 'node' | 'edge', element: object) => string;
+
+// @public
+export function injectChangeInterceptor<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge>(interceptor: ChangeInterceptor<NodeType, EdgeType>): void;
+
+// @public
+export function injectConnection<NodeType extends Node_2 = Node_2>(): Signal<ConnectionState_2<NodeType>>;
+
+// @public
+export function injectConnection<Selected, NodeType extends Node_2 = Node_2>(selector: (connection: ConnectionState_2<NodeType>) => Selected): Signal<Selected>;
+
+// @public
+export function injectEdge<EdgeType extends Edge = Edge>(id: MaybeSignal<string>): Signal<EdgeType | undefined>;
+
+// @public
+export function injectEdgeContext<EdgeType extends Edge = Edge>(): EdgeContext<EdgeType>;
+
+// @public
+export function injectEdges<EdgeType extends Edge = Edge>(): Signal<EdgeType[]>;
+
+// @public
+export function injectEdgesData<EdgeType extends Edge = Edge>(id: MaybeSignal<string>): Signal<EdgeDataView<EdgeType> | undefined>;
+
+// @public
+export function injectEdgesData<EdgeType extends Edge = Edge>(ids: MaybeSignal<readonly string[]>): Signal<EdgeDataView<EdgeType>[]>;
+
+// @public
+export function injectExtensions<T>(token: ExtensionToken<T>): T[];
+
+// @public
+export function injectFlow<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge>(): WireloomInstance<NodeType, EdgeType>;
+
+// @public
+export function injectFlowCommands(): FlowCommandRunner;
+
+// @public
+export function injectFlowEvent<Name extends FlowEventName, NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge>(name: Name, handler: FlowEventHandler<FlowEventMap<NodeType, EdgeType>[Name]>): void;
+
+// @public
+export function injectFlowRuntime(): FlowRuntime;
+
+// @public
+export function injectFlowTools(): FlowTools;
+
+// @public
+export function injectInteraction(): InteractionState;
+
+// @public
+export function injectInternalNode<NodeType extends Node_2 = Node_2>(id: MaybeSignal<string>): Signal<InternalNode<NodeType> | undefined>;
+
+// @public
+export function injectInternalNodes<NodeType extends Node_2 = Node_2>(): Signal<InternalNode<NodeType>[]>;
+
+// @public
+export function injectKeyPress(keyCode: MaybeSignal<KeyCode | null>, options?: KeyPressOptions): Signal<boolean>;
+
+// @public
+export function injectNode<NodeType extends Node_2 = Node_2>(id: MaybeSignal<string>): Signal<NodeType | undefined>;
+
+// @public
+export function injectNodeConnections(options?: NodeConnectionsOptions): Signal<NodeConnection[]>;
+
+// @public
+export function injectNodeContext<NodeType extends Node_2 = Node_2>(): NodeContext<NodeType>;
+
+// @public
+export function injectNodeId(): Signal<string>;
+
+// @public
+export function injectNodes<NodeType extends Node_2 = Node_2>(): Signal<NodeType[]>;
+
+// @public
+export function injectNodesData<NodeType extends Node_2 = Node_2>(id: MaybeSignal<string>): Signal<NodeDataView<NodeType> | undefined>;
+
+// @public
+export function injectNodesData<NodeType extends Node_2 = Node_2>(ids: MaybeSignal<readonly string[]>): Signal<NodeDataView<NodeType>[]>;
+
+// @public
+export function injectNodesInitialized(options?: NodesInitializedOptions): Signal<boolean>;
+
+// @public
+export function injectOnSelectionChange<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge>(handler: FlowEventHandler<FlowSelection<NodeType, EdgeType>>): void;
+
+// @public
+export function injectOnViewportChange(handlers: ViewportChangeHandlers): void;
+
+// @public
+export function injectUpdateNodeInternals(): (id: string | readonly string[]) => void;
+
+// @public
+export function injectViewport(): Signal<Viewport>;
+
+// @public
+export function injectViewportInitialized(): Signal<boolean>;
+
+// @public
+export abstract class InputPipeline {
+    abstract addGesture(gesture: FlowGesture): Unregister;
+    abstract attach(root: HTMLElement): Unregister;
+    abstract dispatch(sample: PointerSample | WheelSample | KeySample): void;
+    abstract hitTest(client: Readonly<XYPosition>): FlowTarget;
+    abstract onFocus(handler: (event: FocusSample | null) => void): Unregister;
+    abstract onKey(handler: (sample: KeySample | null) => void): Unregister;
+    abstract onTarget(kind: FlowPartKind, type: TargetEventType, handler: (event: TargetEvent) => void): Unregister;
+}
+
+// @public
+export type InteractionBoundary = 'nodrag' | 'nopan' | 'nowheel' | 'nokey';
+
+// @public
+export abstract class InteractionState {
+    abstract readonly active: Signal<readonly string[]>;
+    abstract readonly connecting: Signal<boolean>;
+    abstract readonly dragging: Signal<boolean>;
+    abstract readonly panning: Signal<boolean>;
+    abstract readonly pointerDown: Signal<boolean>;
+    abstract readonly selecting: Signal<boolean>;
+}
+
+// @public
+export type InteractivityOption = 'nodesDraggable' | 'nodesConnectable' | 'elementsSelectable';
+
+// @public
+export interface KeyBinding {
+    readonly actInsideInputWithModifier?: boolean;
+    readonly command: string;
+    readonly input?: unknown;
+    readonly inputFor?: (sample: KeySample) => unknown;
+    readonly keyCode: string | readonly string[];
+    readonly when?: (sample: KeySample) => boolean;
+}
+
+// @public
+export type KeyBindings = Readonly<Record<string, FlowCommandId | null>>;
+
+// @public
+export abstract class Keymap {
+    abstract bind(binding: KeyBinding): Unregister;
+    abstract readonly bindings: Signal<readonly KeyBinding[]>;
+    abstract isActive(key: ActivationKey): Signal<boolean>;
+    abstract isPressed(keyCode: KeyCode | null): Signal<boolean>;
+}
+
+// @public
+export interface KeyPressOptions {
+    readonly actInsideInputWithModifier?: boolean;
+    readonly preventDefault?: boolean;
+    readonly target?: MaybeSignal<Window | Document | HTMLElement | ShadowRoot | null | undefined>;
+}
+
+// @public
+export interface KeySample extends KeySample_2 {
+    readonly event: KeyboardEvent;
+    readonly inInput: boolean;
+    preventDefault(): void;
+    readonly target: FlowTarget | null;
+}
+
+// @public
+export type KeyScope = 'document' | 'element';
+
+// @public
+export type ListUpdate<Element> = readonly Element[] | ((elements: Element[]) => readonly Element[]);
+
+// @public
+export interface LiveTransaction {
+    commit(): CommittedTransaction | undefined;
+    readonly meta: TransactionMeta;
+    rollback(): void;
+    update(changes: Partial<TransactionChanges>): Transaction | undefined;
+}
+
+// @public
+export class ManualClock extends FlowClock {
+    advance(milliseconds: number): void;
+    frame(callback: (time: number) => void, key?: unknown): Unregister;
+    now(): number;
+    tick(): void;
+    timeout(callback: (time: number) => void, delay: number): Unregister;
+}
+
+// @public
+export type MaybePromise<T> = T | Promise<T>;
+
+// @public
+export type MaybeSignal<T> = T | Signal<T>;
+
+// @public
+export interface MoveEvent {
+    readonly event: MouseEvent | null;
+    readonly viewport: Viewport;
+}
+
+// @public
+export const NODE_BEHAVIORS: ExtensionToken<FlowBehavior>;
+
+// @public
+export const NODE_CONTEXT: InjectionToken<NodeContext>;
+
+// @public
+export const NODE_ID: InjectionToken<Signal<string>>;
+
+// @public
+export interface NodeConnectionsOptions {
+    readonly handleId?: MaybeSignal<string | null | undefined>;
+    readonly handleType?: MaybeSignal<HandleType | undefined>;
+    readonly id?: MaybeSignal<string>;
+    readonly onConnect?: (connections: NodeConnection[]) => void;
+    readonly onDisconnect?: (connections: NodeConnection[]) => void;
+}
+
+// @public
+export interface NodeConnectionsQuery {
+    readonly handleId?: string | null | undefined;
+    readonly nodeId: string;
+    readonly type?: HandleType | undefined;
+}
+
+// @public
+export type NodeContext<NodeType extends Node_2 = Node_2> = NodeType extends unknown ? { readonly [Key in keyof NodeProps<NodeType>]-?: Signal<NodeProps<NodeType>[Key]>; } : never;
+
+// @public
+export type NodeDataView<NodeType extends Node_2 = Node_2> = NodeType extends unknown ? Pick<NodeType, 'id' | 'type' | 'data'> : never;
+
+// @public
+export type NodeDirectiveInputs = {
+    readonly id: Signal<string>;
+    readonly position: WritableSignal<XYPosition>;
+    readonly selected: WritableSignal<boolean>;
+    readonly widthChange: Pick<OutputEmitterRef<number>, 'emit'>;
+    readonly heightChange: Pick<OutputEmitterRef<number>, 'emit'>;
+} & { readonly [Field in NodeInputField]: Signal<Node_2[Field] | undefined>; };
+
+// @public
+export interface NodeDragEvent<NodeType extends Node_2 = Node_2> extends NodeEvent<NodeType> {
+    readonly nodes: NodeType[];
+}
+
+// @public
+export interface NodeEvent<NodeType extends Node_2 = Node_2> {
+    readonly event: MouseEvent;
+    readonly node: NodeType;
+}
+
+// @public
+export type NodeInputField = 'type' | 'data' | 'parentId' | 'width' | 'height' | 'initialWidth' | 'initialHeight' | 'hidden' | 'draggable' | 'selectable' | 'connectable' | 'deletable' | 'focusable' | 'dragHandle' | 'extent' | 'expandParent' | 'origin' | 'zIndex' | 'sourcePosition' | 'targetPosition' | 'handles' | 'ariaLabel' | 'ariaRole';
+
+// @public
+export abstract class NodeIntersections {
+    abstract getIntersectingNodes(area: {
+        readonly id: string;
+    } | Rect, partially?: boolean, nodes?: readonly Node_2[]): Node_2[];
+    abstract isNodeIntersecting(node: {
+        readonly id: string;
+    } | Rect, area: Rect, partially?: boolean): boolean;
+}
+
+// @public
+export interface NodeMeasurement {
+    readonly dimensions?: Dimensions;
+    readonly handles?: NodeHandleBounds;
+    readonly id: string;
+}
+
+// @public
+export type NodeProps<NodeType extends Node_2 = Node_2> = NodeType extends unknown ? Pick<NodeType, 'id' | 'data' | 'width' | 'height' | 'sourcePosition' | 'targetPosition' | 'dragHandle' | 'parentId'> & Required<Pick<NodeType, 'type' | 'dragging' | 'zIndex' | 'selectable' | 'deletable' | 'selected' | 'draggable'>> & {
+    isConnectable: boolean;
+    positionAbsoluteX: number;
+    positionAbsoluteY: number;
+} : never;
+
+// @public
+export interface NodesInitializedOptions {
+    readonly includeHiddenNodes?: boolean;
+}
+
+// @public
+export abstract class NodesState {
+    abstract addNodes(nodes: Node_2 | readonly Node_2[]): void;
+    abstract apply(changes: readonly NodeChange[], order?: readonly string[]): void;
+    abstract readonly arrayConnected: Signal<boolean>;
+    abstract attach(source: EntitySource<Node_2>): Unregister;
+    abstract changeParent(id: string, parentId: string | null): void;
+    abstract children(id: string): readonly string[];
+    abstract connectArray(source: ArraySource<Node_2>): ArrayBinding;
+    abstract geometry(id: string): NodeGeometry | undefined;
+    abstract readonly geometryEpoch: Signal<number>;
+    abstract getNodesBounds(nodes: readonly (Node_2 | InternalNode | string)[]): Rect;
+    abstract handles(id: string): NodeHandleBounds | undefined;
+    abstract readonly hiddenIds: Signal<readonly string[]>;
+    abstract readonly ids: Signal<readonly string[]>;
+    abstract internalNode(id: string): InternalNode | undefined;
+    abstract list(): readonly Node_2[];
+    abstract lookup(): ReadonlyMap<string, InternalNode>;
+    abstract measured(id: string): Dimensions | undefined;
+    abstract node(id: string): Node_2 | undefined;
+    abstract readonly nodesInitialized: Signal<boolean>;
+    abstract readonly selectedIds: Signal<readonly string[]>;
+    abstract setMeasurements(measurements: readonly NodeMeasurement[]): void;
+    abstract setNodes(nodes: ListUpdate<Node_2>): void;
+    abstract takeChangedIds(): readonly string[];
+    abstract updateNode(id: string, update: ElementUpdate<Node_2>, options?: UpdateOptions): void;
+    abstract updateNodeData(id: string, update: ElementUpdate<Node_2, Partial<Node_2['data']>>, options?: UpdateOptions): void;
+}
+
+// @public
+export function nodesState<NodeType extends Node_2 = Node_2>(initial?: NodeType[]): ElementsSignal<NodeType, NodeChange<NodeType>>;
+
+// @public
+export type NodeTemplateContext<NodeType extends Node_2 = Node_2> = NodeProps<NodeType> & {
+    $implicit: NodeProps<NodeType>;
+};
+
+// @public
+export type NumberInput = number | `${number}` | null | undefined;
+
+// @public
+export type OfType<Element extends Node_2 | Edge, Name> = [Extract<Element, {
+    type: Name;
+}>] extends [never] ? Element : Extract<Element, {
+    type: Name;
+}>;
+
+// @public
+export type OnBeforeDelete<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = (elements: FlowElements<NodeType, EdgeType>) => MaybePromise<boolean | FlowElements<NodeType, EdgeType>>;
+
+// @public
+export interface PointerSample extends Omit<PointerSample_2, 'target'> {
+    readonly event: MouseEvent;
+    readonly isPrimary: boolean;
+    preventDefault(): void;
+    readonly target: FlowTarget;
+    readonly type: 'down' | 'move' | 'up' | 'cancel';
+}
+
+// @public
+export interface PortalEntry {
+    readonly injector: Injector;
+    readonly template: TemplateRef<unknown>;
+}
+
+// @public
+export abstract class PortalRegistry {
+    abstract add(target: PortalTarget, entry: PortalEntry): Unregister;
+    abstract entries(target: PortalTarget): Signal<readonly PortalEntry[]>;
+}
+
+// @public
+export type PortalTarget = 'viewport-back' | 'viewport-front' | 'edge-labels' | 'root';
+
+// @public
+export interface ProOptions {
+    readonly account?: string;
+    readonly hideAttribution?: boolean;
+}
+
+// @public
+export function provideEdgeBehavior(behavior: FlowBehavior): Provider[];
+
+// @public
+export function provideFlowBehavior(behavior: FlowBehavior): Provider[];
+
+// @public
+export function provideFlowCommand<Input, Result>(command: FlowCommand<Input, Result>): Provider[];
+
+// @public
+export function provideFlowGesture(gesture: FlowGestureClass): Provider[];
+
+// @public
+export function provideNodeBehavior(behavior: FlowBehavior): Provider[];
+
+// @public
+export function provideWireloom(...features: readonly WireloomFeature[]): Provider[];
+
+// @public
+export interface ReconnectEndEvent<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> extends Omit<ReconnectStartEvent<EdgeType>, 'event'> {
+    readonly connectionState: FinalConnectionState<NodeType>;
+    readonly event: MouseEvent | null;
+}
+
+// @public
+export interface ReconnectEvent<EdgeType extends Edge = Edge> {
+    readonly newConnection: Connection;
+    readonly oldEdge: EdgeType;
+}
+
+// @public
+export interface ReconnectStartEvent<EdgeType extends Edge = Edge> extends EdgeEvent<EdgeType> {
+    readonly handleType: HandleType;
+}
+
+// @public
+export type ResizeControlDirection = 'horizontal' | 'vertical';
+
+// @public
+export interface ResizeEvent<Params extends ResizeParams = ResizeParams> {
+    readonly event: MouseEvent;
+    readonly params: Params;
+}
+
+// @public
+export interface ScreenToFlowOptions {
+    readonly snapGrid?: SnapGrid;
+    readonly snapToGrid?: boolean;
+}
+
+// @public
+export type SelectionDragEvent<NodeType extends Node_2 = Node_2> = SelectionEvent<NodeType>;
+
+// @public
+export interface SelectionEvent<NodeType extends Node_2 = Node_2> {
+    readonly event: MouseEvent;
+    readonly nodes: NodeType[];
+}
+
+// @public
+export abstract class SelectionState {
+    abstract readonly boxActive: Signal<boolean>;
+    abstract clear(): void;
+    abstract deselect(elements: ElementIds): void;
+    abstract readonly edgeIds: Signal<readonly string[]>;
+    abstract readonly nodeIds: Signal<readonly string[]>;
+    abstract readonly rect: Signal<SelectionRect | null>;
+    abstract replace(elements: ElementIds): void;
+    abstract select(elements: ElementIds): void;
+    abstract selectAll(): void;
+    abstract setBoxActive(active: boolean): void;
+    abstract setRect(rect: SelectionRect | null): void;
+}
+
+// @public
+export class ServerClock extends FlowClock {
+    frame(): Unregister;
+    now(): number;
+    timeout(): Unregister;
+}
+
+// @public
+export function shallowEqual(a: unknown, b: unknown): boolean;
+
+// @public
+export type ShouldResize = (event: MouseEvent, params: ResizeParamsWithDirection) => boolean;
+
+// @public
+export interface SkippedElement {
+    id: string;
+    reason: string;
+}
+
+// @public
+export const SPATIAL_INDEX_FACTORY: InjectionToken<SpatialIndexFactory>;
+
+// @public
+export type SpatialIndexFactory = <Value>() => SpatialIndex<Value>;
+
+// @public
+export abstract class SpatialService {
+    abstract edgesAt(point: Readonly<XYPosition>, tolerance: number): readonly string[];
+    abstract edgesIn(rect: Rect): readonly string[];
+    abstract handlesNear(point: Readonly<XYPosition>, radius: number): readonly HandleBounds[];
+    abstract nodesAt(point: Readonly<XYPosition>): readonly string[];
+    abstract nodesIn(rect: Rect, partially?: boolean): readonly string[];
+    abstract readonly visibleEdgeIds: Signal<readonly string[]>;
+    abstract readonly visibleNodeIds: Signal<readonly string[]>;
+}
+
+// @public
+export interface TargetEvent {
+    readonly event: MouseEvent;
+    readonly part: FlowPart;
+    readonly target: FlowTarget;
+    readonly type: TargetEventType;
+}
+
+// @public
+export type TargetEventType = 'click' | 'double-click' | 'context-menu' | 'enter' | 'move' | 'leave';
+
+// @public
+export interface ToolMetadata<Input = unknown> {
+    readonly consequential?: boolean | ((input: Input) => boolean);
+    readonly description: string;
+    readonly inputSchema: JsonSchema;
+    readonly outputSchema?: JsonSchema;
+    readonly readOnly?: boolean;
+    readonly title?: string;
+    readonly untrustedContent?: boolean;
+}
+
+// @public
+export function toOptionalBoolean(value: BooleanInput): boolean | undefined;
+
+// @public
+export function toOptionalNumber(value: NumberInput): number | undefined;
+
+// @public
+export type Unregister = () => void;
+
+// @public
+export interface UpdateOptions {
+    readonly replace?: boolean;
+}
+
+// @public
+export interface ViewportChangeHandlers {
+    readonly onChange?: (viewport: Viewport) => void;
+    readonly onEnd?: (viewport: Viewport) => void;
+    readonly onStart?: (viewport: Viewport) => void;
+}
+
+// @public
+export interface ViewportMovement {
+    end(event: MouseEvent | null): void;
+    update(viewport: Viewport, event: MouseEvent | null): void;
+}
+
+// @public
+export interface ViewportSource {
+    readonly value: Signal<Viewport | undefined>;
+    write(next: Viewport): void;
+}
+
+// @public
+export abstract class ViewportState {
+    abstract attachElement(element: HTMLElement): Unregister;
+    abstract beginMovement(event: MouseEvent | null): ViewportMovement;
+    abstract connect(source: ViewportSource): Unregister;
+    abstract fitBounds(bounds: Rect, options?: FitBoundsOptions): Promise<boolean>;
+    abstract flowToScreenPosition(position: Readonly<XYPosition>): XYPosition;
+    abstract readonly initialized: Signal<boolean>;
+    abstract markInitialized(): void;
+    abstract panBy(delta: Readonly<XYPosition>): XYPosition;
+    abstract screenToFlowPosition(position: Readonly<XYPosition>, options?: ScreenToFlowOptions): XYPosition;
+    abstract setCenter(x: number, y: number, options?: SetCenterOptions): Promise<boolean>;
+    abstract setSize(size: Dimensions): void;
+    abstract setViewport(viewport: Viewport, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    abstract readonly size: Signal<Dimensions>;
+    abstract stop(): void;
+    abstract readonly viewport: Signal<Viewport>;
+    abstract zoomBy(factor: number, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    abstract zoomTo(zoom: number, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+}
+
+// @public
+export interface WheelSample extends Omit<WheelSample_2, 'target'> {
+    readonly event: WheelEvent;
+    preventDefault(): void;
+    readonly target: FlowTarget;
+}
+
+// @public
+export interface WireloomFeature {
+    readonly providers: Provider[];
+}
+
+// @public
+export interface WireloomInstance<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
+    addEdges(edges: EdgeType | readonly EdgeType[]): void;
+    addNodes(nodes: NodeType | readonly NodeType[]): void;
+    changeParent(id: string, parentId: string | null): void;
+    readonly commands: FlowCommandRunner;
+    deleteElements(elements: DeleteElementsOptions): Promise<DeletedElements<NodeType, EdgeType>>;
+    fitBounds(bounds: Rect, options?: FitBoundsOptions): Promise<boolean>;
+    fitView(options?: FitViewOptions<NodeType>): Promise<boolean>;
+    flowToScreenPosition(position: XYPosition): XYPosition;
+    getEdge(id: string): EdgeType | undefined;
+    getEdges(): EdgeType[];
+    getInternalNode(id: string): InternalNode<NodeType> | undefined;
+    getIntersectingNodes(area: NodeType | {
+        readonly id: string;
+    } | Rect, partially?: boolean, nodes?: readonly NodeType[]): NodeType[];
+    getNode(id: string): NodeType | undefined;
+    getNodeConnections(query: NodeConnectionsQuery): NodeConnection[];
+    getNodes(): NodeType[];
+    getNodesBounds(nodes: readonly (NodeType | InternalNode<NodeType> | string)[]): Rect;
+    getSelectedEdges(): EdgeType[];
+    getSelectedNodes(): NodeType[];
+    getViewport(): Viewport;
+    getZoom(): number;
+    readonly id: Signal<string>;
+    isNodeIntersecting(node: NodeType | {
+        readonly id: string;
+    } | Rect, area: Rect, partially?: boolean): boolean;
+    screenToFlowPosition(position: XYPosition, options?: ScreenToFlowOptions): XYPosition;
+    setCenter(x: number, y: number, options?: SetCenterOptions): Promise<boolean>;
+    setEdges(edges: ListUpdate<EdgeType>): void;
+    setInteractive(interactive: boolean): void;
+    setNodes(nodes: ListUpdate<NodeType>): void;
+    setViewport(viewport: Viewport, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    toObject(): FlowDocument<NodeType, EdgeType>;
+    transact<Result>(fn: () => Result, meta?: Partial<TransactionMeta>): Result;
+    updateEdge(id: string, update: ElementUpdate<EdgeType>, options?: UpdateOptions): void;
+    updateEdgeData(id: string, update: ElementUpdate<EdgeType, Partial<NonNullable<EdgeType['data']>>>, options?: UpdateOptions): void;
+    updateNode(id: string, update: ElementUpdate<NodeType>, options?: UpdateOptions): void;
+    updateNodeData(id: string, update: ElementUpdate<NodeType, Partial<NodeType['data']>>, options?: UpdateOptions): void;
+    readonly viewportInitialized: Signal<boolean>;
+    zoomIn(options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    zoomOut(options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    zoomTo(zoom: number, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+}
+
+// @public
+export function withAgentTools(options?: AgentToolOptions): WireloomFeature;
+
+// @public
+export function withChangeInterceptors(...interceptors: readonly ChangeInterceptor[]): WireloomFeature;
+
+// @public
+export function withClock(clock: FlowClock): WireloomFeature;
+
+// @public
+export function withCommands(...commands: readonly FlowCommand<any, any>[]): WireloomFeature;
+
+// @public
+export function withDefaults(defaults: FlowDefaults): WireloomFeature;
+
+// @public
+export function withDragModifiers(...modifiers: readonly DragModifier[]): WireloomFeature;
+
+// @public
+export function withEdgePaths(paths: EdgePathMap): WireloomFeature;
+
+// @public
+export function withGestures(...gestures: readonly GestureRegistration[]): WireloomFeature;
+
+// @public
+export function withGuards<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge>(guards: FlowGuards<NodeType, EdgeType>): WireloomFeature;
+
+// @public
+export function withIdFactory(factory: IdFactory): WireloomFeature;
+
+// @public
+export function withKeymap(bindings: KeyBindings): WireloomFeature;
+
+// @public
+export function withMessages(messages: Partial<FlowMessages>): WireloomFeature;
+
+// @public
+export function withSpatialIndex(factory: SpatialIndexFactory): WireloomFeature;
+
+// @public
+export class WlConnectionLine {
+    readonly connection: Signal<ConnectionState_2>;
+    readonly inProgress: Signal<boolean>;
+    readonly path: Signal<string>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlConnectionLine, "[wlConnectionLine]:not(ng-template)", ["wlConnectionLine"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlConnectionLine, never>;
+}
+
+// @public
+export class WlDragHandle {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlDragHandle, "[wlDragHandle]", ["wlDragHandle"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlDragHandle, never>;
+}
+
+// @public
+export class WlEdge {
+    constructor();
+    readonly animated: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly ariaLabel: InputSignal<string | undefined>;
+    readonly ariaRole: InputSignal<string | undefined>;
+    get context(): EdgeContext;
+    readonly data: InputSignal<Record<string, unknown> | undefined>;
+    readonly deletable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly endpoints: Signal<EdgeEndpoints | undefined>;
+    readonly focusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly hidden: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly id: InputSignal<string>;
+    readonly interactionWidth: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly labelPosition: Signal<XYPosition>;
+    readonly markerEnd: InputSignal<EdgeMarkerType | undefined>;
+    readonly markerStart: InputSignal<EdgeMarkerType | undefined>;
+    readonly path: Signal<string>;
+    readonly pathOptions: InputSignal<(SmoothStepPathOptions & BezierPathOptions) | undefined>;
+    readonly reconnectable: InputSignal<boolean | HandleType | undefined>;
+    readonly selectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly selected: ModelSignal<boolean>;
+    readonly source: InputSignal<string | undefined>;
+    readonly sourceHandle: InputSignal<string | null | undefined>;
+    readonly target: InputSignal<string | undefined>;
+    readonly targetHandle: InputSignal<string | null | undefined>;
+    readonly type: InputSignal<string | undefined>;
+    readonly zIndex: InputSignalWithTransform<number | undefined, NumberInput>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdge, "[wlEdge]", ["wlEdge"], {
+        "id": {
+            "alias": "id";
+            "required": true;
+            "isSignal": true;
+        };
+        "source": {
+            "alias": "source";
+            "required": false;
+            "isSignal": true;
+        };
+        "target": {
+            "alias": "target";
+            "required": false;
+            "isSignal": true;
+        };
+        "selected": {
+            "alias": "selected";
+            "required": false;
+            "isSignal": true;
+        };
+        "type": {
+            "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+        "data": {
+            "alias": "data";
+            "required": false;
+            "isSignal": true;
+        };
+        "sourceHandle": {
+            "alias": "sourceHandle";
+            "required": false;
+            "isSignal": true;
+        };
+        "targetHandle": {
+            "alias": "targetHandle";
+            "required": false;
+            "isSignal": true;
+        };
+        "hidden": {
+            "alias": "hidden";
+            "required": false;
+            "isSignal": true;
+        };
+        "animated": {
+            "alias": "animated";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectable": {
+            "alias": "selectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "deletable": {
+            "alias": "deletable";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusable": {
+            "alias": "focusable";
+            "required": false;
+            "isSignal": true;
+        };
+        "reconnectable": {
+            "alias": "reconnectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "zIndex": {
+            "alias": "zIndex";
+            "required": false;
+            "isSignal": true;
+        };
+        "interactionWidth": {
+            "alias": "interactionWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerStart": {
+            "alias": "markerStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "markerEnd": {
+            "alias": "markerEnd";
+            "required": false;
+            "isSignal": true;
+        };
+        "pathOptions": {
+            "alias": "pathOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "ariaLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaRole": {
+            "alias": "ariaRole";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "selected": "selectedChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlEdge, never>;
+}
+
+// @public
+export class WlEdgeLayer {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlEdgeLayer, "[wlEdgeLayer]", ["wlEdgeLayer"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlEdgeLayer, never>;
+}
+
+// @public
+export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
+    constructor();
+    readonly ariaLabelConfig: InputSignal<Partial<{
+    'node.a11yDescription.default': string;
+    'node.a11yDescription.keyboardDisabled': string;
+    'node.a11yDescription.ariaLiveMessage': (input: {
+    direction: string;
+    x: number;
+    y: number;
+    }) => string;
+    'edge.a11yDescription.default': string;
+    'controls.ariaLabel': string;
+    'controls.zoomIn.ariaLabel': string;
+    'controls.zoomOut.ariaLabel': string;
+    'controls.fitView.ariaLabel': string;
+    'controls.interactive.ariaLabel': string;
+    'minimap.ariaLabel': string;
+    'handle.ariaLabel': string;
+    }> | undefined>;
+    readonly autoPanOnConnect: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly autoPanOnNodeDrag: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly autoPanOnNodeFocus: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly autoPanOnSelection: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly autoPanSpeed: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly beforeConnect: InputSignal<BeforeConnect<E> | undefined>;
+    readonly beforeDelete: InputSignal<OnBeforeDelete<N, E> | undefined>;
+    readonly beforeReconnect: InputSignal<BeforeReconnect<E> | undefined>;
+    readonly clickConnectEnd: OutputEmitterRef<ConnectEndEvent<N>>;
+    readonly clickConnectStart: OutputEmitterRef<ConnectStartEvent>;
+    readonly connect: OutputEmitterRef<Connection>;
+    readonly connectEnd: OutputEmitterRef<ConnectEndEvent<N>>;
+    readonly connectionDragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly connectionLineType: InputSignal<ConnectionLineType | undefined>;
+    readonly connectionMode: InputSignal<ConnectionMode | undefined>;
+    readonly connectionRadius: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly connectOnClick: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly connectStart: OutputEmitterRef<ConnectStartEvent>;
+    readonly controlled: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly debug: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly defaultEdgeOptions: InputSignal<DefaultEdgeOptions | undefined>;
+    readonly defaultMarkerColor: InputSignal<string | null | undefined>;
+    readonly defaultViewport: InputSignal<Viewport | undefined>;
+    readonly delete: OutputEmitterRef<FlowSelection<N, E>>;
+    readonly deleteKeyCode: InputSignal<KeyCode | null | undefined>;
+    readonly disableKeyboardA11y: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly edgeChanges: OutputEmitterRef<EdgeChangeset<E>>;
+    readonly edgeClick: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgeContextMenu: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgeDoubleClick: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgeMouseEnter: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgeMouseLeave: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgeMouseMove: OutputEmitterRef<EdgeEvent<E>>;
+    readonly edgesDelete: OutputEmitterRef<E[]>;
+    readonly edgesFocusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly edgesOf: InputSignal<E[] | undefined>;
+    readonly edgesOfChange: OutputEmitterRef<E[]>;
+    readonly edgesReconnectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly elementsSelectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly elevateEdgesOnSelect: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly elevateNodesOnSelect: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly fitView: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly fitViewOptions: InputSignal<FitViewOptions<N> | undefined>;
+    readonly flowError: OutputEmitterRef<FlowErrorEvent>;
+    readonly height: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly id: InputSignal<string | undefined>;
+    readonly init: OutputEmitterRef<WireloomInstance<N, E>>;
+    get instance(): WireloomInstance<N, E>;
+    readonly isValidConnection: InputSignal<IsValidConnection<E> | undefined>;
+    readonly keyScope: InputSignal<KeyScope | undefined>;
+    readonly maxZoom: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly minZoom: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly move: OutputEmitterRef<MoveEvent>;
+    readonly moveEnd: OutputEmitterRef<MoveEvent>;
+    readonly moveStart: OutputEmitterRef<MoveEvent>;
+    readonly multiSelectionKeyCode: InputSignal<KeyCode | null | undefined>;
+    readonly nodeChanges: OutputEmitterRef<NodeChangeset<N>>;
+    readonly nodeClick: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeContextMenu: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeDoubleClick: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeDrag: OutputEmitterRef<NodeDragEvent<N>>;
+    readonly nodeDragStart: OutputEmitterRef<NodeDragEvent<N>>;
+    readonly nodeDragStop: OutputEmitterRef<NodeDragEvent<N>>;
+    readonly nodeDragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly nodeExtent: InputSignal<CoordinateExtent | undefined>;
+    readonly nodeMouseEnter: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeMouseLeave: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeMouseMove: OutputEmitterRef<NodeEvent<N>>;
+    readonly nodeOrigin: InputSignal<NodeOrigin | undefined>;
+    readonly nodesConnectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly nodesDelete: OutputEmitterRef<N[]>;
+    readonly nodesDraggable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly nodesFocusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly nodesInitialized: OutputEmitterRef<void>;
+    readonly nodesOf: InputSignal<N[] | undefined>;
+    readonly nodesOfChange: OutputEmitterRef<N[]>;
+    readonly noDragClass: InputSignal<string | undefined>;
+    readonly noKeyClass: InputSignal<string | undefined>;
+    readonly noPanClass: InputSignal<string | undefined>;
+    readonly noWheelClass: InputSignal<string | undefined>;
+    readonly onlyRenderVisibleElements: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly panActivationKeyCode: InputSignal<KeyCode | null | undefined>;
+    readonly paneClick: OutputEmitterRef<MouseEvent>;
+    readonly paneContextMenu: OutputEmitterRef<MouseEvent>;
+    readonly paneDragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly paneMouseEnter: OutputEmitterRef<MouseEvent>;
+    readonly paneMouseLeave: OutputEmitterRef<MouseEvent>;
+    readonly paneMouseMove: OutputEmitterRef<MouseEvent>;
+    readonly paneScroll: OutputEmitterRef<WheelEvent | undefined>;
+    readonly panOnDrag: InputSignal<boolean | readonly number[] | undefined>;
+    readonly panOnScroll: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly panOnScrollMode: InputSignal<PanOnScrollMode | undefined>;
+    readonly panOnScrollSpeed: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly preventScrolling: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly reconnect: OutputEmitterRef<ReconnectEvent<E>>;
+    readonly reconnectEnd: OutputEmitterRef<ReconnectEndEvent<N, E>>;
+    readonly reconnectRadius: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly reconnectStart: OutputEmitterRef<ReconnectStartEvent<E>>;
+    readonly selectionChange: OutputEmitterRef<FlowSelection<N, E>>;
+    readonly selectionClick: OutputEmitterRef<SelectionEvent<N>>;
+    readonly selectionContextMenu: OutputEmitterRef<SelectionEvent<N>>;
+    readonly selectionDrag: OutputEmitterRef<SelectionDragEvent<N>>;
+    readonly selectionDragStart: OutputEmitterRef<SelectionDragEvent<N>>;
+    readonly selectionDragStop: OutputEmitterRef<SelectionDragEvent<N>>;
+    readonly selectionEnd: OutputEmitterRef<MouseEvent>;
+    readonly selectionKeyCode: InputSignal<KeyCode | null | undefined>;
+    readonly selectionMode: InputSignal<SelectionMode_2 | undefined>;
+    readonly selectionOnDrag: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly selectionStart: OutputEmitterRef<MouseEvent>;
+    readonly selectNodesOnDrag: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly snapGrid: InputSignal<SnapGrid | undefined>;
+    readonly snapToGrid: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly translateExtent: InputSignal<CoordinateExtent | undefined>;
+    readonly viewport: InputSignal<Viewport | undefined>;
+    readonly viewportChange: OutputEmitterRef<Viewport>;
+    readonly width: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly zIndexMode: InputSignal<ZIndexMode | undefined>;
+    readonly zoomActivationKeyCode: InputSignal<KeyCode | null | undefined>;
+    readonly zoomOnDoubleClick: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly zoomOnPinch: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly zoomOnScroll: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlFlow<any, any>, "[wlFlow]", ["wlFlow"], {
+        "viewport": {
+            "alias": "viewport";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodesOf": {
+            "alias": "nodesOf";
+            "required": false;
+            "isSignal": true;
+        };
+        "edgesOf": {
+            "alias": "edgesOf";
+            "required": false;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "controlled": {
+            "alias": "controlled";
+            "required": false;
+            "isSignal": true;
+        };
+        "debug": {
+            "alias": "debug";
+            "required": false;
+            "isSignal": true;
+        };
+        "width": {
+            "alias": "width";
+            "required": false;
+            "isSignal": true;
+        };
+        "height": {
+            "alias": "height";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeOrigin": {
+            "alias": "nodeOrigin";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeExtent": {
+            "alias": "nodeExtent";
+            "required": false;
+            "isSignal": true;
+        };
+        "elevateNodesOnSelect": {
+            "alias": "elevateNodesOnSelect";
+            "required": false;
+            "isSignal": true;
+        };
+        "zIndexMode": {
+            "alias": "zIndexMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "onlyRenderVisibleElements": {
+            "alias": "onlyRenderVisibleElements";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultEdgeOptions": {
+            "alias": "defaultEdgeOptions";
+            "required": false;
+            "isSignal": true;
+        };
+        "elevateEdgesOnSelect": {
+            "alias": "elevateEdgesOnSelect";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultMarkerColor": {
+            "alias": "defaultMarkerColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "defaultViewport": {
+            "alias": "defaultViewport";
+            "required": false;
+            "isSignal": true;
+        };
+        "minZoom": {
+            "alias": "minZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxZoom": {
+            "alias": "maxZoom";
+            "required": false;
+            "isSignal": true;
+        };
+        "translateExtent": {
+            "alias": "translateExtent";
+            "required": false;
+            "isSignal": true;
+        };
+        "panOnDrag": {
+            "alias": "panOnDrag";
+            "required": false;
+            "isSignal": true;
+        };
+        "panOnScroll": {
+            "alias": "panOnScroll";
+            "required": false;
+            "isSignal": true;
+        };
+        "panOnScrollSpeed": {
+            "alias": "panOnScrollSpeed";
+            "required": false;
+            "isSignal": true;
+        };
+        "panOnScrollMode": {
+            "alias": "panOnScrollMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomOnScroll": {
+            "alias": "zoomOnScroll";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomOnPinch": {
+            "alias": "zoomOnPinch";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomOnDoubleClick": {
+            "alias": "zoomOnDoubleClick";
+            "required": false;
+            "isSignal": true;
+        };
+        "preventScrolling": {
+            "alias": "preventScrolling";
+            "required": false;
+            "isSignal": true;
+        };
+        "paneDragThreshold": {
+            "alias": "paneDragThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "noWheelClass": {
+            "alias": "noWheelClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "noPanClass": {
+            "alias": "noPanClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "noDragClass": {
+            "alias": "noDragClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "noKeyClass": {
+            "alias": "noKeyClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodesDraggable": {
+            "alias": "nodesDraggable";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeDragThreshold": {
+            "alias": "nodeDragThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "snapToGrid": {
+            "alias": "snapToGrid";
+            "required": false;
+            "isSignal": true;
+        };
+        "snapGrid": {
+            "alias": "snapGrid";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoPanOnNodeDrag": {
+            "alias": "autoPanOnNodeDrag";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoPanSpeed": {
+            "alias": "autoPanSpeed";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectNodesOnDrag": {
+            "alias": "selectNodesOnDrag";
+            "required": false;
+            "isSignal": true;
+        };
+        "edgesReconnectable": {
+            "alias": "edgesReconnectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "reconnectRadius": {
+            "alias": "reconnectRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodesConnectable": {
+            "alias": "nodesConnectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionMode": {
+            "alias": "connectionMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionRadius": {
+            "alias": "connectionRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionDragThreshold": {
+            "alias": "connectionDragThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectOnClick": {
+            "alias": "connectOnClick";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoPanOnConnect": {
+            "alias": "autoPanOnConnect";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectionLineType": {
+            "alias": "connectionLineType";
+            "required": false;
+            "isSignal": true;
+        };
+        "isValidConnection": {
+            "alias": "isValidConnection";
+            "required": false;
+            "isSignal": true;
+        };
+        "beforeConnect": {
+            "alias": "beforeConnect";
+            "required": false;
+            "isSignal": true;
+        };
+        "beforeReconnect": {
+            "alias": "beforeReconnect";
+            "required": false;
+            "isSignal": true;
+        };
+        "beforeDelete": {
+            "alias": "beforeDelete";
+            "required": false;
+            "isSignal": true;
+        };
+        "elementsSelectable": {
+            "alias": "elementsSelectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectionOnDrag": {
+            "alias": "selectionOnDrag";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectionMode": {
+            "alias": "selectionMode";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoPanOnSelection": {
+            "alias": "autoPanOnSelection";
+            "required": false;
+            "isSignal": true;
+        };
+        "deleteKeyCode": {
+            "alias": "deleteKeyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectionKeyCode": {
+            "alias": "selectionKeyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "multiSelectionKeyCode": {
+            "alias": "multiSelectionKeyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "panActivationKeyCode": {
+            "alias": "panActivationKeyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomActivationKeyCode": {
+            "alias": "zoomActivationKeyCode";
+            "required": false;
+            "isSignal": true;
+        };
+        "keyScope": {
+            "alias": "keyScope";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodesFocusable": {
+            "alias": "nodesFocusable";
+            "required": false;
+            "isSignal": true;
+        };
+        "edgesFocusable": {
+            "alias": "edgesFocusable";
+            "required": false;
+            "isSignal": true;
+        };
+        "disableKeyboardA11y": {
+            "alias": "disableKeyboardA11y";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabelConfig": {
+            "alias": "ariaLabelConfig";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoPanOnNodeFocus": {
+            "alias": "autoPanOnNodeFocus";
+            "required": false;
+            "isSignal": true;
+        };
+        "fitView": {
+            "alias": "fitView";
+            "required": false;
+            "isSignal": true;
+        };
+        "fitViewOptions": {
+            "alias": "fitViewOptions";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "viewportChange": "viewportChange";
+        "nodesOfChange": "nodesOfChange";
+        "edgesOfChange": "edgesOfChange";
+        "nodeChanges": "nodeChanges";
+        "edgeChanges": "edgeChanges";
+        "flowError": "flowError";
+        "init": "init";
+        "nodesInitialized": "nodesInitialized";
+        "move": "move";
+        "moveStart": "moveStart";
+        "moveEnd": "moveEnd";
+        "paneScroll": "paneScroll";
+        "paneClick": "paneClick";
+        "paneContextMenu": "paneContextMenu";
+        "paneMouseEnter": "paneMouseEnter";
+        "paneMouseMove": "paneMouseMove";
+        "paneMouseLeave": "paneMouseLeave";
+        "nodeClick": "nodeClick";
+        "nodeDoubleClick": "nodeDoubleClick";
+        "nodeContextMenu": "nodeContextMenu";
+        "nodeMouseEnter": "nodeMouseEnter";
+        "nodeMouseMove": "nodeMouseMove";
+        "nodeMouseLeave": "nodeMouseLeave";
+        "nodeDragStart": "nodeDragStart";
+        "nodeDrag": "nodeDrag";
+        "nodeDragStop": "nodeDragStop";
+        "selectionDragStart": "selectionDragStart";
+        "selectionDrag": "selectionDrag";
+        "selectionDragStop": "selectionDragStop";
+        "edgeClick": "edgeClick";
+        "edgeDoubleClick": "edgeDoubleClick";
+        "edgeContextMenu": "edgeContextMenu";
+        "edgeMouseEnter": "edgeMouseEnter";
+        "edgeMouseMove": "edgeMouseMove";
+        "edgeMouseLeave": "edgeMouseLeave";
+        "connect": "connect";
+        "connectStart": "connectStart";
+        "connectEnd": "connectEnd";
+        "clickConnectStart": "clickConnectStart";
+        "clickConnectEnd": "clickConnectEnd";
+        "reconnect": "reconnect";
+        "reconnectStart": "reconnectStart";
+        "reconnectEnd": "reconnectEnd";
+        "selectionChange": "selectionChange";
+        "selectionStart": "selectionStart";
+        "selectionEnd": "selectionEnd";
+        "selectionContextMenu": "selectionContextMenu";
+        "selectionClick": "selectionClick";
+        "nodesDelete": "nodesDelete";
+        "edgesDelete": "edgesDelete";
+        "delete": "delete";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlFlow<any, any>, never>;
+}
+
+// @public
+export class WlHandle {
+    readonly connectable: InputSignalWithTransform<boolean, unknown>;
+    readonly connectableEnd: InputSignalWithTransform<boolean, unknown>;
+    readonly connectableStart: InputSignalWithTransform<boolean, unknown>;
+    readonly connection: Signal<HandleConnection>;
+    readonly id: InputSignal<string | null>;
+    readonly isValidConnection: InputSignal<IsValidConnection<Edge> | undefined>;
+    readonly position: InputSignal<Position>;
+    readonly type: InputSignal<HandleType>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlHandle, "[wlHandle]", ["wlHandle"], {
+        "type": {
+            "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "id": {
+            "alias": "id";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectable": {
+            "alias": "connectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectableStart": {
+            "alias": "connectableStart";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectableEnd": {
+            "alias": "connectableEnd";
+            "required": false;
+            "isSignal": true;
+        };
+        "isValidConnection": {
+            "alias": "isValidConnection";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlHandle, never>;
+}
+
+// @public
+export class WlNode {
+    constructor();
+    readonly ariaLabel: InputSignal<string | undefined>;
+    readonly ariaRole: InputSignal<string | undefined>;
+    readonly connectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    get context(): NodeContext;
+    readonly data: InputSignal<Record<string, unknown> | undefined>;
+    readonly deletable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly draggable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly dragHandle: InputSignal<string | undefined>;
+    readonly expandParent: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly extent: InputSignal<CoordinateExtent | "parent" | null | undefined>;
+    readonly focusable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly handles: InputSignal<NodeHandle[] | undefined>;
+    readonly height: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly heightChange: OutputEmitterRef<number>;
+    readonly hidden: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly id: InputSignal<string>;
+    readonly initialHeight: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly initialWidth: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly origin: InputSignal<NodeOrigin | undefined>;
+    readonly parentId: InputSignal<string | undefined>;
+    readonly position: ModelSignal<XYPosition>;
+    readonly selectable: InputSignalWithTransform<boolean | undefined, BooleanInput>;
+    readonly selected: ModelSignal<boolean>;
+    readonly sourcePosition: InputSignal<Position | undefined>;
+    readonly targetPosition: InputSignal<Position | undefined>;
+    readonly type: InputSignal<string | undefined>;
+    readonly width: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly widthChange: OutputEmitterRef<number>;
+    readonly zIndex: InputSignalWithTransform<number | undefined, NumberInput>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNode, "[wlNode]", ["wlNode"], {
+        "id": {
+            "alias": "id";
+            "required": true;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "selected": {
+            "alias": "selected";
+            "required": false;
+            "isSignal": true;
+        };
+        "type": {
+            "alias": "type";
+            "required": false;
+            "isSignal": true;
+        };
+        "data": {
+            "alias": "data";
+            "required": false;
+            "isSignal": true;
+        };
+        "parentId": {
+            "alias": "parentId";
+            "required": false;
+            "isSignal": true;
+        };
+        "width": {
+            "alias": "width";
+            "required": false;
+            "isSignal": true;
+        };
+        "height": {
+            "alias": "height";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialWidth": {
+            "alias": "initialWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "initialHeight": {
+            "alias": "initialHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "hidden": {
+            "alias": "hidden";
+            "required": false;
+            "isSignal": true;
+        };
+        "draggable": {
+            "alias": "draggable";
+            "required": false;
+            "isSignal": true;
+        };
+        "selectable": {
+            "alias": "selectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "connectable": {
+            "alias": "connectable";
+            "required": false;
+            "isSignal": true;
+        };
+        "deletable": {
+            "alias": "deletable";
+            "required": false;
+            "isSignal": true;
+        };
+        "focusable": {
+            "alias": "focusable";
+            "required": false;
+            "isSignal": true;
+        };
+        "dragHandle": {
+            "alias": "dragHandle";
+            "required": false;
+            "isSignal": true;
+        };
+        "extent": {
+            "alias": "extent";
+            "required": false;
+            "isSignal": true;
+        };
+        "expandParent": {
+            "alias": "expandParent";
+            "required": false;
+            "isSignal": true;
+        };
+        "origin": {
+            "alias": "origin";
+            "required": false;
+            "isSignal": true;
+        };
+        "zIndex": {
+            "alias": "zIndex";
+            "required": false;
+            "isSignal": true;
+        };
+        "sourcePosition": {
+            "alias": "sourcePosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "targetPosition": {
+            "alias": "targetPosition";
+            "required": false;
+            "isSignal": true;
+        };
+        "handles": {
+            "alias": "handles";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "ariaLabel";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaRole": {
+            "alias": "ariaRole";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "position": "positionChange";
+        "selected": "selectedChange";
+        "widthChange": "widthChange";
+        "heightChange": "heightChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNode, never>;
+}
+
+// @public
+export class WlNodesSelection {
+    readonly active: Signal<boolean>;
+    readonly bounds: Signal<Rect | null>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNodesSelection, "[wlNodesSelection]", ["wlNodesSelection"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNodesSelection, never>;
+}
+
+// @public
+export class WlNoDrag {
+    constructor();
+    readonly wlNoDrag: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNoDrag, "[wlNoDrag]", ["wlNoDrag"], {
+        "wlNoDrag": {
+            "alias": "wlNoDrag";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNoDrag, never>;
+}
+
+// @public
+export class WlNoKey {
+    constructor();
+    readonly wlNoKey: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNoKey, "[wlNoKey]", ["wlNoKey"], {
+        "wlNoKey": {
+            "alias": "wlNoKey";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNoKey, never>;
+}
+
+// @public
+export class WlNoPan {
+    constructor();
+    readonly wlNoPan: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNoPan, "[wlNoPan]", ["wlNoPan"], {
+        "wlNoPan": {
+            "alias": "wlNoPan";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNoPan, never>;
+}
+
+// @public
+export class WlNoWheel {
+    constructor();
+    readonly wlNoWheel: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlNoWheel, "[wlNoWheel]", ["wlNoWheel"], {
+        "wlNoWheel": {
+            "alias": "wlNoWheel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlNoWheel, never>;
+}
+
+// @public
+export class WlPane {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlPane, "[wlPane]", ["wlPane"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPane, never>;
+}
+
+// @public
+export class WlPortal {
+    readonly wlPortal: InputSignal<PortalTarget>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlPortal, "[wlPortal]", never, {
+        "wlPortal": {
+            "alias": "wlPortal";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPortal, never>;
+}
+
+// @public
+export class WlPortalOutlet {
+    readonly wlPortalOutlet: InputSignal<PortalTarget>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<WlPortalOutlet, "[wlPortalOutlet]", never, {
+        "wlPortalOutlet": {
+            "alias": "wlPortalOutlet";
+            "required": true;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlPortalOutlet, never>;
+}
+
+// @public
+export class WlReconnectAnchor {
+    readonly dragThreshold: InputSignalWithTransform<number | undefined, NumberInput>;
+    readonly reconnecting: ModelSignal<boolean>;
+    readonly type: InputSignal<HandleType>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlReconnectAnchor, "[wlReconnectAnchor]", ["wlReconnectAnchor"], {
+        "type": {
+            "alias": "type";
+            "required": true;
+            "isSignal": true;
+        };
+        "dragThreshold": {
+            "alias": "dragThreshold";
+            "required": false;
+            "isSignal": true;
+        };
+        "reconnecting": {
+            "alias": "reconnecting";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "reconnecting": "reconnectingChange";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlReconnectAnchor, never>;
+}
+
+// @public
+export class WlResizeControl {
+    readonly keepAspectRatio: InputSignalWithTransform<boolean, unknown>;
+    readonly maxHeight: InputSignalWithTransform<number, unknown>;
+    readonly maxWidth: InputSignalWithTransform<number, unknown>;
+    readonly minHeight: InputSignalWithTransform<number, unknown>;
+    readonly minWidth: InputSignalWithTransform<number, unknown>;
+    readonly nodeId: InputSignal<string | undefined>;
+    readonly position: InputSignal<ControlPosition>;
+    readonly resize: OutputEmitterRef<ResizeEvent<ResizeParamsWithDirection>>;
+    readonly resizeDirection: InputSignal<ResizeControlDirection | undefined>;
+    readonly resizeEnd: OutputEmitterRef<ResizeEvent<Rect>>;
+    readonly resizeStart: OutputEmitterRef<ResizeEvent<Rect>>;
+    readonly shouldResize: InputSignal<ShouldResize | undefined>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlResizeControl, "[wlResizeControl]", ["wlResizeControl"], {
+        "nodeId": {
+            "alias": "nodeId";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "minWidth": {
+            "alias": "minWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "minHeight": {
+            "alias": "minHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxWidth": {
+            "alias": "maxWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxHeight": {
+            "alias": "maxHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "keepAspectRatio": {
+            "alias": "keepAspectRatio";
+            "required": false;
+            "isSignal": true;
+        };
+        "resizeDirection": {
+            "alias": "resizeDirection";
+            "required": false;
+            "isSignal": true;
+        };
+        "shouldResize": {
+            "alias": "shouldResize";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "resizeStart": "resizeStart";
+        "resize": "resize";
+        "resizeEnd": "resizeEnd";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlResizeControl, never>;
+}
+
+// @public
+export class WlSelectionBox {
+    readonly rect: Signal<SelectionRect | null>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlSelectionBox, "[wlSelectionBox]", ["wlSelectionBox"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlSelectionBox, never>;
+}
+
+// @public
+export class WlViewport {
+    protected readonly element: HTMLElement;
+    readonly viewport: Signal<Viewport>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlViewport, "[wlViewport]", ["wlViewport"], {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlViewport, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

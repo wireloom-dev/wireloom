@@ -1,6 +1,6 @@
 # ADR-0015: One write path: commands, transactions, interceptors and guards
 
-Status: Accepted for the model; the exact types are frozen by WP-001 · Date: 2026-12-23
+Status: Accepted; the types were frozen by WP-001 · Date: 2026-12-23
 
 ## Context
 
@@ -26,7 +26,8 @@ flowchart LR
 - A transaction carries **changes** (the xyflow change types: add, remove, replace, position, dimensions, select) and **meta**: an origin (`user`, `api`, `remote`, `history`, `agent`), a label, the gesture that produced it, and whether it is still **live**.
 - A drag, a resize or a marquee is one **live transaction**: it emits changes while it runs and commits once. One user action is one unit for undo, collaboration and audit, with no reconstruction.
 - A bare instance call (`updateNode`, `setNodes`, `addEdges`) is its own transaction and commits synchronously, so the next line reads what the previous line wrote. `flow.transact(fn, meta)` groups several calls into one.
-- The kernel computes the **inverse** of every committed transaction. History is a list of inverses, not a diff of arrays.
+- The order of the elements is part of a transaction (`nodeOrder`, `edgeOrder`), not of a changeset ([ADR-0021](0021-entity-store-rules.md)).
+- The kernel computes the **inverse** of every committed transaction, field by field. History is a list of inverses, not a diff of arrays.
 - State modes ([ADR-0006](0006-state-modes.md)) only change the "apply" step: write back, keep locally, or emit only.
 
 **Interceptors** are functions `(changes, next) => next(changes)` registered with `withChangeInterceptors()` or `injectChangeInterceptor()`. They run in the flow's injection context, in registration order, before the application's `(nodeChanges)` handlers. They replace xyflow's experimental middlewares.
@@ -44,7 +45,7 @@ flowchart LR
 - Undo and redo, collaboration, audit logging, validation and devtools are consumers of one stream with intent attached; none needs a hook inside a feature.
 - Features become smaller: a gesture produces a transaction and is done.
 - The application can still do everything xyflow allows (apply changesets itself in controlled mode, veto, rewrite), with the same change types.
-- A transaction object and a commit step exist even for a single `updateNodeData`. The WP-012 spike measures that overhead at pointer frequency.
+- A transaction object and a commit step exist even for a single `updateNodeData`. It costs about 0.002 ms for one node and 0.06 ms for a hundred (WP-012).
 - Programmatic calls are not coalesced implicitly, unlike React Flow's queue. Ten `setNodes` calls emit ten changesets unless wrapped in `transact()`. This is a documented deviation: Angular developers expect a signal write to be synchronous.
 
 ## Alternatives considered

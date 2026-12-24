@@ -5,7 +5,7 @@ Short records of decisions that are expensive to change. One file per decision, 
 | Status | Meaning |
 |---|---|
 | Accepted | In force. Changing it needs a new ADR. |
-| Provisional | The intended design. A named wave 0 spike must confirm it before WP-001 freezes the contracts; the spike's proposed ADR replaces or confirms this one. |
+| Provisional | The intended design. A named spike must confirm it; the proposal of the spike replaces or confirms this one. None is provisional now. |
 | Awaiting owner | Recommended, but the repository owner decides (see [plan/OPEN-DECISIONS.md](../../plan/OPEN-DECISIONS.md)). |
 
 | ADR | Decision | Status |
@@ -13,23 +13,31 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0001](0001-build-on-xyflow-system.md) | Build on `@xyflow/system`, pinned exactly | Superseded by ADR-0011 |
 | [0002](0002-signals-only-zoneless.md) | Angular 22+, zoneless, signals only | Accepted |
 | [0003](0003-store-services-and-keyed-signals.md) | Store as per-flow services with keyed signals | Superseded by ADR-0013 |
-| [0004](0004-custom-type-hosting.md) | Custom nodes and edges as components or templates; edges in the SVG namespace | Provisional (WP-010) |
-| [0005](0005-portals.md) | Portals as a template registry, never moved DOM | Provisional (WP-011) |
+| [0004](0004-custom-type-hosting.md) | Custom nodes and edges as components or templates; edges in the SVG namespace | Accepted (ADR-0019) |
+| [0005](0005-portals.md) | Portals as a template registry, never moved DOM | Accepted (ADR-0020) |
 | [0006](0006-state-modes.md) | Explicit state modes; changesets before apply | Accepted |
-| [0007](0007-renderer-seam.md) | A renderer seam; GPU for drawing, WASM for compute | Provisional (WP-014) |
+| [0007](0007-renderer-seam.md) | A renderer seam; GPU for drawing, WASM for compute | Accepted, amended by ADR-0023 |
 | [0008](0008-server-rendering.md) | Server rendering from signals; input and measurement attach after hydration | Accepted |
 | [0009](0009-contract-first-parallel-work.md) | Contract-first development with exclusive path ownership | Accepted |
 | [0010](0010-naming.md) | Naming and API mapping conventions | Accepted |
 | [0011](0011-angular-native-engine.md) | An Angular-native engine; xyflow is the reference, not a dependency | Accepted (owner, D3) |
-| [0012](0012-three-layers.md) | Three layers in three packages: kernel, primitives, kit | Accepted; the package split awaits the owner (D12) |
-| [0013](0013-entity-signal-store.md) | A signal per entity; derived geometry and end points | Provisional (WP-012) |
-| [0014](0014-input-pipeline-and-gestures.md) | One input pipeline per flow, with pluggable gestures | Provisional (WP-015, WP-016) |
-| [0015](0015-commands-transactions-interceptors.md) | One write path: commands, transactions, interceptors and guards | Accepted; types frozen by WP-001 |
+| [0012](0012-three-layers.md) | Three layers in three packages: kernel, primitives, kit | Accepted |
+| [0013](0013-entity-signal-store.md) | A signal per entity; derived geometry and end points | Accepted (ADR-0021) |
+| [0014](0014-input-pipeline-and-gestures.md) | One input pipeline per flow, with pluggable gestures | Accepted (ADR-0024, ADR-0025) |
+| [0015](0015-commands-transactions-interceptors.md) | One write path: commands, transactions, interceptors and guards | Accepted |
 | [0016](0016-two-authoring-modes.md) | Two authoring modes on one runtime: data-driven and declarative | Accepted |
-| [0017](0017-agent-tools.md) | Agents are first-class users: one tool catalogue, a thin adapter per protocol (WebMCP, AG-UI, A2UI) | Accepted for the model; the WebMCP binding is Provisional (WP-017) |
+| [0017](0017-agent-tools.md) | Agents are first-class users: one tool catalogue, a thin adapter per protocol (WebMCP, AG-UI, A2UI) | Accepted (ADR-0026) |
 | [0018](0018-library-builds.md) | How the packages are built and tested | Accepted |
+| [0019](0019-custom-type-context.md) | Custom types are components or templates, fed by context signals | Accepted |
+| [0020](0020-portal-registry.md) | Portals are a flow-scoped, append-only registry of templates | Accepted |
+| [0021](0021-entity-store-rules.md) | One signal per entity: the rules of the store | Accepted |
+| [0022](0022-test-infrastructure.md) | Test layers, what the upstream suite assumes, and the flake policy | Accepted |
+| [0023](0023-edge-layer.md) | The edge layer draws, the primitives hit-test, WASM only computes | Accepted |
+| [0024](0024-pan-zoom-math.md) | Pan and zoom on our own transform math | Accepted |
+| [0025](0025-input-rules.md) | Input pipeline and gesture arbitration: the rules | Accepted |
+| [0026](0026-agent-tool-contract.md) | The tool contract, the WebMCP binding and what the adapters require | Accepted |
 
-Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
+Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0026 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 
 ## Proposing a decision
 

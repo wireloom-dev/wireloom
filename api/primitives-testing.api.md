@@ -4,6 +4,20 @@
 
 ```ts
 
+import { Dimensions } from '@wireloom/kernel';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Position } from '@wireloom/kernel';
+import { Provider } from '@angular/core';
+
+// @public
+export function provideWireloomTesting(options?: WireloomTestingOptions): Provider[];
+
+// @public
+export interface WireloomTestingOptions {
+    readonly handlePosition?: (node: Node_2, type: 'source' | 'target') => Position;
+    readonly nodeSize?: Dimensions | ((node: Node_2) => Dimensions);
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

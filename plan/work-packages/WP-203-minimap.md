@@ -102,7 +102,7 @@ Plus files named after this work package in the drop directories: `plan/reports/
 ## Deliverables
 
 - Kernel `minimap`: the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap (`inversePan`, `zoomStep`, the upstream pan scale).
-- `<wl-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`. React reads the size of the minimap from its `style` prop, Svelte and Vue have `width` and `height`; here they are inputs with the upstream defaults of 200 and 150. The test id is `wl__minimap`.
+- `<wl-minimap>` with inputs `nodeColor`, `nodeStrokeColor`, `nodeClass`, `nodeBorderRadius`, `nodeStrokeWidth`, `bgColor`, `maskColor`, `maskStrokeColor`, `maskStrokeWidth`, `maskBorderRadius`, `position`, `pannable`, `zoomable`, `inversePan`, `zoomStep`, `offsetScale`, `width`, `height`, `ariaLabel` and outputs `(minimapClick)`, `(nodeClick)`, `(nodeDoubleClick)`, `(nodeMouseEnter)`, `(nodeMouseMove)`, `(nodeMouseLeave)`. React reads the size of the minimap from its `style` prop, Svelte and Vue have `width` and `height`; here they are inputs with the upstream defaults of 200 and 150. The test id is `wl__minimap`.
 - Custom node rendering with `nodeComponent` and `<ng-template wlMiniMapNode let-node>`; the SVG namespace rules of WP-120 apply.
 - The minimap pan and zoom gestures, registered with the pipeline while a pannable or zoomable minimap exists.
 

@@ -31,7 +31,14 @@
 @layer xyflow {
   /* the structural rules every flow needs */
 
+  /* Upstream writes these on its root element. A custom element is inline without them. */
   .angular-flow {
+    display: block;
+    position: relative;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
     direction: ltr;
     color-scheme: light dark;
 

@@ -1,6 +1,6 @@
 # ADR-0014: One input pipeline per flow, with pluggable gestures
 
-Status: Provisional, to be confirmed by spikes WP-015 and WP-016 · Date: 2026-12-23
+Status: Accepted, confirmed by [ADR-0024](0024-pan-zoom-math.md) (WP-015) and [ADR-0025](0025-input-rules.md) (WP-016) · Date: 2026-12-23
 
 ## Context
 
@@ -43,14 +43,12 @@ The built-in gestures are registered the same way and can be replaced or removed
 - Mouse, touch and pen behave the same by construction, and conflicts between gestures are decided in one place by declared rules.
 - Interaction logic is tested twice, cheaply: kernel sessions with plain values, and gestures with synthetic samples and a manual clock. Only a thin layer needs a real browser.
 - Plugins can add gestures and replace built-in ones without touching the library.
-- We take on what d3-zoom and d3-drag did for free: wheel deltas that differ per browser and device, trackpad pinch, touch-action and text-selection suppression, pointer capture quirks, focus and click sequencing. The two spikes exist to find these before the contract is frozen, and the differential oracle compares the results with d3's.
-- Handle hit testing no longer asks the DOM what is under the pointer; it asks the handle registry and the spatial index. The spike must show this gives the same answers as upstream when handles overlap.
+- We take on what d3-zoom and d3-drag did for free: wheel deltas that differ per browser and device, trackpad pinch, touch-action and text-selection suppression, pointer capture quirks, focus and click sequencing. The two spikes looked for these before the contract was frozen, and the differential oracle compares the results with d3's.
+- Handle hit testing no longer asks the DOM what is under the pointer; it asks the handle registry and the spatial index. The answers are those of upstream when handles overlap, except that an element covering a handle no longer hides it.
 
-## To be settled by the spikes
+## Settled by the spike
 
-WP-015 (pan and zoom): the wheel and pinch model on Chromium, Firefox and WebKit, on mouse wheels, trackpads and touch screens; extent constraint; smooth and linear interpolation; interruption semantics of animated transitions; numeric agreement with d3-zoom on recorded gestures.
-
-WP-016 (pipeline and arbitration): pointer capture versus document listeners (shadow DOM, iframes, nested flows); the claim and threshold model against the upstream click-distance and drag-threshold options; click suppression after a drag; the cost of target resolution at 10k nodes; whether synchronous signal writes per sample are fast enough, and whether the transform of the viewport needs a direct style write in the handler for the upstream suite, which reads the style immediately after a move.
+Pan and zoom agree with d3-zoom on 19 recorded gestures within 1.6e-12 px in three engines. A pointer is captured when a session starts, not on `pointerdown`; claims carry their own click; the target is resolved lazily; input handling at 10k nodes takes well under a millisecond per sample; the transform of the viewport is written in the handler. Physical trackpads, wheels and touch screens were not at hand: WP-103 measures them. Rules: [ADR-0024](0024-pan-zoom-math.md) and [ADR-0025](0025-input-rules.md).
 
 ## Alternatives considered
 

@@ -35,9 +35,15 @@ type ListOperation = <T extends { id: string }>(lists: readonly Iterable<AnyChan
  */
 export function createTransaction<N extends Node = Node, E extends Edge = Edge>(
   meta: TransactionMeta,
-  { nodeChanges = [], edgeChanges = [] }: Partial<TransactionChanges<N, E>>,
+  { nodeChanges = [], edgeChanges = [], nodeOrder, edgeOrder }: Partial<TransactionChanges<N, E>>,
 ): Transaction<N, E> {
-  return { meta: { ...meta }, nodeChanges: [...nodeChanges], edgeChanges: [...edgeChanges] };
+  return {
+    meta: { ...meta },
+    nodeChanges: [...nodeChanges],
+    edgeChanges: [...edgeChanges],
+    ...(nodeOrder && { nodeOrder: [...nodeOrder] }),
+    ...(edgeOrder && { edgeOrder: [...edgeOrder] }),
+  };
 }
 
 /**
@@ -50,7 +56,8 @@ export function createTransaction<N extends Node = Node, E extends Edge = Edge>(
  * Every element ends with the same value. Its place in the array can differ in two cases, because a
  * list of changes cannot say it: an element that is removed and added again keeps its old place, and
  * an index is not corrected for an element that a later transaction removes. Whoever has the state
- * before the first transaction gets an exact inverse from `invert`.
+ * before the first transaction gets an exact inverse from `invert`. Of the orders the transactions carry
+ * the last one counts.
  *
  * @param transactions - At least one, in the order they were applied.
  */
@@ -107,7 +114,11 @@ function mapChanges<N extends Node, E extends Edge>(
   parts: readonly TransactionChanges<N, E>[],
   operation: ListOperation,
 ): TransactionChanges<N, E> {
+  const nodeOrder = parts.flatMap((part) => (part.nodeOrder ? [part.nodeOrder] : [])).at(-1);
+  const edgeOrder = parts.flatMap((part) => (part.edgeOrder ? [part.edgeOrder] : [])).at(-1);
   return {
+    ...(nodeOrder && { nodeOrder }),
+    ...(edgeOrder && { edgeOrder }),
     nodeChanges: operation(parts.map((part) => part.nodeChanges as readonly AnyChange<N>[])),
     edgeChanges: operation(parts.map((part) => part.edgeChanges as readonly AnyChange<E>[])) as EdgeChange<E>[],
   };

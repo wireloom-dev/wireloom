@@ -82,14 +82,14 @@ Each has a different remedy. None of them is "render everything with WebGL".
 
 ### The seam
 
-Two seams, frozen by WP-001 after the WP-014 spike:
+Two seams, frozen by WP-001 ([ADR-0023](../adr/0023-edge-layer.md)):
 
 | Seam | Default | Optional implementations |
 |---|---|---|
-| `EdgeLayer` (a runtime contract): draws the edges the state says are visible, and answers hit tests | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
+| `EdgeLayer` (a runtime contract): draws the edges it accepts. What is under the pointer is answered by `SpatialService`, the same way for every layer | SVG, one `<svg>` per edge | Canvas 2D (WP-421), WebGL2 (WP-422) |
 | `SpatialIndex` (a kernel interface): answers rectangle, point and nearest queries | A uniform grid; a linear scan is the reference | Packed R-tree, dynamic R-tree, hierarchical grid (WP-420) |
 
-The Canvas and WebGL packages add an optional level of detail for nodes on top: below a zoom threshold a node is drawn as a cheap proxy and its DOM is released.
+The Canvas and WebGL packages add an optional level of detail for nodes on top: below a zoom threshold a node is drawn as a cheap proxy and its DOM is hidden.
 
 Enabling a backend is one provider and no template change:
 
@@ -103,12 +103,12 @@ Both renderers draw from the kernel's path functions, so an edge has the same ge
 
 | Backend | Use it when | Notes |
 |---|---|---|
-| SVG (default) | Up to a few thousand edges | Full styling, custom edge components, accessible, server-rendered |
-| Canvas 2D | Roughly 5k to 30k edges | Built-in edge types, markers and labels drawn on one canvas; hit testing through the spatial index |
-| WebGL2 | Beyond that | Instanced, GPU-tessellated curves; dashes and animation in the shader; node sprites at low zoom; falls back to canvas or SVG |
-| WebGPU, OffscreenCanvas in a worker | If the spike shows a win | Stretch goals inside WP-422 |
+| SVG (default) | Up to about 1,000 edges | Full styling, custom edge components, accessible, server-rendered |
+| Canvas 2D | About 1,000 to 20,000 edges | Built-in edge types, markers and labels drawn on one canvas; hit testing through the spatial index |
+| WebGL2 | Above about 20,000 edges | Instanced, GPU-tessellated curves; dashes and animation in the shader; node sprites at low zoom; falls back to canvas or SVG |
+| WebGPU, OffscreenCanvas in a worker | Not planned | Possible behind the same contract; the spike found no gain that pays for them now |
 
-The thresholds are placeholders until the WP-014 spike and the WP-302 benchmark produce numbers; the packages document measured crossover points, not guesses.
+The thresholds were measured by WP-014 on one machine (2,000 nodes, the whole graph in view). The WP-302 benchmark repeats them, and the packages document measured crossover points, not guesses.
 
 **Hybrid by design.** An edge with a custom component or template stays in the SVG layer, on top of the GPU layer. Applications keep full flexibility for the edges that need it and get speed for the thousands that do not.
 

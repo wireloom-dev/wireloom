@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/core/node-toolbar. Nothing is exported yet.
+ * Public API of @wireloom/core/node-toolbar.
  */
-export {};
+export { NodeToolbar } from './node-toolbar';

@@ -1,6 +1,6 @@
 # Testing standard
 
-Which test goes where, and what "tested" means for a work package. The infrastructure is proven by the WP-013 spike and installed by WP-000.
+Which test goes where, and what "tested" means for a work package. Why it looks like this, and what the upstream suite assumes, is in [ADR-0022](../adr/0022-test-infrastructure.md).
 
 ## Layers
 
@@ -15,7 +15,7 @@ Which test goes where, and what "tested" means for a work package. The infrastru
 | Conformance e2e | Playwright | Chromium | `e2e/conformance` against `apps/reference` and `apps/examples` | One scripted interaction replayed against a React Flow page and an Angular page; results compared |
 | Declarative e2e | Playwright | Chromium | `e2e/declarative` | The declarative authoring mode behaves like the data-driven mode |
 | Agents e2e | Playwright | a Chromium started with the WebMCP flag, in its own CI job | `e2e/agents` | The tools of a flow called through the browser API. Reported, not blocking, until WebMCP ships without a flag |
-| SSR e2e | Playwright | server + browser | `e2e/ssr` against `apps/ssr-fixture` | Server HTML, hydration, event replay |
+| SSR e2e | Playwright | server + browser | `e2e/ssr` against `apps/ssr-fixture` | Server HTML, hydration, event replay. Against a development build, because a production build does not report a hydration mismatch; `e2e/ssr/expect-hydrates.ts` compares the elements before and after |
 | Accessibility e2e | Playwright + axe-core | browser | `e2e/a11y` | Automated rules, keyboard walkthroughs, announcements |
 | Performance | Playwright tracing | Chromium | `e2e/bench` against `apps/bench` | Budgets relative to React Flow |
 
@@ -32,6 +32,8 @@ Choose the lowest layer that can observe the behaviour. Most behaviour of this l
 - **No skipped or focused tests** on `main`. A test that cannot pass yet is not committed; the gap goes into the report.
 - **Zoneless test bed.** Tests never import zone.js or `fakeAsync`; use signals and `await fixture.whenStable()`.
 - **Fakes come from `testing-internal`.** Each contract has a fake there; a contract test suite runs against both the fake and the default implementation so they cannot drift apart.
+- **Stubs have specs too.** `stubs.spec.ts` in a feature directory says what the stubs of WP-001 promise. The work package that replaces them deletes it.
+- **Flaky tests.** Playwright retries once in CI and never locally; Vitest never retries. A test that needs its retry twice in a week goes into the quarantine list of the integrator, with a date and a reason, and is fixed before the next merge to its area. The source is not marked `skip`.
 - **Render counters** (from `testing-internal`) are how fine-grained reactivity is asserted: "moving node A re-executed exactly these views".
 - **Tools are tested through `FlowTools.call()`**, the door an agent uses, with a table that covers every way a call can end: invalid input, unknown tool, unavailable, refused by a guard, refused by the confirmation, an exception, success. Each row asserts the answer and that the graph is fully changed or unchanged. The validator has property tests and hostile-input tests.
 - **No model and no network in a test.** An agent is a script: a fixed list of tool calls, AG-UI events or A2UI messages. WebMCP is tested with the fake model context of `@wireloom/primitives/webmcp/testing`, and once in a real browser.

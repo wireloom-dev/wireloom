@@ -4,6 +4,170 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import * as i1 from '@wireloom/primitives';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { OutputEmitterRef } from '@angular/core';
+import { Rect } from '@wireloom/kernel';
+import { ResizeControlDirection } from '@wireloom/primitives';
+import { ResizeControlVariant } from '@wireloom/kernel';
+import { ResizeEvent } from '@wireloom/primitives';
+import { ResizeParamsWithDirection } from '@wireloom/kernel';
+import { ShouldResize } from '@wireloom/primitives';
+import { StyleDeclarations } from '@wireloom/kernel';
+
+// @public
+export class NodeResizeControl {
+    readonly autoScale: InputSignalWithTransform<boolean, unknown>;
+    readonly color: InputSignal<string | undefined>;
+    readonly variant: InputSignal<ResizeControlVariant>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<NodeResizeControl, "wl-node-resize-control", never, {
+        "variant": {
+            "alias": "variant";
+            "required": false;
+            "isSignal": true;
+        };
+        "color": {
+            "alias": "color";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoScale": {
+            "alias": "autoScale";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, ["*"], true, [{
+        directive: typeof i1.WlResizeControl;
+        inputs: {
+            "nodeId": "nodeId";
+            "position": "position";
+            "minWidth": "minWidth";
+            "minHeight": "minHeight";
+            "maxWidth": "maxWidth";
+            "maxHeight": "maxHeight";
+            "keepAspectRatio": "keepAspectRatio";
+            "resizeDirection": "resizeDirection";
+            "shouldResize": "shouldResize";
+        };
+        outputs: {
+            "resizeStart": "resizeStart";
+            "resize": "resize";
+            "resizeEnd": "resizeEnd";
+        };
+    }]>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<NodeResizeControl, never>;
+}
+
+// @public
+export class NodeResizer {
+    readonly autoScale: InputSignalWithTransform<boolean, unknown>;
+    readonly color: InputSignal<string | undefined>;
+    readonly handleClass: InputSignal<string | undefined>;
+    readonly handleStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly isVisible: InputSignalWithTransform<boolean, unknown>;
+    readonly keepAspectRatio: InputSignalWithTransform<boolean, unknown>;
+    readonly lineClass: InputSignal<string | undefined>;
+    readonly lineStyle: InputSignal<StyleDeclarations | undefined>;
+    readonly maxHeight: InputSignalWithTransform<number, unknown>;
+    readonly maxWidth: InputSignalWithTransform<number, unknown>;
+    readonly minHeight: InputSignalWithTransform<number, unknown>;
+    readonly minWidth: InputSignalWithTransform<number, unknown>;
+    readonly nodeId: InputSignal<string | undefined>;
+    readonly resize: OutputEmitterRef<ResizeEvent<ResizeParamsWithDirection>>;
+    readonly resizeDirection: InputSignal<ResizeControlDirection | undefined>;
+    readonly resizeEnd: OutputEmitterRef<ResizeEvent<Rect>>;
+    readonly resizeStart: OutputEmitterRef<ResizeEvent<Rect>>;
+    readonly shouldResize: InputSignal<ShouldResize | undefined>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<NodeResizer, "wl-node-resizer", never, {
+        "nodeId": {
+            "alias": "nodeId";
+            "required": false;
+            "isSignal": true;
+        };
+        "color": {
+            "alias": "color";
+            "required": false;
+            "isSignal": true;
+        };
+        "handleClass": {
+            "alias": "handleClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "handleStyle": {
+            "alias": "handleStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "lineClass": {
+            "alias": "lineClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "lineStyle": {
+            "alias": "lineStyle";
+            "required": false;
+            "isSignal": true;
+        };
+        "isVisible": {
+            "alias": "isVisible";
+            "required": false;
+            "isSignal": true;
+        };
+        "minWidth": {
+            "alias": "minWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "minHeight": {
+            "alias": "minHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxWidth": {
+            "alias": "maxWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "maxHeight": {
+            "alias": "maxHeight";
+            "required": false;
+            "isSignal": true;
+        };
+        "keepAspectRatio": {
+            "alias": "keepAspectRatio";
+            "required": false;
+            "isSignal": true;
+        };
+        "autoScale": {
+            "alias": "autoScale";
+            "required": false;
+            "isSignal": true;
+        };
+        "resizeDirection": {
+            "alias": "resizeDirection";
+            "required": false;
+            "isSignal": true;
+        };
+        "shouldResize": {
+            "alias": "shouldResize";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "resizeStart": "resizeStart";
+        "resize": "resize";
+        "resizeEnd": "resizeEnd";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<NodeResizer, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

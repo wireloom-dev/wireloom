@@ -46,7 +46,7 @@ For the primitives, the kit and the extensions. All mechanical, all linted.
 
 ## Architecture rules
 
-- **Layers** ([overview](../architecture/overview.md#layers)) are enforced by lint. The kernel imports nothing. Features reach each other through `contracts/` and `tokens/` only. The kit and the extensions import the primitives by package name and use only their public API.
+- **Layers** ([overview](../architecture/overview.md#layers)) are enforced by lint. The kernel imports nothing. Features reach each other through `contracts/` and `tokens/` only. The kit and the extensions import the primitives by package name and use only their public API. `pnpm verify` also checks that every name of the parity matrix resolves and that every stub has an owner (`tools/build/check-contracts.mjs`; `--list` prints the stubs of each work package).
 - **No upstream at run time.** Nothing shipped imports `@xyflow/*` or d3. Only `tools/oracle` and the reference applications may.
 - **One listener set.** Native pointer, wheel and key listeners are attached by the `InputPipeline` and nowhere else. No `host` listener on a per-node or per-edge element; an interaction is a gesture.
 - **One writer.** Entity state changes only through `FlowTransactions`. A feature never writes a state signal of another feature.

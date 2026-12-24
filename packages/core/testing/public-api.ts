@@ -1,4 +1,4 @@
 /*
- * Public API of @wireloom/core/testing. Nothing is exported yet.
+ * Public API of @wireloom/core/testing.
  */
-export {};
+export * from '@wireloom/primitives/testing';

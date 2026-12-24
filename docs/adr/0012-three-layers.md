@@ -1,6 +1,6 @@
 # ADR-0012: Three layers in three packages: kernel, primitives, kit
 
-Status: Accepted for the layering; package names follow decision D1 and the split can still be folded before WP-000 (decision D12) · Date: 2026-12-23
+Status: Accepted. Decision D12 stood on its default: three packages · Date: 2026-12-23
 
 ## Context
 
@@ -53,5 +53,5 @@ Applications install `@wireloom/core`; it re-exports what a typical application 
 ## Alternatives considered
 
 - **One package with internal folders.** Simplest to publish. The layering would be a convention instead of a boundary, and the kernel could not be installed without Angular peer warnings.
-- **Kernel plus one Angular package** (primitives as a secondary entry point of core). Keeps one install. Rejected as the default because Angular users recognise the CDK/Material split, and extensions should depend on the headless layer without pulling in the kit; it remains the fallback under D12.
+- **Kernel plus one Angular package** (primitives as a secondary entry point of core). Keeps one install. Rejected as the default because Angular users recognise the CDK/Material split, and extensions should depend on the headless layer without pulling in the kit; decision D12 stood on three packages.
 - **Kernel in Angular services.** Fewer files, but no server-side or worker reuse and tests that need a TestBed for arithmetic.

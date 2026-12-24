@@ -24,7 +24,7 @@ const stages = [
     ['plan: validate', 'pnpm run plan:validate'],
     ['plan: generated files', 'pnpm run plan:render --check'],
     ['plan: tooling tests', 'pnpm run plan:test'],
-    ['build: tooling tests', 'node --test tools/build/slots.test.mjs'],
+    ['build: tooling tests', 'node --test tools/build/slots.test.mjs tools/build/coverage.test.mjs'],
     ['upstream: vendored files', 'pnpm run check:vendored'],
     ['upstream: parity matrix', 'pnpm run check:parity'],
     ['upstream: tooling tests', 'pnpm run test:upstream'],
@@ -38,6 +38,7 @@ const stages = [
   ],
   [
     ['kernel vocabulary', 'node tools/build/check-kernel.mjs'],
+    ['contracts', 'node tools/build/check-contracts.mjs'],
     ['tests and coverage', 'pnpm run test', HEAVY],
     ['styles', 'pnpm run test:styles'],
     ['API goldens', 'pnpm run api:check'],

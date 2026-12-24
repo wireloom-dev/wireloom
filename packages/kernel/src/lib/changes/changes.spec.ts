@@ -229,10 +229,21 @@ describe('invert', () => {
     ]);
   });
 
-  it('replaces the whole element when a field was absent', () => {
+  it('takes a field that was absent away again and leaves the others alone', () => {
     const before = node('a');
+    const undo = invert([selectionChange('a', true)], [before]);
+    expect(undo).toEqual([{ id: 'a', type: 'update', item: {}, unset: ['selected'] }]);
+    const moved = node('a', { position: { x: 5, y: 5 }, selected: true });
+    expect(applyNodeChanges([moved], undo)).toStrictEqual([node('a', { position: { x: 5, y: 5 } })]);
+    expect(invert([dataChange('e', { n: 1 })], [edge('e')])).toEqual([
+      { id: 'e', type: 'update', item: {}, unset: ['data'] },
+    ]);
+  });
+
+  it('replaces the whole element when a field was there without a value', () => {
+    const before = Object.assign<Node, object>(node('a'), { selected: undefined });
     expect(invert([selectionChange('a', true)], [before])).toEqual([replaceChange(before)]);
-    const bare = edge('e');
+    const bare = Object.assign<Edge, object>(edge('e'), { data: undefined });
     expect(invert([dataChange('e', { n: 1 })], [bare])).toEqual([replaceChange(bare)]);
   });
 

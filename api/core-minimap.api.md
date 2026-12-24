@@ -4,6 +4,208 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { InternalNode } from '@wireloom/kernel';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeEvent } from '@wireloom/primitives';
+import { OutputEmitterRef } from '@angular/core';
+import { PanelPosition } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { TemplateRef } from '@angular/core';
+import { Type } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export class MiniMap<NodeType extends Node_2 = Node_2> {
+    readonly ariaLabel: InputSignal<string | null | undefined>;
+    readonly bgColor: InputSignal<string | undefined>;
+    readonly height: InputSignalWithTransform<number, unknown>;
+    readonly inversePan: InputSignalWithTransform<boolean, unknown>;
+    readonly maskBorderRadius: InputSignalWithTransform<number, unknown>;
+    readonly maskColor: InputSignal<string | undefined>;
+    readonly maskStrokeColor: InputSignal<string | undefined>;
+    readonly maskStrokeWidth: InputSignal<number | undefined>;
+    readonly minimapClick: OutputEmitterRef<MiniMapClickEvent>;
+    readonly nodeBorderRadius: InputSignalWithTransform<number, unknown>;
+    readonly nodeClass: InputSignal<MiniMapNodeValue<NodeType> | undefined>;
+    readonly nodeClick: OutputEmitterRef<NodeEvent<NodeType>>;
+    readonly nodeColor: InputSignal<MiniMapNodeValue<NodeType> | undefined>;
+    readonly nodeComponent: InputSignal<Type<unknown> | undefined>;
+    readonly nodeDoubleClick: OutputEmitterRef<NodeEvent<NodeType>>;
+    readonly nodeMouseEnter: OutputEmitterRef<NodeEvent<NodeType>>;
+    readonly nodeMouseLeave: OutputEmitterRef<NodeEvent<NodeType>>;
+    readonly nodeMouseMove: OutputEmitterRef<NodeEvent<NodeType>>;
+    readonly nodesOf: InputSignal<readonly NodeType[] | undefined>;
+    readonly nodeStrokeColor: InputSignal<MiniMapNodeValue<NodeType> | undefined>;
+    readonly nodeStrokeWidth: InputSignal<number | undefined>;
+    readonly offsetScale: InputSignalWithTransform<number, unknown>;
+    readonly pannable: InputSignalWithTransform<boolean, unknown>;
+    readonly position: InputSignal<PanelPosition>;
+    protected readonly sides: Signal<string>;
+    readonly width: InputSignalWithTransform<number, unknown>;
+    readonly zoomable: InputSignalWithTransform<boolean, unknown>;
+    readonly zoomStep: InputSignalWithTransform<number, unknown>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<MiniMap<any>, "wl-minimap", never, {
+        "nodesOf": {
+            "alias": "nodesOf";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeColor": {
+            "alias": "nodeColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeStrokeColor": {
+            "alias": "nodeStrokeColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeClass": {
+            "alias": "nodeClass";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeBorderRadius": {
+            "alias": "nodeBorderRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeStrokeWidth": {
+            "alias": "nodeStrokeWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "nodeComponent": {
+            "alias": "nodeComponent";
+            "required": false;
+            "isSignal": true;
+        };
+        "bgColor": {
+            "alias": "bgColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "maskColor": {
+            "alias": "maskColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "maskStrokeColor": {
+            "alias": "maskStrokeColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "maskStrokeWidth": {
+            "alias": "maskStrokeWidth";
+            "required": false;
+            "isSignal": true;
+        };
+        "maskBorderRadius": {
+            "alias": "maskBorderRadius";
+            "required": false;
+            "isSignal": true;
+        };
+        "position": {
+            "alias": "position";
+            "required": false;
+            "isSignal": true;
+        };
+        "pannable": {
+            "alias": "pannable";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomable": {
+            "alias": "zoomable";
+            "required": false;
+            "isSignal": true;
+        };
+        "inversePan": {
+            "alias": "inversePan";
+            "required": false;
+            "isSignal": true;
+        };
+        "zoomStep": {
+            "alias": "zoomStep";
+            "required": false;
+            "isSignal": true;
+        };
+        "offsetScale": {
+            "alias": "offsetScale";
+            "required": false;
+            "isSignal": true;
+        };
+        "width": {
+            "alias": "width";
+            "required": false;
+            "isSignal": true;
+        };
+        "height": {
+            "alias": "height";
+            "required": false;
+            "isSignal": true;
+        };
+        "ariaLabel": {
+            "alias": "ariaLabel";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {
+        "minimapClick": "minimapClick";
+        "nodeClick": "nodeClick";
+        "nodeDoubleClick": "nodeDoubleClick";
+        "nodeMouseEnter": "nodeMouseEnter";
+        "nodeMouseMove": "nodeMouseMove";
+        "nodeMouseLeave": "nodeMouseLeave";
+    }, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<MiniMap<any>, never>;
+}
+
+// @public
+export interface MiniMapClickEvent {
+    readonly event: MouseEvent;
+    readonly position: XYPosition;
+}
+
+// @public
+export interface MiniMapNodeContext<NodeType extends Node_2 = Node_2> extends MiniMapNodeProps<NodeType> {
+    readonly $implicit: InternalNode<NodeType>;
+}
+
+// @public
+export interface MiniMapNodeProps<NodeType extends Node_2 = Node_2> {
+    readonly borderRadius: number;
+    readonly color: string | undefined;
+    readonly height: number;
+    readonly id: string;
+    readonly node: InternalNode<NodeType>;
+    readonly selected: boolean;
+    readonly shapeRendering: string;
+    readonly strokeColor: string | undefined;
+    readonly strokeWidth: number | undefined;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+}
+
+// @public
+export class MiniMapNodeTemplate {
+    static ngTemplateContextGuard(directive: MiniMapNodeTemplate, context: unknown): context is MiniMapNodeContext;
+    readonly template: TemplateRef<MiniMapNodeContext<Node_2>>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<MiniMapNodeTemplate, "ng-template[wlMiniMapNode]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<MiniMapNodeTemplate, never>;
+}
+
+// @public
+export type MiniMapNodeValue<NodeType extends Node_2 = Node_2> = string | ((node: NodeType) => string);
+
 // (No @packageDocumentation comment for this package)
 
 ```

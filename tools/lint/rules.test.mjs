@@ -47,6 +47,30 @@ const bad = [
   ['an upward import', PRIM, "export * from '@wireloom/core';", 'wl/layers'],
   ['@xyflow/system in library code', PRIM, "export * from '@xyflow/system';", 'wl/layers'],
   ['d3 in an application', 'apps/examples/src/app/fixture.ts', "export * from 'd3-zoom';", 'wl/layers'],
+  [
+    'an implementation in a contract',
+    'packages/primitives/src/lib/contracts/fixture.ts',
+    "export * from '../clock';",
+    'wl/layers',
+  ],
+  [
+    'a helper in a contract',
+    'packages/primitives/src/lib/contracts/fixture.ts',
+    "export * from '../utils';",
+    'wl/layers',
+  ],
+  [
+    'another package in a contract',
+    'packages/primitives/src/lib/contracts/fixture.ts',
+    "export * from '@angular/common';",
+    'wl/layers',
+  ],
+  [
+    'the test helpers of the primitives in the kit',
+    KIT,
+    "export * from '../../../../primitives/src/lib/testing-internal';",
+    'wl/layers',
+  ],
   ['a sibling feature import', PRIM, "export * from '../drag';", 'wl/layers'],
   [
     'a class name query',
@@ -99,6 +123,17 @@ const good = [
     "export * from '@wireloom/oracle';",
   ],
   ['a contract import', PRIM, "export * from '../contracts';"],
+  [
+    'what a contract may import',
+    'packages/primitives/src/lib/contracts/fixture.ts',
+    "export { signal } from '@angular/core';\nexport * from '@wireloom/kernel';\nexport * from '../types';\nexport * from './flow-clock';",
+  ],
+  ['the primitives by name from the kit', KIT, "export * from '@wireloom/primitives';"],
+  [
+    'the test helpers of the primitives in a spec of the kit',
+    'packages/core/src/lib/panel/fixture.spec.ts',
+    "export * from '../../../../primitives/src/lib/testing-internal';",
+  ],
   ['the kit importing a public entry', KIT, "export * from '@wireloom/primitives';"],
 ];
 

@@ -1,4 +1,5 @@
 /*
- * Public API of @wireloom/core/controls. Nothing is exported yet.
+ * Public API of @wireloom/core/controls.
  */
-export {};
+export { ControlButton } from './control-button';
+export { Controls } from './controls';

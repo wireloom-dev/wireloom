@@ -14,17 +14,29 @@ export type FieldWrites = {
   /** By field name, `data` excepted. */
   fields: Map<string, FieldWrite>;
   data?: Omit<DataChange, 'id' | 'type'>;
+  /** Fields that are absent afterwards. A write to one of them takes it off this list. */
+  unset: Set<string>;
   /** Not a field of a node; a position change carries it for its readers. */
   positionAbsolute?: XYPosition | undefined;
 };
 
 /** The last write to every field. The list holds no `add`, `remove` or `replace`. */
 export function collectWrites<T>(changes: readonly ElementChange<T>[]): FieldWrites {
-  const writes: FieldWrites = { fields: new Map() };
-  const { fields } = writes;
+  const writes: FieldWrites = { fields: new Map(), unset: new Set() };
+  const { fields, unset } = writes;
+  const set = (field: string, value: unknown, by: FieldWrite['by']): void => {
+    fields.set(field, { value, by });
+    unset.delete(field);
+  };
+  const writeData = (next: NonNullable<FieldWrites['data']>): void => {
+    // Data merged into data that was taken away is all the data there is.
+    if (unset.delete('data')) writes.data = { data: next.data, replace: true };
+    else if (next.replace || !writes.data) writes.data = next;
+    else writes.data = { ...writes.data, data: { ...writes.data.data, ...next.data } };
+  };
   for (const change of changes) {
     const write = (field: string, value: unknown): void => {
-      if (value !== undefined) fields.set(field, { value, by: change.type as FieldWrite['by'] });
+      if (value !== undefined) set(field, value, change.type as FieldWrite['by']);
     };
     switch (change.type) {
       case 'select':
@@ -45,14 +57,18 @@ export function collectWrites<T>(changes: readonly ElementChange<T>[]): FieldWri
       }
       case 'update':
         for (const [field, value] of Object.entries(change.item)) {
-          if (field === 'data') writes.data = { data: value as Record<string, unknown>, replace: true };
+          if (field === 'data') writeData({ data: value as Record<string, unknown>, replace: true });
           // An explicit `undefined` clears the field, as in `Object.assign`.
-          else fields.set(field, { value, by: 'update' });
+          else set(field, value, 'update');
+        }
+        for (const field of change.unset ?? []) {
+          if (field === 'data') delete writes.data;
+          fields.delete(field);
+          unset.add(field);
         }
         break;
       case 'data':
-        writes.data =
-          change.replace || !writes.data ? change : { ...writes.data, data: { ...writes.data.data, ...change.data } };
+        writeData(change);
         break;
     }
   }
@@ -60,7 +76,10 @@ export function collectWrites<T>(changes: readonly ElementChange<T>[]): FieldWri
 }
 
 /** At most one change of each type that together do these writes; every field is in one of them. */
-export function writesToChanges<T>(id: string, { fields, data, positionAbsolute }: FieldWrites): ElementChange<T>[] {
+export function writesToChanges<T>(
+  id: string,
+  { fields, unset, data, positionAbsolute }: FieldWrites,
+): ElementChange<T>[] {
   const position: PositionChange = { id, type: 'position' };
   const dimensions: DimensionChange = { id, type: 'dimensions' };
   const update: Record<string, unknown> = {};
@@ -86,7 +105,9 @@ export function writesToChanges<T>(id: string, { fields, data, positionAbsolute 
   if (position.position && positionAbsolute) position.positionAbsolute = positionAbsolute;
 
   for (const change of [position, dimensions]) if (Object.keys(change).length > 2) changes.push(change);
-  if (Object.keys(update).length > 0) changes.push({ id, type: 'update', item: update as Partial<T> });
+  const gone = [...unset];
+  if (gone.length > 0) changes.push({ id, type: 'update', item: update as Partial<T>, unset: gone });
+  else if (Object.keys(update).length > 0) changes.push({ id, type: 'update', item: update as Partial<T> });
   if (data) changes.push(data.replace ? dataChange(id, data.data, true) : dataChange(id, data.data));
   return changes;
 }
