@@ -88,7 +88,8 @@ describe('the bindings of commands', () => {
     for (const key of ['a', 'b', 'Backspace']) press(key);
     expect(ran).toEqual(['app.two', 'app.one']);
     expect(problems).toEqual([]);
-    expect(keymap.bindings().map(({ keyCode, command }) => [keyCode, command])).toEqual([
+    const added = keymap.bindings().filter(({ command }) => !['selection.set', 'selection.move'].includes(command));
+    expect(added.map(({ keyCode, command }) => [keyCode, command])).toEqual([
       ['Shift', 'selection'],
       ['Mod', 'multi-selection'],
       ['Space', 'pan'],

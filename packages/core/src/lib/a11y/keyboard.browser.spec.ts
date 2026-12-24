@@ -61,6 +61,16 @@ async function show() {
 }
 
 describe('<wire-loom> with the keyboard', () => {
+  it('is not scrolled by the browser when a node outside gets the focus', async () => {
+    const { component, fixture, element, node } = await show();
+    component.autoPan.set(false);
+    await fixture.whenStable();
+    node('far').focus();
+    await fixture.whenStable();
+    expect(component.viewport().viewport()).toEqual({ x: 0, y: 0, zoom: 1 });
+    expect([element('wire-loom').scrollLeft, element('wire-loom').scrollTop]).toEqual([0, 0]);
+  });
+
   it('is reached with Tab, selected with Enter, moved with the arrows and left with Escape', async () => {
     const { component, element, press, focused, node, said } = await show();
     element('#before').focus();

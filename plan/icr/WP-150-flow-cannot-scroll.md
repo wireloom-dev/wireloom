@@ -1,6 +1,6 @@
 # WP-150: a flow must not be scrolled by the browser
 
-Status: open
+Status: accepted
 Requested by: agent-150 on 2026-12-23
 Blocks: nothing listed, but a bug a keyboard user meets
 
@@ -69,3 +69,5 @@ Tried on the branch and reverted. With it pass the style tests, the browser suit
 Nothing waits. The gap is in the report.
 
 ## Outcome
+
+Accepted 2026-12-24 as proposed.

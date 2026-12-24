@@ -1,6 +1,6 @@
 # WP-150: three specs describe the flow before it had a keyboard
 
-Status: open
+Status: accepted
 Requested by: agent-150 on 2026-12-23
 Blocks: a green `pnpm verify` on this branch
 
@@ -50,3 +50,5 @@ None for the first two: the behaviour is asked for by US-150-07 to US-150-10. Th
 Nothing waits. The eight tests fail on the branch.
 
 ## Outcome
+
+Accepted 2026-12-24 as proposed.

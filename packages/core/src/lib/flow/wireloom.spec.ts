@@ -44,6 +44,9 @@ describe('<wire-loom>', () => {
       'attribution panel bottom right',
       '  a',
       'div',
+      '  div',
+      '  div',
+      '  div',
     ]);
   });
 

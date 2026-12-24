@@ -88,6 +88,17 @@ export function describeApplication(): void {
       expect(editor.edges()[0]?.selected).toBe(true);
     });
 
+    it('deletes a node with its edges, and the last edge alone', async () => {
+      const { editor, flow } = open();
+      await flow.connect({ source: 'work', target: 'end' });
+      await flow.node('start').delete();
+      expect(editor.nodes().map(({ id }) => id)).toEqual(['work', 'end', 'note']);
+      expect(flow.edgeIds()).toEqual(['test-edge-1']);
+      await flow.edge('test-edge-1').delete();
+      expect(editor.edges()).toEqual([]);
+      expect(flow.nodeIds()).toHaveLength(3);
+    });
+
     it('shows all its nodes, whatever the size of its container', () => {
       const { flow } = open({ containerSize: { width: 400, height: 300 } }, (editor) => {
         editor.fit.set(true);

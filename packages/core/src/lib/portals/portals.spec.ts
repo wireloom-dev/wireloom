@@ -242,6 +242,7 @@ describe('<wl-edge-label>', () => {
             provide: InputPipeline,
             useValue: fake(InputPipeline, {
               attach: () => () => undefined,
+              onFocus: () => () => undefined,
               onTarget: (kind, type, handler) => {
                 if (kind === 'custom' && type === 'click') clicks.add(handler);
                 return () => clicks.delete(handler);
