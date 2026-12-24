@@ -297,7 +297,7 @@ export const wave3 = [
     milestone: 'M2',
     size: 'M',
     deps: ['WP-003', 'WP-120', 'WP-130', 'WP-140'],
-    owns: [...prim('reconnect'), ...kit('reconnect')],
+    owns: [...prim('reconnect'), ...prim('connection'), ...kit('reconnect'), ...kit('edges')],
     summary:
       'Dragging one end of an edge to another handle: a gesture on the kernel connection session with the edge as payload, the anchors the built-in edges render, the standalone anchor for custom edges, and the guard and events.',
     upstream: [

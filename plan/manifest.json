@@ -3041,7 +3041,9 @@
       ],
       "owns": [
         "packages/primitives/src/lib/reconnect/**",
-        "packages/core/src/lib/reconnect/**"
+        "packages/primitives/src/lib/connection/**",
+        "packages/core/src/lib/reconnect/**",
+        "packages/core/src/lib/edges/**"
       ],
       "summary": "Dragging one end of an edge to another handle: a gesture on the kernel connection session with the edge as payload, the anchors the built-in edges render, the standalone anchor for custom edges, and the guard and events.",
       "upstream": [

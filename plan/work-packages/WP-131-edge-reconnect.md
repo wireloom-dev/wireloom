@@ -101,7 +101,9 @@ Upstream test that proves it: `edges.spec.ts › elevate edges on select for ove
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
 - `packages/primitives/src/lib/reconnect/**`
+- `packages/primitives/src/lib/connection/**`
 - `packages/core/src/lib/reconnect/**`
+- `packages/core/src/lib/edges/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-131*`, `plan/icr/WP-131*`, `docs/adr/proposed/WP-131*`, `.changeset/WP-131*`, `e2e/parity/passing/WP-131*`.
 
