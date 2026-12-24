@@ -1,10 +1,33 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
+import { FlowOptions } from '@wireloom/primitives';
+import { registerPanel, sidesOf } from '../panel/panel-part';
 
-/** The link to the project. The shell leaves it out for `proOptions.hideAttribution`. Stub of WP-180. */
+/**
+ * The credit to xyflow (plan/OPEN-DECISIONS.md, D2), a panel at `attributionPosition`. The shell
+ * leaves it out for `proOptions.hideAttribution`.
+ *
+ * Upstream also asks, in an attribute and with a warning in the console, to hide it only with a
+ * subscription to React Flow Pro. That is an offer of xyflow for its own library, so it is not here.
+ */
 @Component({
   selector: 'div[wlKitAttribution]',
-  template: '',
+  template: `<a
+    href="https://github.com/xyflow/xyflow"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="xyflow attribution"
+    >xyflow</a
+  >`,
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'angular-flow__attribution angular-flow__panel' },
+  host: { class: 'angular-flow__attribution angular-flow__panel', '[class]': 'sides()' },
 })
-export class Attribution {}
+export class Attribution {
+  private readonly position = inject(FlowOptions).get('attributionPosition');
+
+  /** The class of each side the element touches. */
+  protected readonly sides = computed(() => sidesOf(this.position()));
+
+  constructor() {
+    registerPanel();
+  }
+}

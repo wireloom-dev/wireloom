@@ -502,6 +502,7 @@ export type NodeTypes = Readonly<Record<string, Type<unknown>>>;
 
 // @public
 export class Panel {
+    constructor();
     readonly position: InputSignal<PanelPosition>;
     protected readonly sides: Signal<string>;
     // (undocumented)
