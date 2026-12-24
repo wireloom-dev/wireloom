@@ -445,7 +445,7 @@ export const wave3 = [
     milestone: 'M2',
     size: 'M',
     deps: ['WP-003', 'WP-101', 'WP-103'],
-    owns: prim('fit-view', 'intersections'),
+    owns: prim('fit-view', 'intersections', 'state/viewport'),
     summary: 'Fit view, initially and on demand, including the fit computed on the server, plus the geometric helpers of the flow instance.',
     upstream: [
       'system:utils/general.ts',

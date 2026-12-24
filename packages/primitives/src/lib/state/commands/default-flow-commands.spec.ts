@@ -40,7 +40,12 @@ import { whenReady } from '../../utils/maybe-promise';
 import { injectFlowCommands } from './index';
 
 const command = (id: string, answer: unknown = id): FlowCommand => ({ id, execute: () => answer });
-const ids = (commands: FlowCommands) => commands.list().map(({ id }) => id);
+/** The commands of the tests, and the one of this directory. The features of the library bring more. */
+const ids = (commands: FlowCommands) =>
+  commands
+    .list()
+    .map(({ id }) => id)
+    .filter((id) => id.startsWith('app.') || id === 'flow.setInteractive');
 
 function setup(...providers: Provider[]) {
   const problems: string[] = [];

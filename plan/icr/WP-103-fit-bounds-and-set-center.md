@@ -1,6 +1,6 @@
 # WP-103: WP-160 needs to write two methods in a file of WP-103
 
-Status: open
+Status: accepted
 Requested by: agent-103 on 2026-12-23
 Blocks: the gate `contracts` of this branch; `fitBounds` and `setCenter` of WP-160
 
@@ -37,3 +37,5 @@ override setCenter(x: number, y: number, options: SetCenterOptions = {}): Promis
 The two methods throw. Nothing in WP-103 calls them.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

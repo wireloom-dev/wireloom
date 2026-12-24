@@ -18,7 +18,7 @@ export type FlowMessages = AriaLabelConfig;
 /** Edge types that are only a path: the name of the type and its function. */
 export type EdgePathMap = Readonly<Record<string, EdgePathFn>>;
 
-/** Makes a spatial index. Called once for the nodes and once for the edges of a flow. */
+/** Makes a spatial index. Called when a flow first needs one: for its nodes, for their handles and for its edges. */
 export type SpatialIndexFactory = <Value>() => SpatialIndex<Value>;
 
 /**

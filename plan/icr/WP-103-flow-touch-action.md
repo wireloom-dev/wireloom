@@ -1,6 +1,6 @@
 # WP-103: a pinch on a flow without a pane must not zoom the page
 
-Status: open
+Status: accepted
 Requested by: agent-103 on 2026-12-23
 Blocks: the pinch of US-103-14 (`wlViewport` on own markup with nothing but `primitives.css`)
 
@@ -38,3 +38,7 @@ Not checked: panels of an application inside the flow. By the rules of CSS one t
 ## Meanwhile
 
 `viewport/wl-viewport.browser.spec.ts` has a `wlPane` around the viewport, and says why. The kit is not affected, its viewport is inside the pane.
+
+## Outcome
+
+Accepted 2026-12-23 as proposed.

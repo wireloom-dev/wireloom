@@ -104,6 +104,11 @@ function gesture(
 const builtIn = (...classes: readonly FlowGestureClass[]): Provider[] =>
   classes.map((type) => provideBuiltIn(FLOW_GESTURES, () => type));
 
+/** The gestures of the library go, so that the ones of a test are alone. */
+const alone: Provider[] = Object.keys(gesturePriorities).map((name) =>
+  provideBuiltIn(FLOW_GESTURES, () => ({ remove: name })),
+);
+
 interface Setup {
   readonly options?: Partial<Record<string, unknown>>;
   readonly keys?: readonly ActivationKey[];
@@ -113,6 +118,7 @@ interface Setup {
 function setup(gestures: readonly FlowGestureClass[], { options = {}, keys = [], overrides = [] }: Setup = {}) {
   const clock = new FakeClock();
   const injector = createFlowInjector(
+    ...alone,
     ...builtIn(...gestures),
     { provide: FlowClock, useValue: clock },
     { provide: Keymap, useValue: fake(Keymap, { isActive: (key) => signal(keys.includes(key)) }) },

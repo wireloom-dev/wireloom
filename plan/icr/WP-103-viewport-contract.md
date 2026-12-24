@@ -1,6 +1,6 @@
 # WP-103: three small additions to the `ViewportState` contract
 
-Status: open
+Status: accepted
 Requested by: agent-103 on 2026-12-23
 Blocks: exact parity of two event details, and `(viewportChange)` in controlled mode; everything else is built
 
@@ -42,3 +42,5 @@ and in the comment of `ViewportSource.write`: "Writes the viewport back. For a `
 1 works through the implementation. For 2 the extra `(move)` is sent and written down in the report. For 3 the contract is followed as written.
 
 ## Outcome
+
+Accepted 2026-12-23, all three points. A controlled flow now sends `(viewportChange)` as a proposal.

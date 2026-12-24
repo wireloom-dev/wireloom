@@ -15,7 +15,8 @@ import {
   type RegisteredBinding,
 } from './chords';
 import { KeyPress, isSameKey, type KeyStroke } from './key-press';
-import { injectIsMac, isForControl } from './platform';
+import { injectIsMac } from '../utils/is-mac';
+import { isForControl } from './platform';
 
 declare const ngDevMode: unknown;
 

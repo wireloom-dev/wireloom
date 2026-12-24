@@ -1,6 +1,6 @@
 # WP-110: the spec of `wlFlow` needs a fake pipeline that takes subscribers
 
-Status: open
+Status: accepted
 Requested by: agent-110 on 2026-12-23
 Blocks: a green `pnpm verify` of WP-110
 
@@ -30,3 +30,5 @@ Blocks: a green `pnpm verify` of WP-110
 Everything else goes on. The spec is not touched: `pnpm verify` stops at these four tests, and its later steps were run one by one; see the report.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

@@ -8,7 +8,8 @@ import { isTyping } from '../utils/is-typing';
 import { KeyEvents } from '../utils/key-events';
 import { sameKeyCode } from './chords';
 import { KeyPress } from './key-press';
-import { injectIsMac, isForControl } from './platform';
+import { injectIsMac } from '../utils/is-mac';
+import { isForControl } from './platform';
 
 /** Options of {@link injectKeyPress}. */
 export interface KeyPressOptions {

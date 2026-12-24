@@ -229,6 +229,13 @@ describe('rendering', () => {
     expect(document.title).toBe('');
   });
 
+  it('leaves the classes of the DOM as they were, for the specs that run after it', async () => {
+    const before = [Node, Element, Event, KeyboardEvent];
+    await renderOnServer(Counting);
+    expect([Node, Element, Event, KeyboardEvent]).toEqual(before);
+    expect(document.createElement('p')).toBeInstanceOf(Node);
+  });
+
   it('chains nodes', () => {
     expect(chainEdges(gridNodes(3))).toEqual([
       { id: 'e0', source: 'n0', target: 'n1' },

@@ -1,6 +1,6 @@
 # WP-103: three specs expect a flow without gestures and commands
 
-Status: open
+Status: accepted
 Requested by: agent-103 on 2026-12-23
 Blocks: the gate `tests and coverage` of this branch
 
@@ -99,3 +99,5 @@ Tried on this branch: with it all 784 unit tests of the primitives pass. It is n
 These twelve tests fail on this branch, and no others.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

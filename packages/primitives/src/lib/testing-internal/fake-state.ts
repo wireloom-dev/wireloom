@@ -401,7 +401,8 @@ export class FakeViewportState extends ViewportState {
     this.viewport.update(({ x, y, zoom }) => ({ x: x + delta.x, y: y + delta.y, zoom }));
     return delta;
   }
-  override beginMovement(): ViewportMovement {
+  override beginMovement(_event: MouseEvent | null, first?: Viewport): ViewportMovement {
+    if (first) this.viewport.set(first);
     return {
       update: (viewport) => {
         this.viewport.set(viewport);

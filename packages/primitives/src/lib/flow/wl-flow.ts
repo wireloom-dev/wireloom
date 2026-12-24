@@ -172,6 +172,10 @@ export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
   /**
    * Renders only the nodes and edges inside the visible area.
    *
+   * An edge counts as visible when the box around its two nodes is, as in xyflow: an edge that curves out of
+   * that box is left out while a part of it could still be seen. A node that has not been measured or is being
+   * dragged is always rendered.
+   *
    * @default `false`
    */
   readonly onlyRenderVisibleElements = input<boolean | undefined, BooleanInput>(undefined, {

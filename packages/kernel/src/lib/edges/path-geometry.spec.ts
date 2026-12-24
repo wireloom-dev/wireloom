@@ -11,6 +11,7 @@ import {
   getPathBounds,
   getPointAtFraction,
   getSmoothStepPath,
+  getPathCurves,
   samplePath,
 } from './index.js';
 
@@ -109,6 +110,15 @@ describe('samplePath', () => {
 
   it.each([0, -1, NaN])('refuses an error of %s', (maxError) => {
     expect(() => samplePath(curl, maxError)).toThrow(RangeError);
+  });
+});
+
+describe('getPathCurves', () => {
+  it('has a curve as it is and a line as a curve whose control points lie on it', () => {
+    expect(getPathCurves('M0,0 C10,0 20,30 40,30 L70,30')).toEqual([
+      ...[0, 0, 10, 0, 20, 30, 40, 30],
+      ...[40, 30, 50, 30, 60, 30, 70, 30],
+    ]);
   });
 });
 

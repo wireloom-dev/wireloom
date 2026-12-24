@@ -1,6 +1,6 @@
 # WP-106: the nodes state says when handles change and when a drag starts
 
-Status: open
+Status: accepted
 Requested by: agent-106 on 2026-12-23
 Blocks: nothing in the brief; two answers of the `SpatialService` stay old until this is there, see "Need"
 
@@ -54,3 +54,5 @@ And the words in `contracts/nodes-state.ts`: `geometryEpoch` "counts the changes
 The entry of a node looks up its handles and `dragging` when an index asks, so a node that has been measured or dropped is judged rightly at once, also without a note. The two gaps are in the report.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. The property test covers both cases now.

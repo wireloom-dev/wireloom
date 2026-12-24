@@ -1,8 +1,5 @@
-import { samplePath, type Edge, type EdgeEndpoints } from '@wireloom/kernel';
+import type { Edge, EdgeEndpoints } from '@wireloom/kernel';
 import { edgeFlags, type EdgeRenderer, type EdgeScene } from '../contracts';
-
-/** How far, in flow units, a line of the scene may be from the curve it stands for. */
-const maxError = 0.1;
 
 /** One edge for the scene. The drawing is made again only when one of the first two changes. */
 export interface SceneEdge {
@@ -14,25 +11,6 @@ export interface SceneEdge {
 
 interface Drawn extends SceneEdge {
   readonly curves: readonly number[];
-}
-
-/**
- * A path as cubic curves of eight numbers. The kernel gives lines within an error, so these are
- * straight ones until it can give the curves themselves (ICR WP-120, path to curves).
- *
- * @throws when the path has other commands than the kernel measures
- */
-export function pathCurves(path: string): number[] {
-  const curves: number[] = [];
-  let from: { x: number; y: number } | undefined;
-  for (const to of samplePath(path, maxError)) {
-    if (from) {
-      const [dx, dy] = [(to.x - from.x) / 3, (to.y - from.y) / 3];
-      curves.push(from.x, from.y, from.x + dx, from.y + dy, to.x - dx, to.y - dy, to.x, to.y);
-    }
-    from = to;
-  }
-  return curves;
 }
 
 /** The buffers of a renderer, kept in step with a list of edges. */

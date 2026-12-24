@@ -242,6 +242,22 @@ export function samplePath(path: string, maxError: number): XYPosition[] {
 }
 
 /**
+ * A path as cubic curves, eight numbers each: start, two control points, end. A straight line is a curve
+ * whose control points lie on it. The curves of an edge layer (`EdgeScene`) have this form.
+ *
+ * @param path - the path data one of the built-in path functions returned
+ * @throws when the path has other commands than `M`, `L`, `Q` and `C`
+ */
+export function getPathCurves(path: string): number[] {
+  return parsePath(path).segments.flatMap((segment) => {
+    const [a, b, c, d] = isLine(segment)
+      ? [segment[0], mix(segment[0], segment[1], 1 / 3), mix(segment[0], segment[1], 2 / 3), segment[1]]
+      : segment;
+    return [a.x, a.y, b.x, b.y, c.x, c.y, d.x, d.y];
+  });
+}
+
+/**
  * Wang's formula. The second derivative of a cubic curve is at most 6 times the largest second difference
  * of its control points, and a chord over a parameter step h is off by at most h² / 8 of that.
  */

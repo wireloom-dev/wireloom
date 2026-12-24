@@ -1,12 +1,12 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
-import { NodesState, shallowEqual } from '@wireloom/primitives';
+import { NodesState, SpatialService, shallowEqual } from '@wireloom/primitives';
 import { NodeWrapper } from './node-wrapper';
 
 /**
  * The nodes, one `NodeWrapper` each. Upstream's `NodeRenderer`.
  *
- * It reads ids and nothing else, so it runs when a node is added, removed, hidden or reordered, and never
- * because one has moved.
+ * It reads ids and nothing else, so it runs when a node is added, removed, hidden or reordered, or with
+ * `onlyRenderVisibleElements` comes into view, and never because one has moved.
  */
 @Component({
   selector: 'div[wlKitNodes]',
@@ -21,11 +21,12 @@ import { NodeWrapper } from './node-wrapper';
 })
 export class NodeRenderer {
   private readonly nodes = inject(NodesState);
+  private readonly visible = inject(SpatialService).visibleNodeIds;
 
   protected readonly ids = computed(
     () => {
       const hidden = new Set(this.nodes.hiddenIds());
-      return hidden.size === 0 ? this.nodes.ids() : this.nodes.ids().filter((id) => !hidden.has(id));
+      return hidden.size === 0 ? this.visible() : this.visible().filter((id) => !hidden.has(id));
     },
     { equal: shallowEqual },
   );

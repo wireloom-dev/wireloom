@@ -54,7 +54,7 @@ interface DefaultSource {
  * The viewport: one value, wherever it comes from.
  *
  * A bound viewport takes over whenever the application passes another one. In between the flow keeps its
- * own changes, unless it is `controlled`: then what is bound is shown, and a change is only told.
+ * own changes, unless it is `controlled`: then what is bound is shown, and a change is only proposed.
  */
 export class DefaultViewportState extends ViewportState {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -165,7 +165,7 @@ export class DefaultViewportState extends ViewportState {
     return { x: to.x - from.x, y: to.y - from.y };
   }
 
-  override beginMovement(event: MouseEvent | null): ViewportMovement {
+  override beginMovement(event: MouseEvent | null, viewport?: Viewport): ViewportMovement {
     this.transitions.stop();
     const movement: ViewportMovement = {
       update: (viewport, cause) => {
@@ -175,7 +175,7 @@ export class DefaultViewportState extends ViewportState {
         this.end(movement, cause);
       },
     };
-    this.begin(movement, event);
+    this.begin(movement, event, viewport);
     return movement;
   }
 
@@ -275,23 +275,32 @@ export class DefaultViewportState extends ViewportState {
     return Promise.resolve(true);
   }
 
-  private begin(movement: object, event: MouseEvent | null): void {
+  private begin(movement: object, event: MouseEvent | null, first?: Viewport): void {
     this.moving.add(movement);
-    if (this.moving.size > 1) return;
+    if (this.moving.size > 1) {
+      if (first) this.show(first, event);
+      return;
+    }
     this.shown = null;
-    this.events.emit('moveStart', { event, viewport: this.now() });
+    if (first) this.apply(first);
+    this.events.emit('moveStart', { event, viewport: first ?? this.now() });
   }
 
   private show(viewport: Viewport, event: MouseEvent | null): void {
+    this.apply(viewport);
+    this.events.emit('move', { event, viewport });
+  }
+
+  /** Shows a viewport and hands it to the application. In a controlled flow only the second. */
+  private apply(viewport: Viewport): void {
     const source = untracked(this.source);
     const bound = untracked(this.bound);
     this.shown = { viewport, bound };
     if (!bound || !untracked(this.controlled)) {
       this.own.set(viewport);
       this.write(untracked(this.transform));
-      source?.write(viewport);
     }
-    this.events.emit('move', { event, viewport });
+    source?.write(viewport);
   }
 
   private end(movement: object, event: MouseEvent | null): void {

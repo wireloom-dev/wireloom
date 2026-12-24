@@ -15,8 +15,17 @@ import {
   renderOnServer,
   testNode,
 } from '../testing-internal';
-import { FLOW_OVERRIDES } from '../tokens';
-import type { FlowGesture, GestureClaim, InteractionBoundary, KeySample, PointerSample, WheelSample } from '../types';
+import { FLOW_GESTURES, FLOW_OVERRIDES } from '../tokens';
+import {
+  gesturePriorities,
+  type FlowGesture,
+  type GestureClaim,
+  type InteractionBoundary,
+  type KeySample,
+  type PointerSample,
+  type WheelSample,
+} from '../types';
+import { provideBuiltIn } from '../utils/extensions';
 import { WlNoDrag, WlNoKey, WlNoPan, WlNoWheel, injectInteraction } from './index';
 
 @Component({
@@ -60,6 +69,8 @@ function setup(gesture = Any) {
   TestBed.configureTestingModule({ providers: provideWireloom(withGestures(gesture)) });
   const clock = new FakeClock();
   const injector = createFlowInjector(
+    // The gestures of the library go, so that the one of a test is alone.
+    ...Object.keys(gesturePriorities).map((name) => provideBuiltIn(FLOW_GESTURES, () => ({ remove: name }))),
     { provide: FlowClock, useValue: clock },
     { provide: NodesState, useClass: FakeNodesState },
     { provide: EdgesState, useClass: FakeEdgesState },

@@ -5,7 +5,8 @@ import type { HandleBounds, InternalNode, Rect, SpatialIndex, XYPosition } from 
  * Answers "what is here?" for nodes, handles and edges.
  *
  * - **Invariant.** The answers are the ones a scan of all nodes would give; an index only makes them
- *   faster. Hidden elements are left out.
+ *   faster. Hidden elements are left out of the answers. In the visible ids a hidden node is left out only with
+ *   `onlyRenderVisibleElements`, and a hidden edge never is, as in xyflow: its view renders nothing.
  * - **Updates.** The index catches up with the state on the next question, so an answer is never
  *   old. The signals follow the state and the viewport.
  * - **Server.** The same as in the browser.
@@ -32,7 +33,8 @@ export abstract class SpatialService {
    */
   abstract nodesAt(point: Readonly<XYPosition>): readonly string[];
   /**
-   * The handles near a point, the nearest first.
+   * The handles near a point, the nearest first. `x` and `y` of a handle are its centre in flow coordinates,
+   * as in `getClosestHandle`.
    *
    * @param point - the point in flow coordinates
    * @param radius - the distance in flow coordinates

@@ -116,10 +116,11 @@ describe('measured values (US-101-07)', () => {
     expect(state.takeChangedIds()).toEqual([]);
     expect(written).toHaveLength(length);
 
-    // Handles alone move no node.
+    // Handles alone move no node, but the end points of its edges.
     state.setMeasurements([{ id: 'a', handles: boundsAt('a', 7) }]);
     expect(state.handles('a')).toEqual(boundsAt('a', 7));
-    expect(state.geometryEpoch()).toBe(epoch);
+    expect(state.geometryEpoch()).toBe(epoch + 1);
+    expect(state.takeChangedIds()).toEqual(['a']);
     expect(state.measured('a')).toBe(before[0]);
   });
 

@@ -15,7 +15,8 @@ export interface ViewportSource {
   /** The viewport that is bound, or `undefined`. */
   readonly value: Signal<Viewport | undefined>;
   /**
-   * Writes the viewport back. Never called for a `controlled` flow with a bound viewport.
+   * Writes the viewport back. For a `controlled` flow with a bound viewport it is a proposal: the flow
+   * goes on showing what is bound.
    *
    * @param next - the new viewport
    */
@@ -64,7 +65,15 @@ export abstract class ViewportState {
    * @param options - the transition
    * @returns whether the transition ran to its end
    */
-  abstract setViewport(viewport: Viewport, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+  abstract setViewport(
+    viewport: Viewport,
+    options?: ViewportHelperFunctionOptions & {
+      /** The point of the container the transition is centred on; its centre by default. */
+      readonly point?: Readonly<XYPosition>;
+      /** The native event behind it. */
+      readonly event?: MouseEvent;
+    },
+  ): Promise<boolean>;
   /**
    * Zooms by a factor around the centre, within the limits.
    *
@@ -109,8 +118,9 @@ export abstract class ViewportState {
    * Starts a movement by a gesture. It feeds `(moveStart)`, `(move)` and `(moveEnd)`.
    *
    * @param event - the native event behind it
+   * @param viewport - what the start shows already; its `(moveStart)` stands for the first `(move)`
    */
-  abstract beginMovement(event: MouseEvent | null): ViewportMovement;
+  abstract beginMovement(event: MouseEvent | null, viewport?: Viewport): ViewportMovement;
   /** Ends the transition that runs, where it is. */
   abstract stop(): void;
 

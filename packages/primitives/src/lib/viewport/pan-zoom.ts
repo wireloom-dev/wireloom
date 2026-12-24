@@ -8,7 +8,6 @@ import {
   type PanZoomState,
   type SampleTarget,
   type Viewport,
-  type ViewportHelperFunctionOptions,
   type XYPosition,
 } from '@wireloom/kernel';
 import {
@@ -24,13 +23,11 @@ import {
 } from '../contracts';
 import type { FlowTarget, PointerSample, TargetEvent, WheelSample } from '../types';
 import { injectLazy } from '../utils/inject-lazy';
+import { injectIsMac } from '../utils/is-mac';
 import { noop } from '../utils/noop';
-import { injectIsMac } from './is-mac';
 
 type Step = NonNullable<ReturnType<typeof panZoomSession.start>>;
 type Input = PanZoomInput extends infer Each ? (Each extends PanZoomInput ? Omit<Each, 'previous'> : never) : never;
-/** What the state takes beyond the contract: see the interface change request WP-103-viewport-contract. */
-type Zoom = ViewportHelperFunctionOptions & { readonly point?: Readonly<XYPosition>; readonly event?: MouseEvent };
 
 const isSame = (a: Viewport, b: Viewport): boolean => a.x === b.x && a.y === b.y && a.zoom === b.zoom;
 const isPane = ({ part }: FlowTarget): boolean => part.kind === 'pane' || part.kind === 'root';
@@ -250,9 +247,9 @@ export class PanZoom {
     return proposal && (now === proposal.unanswered || isSame(now, proposal.viewport)) ? proposal.viewport : now;
   }
 
-  private show(viewport: Viewport, event: MouseEvent | null): void {
+  private propose(viewport: Viewport, show: () => void): void {
     const before = untracked(this.viewport.viewport);
-    this.movement?.update(viewport, event);
+    show();
     const after = untracked(this.viewport.viewport);
     this.proposal = { viewport, unanswered: after === before ? before : null };
   }
@@ -280,9 +277,9 @@ export class PanZoom {
           break;
         case 'event': {
           const event = (effect.sample as PointerSample | WheelSample | null)?.event ?? null;
-          if (effect.name === 'moveStart') this.movement ??= this.viewport.beginMovement(event);
-          if (effect.name === 'move' || (effect.name === 'moveStart' && effect.detail !== viewport)) {
-            this.show(effect.detail, event);
+          if (effect.name === 'moveStart' && !this.movement) this.begin(effect.detail, viewport, event);
+          else if (effect.name === 'move' || (effect.name === 'moveStart' && effect.detail !== viewport)) {
+            this.propose(effect.detail, () => this.movement?.update(effect.detail, event));
           } else if (effect.name === 'moveEnd') {
             this.movement?.end(event);
             this.movement = null;
@@ -290,6 +287,16 @@ export class PanZoom {
           } else if (effect.name === 'paneContextMenu' && event) this.reportMenu(effect.sample as PointerSample);
         }
       }
+    }
+  }
+
+  /** As upstream, the first turn of a wheel that pans is a start alone, which shows the viewport after it. */
+  private begin(next: Viewport, now: Viewport, event: MouseEvent | null): void {
+    if (next === now) this.movement = this.viewport.beginMovement(event);
+    else {
+      this.propose(next, () => {
+        this.movement = this.viewport.beginMovement(event, next);
+      });
     }
   }
 
@@ -305,8 +312,7 @@ export class PanZoom {
     point: Readonly<XYPosition> | undefined,
     event: MouseEvent | null,
   ): void {
-    const options: Zoom = { duration, ...(point && { point }), ...(event && { event }) };
-    void this.viewport.setViewport(viewport, options);
+    void this.viewport.setViewport(viewport, { duration, ...(point && { point }), ...(event && { event }) });
   }
 
   /** The input pipeline leaves the menu to the pan where the right button pans, but only on the pane. */

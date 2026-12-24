@@ -3298,7 +3298,8 @@
       ],
       "owns": [
         "packages/primitives/src/lib/fit-view/**",
-        "packages/primitives/src/lib/intersections/**"
+        "packages/primitives/src/lib/intersections/**",
+        "packages/primitives/src/lib/state/viewport/**"
       ],
       "summary": "Fit view, initially and on demand, including the fit computed on the server, plus the geometric helpers of the flow instance.",
       "upstream": [

@@ -62,6 +62,22 @@ class Page {
   ]);
 }
 
+@Component({
+  selector: 'app-culled',
+  imports: [Wireloom],
+  template: `
+    <div style="width: 600px; height: 400px">
+      <wire-loom [nodes]="nodes" [(viewport)]="viewport" onlyRenderVisibleElements />
+    </div>
+  `,
+  styleUrl: '../../../styles/style.css',
+  encapsulation: ViewEncapsulation.None,
+})
+class Culled {
+  readonly nodes: Node[] = [testNode('near', 0, 0), testNode('far', 5000, 0)];
+  readonly viewport = signal({ x: 0, y: 0, zoom: 1 });
+}
+
 const nodeOf = (id: string) => {
   const node = document.querySelector<HTMLElement>(`[data-id="${id}"]`);
   if (!node) throw new Error(`There is no node ${id}.`);
@@ -69,6 +85,18 @@ const nodeOf = (id: string) => {
 };
 
 describe('the nodes of <wire-loom> in a browser', () => {
+  it('are rendered only in view, once they are measured, with onlyRenderVisibleElements', async () => {
+    const { component } = await render(Culled);
+    const rendered = () => Array.from(document.querySelectorAll('[data-id]'), (node) => node.getAttribute('data-id'));
+    await vi.waitFor(() => {
+      expect(rendered()).toEqual(['near']);
+    });
+    component.viewport.set({ x: -5000, y: 0, zoom: 1 });
+    await vi.waitFor(() => {
+      expect(rendered()).toEqual(['far']);
+    });
+  });
+
   it('are shown when they are measured, at their places and with the look of upstream', async () => {
     const { component, element } = await render(Page);
     await vi.waitFor(() => {

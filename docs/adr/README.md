@@ -37,8 +37,9 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0025](0025-input-rules.md) | Input pipeline and gesture arbitration: the rules | Accepted |
 | [0026](0026-agent-tool-contract.md) | The tool contract, the WebMCP binding and what the adapters require | Accepted |
 | [0027](0027-resize-differences.md) | Where a resize differs from upstream: nothing moves that the user did not move | Accepted |
+| [0028](0028-refresh-of-custom-views.md) | What refreshes the views of all nodes, and how to avoid it | Accepted |
 
-Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0027 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
+Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0028 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 
 ## Proposing a decision
 

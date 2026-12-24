@@ -7,6 +7,7 @@ import { WlPane } from '@wireloom/primitives';
   template: '<ng-content />',
   encapsulation: ViewEncapsulation.None,
   hostDirectives: [WlPane],
-  host: { class: 'angular-flow__pane' },
+  // The box is inline, as upstream's `containerStyle`: the stylesheet has no rule for it.
+  host: { class: 'angular-flow__pane', style: 'position: absolute; width: 100%; height: 100%; top: 0; left: 0' },
 })
 export class Pane {}

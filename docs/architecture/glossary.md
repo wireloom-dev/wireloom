@@ -2,7 +2,7 @@
 
 The vocabulary of the project. Stories, work-package briefs, ADRs and code use these names and no others. A name that is missing here is either upstream's (then it keeps upstream's spelling) or it does not exist yet: propose it in an interface change request instead of inventing it in a story or a brief.
 
-The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-layers.md), state [0013](../adr/0013-entity-signal-store.md), input [0014](../adr/0014-input-pipeline-and-gestures.md), writes [0015](../adr/0015-commands-transactions-interceptors.md), authoring modes [0016](../adr/0016-two-authoring-modes.md). The rules and measurements are in ADR-0019 to ADR-0027. Exact signatures are in the API goldens, `api/*.api.md`.
+The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-layers.md), state [0013](../adr/0013-entity-signal-store.md), input [0014](../adr/0014-input-pipeline-and-gestures.md), writes [0015](../adr/0015-commands-transactions-interceptors.md), authoring modes [0016](../adr/0016-two-authoring-modes.md). The rules and measurements are in ADR-0019 to ADR-0028. Exact signatures are in the API goldens, `api/*.api.md`.
 
 ## Layers and packages
 
@@ -51,7 +51,7 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | **kernel function names** | Upstream names are kept where a function has an upstream counterpart (`addEdge`, `getBezierPath`, `getNodesBounds`, …). The names of the functions that have none are fixed by the wave 1 briefs, not here. |
 | **geometry helpers** | Without an upstream counterpart: `rectContainsPoint(rect, point)` and `rectContainsRect(outer, inner)` (shared edges count as inside), `getDistanceToRect(point, rect)` (0 inside), `getUnionOfRects(rects)` (`null` when empty), `rectToRendererRect(rect, transform)`, `rendererRectToRect(rect, transform)`. `<name>Into(target, ...)` is the variant of a kernel function that writes into `target` and returns it. |
 | **graph helpers** | Without an upstream counterpart: `indexRootParents(nodes)` (the `rootParentIndex` option of `resolveNodeGeometry` by node id, for `zIndexMode: 'auto'`), `indexChildren(nodes)` and `updateChildIndex(index, added, removed)` (the parent-to-children index and its update in place). |
-| **edge helpers** | Without an upstream counterpart: `groupEdgesByZ(edges)` (edge ids by stacking order, low to high), `describeMarker(marker)` and `MarkerDescription` (what to draw for a marker, `null` for an unknown type), `edgePaths` (the built-in path functions by edge type), `getPathBounds(path)`, `getPointAtFraction(path, fraction)`, `getNearestPointOnPath(path, position)` and `samplePath(path, maxError)` (a path measured without a DOM), `EdgeZIndexNode` (the fields of a node that `getElevatedEdgeZIndex` reads). |
+| **edge helpers** | Without an upstream counterpart: `groupEdgesByZ(edges)` (edge ids by stacking order, low to high), `describeMarker(marker)` and `MarkerDescription` (what to draw for a marker, `null` for an unknown type), `edgePaths` (the built-in path functions by edge type), `getPathBounds(path)`, `getPointAtFraction(path, fraction)`, `getNearestPointOnPath(path, position)` `samplePath(path, maxError)` and `getPathCurves(path)` (a path measured without a DOM), `EdgeZIndexNode` (the fields of a node that `getElevatedEdgeZIndex` reads). |
 | **viewport helpers** | Without an upstream counterpart: `placeAt(viewport, zoom, screen, flow)` (the viewport that shows a flow point at a screen point, without limits), `wheelZoomFactor(sample, isMac)` and `wheelPanDelta(sample, mode, isMac)` (a wheel sample as a zoom factor and as screen pixels), `interpolateZoom(from, to)` and `interpolateLinear(from, to)` (the way between two `ZoomView`s, `[centerX, centerY, width]` in flow units). |
 | **defaults table** | `model/defaults.ts`: every upstream default in one place, each with the upstream file and line it was read from. |
 | **differential test** | A property test that feeds the same generated input to a kernel function and to the pinned upstream function and compares the results (`*.oracle.spec.ts`, helper in `tools/oracle`). |
@@ -121,7 +121,7 @@ Selectors are attributes; classes carry the `Wl` prefix (`WlNode`); `exportAs` e
 | `wlNode` | A node. `[id]`, `[(position)]`, `[(selected)]`, …; provides the node context. |
 | `wlDragHandle` | Restricts where a node can be dragged from. |
 | `wlHandle` | A handle on any element. |
-| `wlEdgeLayer`, `wlEdge` | The edge layer and one edge. `#edge="wlEdge"` exposes `endpoints()`, `path()`, `labelPosition()`. |
+| `wlEdgeLayer`, `wlEdge` | The edge layer and one edge. `#edge="wlEdge"` exposes `endpoints()`, `path()`, `labelPosition()`. `#layer="wlEdgeLayer"` has `offer(ids)`, the edges a renderer may draw instead of SVG, and `drawn()`, the ids of those it draws now. |
 | `wlConnectionLine` | The line shown while connecting. |
 | `wlSelectionBox`, `wlNodesSelection` | The marquee rectangle and the nodes-selection box. |
 | `wlReconnectAnchor` | A grab area at one end of an edge. |

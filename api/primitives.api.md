@@ -1697,7 +1697,7 @@ export interface ViewportSource {
 // @public
 export abstract class ViewportState {
     abstract attachElement(element: HTMLElement): Unregister;
-    abstract beginMovement(event: MouseEvent | null): ViewportMovement;
+    abstract beginMovement(event: MouseEvent | null, viewport?: Viewport): ViewportMovement;
     abstract connect(source: ViewportSource): Unregister;
     abstract fitBounds(bounds: Rect, options?: FitBoundsOptions): Promise<boolean>;
     abstract flowToScreenPosition(position: Readonly<XYPosition>): XYPosition;
@@ -1707,7 +1707,10 @@ export abstract class ViewportState {
     abstract screenToFlowPosition(position: Readonly<XYPosition>, options?: ScreenToFlowOptions): XYPosition;
     abstract setCenter(x: number, y: number, options?: SetCenterOptions): Promise<boolean>;
     abstract setSize(size: Dimensions): void;
-    abstract setViewport(viewport: Viewport, options?: ViewportHelperFunctionOptions): Promise<boolean>;
+    abstract setViewport(viewport: Viewport, options?: ViewportHelperFunctionOptions & {
+        readonly point?: Readonly<XYPosition>;
+        readonly event?: MouseEvent;
+    }): Promise<boolean>;
     abstract readonly size: Signal<Dimensions>;
     abstract stop(): void;
     abstract readonly viewport: Signal<Viewport>;

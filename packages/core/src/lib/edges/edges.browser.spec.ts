@@ -7,6 +7,7 @@ import {
   EDGE_LAYER,
   EdgeLayer,
   FLOW_OVERRIDES,
+  FlowMeasurer,
   NodesState,
   ViewportState,
   injectEdgeContext,
@@ -20,6 +21,7 @@ import {
   FakeViewportState,
   RenderCounter,
   chainEdges,
+  fake,
   gridNodes,
   render,
   testNode,
@@ -27,6 +29,22 @@ import {
 import { Wireloom } from '../flow';
 import { EdgeLabel, EdgeLabelRenderer } from '../portals';
 import { BaseEdge, WlEdgeType } from './index';
+
+/**
+ * Nodes that are not measured, so that they keep the handles of their data. The edges are what is tested here,
+ * and they start and end at the same points whatever a node looks like.
+ */
+const nothing = () => undefined;
+const unmeasured = {
+  provide: FlowMeasurer,
+  useValue: fake(FlowMeasurer, {
+    observeNode: () => nothing,
+    observeContainer: () => nothing,
+    request: nothing,
+    flush: nothing,
+    containerRect: () => null,
+  }),
+};
 
 /** The stylesheets in the order an application loads them. */
 @Component({
@@ -100,7 +118,7 @@ describe('the pointer', () => {
   }
 
   it('is on an edge within its interaction width and nowhere else', async () => {
-    const { element } = await render(Page);
+    const { element } = await render(Page, [{ provide: FLOW_OVERRIDES, useValue: [unmeasured] }]);
     const flow = element('wire-loom');
     await click(flow, 50 + 18, 150);
     expect(log.splice(0)).toEqual(expect.arrayContaining(['enter wide', 'click wide', 'child click wide']));
@@ -127,7 +145,7 @@ describe('a label', () => {
   }
 
   it('is measured and centred on the edge', async () => {
-    const { element } = await render(Page);
+    const { element } = await render(Page, [{ provide: FLOW_OVERRIDES, useValue: [unmeasured] }]);
     const [flow, text, box, path] = [
       'wire-loom',
       '.angular-flow__edge-text',
@@ -231,15 +249,20 @@ describe('hydration', () => {
       return id === 'hook';
     }
     override create(): LayerRenderer {
-      const nothing = () => undefined;
       return { setScene: nothing, update: nothing, draw: nothing, destroy: nothing };
     }
   }
   const paths = provideWireloom(withEdgePaths({ hook: () => ['M1,1 L2,2', 0, 0, 0, 0] }));
 
   /** Renders the page on the server, puts the HTML into this document and starts it there. */
-  async function hydrate(appId: string, providers: readonly Provider[] = []) {
-    const all = [provideClientHydration(), { provide: APP_ID, useValue: appId }, paths, ...providers];
+  async function hydrate(appId: string, providers: readonly Provider[] = [], overrides: readonly Provider[] = []) {
+    const all = [
+      provideClientHydration(),
+      { provide: APP_ID, useValue: appId },
+      paths,
+      { provide: FLOW_OVERRIDES, useValue: [unmeasured, ...overrides] },
+      ...providers,
+    ];
     const html = await renderApplication(
       (context: BootstrapContext) =>
         bootstrapApplication(Page, { providers: [provideServerRendering(), ...all] }, context),
@@ -286,10 +309,11 @@ describe('hydration', () => {
   });
 
   it('is done before a renderer takes edges over', async () => {
-    const { app, server, moved } = await hydrate('edges-with-layer', [
-      { provide: EDGE_LAYER, useClass: Layer },
-      { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
-    ]);
+    const { app, server, moved } = await hydrate(
+      'edges-with-layer',
+      [{ provide: EDGE_LAYER, useClass: Layer }],
+      [{ provide: ViewportState, useClass: FakeViewportState }],
+    );
     expect(server.filter((element) => element.matches('.angular-flow__edge'))).toHaveLength(4);
     // One canvas came and the svg of one edge went. Everything else is what the server sent.
     expect(moved.map(({ localName }) => localName).sort()).toEqual(['canvas', 'svg']);

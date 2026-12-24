@@ -1,6 +1,6 @@
 # WP-103: `injectIsMac()` moves to `utils/`
 
-Status: open
+Status: accepted
 Requested by: agent-103 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -21,3 +21,5 @@ Move `injectIsMac()` from `packages/primitives/src/lib/keyboard/platform.ts` to 
 `viewport/is-mac.ts` is a copy.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

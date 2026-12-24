@@ -57,7 +57,7 @@ export abstract class NodesState {
    * a `remove` are emitted, and the node comes or goes when the application changes its template.
    */
   abstract readonly arrayConnected: Signal<boolean>;
-  /** Counts the changes to geometry and to the set of nodes. For the spatial index. */
+  /** Counts the changes to geometry, to handles, to `dragging` and to the set of nodes. For the spatial index. */
   abstract readonly geometryEpoch: Signal<number>;
 
   /**
@@ -171,7 +171,10 @@ export abstract class NodesState {
    * @param measurements - what was measured, together in one step
    */
   abstract setMeasurements(measurements: readonly NodeMeasurement[]): void;
-  /** The ids of the nodes that moved, changed their size, came or went since the last call. For the `SpatialService` only. */
+  /**
+   * The ids of the nodes that moved, changed their size or their handles, started or stopped being dragged,
+   * came or went since the last call. For the `SpatialService` only.
+   */
   abstract takeChangedIds(): readonly string[];
   /**
    * Fills the state from an array and writes changes back to it.

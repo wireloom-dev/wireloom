@@ -1,6 +1,6 @@
-# WP-110: What refreshes the views of all nodes
+# ADR-0028: What refreshes the views of all nodes
 
-Status: Proposed · Date: 2026-12-23 · Amends [ADR-0019](../0019-custom-type-context.md)
+Status: Accepted · Date: 2026-12-23 · Proposed by WP-110, amends [ADR-0019](0019-custom-type-context.md)
 
 ## Context
 
@@ -18,7 +18,7 @@ Moving one of 10,000 nodes with `[(nodes)]`, Chromium, development build with it
 | component that declares `positionAbsoluteX` | 9.3 ms |
 | template declared in the page | 21.5 ms |
 
-## Decision proposed
+## Decision
 
 - The mechanism of ADR-0019 stands. Nothing in the public API of Angular prevents either effect.
 - The documentation recommends, for flows with many nodes: component classes in `[nodeTypes]`; templates in a small component of their own inside `<wire-loom>`, which does not read the nodes; and `injectNodeContext()` instead of an input for the position, the size and `dragging`.

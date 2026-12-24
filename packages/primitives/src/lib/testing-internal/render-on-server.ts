@@ -17,6 +17,20 @@ const browserGlobals = [
 ] as const;
 
 /**
+ * The classes of the DOM. The server platform of Angular writes its own over them and leaves them there. Spec
+ * files share their globals, so in the next one an element of the test DOM would be no `Node` any more.
+ */
+function saveDomClasses(): () => void {
+  const globals = globalThis as unknown as Record<string, unknown>;
+  const saved = Object.getOwnPropertyNames(globalThis)
+    .filter((name) => /^[A-Z]/.test(name))
+    .map((name) => [name, globals[name]] as const);
+  return () => {
+    for (const [name, value] of saved) if (!Object.is(globals[name], value)) globals[name] = value;
+  };
+}
+
+/**
  * Renders a component as a server does and returns the HTML inside its element. Any use of a global
  * of the browser fails, so the test also proves that nothing was attached or measured.
  *
@@ -29,6 +43,7 @@ export async function renderOnServer(
 ): Promise<string> {
   const selector = reflectComponentType(component)?.selector ?? '';
   const touched: string[] = [];
+  const restoreDomClasses = saveDomClasses();
   const saved = browserGlobals.map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)] as const);
   for (const [name, descriptor] of saved) {
     Object.defineProperty(globalThis, name, {
@@ -57,5 +72,7 @@ export async function renderOnServer(
       if (descriptor) Object.defineProperty(globalThis, name, descriptor);
       else Reflect.deleteProperty(globalThis, name);
     }
+    // After the guards above, because one of them is on a class as well.
+    restoreDomClasses();
   }
 }

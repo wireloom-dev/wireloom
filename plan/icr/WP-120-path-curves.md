@@ -1,6 +1,6 @@
 # WP-120: a path as cubic curves, for the scene of an edge layer
 
-Status: open
+Status: accepted
 Requested by: agent-120 on 2026-12-23
 Blocks: nothing of WP-120; the quality and the speed of WP-421 and WP-422
 
@@ -42,3 +42,5 @@ Then `pathCurves` in `packages/primitives/src/lib/edge/edge-scene.ts` goes away 
 `pathCurves` asks `samplePath` for points that are at most 0.1 flow units off and writes straight curves between them. A type whose path the kernel cannot read stays in SVG. Nothing waits.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. `pathCurves` is gone.

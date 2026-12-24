@@ -102,7 +102,11 @@ describe('a bound viewport', () => {
     void state.setViewport({ x: 5, y: 5, zoom: 1 });
     state.beginMovement(null).update({ x: 6, y: 6, zoom: 1 }, null);
     expect(state.viewport()).toBe(bound());
-    expect(written).toEqual([]);
+    // What it would be is a proposal, as upstream's `onViewportChange`.
+    expect(written).toEqual([
+      { x: 5, y: 5, zoom: 1 },
+      { x: 6, y: 6, zoom: 1 },
+    ]);
     expect(log).toContain('move 6,6,1 none');
     const animated = watch(state.setViewport({ x: 100, y: 0, zoom: 1 }, { duration: 32 }));
     clock.advance(32);
@@ -130,6 +134,16 @@ describe('a bound viewport', () => {
     expect(animated.result).toBe(false);
     expect(state.viewport()).toEqual({ x: -5, y: 0, zoom: 1 });
     expect(clock.scheduled).toBe(0);
+  });
+
+  it('shows with the start of a movement what the start already changes', () => {
+    const { state, written, log } = bind();
+    const movement = state.beginMovement(null, { x: 3, y: 3, zoom: 1 });
+    expect(state.viewport()).toEqual({ x: 3, y: 3, zoom: 1 });
+    movement.update({ x: 4, y: 4, zoom: 1 }, null);
+    movement.end(null);
+    expect(written.map(({ x }) => x)).toEqual([3, 4]);
+    expect(log).toEqual(['moveStart 3,3,1 none', 'move 4,4,1 none', 'moveEnd 4,4,1 none']);
   });
 
   it('is followed by the source that is connected', () => {

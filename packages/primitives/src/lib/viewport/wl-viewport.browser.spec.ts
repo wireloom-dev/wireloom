@@ -1,7 +1,6 @@
 // Pan and zoom in a real browser, with the mouse, the wheel and the fingers of the browser itself (Chrome
 // DevTools Protocol), on markup of an application with nothing but primitives.css.
-// The pane is there for its `touch-action`: without it a pinch zooms the page of the browser as well
-// (plan/icr/WP-103-flow-touch-action.md).
+// There is no pane, so the `touch-action` of the flow has to keep a pinch from zooming the page as well.
 import { Component, ViewEncapsulation, signal, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { bootstrapApplication, provideClientHydration, type BootstrapContext } from '@angular/platform-browser';
@@ -10,12 +9,11 @@ import { cdp } from 'vitest/browser';
 import type { Viewport } from '@wireloom/kernel';
 import { ViewportState } from '../contracts';
 import { WlFlow } from '../flow';
-import { WlPane } from '../pane';
 import { WlViewport } from './index';
 
 @Component({
   selector: 'app-canvas',
-  imports: [WlFlow, WlPane, WlViewport],
+  imports: [WlFlow, WlViewport],
   template: `
     <div style="width: 600px; height: 400px; margin: 30px 0 0 40px">
       <section
@@ -27,9 +25,7 @@ import { WlViewport } from './index';
         (paneScroll)="scrolls.push($event)"
         #flow="wlFlow"
       >
-        <div wlPane>
-          <article wlViewport><b style="position: absolute; left: 100px; top: 100px">here</b></article>
-        </div>
+        <article wlViewport><b style="position: absolute; left: 100px; top: 100px">here</b></article>
       </section>
     </div>
     <div style="height: 3000px"></div>

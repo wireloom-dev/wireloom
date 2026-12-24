@@ -69,7 +69,7 @@ const NOTHING: readonly never[] = [];
 const NO_LOOPS: ReadonlySet<string> = new Set();
 const NOWHERE: Place = { parentId: undefined, inParent: false };
 
-/** The fields that decide where a node is and how large, or whether it is there at all. */
+/** The fields that decide where a node and its handles are, how large it is, or whether it is in view. */
 const geometryFields = [
   'position',
   'width',
@@ -81,6 +81,8 @@ const geometryFields = [
   'extent',
   'parentId',
   'hidden',
+  'handles',
+  'dragging',
 ] as const satisfies readonly (keyof Node)[];
 
 const isParentless = ({ extent, parentId }: Node): boolean => extent === 'parent' && !parentId;
@@ -400,7 +402,11 @@ export class NodeEntities {
         sizeOf(slot).set({ width: dimensions.width, height: dimensions.height });
         if (!slot.source) this.waiting.delete(id);
       }
-      if (handles && !sameHandleBounds(slot.bounds && untracked(slot.bounds), handles)) boundsOf(slot).set(handles);
+      if (handles && !sameHandleBounds(slot.bounds && untracked(slot.bounds), handles)) {
+        this.changed.add(id);
+        moved = true;
+        boundsOf(slot).set(handles);
+      }
     }
     this.publish(ready, moved);
   }

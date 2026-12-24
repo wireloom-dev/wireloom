@@ -516,10 +516,10 @@ describe('the seams', () => {
       },
     ]);
     await show({}, {}, {});
-    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['e1']);
+    expect(all('.angular-flow__edge').map((edge) => edge.getAttribute('data-id'))).toEqual(['e1']);
     visible.set(['e0', 'e2']);
     await fixture.whenStable();
-    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['e0', 'e2']);
+    expect(all('.angular-flow__edge').map((edge) => edge.getAttribute('data-id'))).toEqual(['e0', 'e2']);
   });
 
   it('offer a layer the edges without a component or a template', async () => {
@@ -539,7 +539,7 @@ describe('the seams', () => {
       { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
     ]);
     await show({ id: 'plain' }, { id: 'step', type: 'step' }, { id: 'custom', type: 'button' });
-    expect(all('[data-id]').map((edge) => edge.getAttribute('data-id'))).toEqual(['custom']);
+    expect(all('.angular-flow__edge').map((edge) => edge.getAttribute('data-id'))).toEqual(['custom']);
     expect([...asked]).toEqual([undefined, 'step']);
   });
 });

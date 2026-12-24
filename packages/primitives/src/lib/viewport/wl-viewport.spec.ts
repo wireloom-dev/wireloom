@@ -28,7 +28,13 @@ class ZoomLabel {
   selector: 'app-page',
   imports: [WlFlow, WlViewport, ZoomLabel],
   template: `
-    <div wlFlow [(viewport)]="viewport" [controlled]="controlled()" (move)="moved($event.viewport)">
+    <div
+      wlFlow
+      [viewport]="viewport()"
+      (viewportChange)="changed($event)"
+      [controlled]="controlled()"
+      (move)="moved($event.viewport)"
+    >
       <main wlViewport #layer="wlViewport">{{ layer.viewport().zoom }}</main>
       <app-zoom />
     </div>
@@ -40,6 +46,9 @@ class Page {
   readonly layer = viewChild.required(WlViewport);
   readonly label = viewChild.required(ZoomLabel);
   moved: (viewport: Viewport) => void = () => undefined;
+  changed = (viewport: Viewport): void => {
+    this.viewport.set(viewport);
+  };
 }
 
 @Component({
@@ -107,6 +116,10 @@ describe('wlViewport', () => {
   it('never leaves the place a controlling parent has chosen', async () => {
     const { component, element, fixture } = await render(Page, providers);
     component.controlled.set(true);
+    const proposed: number[] = [];
+    component.changed = ({ x }) => {
+      proposed.push(x);
+    };
     await fixture.whenStable();
     const { style } = element('main');
     const driver = drive();
@@ -121,8 +134,10 @@ describe('wlViewport', () => {
     await fixture.whenStable();
     expect(style.transform).toBe('translate(1px, 2px) scale(1)');
 
+    expect(proposed).toEqual([11, 21, 31]);
+
     // One that accepts, but only to the right.
-    component.moved = ({ x, zoom }) => {
+    component.changed = ({ x, zoom }) => {
       component.viewport.set({ x: Math.max(0, x), y: 5, zoom });
     };
     driver.down({ x: 0, y: 0 });

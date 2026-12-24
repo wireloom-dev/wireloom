@@ -230,6 +230,7 @@ describe('in a browser', () => {
 
   it('builds a working headless canvas from primitives.css alone', async () => {
     const found = await styles(smoke('headless.html'), [
+      ['.wl-flow', 'touch-action'],
       ['.wl-pane', 'z-index'],
       ['.wl-pane', 'touch-action'],
       ['.wl-viewport', 'transform-origin'],
@@ -243,6 +244,7 @@ describe('in a browser', () => {
       ['.wl-node', 'background-color'],
     ]);
     assert.deepEqual(found, [
+      'none',
       '1',
       'none',
       '0px 0px',

@@ -83,6 +83,7 @@ You may create, change and delete files **only** here. Everything else is read-o
 
 - `packages/primitives/src/lib/fit-view/**`
 - `packages/primitives/src/lib/intersections/**`
+- `packages/primitives/src/lib/state/viewport/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-160*`, `plan/icr/WP-160*`, `docs/adr/proposed/WP-160*`, `.changeset/WP-160*`, `e2e/parity/passing/WP-160*`.
 

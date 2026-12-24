@@ -10,11 +10,11 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { defaults, type Edge, type EdgeEndpoints } from '@wireloom/kernel';
+import { defaults, getPathCurves, type Edge, type EdgeEndpoints } from '@wireloom/kernel';
 import { EdgeLayer, EdgesState, FlowDiagnostics, ViewportState, type EdgeRenderer } from '../contracts';
 import { EdgeCanvas } from './edge-canvas';
 import { edgePathOf, injectEdgePaths } from './edge-paths';
-import { EdgeSceneWriter, pathCurves } from './edge-scene';
+import { EdgeSceneWriter } from './edge-scene';
 import { SvgEdgeLayer } from './svg-edge-layer';
 
 const none: ReadonlySet<string> = new Set();
@@ -172,7 +172,7 @@ export class WlEdgeLayer {
   private curvesOf(edge: Edge, endpoints: EdgeEndpoints): readonly number[] {
     const [path] = edgePathOf(this.paths, edge.type)({ ...edge.pathOptions, ...endpoints });
     try {
-      return pathCurves(path);
+      return getPathCurves(path);
     } catch {
       this.svgOnly.update((types) => new Set([...types, edge.type]));
       return [];

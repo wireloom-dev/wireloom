@@ -62,6 +62,7 @@ const fakes = {
         attached.push('input');
         return ending('input');
       },
+      onTarget: () => () => undefined,
     }),
   ],
 };

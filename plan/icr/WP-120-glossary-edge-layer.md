@@ -1,6 +1,6 @@
 # WP-120: the members of `wlEdgeLayer` in the glossary
 
-Status: open
+Status: accepted
 Requested by: agent-120 on 2026-12-23
 Blocks: nothing, the names are in the API of the primitives from now on
 
@@ -23,3 +23,5 @@ Blocks: nothing, the names are in the API of the primitives from now on
 Implemented and documented in the TSDoc.
 
 ## Outcome
+
+Accepted 2026-12-23. The sentence about templates covers nodes and edges and refers to ADR-0028.

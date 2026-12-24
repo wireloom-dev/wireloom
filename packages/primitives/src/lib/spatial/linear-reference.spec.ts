@@ -196,9 +196,6 @@ class Flow {
         nodes.changeParent(id, step.parent === null ? null : (pick(nodes.ids(), step.parent) ?? null));
         return;
       case 'measure': {
-        const { width, height } = nodes.geometry(id)?.dimensions ?? { width: 0, height: 0 };
-        // Handles that change while the size stays are not noted: plan/icr/WP-106-changed-handles.md.
-        if (width === step.width && height === step.height) return;
         const handle = { id: null, nodeId: id, position: Position.Right, y: 5, width: 4, height: 4 };
         nodes.setMeasurements([
           {
@@ -213,10 +210,7 @@ class Flow {
         return;
       }
       case 'drag': {
-        // The same for a node that starts to be dragged where it is.
-        const { position: from, dragging } = nodes.node(id) ?? {};
         const { x, y } = step.position;
-        if (!dragging && from?.x === x && from.y === y) return;
         this.drag ??= transactions.begin({ label: 'drag' });
         this.drag.update({ nodeChanges: [{ type: 'position', id, position: { x, y }, dragging: true }] });
         return;

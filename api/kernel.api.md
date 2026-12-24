@@ -1080,6 +1080,9 @@ export function getOverlappingArea(a: Readonly<Rect>, b: Readonly<Rect>): number
 export function getPathBounds(path: string): Rect;
 
 // @public
+export function getPathCurves(path: string): number[];
+
+// @public
 export function getPointAtFraction(path: string, fraction: number): {
     point: XYPosition;
     tangent: XYPosition;

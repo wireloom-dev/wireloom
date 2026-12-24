@@ -327,8 +327,8 @@ describe('the wheel pans', () => {
     expect(log).not.toContain('moveEnd');
     clock.advance(1);
     clock.advance(1000);
-    // Upstream sends the start alone for the first turn: interface change request WP-103-viewport-contract.
-    expect(log).toEqual(['moveStart', 'move', 'move', 'moveEnd']);
+    // As upstream, the first turn is the start alone.
+    expect(log).toEqual(['moveStart', 'move', 'moveEnd']);
   });
 });
 
@@ -549,7 +549,7 @@ describe('(paneScroll)', () => {
     driver.wheel({ y: -10 });
     const { zoomOnScroll, panOnScroll, preventScrolling } = options;
     const moves = panOnScroll || (zoomOnScroll && preventScrolling);
-    expect([log.includes('paneScroll'), log.includes('move')]).toEqual([!moves, moves]);
+    expect([log.includes('paneScroll'), log.includes('moveStart')]).toEqual([!moves, moves]);
   });
 
   it('is sent at a zoom limit, and only for the pane', () => {

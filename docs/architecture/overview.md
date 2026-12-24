@@ -342,6 +342,8 @@ Internal structural components use attribute selectors on native elements so the
 
 In all three the node's reactive state is available from `injectNodeContext()`, so a node component needs no inputs.
 
+A template of a type is part of the view it is written in, so all nodes of the type run again when that component does, for example because it binds `[(nodes)]`. A component as a type runs again only for its own node. The same is true for edge types; [ADR-0028](../adr/0028-refresh-of-custom-views.md) has the measurements and what to do about it.
+
 ### Custom edge types
 
 Edges live in SVG, and Angular creates dynamic hosts in the HTML namespace unless told otherwise. The rules:
