@@ -1,7 +1,7 @@
 // What makes the build of the site fail. Needs the built libraries (`pnpm build:libs`) for the reference.
 //   node --test apps/docs/tools/content.test.mjs
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -89,8 +89,11 @@ test('a golden gives the signature of each export, without what belongs to the c
 test('every export of every entry point is in the reference, with its words', async () => {
   const { entries, problems } = await buildReference(root);
   assert.deepEqual(problems, []);
-  // Every golden has a page. Only an extension that is not written yet may export nothing.
-  assert.equal(entries.length, readdirSync(join(root, 'api')).length);
+  // Every golden that exports something has a page. Only an extension that is not written yet exports nothing.
+  const written = readdirSync(join(root, 'api')).filter((file) =>
+    /^export /m.test(readFileSync(join(root, 'api', file), 'utf8')),
+  );
+  assert.deepEqual(entries.map(({ id }) => `${id}.api.md`).sort(), written.sort());
   const libraries = entries.filter(({ id }) => /^(kernel|primitives|core)(-|$)/.test(id));
   assert.equal(libraries.length, 14);
   for (const entry of libraries) assert.ok(entry.symbols.length > 0, entry.specifier);
