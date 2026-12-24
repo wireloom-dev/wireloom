@@ -1,6 +1,6 @@
 # WP-302: a CI job that reports the benchmark
 
-Status: open
+Status: accepted
 Requested by: agent-302 on 2026-12-23
 Blocks: US-302-04, second criterion ("CI reports the benchmark results against the budgets without blocking")
 
@@ -52,3 +52,5 @@ WP-312 makes it blocking: remove `continue-on-error`, add `--strict`.
 The runner, the budgets and the report work locally.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed. The job has not run yet: there is no hosted repository.

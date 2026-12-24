@@ -43,3 +43,19 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm build
       - run: pnpm e2e:agents
+
+  bench:
+    # The budgets are provisional: reported, not blocking, until WP-312.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: node e2e/bench/run.mjs --sizes 100,1000,5000 --rounds 3
+      - run: cat dist/bench-results/*.md >> "$GITHUB_STEP_SUMMARY"
