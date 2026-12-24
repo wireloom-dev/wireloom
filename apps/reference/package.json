@@ -2,10 +2,10 @@
   "name": "@wireloom/reference",
   "version": "0.0.0",
   "private": true,
-  "description": "React Flow reference pages for the conformance suite. Filled by WP-304.",
+  "description": "The pages of the conformance suite, with React Flow (react) and with the library (src). Driven by e2e/conformance.",
   "type": "module",
   "scripts": {
-    "build": "vite build"
+    "build": "vite build react && ng build"
   },
   "dependencies": {
     "@xyflow/react": "13.0.3",
