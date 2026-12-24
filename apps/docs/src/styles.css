@@ -1,5 +1,105 @@
+/* The headless stylesheet first, so that the rules of the kit win where a page shows both. */
+@import '@wireloom/primitives/styles/primitives.css';
+@import '@wireloom/core/styles/style.css';
+
 html,
 body {
-  height: 100%;
   margin: 0;
+  color: #1c2030;
+  background: #fff;
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+
+app-page > header {
+  padding: 12px 24px;
+  border-bottom: 1px solid #d8dae3;
+  font-weight: 600;
+}
+
+app-page .layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 0 24px;
+}
+
+app-page nav {
+  flex: 0 0 220px;
+  font-size: 14px;
+}
+
+app-page nav h2 {
+  margin: 20px 0 4px;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+app-page nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+app-page a {
+  color: #1d4fb8;
+}
+
+app-page [aria-current='page'] {
+  font-weight: 600;
+}
+
+app-page main {
+  flex: 1 1 420px;
+  min-width: 0;
+  max-width: 860px;
+  padding-bottom: 80px;
+}
+
+app-page main pre {
+  overflow: auto;
+  padding: 12px 16px;
+  border: 1px solid #d8dae3;
+  border-radius: 6px;
+  background: #f6f7fa;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+app-page main table {
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+app-page main th,
+app-page main td {
+  padding: 6px 10px;
+  border: 1px solid #d8dae3;
+  text-align: left;
+  vertical-align: top;
+}
+
+app-page .example {
+  height: 440px;
+  overflow: hidden;
+  border: 1px solid #d8dae3;
+  border-radius: 6px;
+}
+
+app-page .example > * {
+  display: block;
+  height: 100%;
+}
+
+app-page .index {
+  columns: 14em;
+  padding-left: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+app-page main small {
+  color: #5a5f73;
+  font-weight: 400;
 }

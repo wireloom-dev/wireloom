@@ -33,7 +33,7 @@
     "typecheck": "tsc -p packages/kernel/tsconfig.lib.json --noEmit && tsc -p tsconfig.check.json && tsc -p apps/reference/tsconfig.json",
     "build": "pnpm build:libs && pnpm build:apps",
     "build:libs": "node tools/build/build-libs.mjs",
-    "build:apps": "pnpm examples:generate && ng build examples && ng build ssr-fixture && ng build ssr-fixture --configuration development --output-path dist/ssr-fixture-development && ng build bench && ng build docs && pnpm -C apps/reference build",
+    "build:apps": "pnpm examples:generate && ng build examples && ng build ssr-fixture && ng build ssr-fixture --configuration development --output-path dist/ssr-fixture-development && ng build bench && ng build docs && ng build docs --configuration development --output-path dist/docs-development && pnpm -C apps/reference build",
     "test:kernel": "vitest run --config tools/build/vitest.kernel.config.mjs",
     "test:angular": "pnpm examples:generate && ng test primitives && ng run primitives:test-browser && ng test core && ng run core:test-browser",
     "test": "node tools/build/test.mjs",
@@ -41,7 +41,7 @@
     "api:update": "node tools/build/api.mjs --update",
     "size": "node tools/build/size.mjs",
     "check:upstream": "node tools/build/check-upstream.mjs",
-    "e2e": "node tools/build/e2e.mjs parity ssr a11y bench conformance declarative examples",
+    "e2e": "node tools/build/e2e.mjs parity ssr a11y bench conformance declarative examples && playwright test -c apps/docs/src/e2e/playwright.config.ts",
     "e2e:parity": "node e2e/parity/run.mjs",
     "e2e:agents": "node tools/build/e2e.mjs agents"
   },

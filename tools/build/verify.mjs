@@ -39,6 +39,7 @@ const stages = [
   [
     ['kernel vocabulary', 'node tools/build/check-kernel.mjs'],
     ['contracts', 'node tools/build/check-contracts.mjs'],
+    ['docs: tests', 'node --test apps/docs/tools/content.test.mjs'],
     ['tests: primitives', 'node tools/build/test.mjs primitives', HEAVY],
     ['tests: kernel, kit and examples', 'node tools/build/test.mjs rest', HEAVY],
     // Runs what is in dist, which nothing in this stage writes.

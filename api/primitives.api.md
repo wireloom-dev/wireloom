@@ -96,6 +96,8 @@ export interface AgentTools {
     describe(command: FlowCommand, builtIn: boolean, diagnostics: FlowDiagnostics): FlowCommand;
 }
 
+export { AriaLabelConfig }
+
 // @public
 export interface ArrayBinding {
     destroy(): void;
@@ -114,6 +116,8 @@ export type BeforeConnect<EdgeType extends Edge = Edge> = (connection: Connectio
 
 // @public
 export type BeforeReconnect<EdgeType extends Edge = Edge> = (newEdge: EdgeType, oldEdge: EdgeType) => MaybePromise<EdgeType | boolean | null | undefined>;
+
+export { BezierPathOptions }
 
 // @public
 export type BooleanInput = boolean | '' | 'true' | 'false' | null | undefined;
@@ -137,14 +141,24 @@ export const CHANGE_INTERCEPTORS: ExtensionToken<ChangeInterceptor>;
 // @public
 export type ChangeInterceptor<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = (changes: TransactionChanges<NodeType, EdgeType>, next: (changes: TransactionChanges<NodeType, EdgeType>) => void, meta: TransactionMeta) => void;
 
+export { ColorMode }
+
 // @public
 export type CommandInput = object | undefined;
+
+export { CommittedTransaction }
 
 // @public
 export interface ConnectEndEvent<NodeType extends Node_2 = Node_2> {
     readonly connectionState: FinalConnectionState<NodeType>;
     readonly event: MouseEvent | null;
 }
+
+export { Connection }
+
+export { ConnectionLineType }
+
+export { ConnectionMode }
 
 // @public
 export abstract class ConnectionState {
@@ -162,6 +176,12 @@ export interface ConnectStartEvent extends OnConnectStartParams {
     readonly event: MouseEvent;
 }
 
+export { ControlPosition }
+
+export { CoordinateExtent }
+
+export { DefaultEdgeOptions }
+
 // @public
 export interface DeletedElements<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> {
     readonly deletedEdges: EdgeType[];
@@ -178,6 +198,8 @@ export interface DeleteElementsOptions {
     }[];
 }
 
+export { Dimensions }
+
 // @public
 export abstract class DirectiveSources {
     abstract defineEdge(edge: EdgeDirectiveInputs): void;
@@ -188,6 +210,8 @@ export abstract class DirectiveSources {
 export const DRAG_MODIFIERS: ExtensionToken<DragModifier>;
 
 export { DragModifier }
+
+export { Edge }
 
 // @public
 export const EDGE_BEHAVIORS: ExtensionToken<FlowBehavior>;
@@ -200,6 +224,10 @@ export const EDGE_LAYER: InjectionToken<EdgeLayer>;
 
 // @public
 export const EDGE_PATHS: ExtensionToken<EdgePathMap>;
+
+export { EdgeChange }
+
+export { EdgeChangeset }
 
 // @public
 export type EdgeContext<EdgeType extends Edge = Edge> = EdgeType extends unknown ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]>; } : never;
@@ -214,6 +242,8 @@ export type EdgeDirectiveInputs = {
     readonly target: Signal<string | undefined>;
     readonly selected: WritableSignal<boolean>;
 } & { readonly [Field in EdgeInputField]: Signal<Edge[Field] | undefined>; };
+
+export { EdgeEndpoints }
 
 // @public
 export interface EdgeEvent<EdgeType extends Edge = Edge> {
@@ -230,6 +260,8 @@ export const edgeFlags: {
 // @public
 export type EdgeInputField = 'type' | 'data' | 'sourceHandle' | 'targetHandle' | 'hidden' | 'animated' | 'selectable' | 'deletable' | 'focusable' | 'reconnectable' | 'zIndex' | 'interactionWidth' | 'markerStart' | 'markerEnd' | 'pathOptions' | 'ariaLabel' | 'ariaRole';
 
+export { EdgeLabelOptions }
+
 // @public
 export abstract class EdgeLayer {
     abstract create(canvas: HTMLCanvasElement): EdgeRenderer | null;
@@ -242,6 +274,8 @@ export type EdgeLayerView = Readonly<Viewport & {
     height: number;
     dpr: number;
 }>;
+
+export { EdgeMarkerType }
 
 export { EdgePathFn }
 
@@ -346,6 +380,8 @@ export interface EntitySource<Element> {
     write(next: Element): void;
 }
 
+export { ErrorCode }
+
 // @public
 export type Extension<T> = {
     readonly value: T;
@@ -357,11 +393,17 @@ export type Extension<T> = {
 // @public
 export type ExtensionToken<T> = InjectionToken<readonly Extension<T>[]>;
 
+export { FinalConnectionState }
+
+export { FitBoundsOptions }
+
 // @public
 export abstract class FitViewController {
     abstract fitView(options?: FitViewOptions): Promise<boolean>;
     abstract readonly pending: Signal<boolean>;
 }
+
+export { FitViewOptions }
 
 // @public
 export const FLOW_BEHAVIORS: ExtensionToken<FlowBehavior>;
@@ -1052,6 +1094,8 @@ export interface FlowToolCallOptions {
     readonly signal?: AbortSignal;
 }
 
+export { FlowToolResult }
+
 // @public
 export abstract class FlowTools {
     abstract call(name: string, input: unknown, options?: FlowToolCallOptions): Promise<FlowToolResult>;
@@ -1116,6 +1160,8 @@ export interface GestureSession {
     yield?(): void;
 }
 
+export { HandleBounds }
+
 // @public
 export interface HandleConnection {
     readonly clickConnecting: boolean;
@@ -1138,12 +1184,16 @@ export interface HandleDescriptor {
     readonly type: 'source' | 'target';
 }
 
+export { HandleRef }
+
 // @public
 export abstract class HandleRegistry {
     abstract handle(handle: HandleRef): HandleDescriptor | undefined;
     abstract handlesOf(nodeId: string): readonly HandleDescriptor[];
     abstract register(handle: HandleDescriptor): Unregister;
 }
+
+export { HandleType }
 
 // @public
 export const ID_FACTORY: InjectionToken<IdFactory>;
@@ -1268,6 +1318,12 @@ export abstract class InteractionState {
 // @public
 export type InteractivityOption = 'nodesDraggable' | 'nodesConnectable' | 'elementsSelectable';
 
+export { InternalNode }
+
+export { IsValidConnection }
+
+export { JsonSchema }
+
 // @public
 export interface KeyBinding {
     readonly actInsideInputWithModifier?: boolean;
@@ -1280,6 +1336,8 @@ export interface KeyBinding {
 
 // @public
 export type KeyBindings = Readonly<Record<string, FlowCommandId | null>>;
+
+export { KeyCode }
 
 // @public
 export abstract class Keymap {
@@ -1328,6 +1386,8 @@ export class ManualClock extends FlowClock {
     timeout(callback: (time: number) => void, delay: number): Unregister;
 }
 
+export { MarkerProps }
+
 // @public
 export type MaybePromise<T> = T | Promise<T>;
 
@@ -1340,6 +1400,8 @@ export interface MoveEvent {
     readonly viewport: Viewport;
 }
 
+export { Node_2 as Node }
+
 // @public
 export const NODE_BEHAVIORS: ExtensionToken<FlowBehavior>;
 
@@ -1348,6 +1410,12 @@ export const NODE_CONTEXT: InjectionToken<NodeContext>;
 
 // @public
 export const NODE_ID: InjectionToken<Signal<string>>;
+
+export { NodeChange }
+
+export { NodeChangeset }
+
+export { NodeConnection }
 
 // @public
 export interface NodeConnectionsOptions {
@@ -1391,6 +1459,12 @@ export interface NodeEvent<NodeType extends Node_2 = Node_2> {
     readonly node: NodeType;
 }
 
+export { NodeGeometry }
+
+export { NodeHandle }
+
+export { NodeHandleBounds }
+
 // @public
 export type NodeInputField = 'type' | 'data' | 'parentId' | 'width' | 'height' | 'initialWidth' | 'initialHeight' | 'hidden' | 'draggable' | 'selectable' | 'connectable' | 'deletable' | 'focusable' | 'dragHandle' | 'extent' | 'expandParent' | 'origin' | 'zIndex' | 'sourcePosition' | 'targetPosition' | 'handles' | 'ariaLabel' | 'ariaRole';
 
@@ -1410,6 +1484,8 @@ export interface NodeMeasurement {
     readonly handles?: NodeHandleBounds;
     readonly id: string;
 }
+
+export { NodeOrigin }
 
 // @public
 export type NodeProps<NodeType extends Node_2 = Node_2> = NodeType extends unknown ? Pick<NodeType, 'id' | 'data' | 'width' | 'height' | 'sourcePosition' | 'targetPosition' | 'dragHandle' | 'parentId'> & Required<Pick<NodeType, 'type' | 'dragging' | 'zIndex' | 'selectable' | 'deletable' | 'selected' | 'draggable'>> & {
@@ -1474,6 +1550,12 @@ export type OfType<Element extends Node_2 | Edge, Name> = [Extract<Element, {
 // @public
 export type OnBeforeDelete<NodeType extends Node_2 = Node_2, EdgeType extends Edge = Edge> = (elements: FlowElements<NodeType, EdgeType>) => MaybePromise<boolean | FlowElements<NodeType, EdgeType>>;
 
+export { OnConnectStartParams }
+
+export { PanelPosition }
+
+export { PanOnScrollMode }
+
 // @public
 export interface PointerSample extends Omit<PointerSample_2, 'target'> {
     readonly event: MouseEvent;
@@ -1497,6 +1579,8 @@ export abstract class PortalRegistry {
 
 // @public
 export type PortalTarget = 'viewport-back' | 'viewport-front' | 'edge-labels' | 'root';
+
+export { Position }
 
 // @public
 export interface ProOptions {
@@ -1542,6 +1626,8 @@ export interface ReconnectStartEvent<EdgeType extends Edge = Edge> extends EdgeE
     readonly handleType: HandleType;
 }
 
+export { Rect }
+
 // @public
 export type ResizeControlDirection = 'horizontal' | 'vertical';
 
@@ -1550,6 +1636,12 @@ export interface ResizeEvent<Params extends ResizeParams = ResizeParams> {
     readonly event: MouseEvent;
     readonly params: Params;
 }
+
+export { ResizeParams }
+
+export { ResizeParamsWithDirection }
+
+export { SampleTarget }
 
 // @public
 export interface ScreenToFlowOptions {
@@ -1565,6 +1657,10 @@ export interface SelectionEvent<NodeType extends Node_2 = Node_2> {
     readonly event: MouseEvent;
     readonly nodes: NodeType[];
 }
+
+export { SelectionMode_2 as SelectionMode }
+
+export { SelectionRect }
 
 // @public
 export abstract class SelectionState {
@@ -1588,6 +1684,8 @@ export class ServerClock extends FlowClock {
     timeout(): Unregister;
 }
 
+export { SetCenterOptions }
+
 // @public
 export function shallowEqual(a: unknown, b: unknown): boolean;
 
@@ -1600,8 +1698,14 @@ export interface SkippedElement {
     reason: string;
 }
 
+export { SmoothStepPathOptions }
+
+export { SnapGrid }
+
 // @public
 export const SPATIAL_INDEX_FACTORY: InjectionToken<SpatialIndexFactory>;
+
+export { SpatialIndex }
 
 // @public
 export type SpatialIndexFactory = <Value>() => SpatialIndex<Value>;
@@ -1617,6 +1721,8 @@ export abstract class SpatialService {
     abstract readonly visibleEdgeIds: Signal<readonly string[]>;
     abstract readonly visibleNodeIds: Signal<readonly string[]>;
 }
+
+export { StyleDeclarations }
 
 // @public
 export interface TargetEvent {
@@ -1646,6 +1752,12 @@ export function toOptionalBoolean(value: BooleanInput): boolean | undefined;
 // @public
 export function toOptionalNumber(value: NumberInput): number | undefined;
 
+export { Transaction }
+
+export { TransactionChanges }
+
+export { TransactionMeta }
+
 // @public
 export type Unregister = () => void;
 
@@ -1654,12 +1766,16 @@ export interface UpdateOptions {
     readonly replace?: boolean;
 }
 
+export { Viewport }
+
 // @public
 export interface ViewportChangeHandlers {
     readonly onChange?: (viewport: Viewport) => void;
     readonly onEnd?: (viewport: Viewport) => void;
     readonly onStart?: (viewport: Viewport) => void;
 }
+
+export { ViewportHelperFunctionOptions }
 
 // @public
 export interface ViewportMovement {
@@ -3006,6 +3122,10 @@ export class WlViewport {
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<WlViewport, never>;
 }
+
+export { XYPosition }
+
+export { ZIndexMode }
 
 // (No @packageDocumentation comment for this package)
 

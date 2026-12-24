@@ -1,0 +1,138 @@
+// The guides of docs/guides, as the pages of the site: parsed, with their samples read and their links checked.
+//   node apps/docs/tools/content.mjs    fails on a broken guide without building the site
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { parseInline, parseMarkdown, plain, slug } from './markdown.mjs';
+import { buildReference } from './reference.mjs';
+
+export { slug };
+
+const readSource = (path) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n').trimEnd();
+
+/** A TSDoc text as paragraphs of inline parts. A link in it is not checked: it names symbols, not pages. */
+export function docText(text) {
+  return text
+    .replace(/\{@link(?:code|plain)?\s+([^}|]+?)(?:\s*\|\s*([^}]+))?\s*\}/g, (_, target, label) => `\`${label ?? target}\``)
+    .split(/\n\s*\n/)
+    .filter((paragraph) => paragraph.trim() !== '')
+    .map((paragraph) => parseInline(paragraph.replace(/\s*\n\s*/g, ' '), () => {}));
+}
+
+/** The links of a tree of blocks. */
+function linksOf(value) {
+  if (Array.isArray(value)) return value.flatMap(linksOf);
+  if (typeof value !== 'object' || value === null) return [];
+  return [...(value.href ? [value.href] : []), ...Object.values(value).flatMap(linksOf)];
+}
+
+/**
+ * Reads the guides.
+ *
+ * @param root the workspace
+ * @param entries the ids of the reference pages a guide may link to
+ * @returns `{ nav: [{ title, pages: [{ slug, title }] }], guides: { [slug]: { title, blocks } } }`
+ * @throws on a guide outside the Markdown subset, a missing sample or a link to no page
+ */
+export function readGuides(root, entries) {
+  const directory = join(root, 'docs/guides');
+  const samples = join(root, 'apps/docs/src/samples');
+  const examples = join(root, 'apps/examples/src/app/examples');
+  const sections = JSON.parse(readFileSync(join(directory, 'nav.json'), 'utf8'));
+  const guides = {};
+  const used = new Set();
+  for (const name of readdirSync(directory).filter((file) => file.endsWith('.md'))) {
+    const file = `docs/guides/${name}`;
+    const blocks = parseMarkdown(readFileSync(join(directory, name), 'utf8'), file);
+    const [first] = blocks;
+    if (first?.kind !== 'heading' || first.level !== 1) throw new Error(`${file}: a guide starts with "# Title".`);
+    for (const block of blocks.filter((candidate) => candidate.kind === 'sample')) {
+      const path = join(samples, block.name);
+      if (!existsSync(path)) throw new Error(`${file}: there is no sample apps/docs/src/samples/${block.name}.`);
+      used.add(block.name);
+      block.text = readSource(path);
+    }
+    // A live example is the component of the examples application; the page shows its source beside it.
+    for (const block of blocks.filter((candidate) => candidate.kind === 'example')) {
+      const group = readdirSync(examples).find((candidate) =>
+        existsSync(join(examples, candidate, block.name, `${block.name}.ts`)),
+      );
+      if (!group) throw new Error(`${file}: the examples application has no example "${block.name}".`);
+      block.file = `apps/examples/src/app/examples/${group}/${block.name}/${block.name}.ts`;
+      block.text = readSource(join(root, block.file));
+    }
+    guides[name.slice(0, -3)] = { title: plain(first.text), blocks };
+  }
+
+  const nav = sections.map(({ title, pages }) => ({
+    title,
+    pages: pages.map((page) => {
+      if (!guides[page]) throw new Error(`docs/guides/nav.json: there is no guide "${page}".`);
+      return { slug: page, title: guides[page].title };
+    }),
+  }));
+  const listed = sections.flatMap((section) => section.pages);
+  for (const page of Object.keys(guides)) {
+    if (!listed.includes(page)) throw new Error(`docs/guides/nav.json does not list "${page}".`);
+  }
+
+  for (const [page, guide] of Object.entries(guides)) {
+    for (const href of linksOf(guide.blocks).filter((link) => link.startsWith('/'))) {
+      const [path, anchor] = href.split('#');
+      const [, kind, target] = path.split('/');
+      const there =
+        kind === 'guides'
+          ? guides[target]?.blocks.some((block) => !anchor || (block.kind === 'heading' && block.id === anchor))
+          : entries.includes(target);
+      if (!there) throw new Error(`docs/guides/${page}.md: the link "${href}" leads nowhere.`);
+    }
+  }
+
+  // A sample nobody shows is dead text that still has to compile.
+  const unused = readdirSync(samples, { recursive: true })
+    .map((file) => String(file).replaceAll('\\', '/'))
+    .filter((file) => /\.(ts|css)$/.test(file) && !used.has(file));
+  if (unused.length > 0) throw new Error(`No guide shows the sample(s) ${unused.join(', ')}.`);
+
+  return { nav, guides };
+}
+
+/** The reference with its TSDoc texts cut into parts. */
+async function readReference(root) {
+  const { entries, problems } = await buildReference(root);
+  if (problems.length > 0) throw new Error(`reference:\n${problems.join('\n')}`);
+  for (const entry of entries) {
+    for (const symbol of entry.symbols) {
+      symbol.doc = docText(symbol.doc);
+      symbol.members = symbol.members.map(({ name, doc }) => ({ name, doc: docText(doc) }));
+      symbol.tags = symbol.tags
+        .filter(({ name }) => ['param', 'returns', 'default', 'deprecated', 'experimental', 'example'].includes(name))
+        .map(({ name, text }) => ({ name, text: name === 'example' ? [[{ code: text }]] : docText(text) }));
+    }
+  }
+  return entries;
+}
+
+let reference;
+
+/**
+ * Everything the site shows. The reference is read once per process: it changes with a build of the
+ * libraries. The guides are read every time.
+ *
+ * @throws when a guide is broken or an export is undocumented
+ */
+export async function buildContent(root) {
+  const entries = await (reference ??= readReference(root));
+  return {
+    ...readGuides(
+      root,
+      entries.map((entry) => entry.id),
+    ),
+    entries,
+  };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { guides } = await buildContent(process.cwd());
+  console.log(`content: ${String(Object.keys(guides).length)} guides are well formed.`);
+}

@@ -1,0 +1,10 @@
+[
+  { "title": "Start", "pages": ["getting-started", "core-concepts", "authoring-modes"] },
+  { "title": "Build", "pages": ["custom-nodes", "custom-edges", "theming"] },
+  {
+    "title": "Behaviour",
+    "pages": ["state-modes", "transactions-and-guards", "commands-and-keys", "writing-a-gesture", "composition-api", "agents"]
+  },
+  { "title": "Production", "pages": ["ssr-and-hydration", "performance", "accessibility", "testing"] },
+  { "title": "Migrate", "pages": ["from-react-flow", "from-ngx-vflow", "from-foblex-flow"] }
+]

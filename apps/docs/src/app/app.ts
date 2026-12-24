@@ -1,12 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  template: `
-    <h1>Wireloom documentation</h1>
-    <button type="button" (click)="count.set(count() + 1)">Clicked {{ count() }}</button>
-  `,
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
-export class App {
-  protected readonly count = signal(0);
-}
+export class App {}
