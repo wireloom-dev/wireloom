@@ -100,6 +100,9 @@ export function calculateNodePosition(input: {
 };
 
 // @public
+export function canPanZoom(sample: PanZoomSample, target: PanZoomTarget, options: PanZoomGateOptions, state: PanZoomGateState): PanZoomVerdict;
+
+// @public
 export function changeParent<NodeType extends NodeBase>(node: NodeType, parentId: string | null | undefined, lookup: Lookup, nodeOrigin?: Readonly<NodeOrigin>): NodeType;
 
 // @public
@@ -1486,10 +1489,135 @@ export const PanOnScrollMode: {
 export type PanOnScrollMode = (typeof PanOnScrollMode)[keyof typeof PanOnScrollMode];
 
 // @public
-export const panZoomSession: SessionProtocol<unknown, PanZoomState, unknown, unknown>;
+export type PanZoomDoubleClick = Readonly<{
+    container: Readonly<XYPosition>;
+    modifiers: ModifierKeys;
+    target: SampleTarget;
+    time: number;
+}>;
 
 // @public
-export type PanZoomState = SessionState;
+export type PanZoomEffect = PanZoomViewportEffect | WakeEffect | PreventDefaultEffect | PanZoomEvent;
+
+// @public
+export type PanZoomEvent = EventEffect<'moveStart' | 'move' | 'moveEnd', Readonly<Viewport>> | EventEffect<'paneDragging', boolean> | EventEffect<'click' | 'paneContextMenu', null>;
+
+// @public
+export type PanZoomGateOptions = Readonly<{
+    panOnDrag: boolean | readonly number[];
+    panOnScroll: boolean;
+    zoomOnScroll: boolean;
+    zoomOnPinch: boolean;
+    zoomOnDoubleClick: boolean;
+    preventScrolling: boolean;
+    selectionKeyPressed: boolean;
+    panActivationKeyPressed: boolean;
+    zoomActivationKeyPressed: boolean;
+}>;
+
+// @public
+export type PanZoomGateState = Readonly<{
+    userSelectionActive: boolean;
+    connectionInProgress: boolean;
+}>;
+
+// @public
+export type PanZoomGeometry = Readonly<{
+    size: Readonly<Dimensions>;
+}>;
+
+// @public
+export type PanZoomGrab = Readonly<{
+    point: Readonly<XYPosition>;
+    flow: Readonly<XYPosition>;
+    viewport: Readonly<Viewport>;
+}>;
+
+// @public
+export type PanZoomInput = (Readonly<{
+    type: 'press';
+    sample: PointerSample;
+    onNodesSelection?: boolean;
+}> | Readonly<{
+    type: 'wheel';
+    sample: WheelSample;
+}> | Readonly<{
+    type: 'doubleClick';
+    sample: PanZoomDoubleClick;
+}>) & Readonly<{
+    previous: PanZoomState | null;
+}>;
+
+// @public
+export type PanZoomOptions = PanZoomGateOptions & PanZoomGateState & Readonly<{
+    minZoom: number;
+    maxZoom: number;
+    translateExtent: CoordinateExtent;
+    panOnScrollMode: PanOnScrollMode;
+    panOnScrollSpeed: number;
+    paneDragThreshold: number;
+    isMac: boolean;
+}>;
+
+// @public
+export type PanZoomPointer = PanZoomGrab & Readonly<{
+    pointerId: number;
+}>;
+
+// @public
+export type PanZoomPress = Readonly<{
+    pointerId: number;
+    touch: boolean;
+    button: number;
+    client: Readonly<XYPosition>;
+    crossed: boolean;
+    dragging: boolean;
+    taps: number;
+}>;
+
+// @public
+export type PanZoomSample = Readonly<{
+    type: 'wheel' | 'mouse' | 'touch' | 'doubleClick';
+    button: number;
+    control: boolean;
+    touches: number;
+}>;
+
+// @public
+export const panZoomSession: SessionProtocol<PanZoomInput, PanZoomState, PanZoomGeometry, PanZoomOptions, PanZoomEffect, PointerSample>;
+
+// @public
+export type PanZoomState = SessionState & Readonly<{
+    press: PanZoomPress | null;
+    pointers: readonly PanZoomPointer[];
+    wheel: Readonly<{
+        until: number;
+        anchor: PanZoomGrab | null;
+    }> | null;
+    moving: boolean;
+    latest: PointerSample | WheelSample | null;
+    tap: Readonly<{
+        time: number;
+        point: Readonly<XYPosition>;
+    }> | null;
+    touchEnded: number | null;
+}>;
+
+// @public
+export type PanZoomTarget = Readonly<{
+    noPan: boolean;
+    noWheel: boolean;
+    nodeLike: boolean;
+}>;
+
+// @public
+export type PanZoomVerdict = 'accept' | 'prevent' | 'ignore';
+
+// @public
+export type PanZoomViewportEffect = ViewportEffect & Readonly<{
+    point?: Readonly<XYPosition>;
+    interrupt?: true;
+}>;
 
 // @public
 export type ParsedKeyCode = readonly (readonly string[])[];
