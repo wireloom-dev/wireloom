@@ -5,6 +5,7 @@
 ```ts
 
 import { FitViewOptions } from '@wireloom/kernel';
+import { FlowMessages } from '@wireloom/primitives';
 import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
@@ -18,6 +19,9 @@ export class ControlButton {
     readonly command: InputSignal<string | undefined>;
     readonly commandInput: InputSignal<unknown>;
     readonly disabled: InputSignalWithTransform<boolean, unknown>;
+    protected readonly label: Signal<string | undefined>;
+    protected run(): void;
+    protected readonly unavailable: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<ControlButton, "wl-control-button", never, {
         "command": {
@@ -47,16 +51,27 @@ export class ControlButton {
 
 // @public
 export class Controls {
+    constructor();
     readonly ariaLabel: InputSignal<string | undefined>;
+    protected readonly canFitView: Signal<boolean>;
+    protected readonly canSetInteractive: Signal<boolean>;
+    protected readonly canZoomIn: Signal<boolean>;
+    protected readonly canZoomOut: Signal<boolean>;
     readonly fitView: OutputEmitterRef<void>;
     readonly fitViewOptions: InputSignal<FitViewOptions | undefined>;
     readonly interactiveChange: OutputEmitterRef<boolean>;
+    protected readonly lock: Signal<string>;
+    protected readonly messages: Signal<FlowMessages>;
     readonly orientation: InputSignal<"horizontal" | "vertical">;
     readonly position: InputSignal<PanelPosition>;
+    protected pressFitView(): void;
+    protected pressZoomIn(): void;
+    protected pressZoomOut(): void;
     readonly showFitView: InputSignalWithTransform<boolean, unknown>;
     readonly showInteractive: InputSignalWithTransform<boolean, unknown>;
     readonly showZoom: InputSignalWithTransform<boolean, unknown>;
     protected readonly sides: Signal<string>;
+    protected toggleInteractive(): void;
     readonly zoomIn: OutputEmitterRef<void>;
     readonly zoomOut: OutputEmitterRef<void>;
     // (undocumented)

@@ -1,8 +1,11 @@
-import { Component, ViewEncapsulation, booleanAttribute, input } from '@angular/core';
+import { Component, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
+import { FlowCommands } from '@wireloom/primitives';
 
 /**
  * A button that looks like the ones of the controls. With a command it runs it, and it is disabled
- * while the command cannot run.
+ * while the command cannot run. Without one it is a plain button: listen to `(click)`.
+ *
+ * Its element takes no room, so a class or a style for the button has no effect on it.
  *
  * @example
  * ```html
@@ -14,13 +17,16 @@ import { Component, ViewEncapsulation, booleanAttribute, input } from '@angular/
   template: `<button
     type="button"
     class="angular-flow__controls-button"
-    [disabled]="disabled()"
-    [attr.aria-label]="ariaLabel()"
-    [attr.title]="ariaLabel()"
+    [disabled]="unavailable()"
+    [attr.aria-label]="label()"
+    [attr.title]="label()"
+    (click)="run()"
   >
     <ng-content />
   </button>`,
   encapsulation: ViewEncapsulation.None,
+  // The button is the flex item of the controls, as upstream.
+  host: { style: 'display: contents' },
 })
 export class ControlButton {
   /** The id of the command the button runs. */
@@ -38,4 +44,25 @@ export class ControlButton {
 
   /** The accessible name and the tooltip. The title of the command by default. */
   readonly ariaLabel = input<string>();
+
+  // A button without a command works outside a flow too; one with a command is disabled there.
+  private readonly commands = inject(FlowCommands, { optional: true });
+
+  /** Whether the button cannot be pressed. */
+  protected readonly unavailable = computed(() => {
+    if (this.disabled()) return true;
+    const command = this.command();
+    return command !== undefined && this.commands?.canExecute(command)() !== true;
+  });
+
+  /** The accessible name and the tooltip that are shown. */
+  protected readonly label = computed(
+    () => this.ariaLabel() ?? this.commands?.list().find(({ id }) => id === this.command())?.tool?.title,
+  );
+
+  /** Runs the command, when there is one. */
+  protected run(): void {
+    const command = this.command();
+    if (command !== undefined) void this.commands?.execute(command, this.commandInput());
+  }
 }
