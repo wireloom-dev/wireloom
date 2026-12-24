@@ -1,6 +1,6 @@
 # WP-003: hand the examples application to the generated routes, and name the parity command
 
-Status: open
+Status: accepted
 Requested by: agent-003 on 2026-12-23
 Blocks: US-003-03, last criterion ("no hand-edited route file exists"), and the command name of US-003-06
 
@@ -35,3 +35,5 @@ printed by `node e2e/parity/run.mjs --report`.
 Nothing waits. No spec opens `/` any more, so the change cannot break one.
 
 ## Outcome
+
+Accepted 2026-12-23. `Empty` keeps its route beside the generated ones; no page is added to that file by hand.
