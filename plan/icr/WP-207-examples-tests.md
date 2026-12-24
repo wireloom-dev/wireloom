@@ -1,6 +1,6 @@
 # WP-207: a test target for the examples application, with one consumer test per harness
 
-Status: open
+Status: accepted
 Requested by: agent-207 on 2026-12-23
 Blocks: "the examples app has at least one consumer-style test per harness that uses only the public testing API" (US-207-06)
 
@@ -123,3 +123,5 @@ sources, so a missing export of the built package would not be seen.
 and in Chromium, and `packages/primitives/testing/harnesses.spec.ts` does the same for a headless one.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

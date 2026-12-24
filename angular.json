@@ -32,6 +32,14 @@
           },
           "defaultConfiguration": "production"
         },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "buildTarget": "examples:build:development",
+            "tsConfig": "apps/examples/tsconfig.spec.json",
+            "watch": false
+          }
+        },
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
@@ -256,6 +264,7 @@
             "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
             "include": ["**/*.browser.spec.ts"],
             "browsers": ["chromium"],
+            "isolate": true,
             "headless": true
           }
         }
@@ -323,6 +332,7 @@
             "coverageExclude": ["**/*.spec.ts", "**/*.test-d.ts", "**/public-api.ts", "**/index.ts"],
             "include": ["**/*.browser.spec.ts"],
             "browsers": ["chromium"],
+            "isolate": true,
             "headless": true
           }
         }

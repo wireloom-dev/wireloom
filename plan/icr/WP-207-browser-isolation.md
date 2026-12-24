@@ -1,6 +1,6 @@
 # WP-207: a page of its own for every browser spec
 
-Status: open
+Status: accepted
 Requested by: agent-207 on 2026-12-23
 Blocks: a dependable `pnpm verify`. `core:test-browser` fails in some runs, also without the files of WP-207
 
@@ -52,3 +52,5 @@ The two browser specs of WP-207 put `Node` back themselves (`beforeAll`). That c
 specs are not mine and still fail in some runs.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

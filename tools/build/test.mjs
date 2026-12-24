@@ -24,4 +24,6 @@ for (const project of ['primitives', 'core']) {
     }
   }
 }
+// Against the built packages, as an application. Examples are not measured.
+run(bin('ng test examples'));
 checkCoverage(reports);

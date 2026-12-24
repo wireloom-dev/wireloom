@@ -1,6 +1,6 @@
 # WP-207: the names of the testing entry points in the glossary
 
-Status: open
+Status: accepted
 Requested by: agent-207 on 2026-12-23
 Blocks: nothing. The names are exported by this branch and are not in the glossary yet
 
@@ -38,3 +38,5 @@ repository, and an application would have to install it for four classes that ne
 The names are used as above.
 
 ## Outcome
+
+Accepted 2026-12-23 as proposed.

@@ -177,6 +177,20 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 **interceptor**: a function `(changes, next) => next(changes)` that sees every transaction before the application does.
 **behaviour**: code that runs in the injection context of each node, edge or flow, registered with `provideNodeBehavior()` and its siblings; the hook for plugins that attach to every element.
 
+## Testing an application
+
+Exported by `@wireloom/primitives/testing`, and by `@wireloom/core/testing`, which adds nothing.
+
+| Term | Meaning |
+|---|---|
+| **harness** | An object that finds a part of a flow in a test, reports its state and acts on it as a user does. |
+| `FlowHarness` | A flow, from `FlowHarness.find(fixture, id)`. Finds nodes and edges by id; `connect`, `pan`, `zoom`, `marquee`, `press`, `advance`, `settle`. |
+| `NodeHarness`, `EdgeHarness`, `HandleHarness` | One node, edge or handle. |
+| `SampleDriver` | The public sample driver. It names elements, and the flow resolves them. |
+| `provideWireloomTesting(options)`, `WireloomTestingOptions` | Repeatable flows: ids that count up, sizes from the options, a `ManualClock`, transitions that jump unless `animate` is set. |
+| `HandleToPlace` | What the option `handlePosition` is asked about. |
+| `PointerOptions`, `DragOptions` | What is special about a sample or a drag of the driver. |
+
 ## Commands
 
 `viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch` (add, update and remove in one step), `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`.
