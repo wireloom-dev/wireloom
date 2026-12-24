@@ -8,9 +8,9 @@
   "relative": [
     {
       "scenario": "first-render",
-      "sizes": [1000],
+      "sizes": [1000, 5000],
       "metric": "paint",
-      "max": 1.2
+      "max": 1
     },
     {
       "scenario": "drag-one",
@@ -50,6 +50,24 @@
     },
     {
       "scenario": "marquee",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "replace-all",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "update-data",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "select-all",
       "sizes": [1000, 5000],
       "metric": "frame",
       "max": 1

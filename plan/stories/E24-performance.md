@@ -86,11 +86,11 @@ Note: The renderer packages of wave 7 reuse this harness.
 
 <a id="US-312-03"></a>
 
-### US-312-03 · First render stays within the agreed margin
+### US-312-03 · First render is no slower than in React Flow
 
-*system* · As an application developer, I want the first render of a flow to stay within the agreed margin of React Flow, so that a page with a diagram does not load slower because it is built with this library.
+*system* · As an application developer, I want the first render of a flow to be no slower than in React Flow, so that a page with a diagram does not load slower because it is built with this library.
 
-- First render is within the margin agreed in `docs/standards/quality.md`, provisionally 20 percent of the reference at 1k nodes.
+- First render is no slower than the reference at 1k and 5k nodes, with the default options (D14).
 - The number comes from the first-render scenario of the benchmark, measured against the React Flow 13 reference on the same machine and browser.
 
 <a id="US-312-04"></a>

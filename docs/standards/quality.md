@@ -86,11 +86,15 @@ For the primitives, the kit and the extensions. All mechanical, all linted.
 
 Measured by the benchmark harness (WP-302) against a React Flow 13 build of the same scenario, on the same machine and browser. Provisional until WP-012 and WP-302 produce numbers; WP-312 makes them blocking.
 
+The owner's requirement (D14): as fast as React Flow or faster in every scenario, with the default options. An option, another renderer or WebAssembly may make a flow faster still, but must not be needed to meet the table.
+
 | Scenario | Budget |
 |---|---|
 | Drag one node, 1k and 5k nodes | Frame time no worse than the reference; views re-executed: the node and its connected edges only |
 | Pan and zoom, 5k nodes | No worse than the reference; no node view and no edge view re-executed |
-| First render, 1k nodes | Within 20 percent of the reference |
+| First render, 1k and 5k nodes | No worse than the reference |
+| Replace all nodes, select all, marquee, connect, 1k and 5k nodes | No worse than the reference |
+| Heap of a mounted flow, 1k nodes | No larger than the reference; reported until it is met |
 | Update the data of one node among 10k | One node view re-executed |
 | Native listeners of one flow | The same number for 10 nodes and for 10k nodes |
 | Closest handle, marquee and visible-element queries at 10k nodes | No node outside the query area is visited |

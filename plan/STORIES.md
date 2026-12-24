@@ -689,7 +689,7 @@ Every performance claim is a number measured against React Flow on the same scen
 | [US-302-05](stories/E24-performance.md#US-302-05) | The harness measures any edge layer | system | extension-author | [WP-302](work-packages/WP-302-bench-harness.md) |
 | [US-312-01](stories/E24-performance.md#US-312-01) | Editing is no slower than in React Flow | system | end-user | [WP-312](work-packages/WP-312-stabilise-perf.md) |
 | [US-312-02](stories/E24-performance.md#US-312-02) | Faster where the design promises it | system | end-user | [WP-312](work-packages/WP-312-stabilise-perf.md) |
-| [US-312-03](stories/E24-performance.md#US-312-03) | First render stays within the agreed margin | system | app-developer | [WP-312](work-packages/WP-312-stabilise-perf.md) |
+| [US-312-03](stories/E24-performance.md#US-312-03) | First render is no slower than in React Flow | system | app-developer | [WP-312](work-packages/WP-312-stabilise-perf.md) |
 | [US-312-04](stories/E24-performance.md#US-312-04) | A destroyed flow leaves nothing behind | system | app-developer | [WP-312](work-packages/WP-312-stabilise-perf.md) |
 | [US-312-05](stories/E24-performance.md#US-312-05) | Pay only for what I import | system | app-developer | [WP-312](work-packages/WP-312-stabilise-perf.md) |
 | [US-312-06](stories/E24-performance.md#US-312-06) | The budgets are a blocking gate | system | maintainer | [WP-312](work-packages/WP-312-stabilise-perf.md) |

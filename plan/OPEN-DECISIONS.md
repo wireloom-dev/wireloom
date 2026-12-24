@@ -17,6 +17,7 @@ Decisions only the repository owner can make. Each open one has a recommended de
 | D11 | Test oracle: live upstream package or recorded results | Open. Default: live, as a development dependency of one private package | WP-005 |
 | D12 | Three npm packages or one with three entry points | Open. Default: three packages (`kernel`, `primitives`, `core`) | WP-000 |
 | D13 | Agent support: what is in 1.0 | Requirement given 2026-12-23 (first-class WebMCP; AG-UI and A2UI where relevant). Open: the cut. Default: the tool catalogue and the WebMCP adapter in 1.0, AG-UI and A2UI as extension packages ([ADR-0017](../docs/adr/0017-agent-tools.md)) | WP-001 |
+| D14 | Performance | **Decided 2026-12-24: as fast as React Flow or faster, with the default options** | done |
 
 ## D1 · Names
 
@@ -113,6 +114,14 @@ The owner asked for first-class WebMCP support, and for AG-UI and A2UI where the
 - **Off by default.** Tools exist only where the application provides `withAgentTools()`. This is a security default and is not proposed as a choice.
 
 Decide before WP-001, because the tool metadata of a command and the `FlowTools` contract are frozen there.
+
+## D14 · Performance (decided)
+
+The owner's words: "I need react level or even better performance, or use WASM / WEBGL, if needed to get best performance out of the box".
+
+- **Requirement.** No scenario of the benchmark is slower than React Flow 13 at 1k and 5k nodes, with the default options. The margin of 20 percent for the first render is gone.
+- **When.** Not only at the end: the work starts now, on a branch of the integrator. WP-312 finishes it, takes the final numbers on a quiet machine and makes them blocking.
+- **Canvas, WebGL, WebAssembly.** Used where a profile shows that they help. Nodes are Angular templates, so they stay elements; a canvas can draw edges.
 
 ## Prerequisites on the development machine
 
