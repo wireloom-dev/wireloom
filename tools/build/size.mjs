@@ -3,15 +3,17 @@
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { entryPoints } from './packages.mjs';
 import { root } from './run.mjs';
 
 const budgets = JSON.parse(readFileSync(join(root, 'tools/build/size-budgets.json'), 'utf8'));
 let failed = false;
-for (const entry of entryPoints()) {
+
+async function bundle(input) {
   const result = await build({
-    entryPoints: [entry.module],
+    ...input,
     bundle: true,
     minify: true,
     write: false,
@@ -21,23 +23,41 @@ for (const entry of entryPoints()) {
     define: { ngDevMode: 'false' },
     external: ['@angular/*', '@wireloom/*', 'rxjs', 'rxjs/*', 'tslib'],
   });
-  const bytes = gzipSync(result.outputFiles[0].contents).length;
+  return result.outputFiles[0];
+}
+
+function check(id, { contents, text }) {
+  const bytes = gzipSync(contents).length;
   // Texts that exist only behind `ngDevMode`. `[Wireloom]` starts everything `FlowDiagnostics` prints.
-  if (result.outputFiles[0].text.includes('[Wireloom]')) {
-    console.error(`size: ${entry.id} ships development code.`);
+  if (text.includes('[Wireloom]')) {
+    console.error(`size: ${id} ships development code.`);
     failed = true;
   }
-  const budget = budgets[entry.id];
+  const budget = budgets[id];
   const over = budget === undefined || bytes > budget;
   failed ||= over;
   console.log(
-    `size: ${entry.id.padEnd(28)} ${String(bytes).padStart(7)} B of ${budget ?? 'NO BUDGET'}${over ? '  <-- over' : ''}`,
+    `size: ${id.padEnd(28)} ${String(bytes).padStart(7)} B of ${budget ?? 'NO BUDGET'}${over ? '  <-- over' : ''}`,
   );
+}
+
+for (const entry of entryPoints()) {
+  check(entry.id, await bundle({ entryPoints: [entry.module] }));
 
   // Additional components must cost nothing unless imported.
   if (entry.id === 'core' && /['"]@wireloom\/core\//.test(readFileSync(entry.module, 'utf8'))) {
     console.error('size: the primary entry of @wireloom/core imports a secondary entry point.');
     failed = true;
+  }
+
+  // Neither may the schemas and the validator of the agent tools: everything but them, as an application
+  // that uses no tool would bundle it. It has a budget of its own, so the tools cannot leak into the rest.
+  if (entry.id === 'kernel') {
+    const namesOf = async (module) => Object.keys(await import(pathToFileURL(module)));
+    const tools = new Set(await namesOf(join(root, 'dist/kernel/lib/tools/index.js')));
+    const others = (await namesOf(entry.module)).filter((name) => !tools.has(name));
+    const contents = `export { ${others.join(', ')} } from ${JSON.stringify(entry.module)};`;
+    check('kernel-without-tools', await bundle({ stdin: { contents, resolveDir: root } }));
   }
 }
 if (failed) process.exit(1);

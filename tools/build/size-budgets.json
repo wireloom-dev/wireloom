@@ -1,5 +1,6 @@
 {
-  "kernel": 30000,
+  "kernel": 42000,
+  "kernel-without-tools": 34000,
   "primitives": 45000,
   "primitives-testing": 8000,
   "primitives-webmcp": 6000,

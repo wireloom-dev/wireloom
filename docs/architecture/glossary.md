@@ -198,6 +198,12 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | **confirmation** | The `confirm` option: the function asked before a consequential command runs for an agent. |
 | **adapter** | The translation of the catalogue to one protocol. It holds no flow logic and no validation. |
 | `validateInput(schema, value)`, `describeFlow(document, options)`, the model schemas | The pure half, in the kernel directory `tools`: validation against the supported subset of JSON Schema, the compact description of a flow, and the data model as JSON Schema. |
+| `modelSchemas` | The data model as JSON Schema, by type name: `modelSchemas.Node`. |
+| `validateSchema(schema)` | What is wrong with the schema of a tool; empty when the validator supports it. Called when a command is registered. |
+| `InputLimits`, `defaultInputLimits` | How much work an input may cause. |
+| `FlowProjection`, `projectNode(node, projection)`, `projectEdge(edge, projection)` | The projection in the kernel, and an element as an agent sees it. `AgentProjection` of the primitives is assignable to it. |
+| `pickProperties`, `makeOptional`, `arrayOf` | Build the input schema of a command from the model schemas. |
+| `toolResult(result)`, `toolRefusal(code, message, issues)` | The two answers of a call. |
 | `withWebMcp()`, **binding** | The WebMCP adapter and the one file that names the browser API or Angular's WebMCP API. |
 | `provideWebMcpTesting()`, `WebMcpTestingController` | The fake model context for unit tests, in `@wireloom/primitives/webmcp/testing`. |
 | `injectAgUi()` | The AG-UI adapter (`@wireloom/plugins/ag-ui`): `tools`, `context` and `state` for the run input, `handle(event)` for the event stream, `run` for what the agent is doing. |
