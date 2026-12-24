@@ -199,6 +199,16 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `WlContextMenu`, `[wlContextMenu]`, `#x="wlContextMenu"` | The directive that opens a menu for a node, an edge, the selection or the pane. Takes one template, or one per kind. |
 | `WlMenu`, `[wlMenu]`; `WlMenuItem`, `button[wlMenuItem]` | The element of a menu, and an entry that runs a command. |
 | `ContextMenuTarget`, `ContextMenuKind`, `ContextMenuTemplates` | What was right-clicked and where; its kind; the templates per kind. |
+| `WlLasso`, `[wlLasso]` | The directive that selects with a free shape, in place of the marquee or beside it. Input `lassoMode`. |
+| `LassoMode` | `replace` or `complement`. |
+| `WlFreehand`, `[wlFreehand]` | The directive that draws freehand annotations. Inputs `freehandColor`, `freehandWidth`. |
+| `FreehandNode`, `freehandNodeTypes` | The component of the node type `freehand`, and the map for `[nodeTypes]`. |
+| `FreehandData`, `FreehandNodeType` | The data of a stroke node, and the node. |
+| `WlGrouping`, `[wlGrouping]`, `#x="wlGrouping"` | The directive that gives a flow groups and collapsing. Inputs `groupType`, `groupPadding`, `groupOnDrop`, `collapsedSize`, `collapsedType`. |
+| `injectGrouping()`, `FlowGrouping` | `create`, `dissolve`, `collapse`, `expand`, `toggle`, `isCollapsed`, `canCreate`, `canDissolve`, `canCollapse`, `canExpand`. |
+| `CreateGroupOptions`, `GroupTargets`, `CollapseOptions` | What an operation is about: the nodes, the data of a new group, and whether `by: 'children'` or `by: 'edges'` is hidden. |
+| `parentsFirst` | The nodes with each parent before its children, for a `controlled` application. |
+| `data.wlGrouping` | The reserved key under which a node and an edge keep what is collapsed. |
 
 ## Layout
 

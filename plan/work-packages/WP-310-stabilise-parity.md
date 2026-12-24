@@ -171,6 +171,9 @@ Read-only, pinned at `510a0c407862`. Port behaviour, not code style; never impor
 ## Notes and pitfalls
 
 - While this lane is open no agent work package may own a path inside its scope; plugin work in wave 7 goes through interface change requests.
+- Accepted and not applied yet: `plan/icr/WP-412-node-types-of-a-plugin.md` (a plugin brings its node types; then take `[nodeTypes]` out of the guide and the example of the freehand strokes). Report the bytes: `application` has almost none left.
+- Accepted and not applied yet: `plan/icr/WP-411-nodes-of-a-template.md`, `NodesState.isDeclared(id)`: `changeParent()` and `wlGrouping` leave a node of a template alone instead of moving it. Test `changeParent()` first, the request only read its code.
+- `AutoPan` is not public, so a lasso that replaces the marquee does not pan at the edge (`plan/reports/WP-412.md`). Decide in the API review.
 
 ## Start and finish
 

@@ -4,6 +4,92 @@
 
 ```ts
 
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
+
+// @public
+export interface FreehandData extends Record<string, unknown> {
+    readonly color: string;
+    readonly points: readonly (readonly [number, number])[];
+    readonly width: number;
+}
+
+// @public
+export class FreehandNode {
+    protected readonly d: Signal<string>;
+    protected readonly selected: Signal<boolean>;
+    protected readonly stroke: Signal<Stroke | null>;
+    // (undocumented)
+    static ɵcmp: i0.ɵɵComponentDeclaration<FreehandNode, "wl-freehand-node", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<FreehandNode, never>;
+}
+
+// @public
+export type FreehandNodeType = Node_2<FreehandData, typeof freehandType>;
+
+// @public
+export const freehandNodeTypes: {
+    readonly freehand: typeof FreehandNode;
+};
+
+// @public
+export type LassoMode = 'replace' | 'complement';
+
+// @public
+export class WlFreehand {
+    constructor();
+    readonly freehandColor: InputSignal<string>;
+    readonly freehandWidth: InputSignalWithTransform<number, unknown>;
+    readonly wlFreehand: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlFreehand, "wire-loom[wlFreehand], [wlFlow][wlFreehand], wl-flow-provider[wlFreehand]", never, {
+        "wlFreehand": {
+            "alias": "wlFreehand";
+            "required": false;
+            "isSignal": true;
+        };
+        "freehandColor": {
+            "alias": "freehandColor";
+            "required": false;
+            "isSignal": true;
+        };
+        "freehandWidth": {
+            "alias": "freehandWidth";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlFreehand, never>;
+}
+
+// @public
+export class WlLasso {
+    constructor();
+    readonly lassoMode: InputSignal<LassoMode>;
+    readonly wlLasso: InputSignalWithTransform<boolean, unknown>;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlLasso, "wire-loom[wlLasso], [wlFlow][wlLasso], wl-flow-provider[wlLasso]", never, {
+        "wlLasso": {
+            "alias": "wlLasso";
+            "required": false;
+            "isSignal": true;
+        };
+        "lassoMode": {
+            "alias": "lassoMode";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlLasso, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```

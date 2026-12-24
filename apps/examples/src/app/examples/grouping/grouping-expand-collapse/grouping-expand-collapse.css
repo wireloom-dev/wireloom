@@ -1,0 +1,65 @@
+/* The flow is styled by the stylesheet of the application. */
+app-grouping-expand-collapse .angular-flow__panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+app-grouping-tools {
+  display: contents;
+}
+
+.step,
+.area {
+  display: block;
+  box-sizing: border-box;
+  border: 1px solid #7a9cc6;
+  border-radius: 6px;
+  color: #222;
+}
+
+.step {
+  width: 130px;
+  padding: 10px 12px;
+  background: #fff;
+}
+
+.area {
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  background: rgb(122 156 198 / 15%);
+}
+
+.area.closed {
+  background: #dfeaf7;
+}
+
+.selected > .step,
+.selected > .area {
+  border-color: #1f4e85;
+  box-shadow: 0 0 0 1px #1f4e85;
+}
+
+.fold {
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.step .fold {
+  float: right;
+  margin: -2px -8px;
+}
+
+.fold::before {
+  content: '\25BE  ' / '';
+}
+
+.fold[aria-expanded='false']::before {
+  content: '\25B8  ' / '';
+}

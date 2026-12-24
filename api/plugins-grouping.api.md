@@ -4,6 +4,99 @@
 
 ```ts
 
+import { Dimensions } from '@wireloom/kernel';
+import * as i0 from '@angular/core';
+import { InputSignal } from '@angular/core';
+import { InputSignalWithTransform } from '@angular/core';
+import { Node as Node_2 } from '@wireloom/kernel';
+import { Signal } from '@angular/core';
+
+// @public
+export interface CollapseOptions extends GroupTargets {
+    readonly by?: 'children' | 'edges';
+}
+
+// @public
+export interface CreateGroupOptions {
+    readonly data?: Readonly<Record<string, unknown>>;
+    readonly nodes?: readonly string[];
+}
+
+// @public
+export interface FlowGrouping {
+    readonly canCollapse: Signal<boolean>;
+    readonly canCreate: Signal<boolean>;
+    readonly canDissolve: Signal<boolean>;
+    readonly canExpand: Signal<boolean>;
+    collapse(options?: CollapseOptions): string[];
+    create(options?: CreateGroupOptions): string | null;
+    dissolve(options?: GroupTargets): Promise<string[]>;
+    expand(options?: GroupTargets): string[];
+    isCollapsed(id: string): boolean;
+    toggle(id: string): void;
+}
+
+// @public
+export interface GroupTargets {
+    readonly nodes?: readonly string[];
+}
+
+// @public
+export function injectGrouping(): FlowGrouping;
+
+// @public
+export function parentsFirst<NodeType extends Node_2>(nodes: readonly NodeType[]): NodeType[];
+
+// @public
+export class WlGrouping implements FlowGrouping {
+    constructor();
+    readonly canCollapse: Signal<boolean>;
+    readonly canCreate: Signal<boolean>;
+    readonly canDissolve: Signal<boolean>;
+    readonly canExpand: Signal<boolean>;
+    collapse(input?: CollapseOptions): string[];
+    readonly collapsedSize: InputSignal<Readonly<Dimensions> | null>;
+    readonly collapsedType: InputSignal<string | null>;
+    create(input?: CreateGroupOptions): string | null;
+    dissolve(input?: GroupTargets): Promise<string[]>;
+    expand(input?: GroupTargets): string[];
+    readonly groupOnDrop: InputSignalWithTransform<boolean, unknown>;
+    readonly groupPadding: InputSignalWithTransform<number, unknown>;
+    readonly groupType: InputSignal<string | readonly string[]>;
+    isCollapsed(id: string): boolean;
+    toggle(id: string): void;
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlGrouping, "wire-loom[wlGrouping], [wlFlow][wlGrouping], wl-flow-provider[wlGrouping]", ["wlGrouping"], {
+        "groupType": {
+            "alias": "groupType";
+            "required": false;
+            "isSignal": true;
+        };
+        "groupPadding": {
+            "alias": "groupPadding";
+            "required": false;
+            "isSignal": true;
+        };
+        "groupOnDrop": {
+            "alias": "groupOnDrop";
+            "required": false;
+            "isSignal": true;
+        };
+        "collapsedSize": {
+            "alias": "collapsedSize";
+            "required": false;
+            "isSignal": true;
+        };
+        "collapsedType": {
+            "alias": "collapsedType";
+            "required": false;
+            "isSignal": true;
+        };
+    }, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlGrouping, never>;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```
