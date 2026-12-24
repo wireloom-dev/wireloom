@@ -221,9 +221,6 @@ export const EDGE_BEHAVIORS: ExtensionToken<FlowBehavior>;
 export const EDGE_CONTEXT: InjectionToken<EdgeContext>;
 
 // @public
-export const EDGE_LAYER: InjectionToken<EdgeLayer>;
-
-// @public
 export const EDGE_PATHS: ExtensionToken<EdgePathMap>;
 
 export { EdgeChange }
@@ -326,7 +323,7 @@ export abstract class EdgesState {
     abstract readonly markers: Signal<readonly MarkerProps[]>;
     abstract readonly selectedIds: Signal<readonly string[]>;
     abstract setEdges(edges: ListUpdate<Edge>): void;
-    abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
+    abstract takeChangedIds(nodeIds?: readonly string[], reader?: 'spatial' | 'layer'): readonly string[];
     abstract takeWrites(nodes: ReadonlyMap<string, number>): Iterable<string>;
     abstract updateEdge(id: string, update: ElementUpdate<Edge>, options?: UpdateOptions): void;
     abstract updateEdgeData(id: string, update: ElementUpdate<Edge, Partial<NonNullable<Edge['data']>>>, options?: UpdateOptions): void;
@@ -1538,7 +1535,7 @@ export abstract class NodesState {
     abstract readonly selectedIds: Signal<readonly string[]>;
     abstract setMeasurements(measurements: readonly NodeMeasurement[]): void;
     abstract setNodes(nodes: ListUpdate<Node_2>): void;
-    abstract takeChangedIds(): readonly string[];
+    abstract takeChangedIds(reader?: 'spatial' | 'layer'): readonly string[];
     abstract takeWrites(): ReadonlyMap<string, number>;
     abstract updateNode(id: string, update: ElementUpdate<Node_2>, options?: UpdateOptions): void;
     abstract updateNodeData(id: string, update: ElementUpdate<Node_2, Partial<Node_2['data']>>, options?: UpdateOptions): void;
@@ -1606,6 +1603,9 @@ export interface ProOptions {
 
 // @public
 export function provideEdgeBehavior(behavior: FlowBehavior): Provider[];
+
+// @public
+export function provideEdgeLayer(create: () => EdgeLayer): Provider;
 
 // @public
 export function provideFlow(): Provider[];
@@ -2082,7 +2082,6 @@ export class WlEdge extends WlEdgeView {
 
 // @public
 export class WlEdgeLayer {
-    constructor();
     readonly drawn: Signal<ReadonlySet<string>>;
     offer(ids: Signal<readonly string[]>): void;
     // (undocumented)

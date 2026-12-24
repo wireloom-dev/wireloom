@@ -9,6 +9,7 @@
 *.ico binary
 *.woff binary
 *.woff2 binary
+*.wasm binary
 
 # Generated plan artefacts: keep them out of language stats and collapse them in diffs.
 plan/manifest.json linguist-generated=true

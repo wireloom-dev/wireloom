@@ -85,6 +85,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `DirectiveSources` | The nodes and edges that `wlNode` and `wlEdge` define in a template. |
 | `PortalRegistry` | Templates rendered in another layer. |
 | `EdgeLayer` | The renderer seam for edges: SVG by default, Canvas or WebGL as extensions. |
+| `provideEdgeLayer(create)` | Provides an `EdgeLayer` for the flows below. A renderer package wraps it, as `provideCanvasEdgeLayer()` does. |
 | `FlowAnnouncer` | What is spoken to assistive technology. |
 | `FlowDiagnostics` | Error codes, development checks, the debug log. |
 | `FlowTools` | The door for agents: the catalogue of exposed tools as a signal, and `call(name, input)`. Empty unless `withAgentTools()` is provided. |
@@ -294,6 +295,16 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `CollabAwareness`, `AwarenessState` | What the flow needs of the awareness of a Yjs provider; what one client says about itself. |
 | `LocalAwareness` | An awareness for clients in one page, for tests and demonstrations. |
 | `wireloom` | The map of a `Y.Doc` and the field of the awareness that belong to the flow. |
+
+## Compute (`@wireloom/compute`)
+
+| Name | Meaning |
+|---|---|
+| **kernel** (compute) | A calculation in WebAssembly with a fallback in JavaScript that gives the same results. Not `@wireloom/kernel`. |
+| `injectCompute()`, `Compute`, `ComputeOptions` | The kernels for the caller: `forceLayout(graph, signal)` and `backend`. The application makes the worker. |
+| `serveCompute()`, `ComputePort` | The side of the worker. |
+| `ComputeBackend` | What a result was computed in: `'wasm'` or `'js'`. |
+| `ForceGraph`, `ForceNode`, `ForceEdge`, `ForceLayout` | The plain data of a force layout. A `LayoutGraph` is a `ForceGraph`, and a `ForceLayout` is a `LayoutResult`. |
 
 ## Custom element (`@wireloom/elements`)
 

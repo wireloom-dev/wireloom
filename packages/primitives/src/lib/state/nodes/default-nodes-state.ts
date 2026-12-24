@@ -279,9 +279,9 @@ export class DefaultNodesState extends NodesState {
     });
   }
 
-  override takeChangedIds(): readonly string[] {
+  override takeChangedIds(reader?: 'spatial' | 'layer'): readonly string[] {
     this.takePending();
-    return this.nodes.takeChangedIds();
+    return this.nodes.takeChangedIds(reader);
   }
 
   override takeWrites(): ReadonlyMap<string, number> {

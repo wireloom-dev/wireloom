@@ -1,6 +1,14 @@
 import { Component, signal, type Provider, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EDGE_LAYER, EdgeLayer, Wireloom, WlNodeType, type Edge, type EdgeRenderer, type Node } from '@wireloom/core';
+import {
+  EdgeLayer,
+  Wireloom,
+  WlNodeType,
+  provideEdgeLayer,
+  type Edge,
+  type EdgeRenderer,
+  type Node,
+} from '@wireloom/core';
 import { provideWireloomTesting } from '@wireloom/primitives/testing';
 import { CanvasPage, node, openPage } from './canvas-page.test-d';
 import { CanvasEdgeLayer } from './canvas-edge-layer';
@@ -79,6 +87,26 @@ describe('flows that share the layer', () => {
   });
 });
 
+it('never makes the SVG of an edge that it draws', async () => {
+  fakeCanvas();
+  const made: (string | null)[] = [];
+  const observer = new MutationObserver((records) => {
+    for (const { addedNodes } of records) {
+      for (const added of addedNodes) if (added instanceof Element) made.push(...svgIds(added));
+    }
+  });
+  observer.observe(document, { childList: true, subtree: true });
+  const { root, page, flow } = await openPage((view) => {
+    graph(view);
+    view.edges.update((edges) => [...edges, line('ac', 'a', 'c', { className: 'mine' })]);
+  }, provideCanvasEdgeLayer());
+  page.edges.update((edges) => [...edges, line('ca', 'c', 'a')]);
+  await flow.settle();
+  observer.disconnect();
+  expect(root.querySelector('canvas')).not.toBeNull();
+  expect([...new Set(made)]).toEqual(['ac']);
+});
+
 describe('without a canvas', () => {
   it('has every edge as SVG when the browser has no context', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -100,7 +128,7 @@ describe('without a canvas', () => {
     }
     const { root, flow } = await openPage(graph, [
       provideCanvasEdgeLayer({ levelOfDetail: { below: 2 } }),
-      { provide: EDGE_LAYER, useClass: Nothing },
+      provideEdgeLayer(() => new Nothing()),
     ]);
     expect(svgIds(root)).toEqual(['ab', 'bc']);
     expect(root.querySelector('[aria-describedby$="-stop"]')).toBeNull();

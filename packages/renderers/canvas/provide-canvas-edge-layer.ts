@@ -10,12 +10,12 @@ import {
   type Provider,
 } from '@angular/core';
 import {
-  EDGE_LAYER,
   EdgeLayer,
   EdgesState,
   NodesState,
   injectFlowRuntime,
   injectNodeContext,
+  provideEdgeLayer,
   provideFlowBehavior,
   provideFlowCommand,
   provideFlowKeys,
@@ -129,7 +129,7 @@ const onEdges = ({ target }: KeySample): boolean =>
  */
 export function provideCanvasEdgeLayer(options: CanvasEdgeLayerOptions = {}): Provider[] {
   return [
-    { provide: EDGE_LAYER, useFactory: () => new CanvasEdgeLayer(options) },
+    provideEdgeLayer(() => new CanvasEdgeLayer(options)),
     provideFlowBehavior(startCanvas),
     // Without `tool`: where the keyboard of a person is, is not the business of an agent.
     provideFlowCommand<{ to: CursorStep; from?: string }, boolean>({

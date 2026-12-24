@@ -1,5 +1,5 @@
 import { Directive } from '@angular/core';
-import { EDGE_LAYER, EdgeLayer, edgeFlags, type Edge, type EdgeRenderer, type EdgeScene } from '@wireloom/core';
+import { EdgeLayer, edgeFlags, provideEdgeLayer, type Edge, type EdgeRenderer, type EdgeScene } from '@wireloom/core';
 
 /** Draws the lines of plain edges on a canvas. */
 class CanvasLines extends EdgeLayer {
@@ -47,6 +47,6 @@ class CanvasLines extends EdgeLayer {
 
 @Directive({
   selector: 'wire-loom[appCanvasLines], wl-flow-provider[appCanvasLines]',
-  providers: [{ provide: EDGE_LAYER, useFactory: () => new CanvasLines() }],
+  providers: [provideEdgeLayer(() => new CanvasLines())],
 })
 export class CanvasEdges {}

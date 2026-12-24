@@ -1,6 +1,6 @@
 # WP-421: no SVG for edges a layer draws, when nothing is hydrated
 
-Status: accepted
+Status: done
 Requested by: agent-421 on 2026-12-24
 Blocks: nothing, nice to have
 
@@ -18,4 +18,4 @@ The guide says that the canvas does not make the first render faster.
 
 ## Outcome
 
-Accepted, and left to WP-312, which has the rest of the first render. It has to stay within the size limits of D14.
+Done on `perf/edge-scene`. The edges a layer draws are left out of SVG from the first render on, unless the element of `wlEdgeLayer` has the content of the server: then they are SVG until the canvas is there, as before. A layer that gives up still brings the SVG back. An edge whose node is not measured yet has no SVG and is hidden in the scene; an SVG edge without end points shows nothing either. Numbers: "After the measurement of WP-422" in ADR-0023.

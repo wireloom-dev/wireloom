@@ -4,7 +4,6 @@ import { bootstrapApplication, provideClientHydration, type BootstrapContext } f
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { edgePaths, type Edge } from '@wireloom/kernel';
 import {
-  EDGE_LAYER,
   EdgeLayer,
   FLOW_OVERRIDES,
   FlowMeasurer,
@@ -12,6 +11,7 @@ import {
   ViewportState,
   injectEdgeContext,
   injectFlowEvent,
+  provideEdgeLayer,
   provideWireloom,
   withEdgePaths,
   type EdgeRenderer as LayerRenderer,
@@ -312,7 +312,7 @@ describe('hydration', () => {
   it('is done before a renderer takes edges over', async () => {
     const { app, server, moved } = await hydrate(
       'edges-with-layer',
-      [{ provide: EDGE_LAYER, useClass: Layer }],
+      [provideEdgeLayer(() => new Layer())],
       [{ provide: ViewportState, useClass: FakeViewportState }],
     );
     expect(server.filter((element) => element.matches('.angular-flow__edge'))).toHaveLength(4);

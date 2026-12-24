@@ -1,6 +1,13 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { EDGE_LAYER, Wireloom, provideWireloom, withEdgePaths, type EdgePathFn, type XYPosition } from '@wireloom/core';
+import {
+  Wireloom,
+  provideEdgeLayer,
+  provideWireloom,
+  withEdgePaths,
+  type EdgePathFn,
+  type XYPosition,
+} from '@wireloom/core';
 import { injectFlowTools, withAgentTools } from '@wireloom/primitives/agent-tools';
 import {
   Controlled,
@@ -100,7 +107,7 @@ describe('an edge with control points', () => {
         return null;
       }
     }
-    await open(Editor, undefined, [{ provide: EDGE_LAYER, useFactory: () => new Layer() }]);
+    await open(Editor, undefined, [provideEdgeLayer(() => new Layer())]);
     expect(asked).toContain('ab');
   });
 });

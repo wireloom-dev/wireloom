@@ -20,6 +20,7 @@ npm install @wireloom/layout @dagrejs/dagre
 | `elkEngine()` | `@wireloom/layout/elk` | `elkjs` | directed graphs of any size, and all other algorithms of ELK |
 | `treeEngine()` | `@wireloom/layout/d3-hierarchy` | `d3-hierarchy` | trees; it is the fastest |
 | `forceEngine()` | `@wireloom/layout/d3-force` | `d3-force` | graphs without a direction |
+| `injectCompute().forceLayout` | [`@wireloom/compute`](/guides/plugins-compute) | none | graphs without a direction, from some hundred nodes on |
 
 You import one engine and pay for one. This is what a library adds to your application, minified and compressed with gzip. Our own part is about 5 kB, whichever engine you take.
 

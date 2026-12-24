@@ -7,7 +7,7 @@ How many agents build this library at the same time without ever editing the sam
 1. **One work package, one branch, one agent.** You claim a work package by creating its branch. Git refuses to create a branch twice, so the claim is atomic.
 2. **Edit only the paths your work package owns**, plus files named after your work package in the drop directories. `node tools/plan/check-ownership.mjs` enforces this before every push and in CI.
 3. **Never edit a shared path.** If you need a change outside your paths, write an interface change request and the integrator makes it.
-4. **`main` is always green and has a single writer.** Only the integrator merges, one work package at a time, after a rebase and all gates.
+4. **`main` is always green and has a single writer.** Only the integrator writes to it, after all gates. It is a straight line: one commit for each finished step, and no merge commits.
 5. **Done means your report is on `main`.** `plan/reports/WP-xxx.md` is the only status record; there is no board file to keep in sync.
 
 ## Why collisions cannot happen
@@ -45,7 +45,7 @@ flowchart LR
   E -- no --> I[verify + ownership check]
   I --> J[write report]
   J --> K[hand over]
-  K --> L[integrator: rebase, gates, merge]
+  K --> L[integrator: gates, one commit on main]
   L --> M[report on main = done]
 ```
 
@@ -56,7 +56,7 @@ flowchart LR
 5. **Verify.** `pnpm verify` and `node tools/plan/check-ownership.mjs`. Rebase on `main` before handing over.
 6. **Report.** Add `plan/reports/WP-110.md` from the template in [reports/README.md](reports/README.md).
 7. **Hand over.** Push the branch or tell the integrator it is ready. Do not merge it yourself, and do not force-push after handing over.
-8. **Merge.** The integrator rebases, runs every gate and merges with `--no-ff` so `main` has one entry per work package.
+8. **Land.** The integrator brings the branch up to date, runs every gate, and puts its files on `main` as one commit (`git merge --squash`), so `main` has one entry per work package or batch and no merge commits.
 
 ## Definition of Done
 
@@ -134,7 +134,7 @@ Small, obviously correct requests (a missing export, a typo in a fixture) are a 
 
 - Branch: `wp/<number>-<slug>`, exactly as the brief states.
 - Commits: Conventional Commits with the work package as scope, e.g. `fix(WP-130): keep handle bounds after a node type change`.
-- Merge: rebase on `main`, then a `--no-ff` merge by the integrator titled `feat(WP-130): handles and connections`.
+- Landing: one commit on `main` by the integrator, titled `feat(WP-130): handles and connections`. No merge commits on `main`. What it was before 2026-12-24 is on `archive/main-with-merges`, where the commits named in older reports are.
 - Never commit generated files other than the ones the plan generates (`plan/manifest.json`, `plan/BOARD.md`, `plan/PARITY.md`, `plan/STORIES.md`, `plan/stories/**`, `plan/work-packages/**`).
 - The API goldens in `api/` are the one thing every work package may change: generate them with `pnpm api:update`, never edit them by hand, and solve a merge conflict by generating them again.
 - Commits follow the repository's signing and hook configuration. Signing is off in this repository ([decision D10](OPEN-DECISIONS.md#d10--signing-agent-commits)). Never pass `--no-verify`, and do not change git configuration.

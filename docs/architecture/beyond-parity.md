@@ -124,16 +124,13 @@ WASM does not make drawing faster: the browser's DOM, SVG, Canvas and WebGL are 
 
 The kernel makes this possible. Its functions take plain data and return plain data, with no Angular and no DOM, so the same function can run on the main thread, in a worker or be replaced by a WASM kernel whose results agree within a stated tolerance.
 
-`@wireloom/compute` (WP-423) ships such kernels, loaded on demand in a worker:
+`@wireloom/compute` (WP-423) ships one kernel, loaded on demand in a worker: a whole force layout, with the same results to the last bit as the same algorithm in JavaScript. It is 2.1 to 2.9 times as fast as that in Chromium and Firefox, and 1.7 to 1.8 times in WebKit.
 
-| Kernel | Used by |
-|---|---|
-| Force layout steps (measured: 4 to 5 times faster with SIMD); layered steps if they pass | `layout` |
-| Orthogonal obstacle-avoiding routing, if a quiet machine confirms the factor of two | `routing` |
+Not in WebAssembly, after a measurement ([report](../../plan/reports/WP-423.md)): orthogonal routing, where most of the gain comes from typed arrays; layered layout, which spends its time in maps of strings; and a SharedArrayBuffer path, which saves less than 0.1 ms of a layout.
 
 Spatial queries and bounds stay in JavaScript: copying the data costs more than WASM saves ([ADR-0023](../adr/0023-edge-layer.md)).
 
-Rules: every kernel has a JavaScript fallback whose results agree within a stated tolerance; a kernel ships only if it measures at least twice as fast as the fallback at realistic sizes, boundary cost included; the package works where WASM is unavailable; SharedArrayBuffer is an optional fast path because it requires cross-origin isolation headers.
+Rules: every kernel has a JavaScript fallback whose results agree within a stated tolerance; a kernel ships only if it measures at least twice as fast as the fallback at realistic sizes, boundary cost included; the package works where WASM is unavailable.
 
 ### The far end
 

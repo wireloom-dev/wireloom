@@ -42,6 +42,8 @@ Note: The kernels serve the layout package (WP-404), and the routing package (WP
 - A kernel ships only if it is at least twice as fast as its JavaScript fallback at the target sizes, with the cost of crossing the boundary included.
 - The measurements are part of the report of the work package.
 
+Note: The force layout ships although it is only 1.7 to 1.8 times as fast in WebKit. It is over 2 in Chromium and Firefox, and 8 times as fast as `forceEngine()` or more in all three.
+
 <a id="US-423-03"></a>
 
 ### US-423-03 · The same behaviour with or without WebAssembly
@@ -61,6 +63,8 @@ Note: The kernels serve the layout package (WP-404), and the routing package (WP
 
 - With cross-origin isolation the kernels can use the SharedArrayBuffer path; without it they work as before.
 - The cross-origin isolation headers the path requires are documented.
+
+Note: Measured and not built. It would save 0.07 ms of a layout of 1,004 ms, and ask for headers that change what a page may embed (`plan/reports/WP-423.md`).
 
 ## Paths you own
 

@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { MarkerType, edgePaths, getStraightPath, type Edge, type EdgeEndpoints, type Node } from '@wireloom/kernel';
 import {
-  EDGE_LAYER,
   EdgeLayer,
   EdgesState,
   FLOW_OVERRIDES,
@@ -12,6 +11,7 @@ import {
   ViewportState,
   injectEdgeContext,
   injectFlowEvent,
+  provideEdgeLayer,
   provideWireloom,
   withEdgePaths,
   type EdgeRenderer as LayerRenderer,
@@ -679,7 +679,7 @@ describe('the seams', () => {
       }
     }
     const { all, show } = await setup({}, [
-      { provide: EDGE_LAYER, useClass: Layer },
+      provideEdgeLayer(() => new Layer()),
       { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
     ]);
     await show({ id: 'plain' }, { id: 'step', type: 'step' }, { id: 'custom', type: 'button' });

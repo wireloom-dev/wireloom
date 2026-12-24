@@ -148,6 +148,8 @@ export class NodeEntities {
   /** For {@link takeChangedIds} and for {@link takeWrites}. */
   private readonly places: ChangeLog = { least: Reach.Place, ids: new Map(), directives: new Map() };
   private readonly looks: ChangeLog = { least: Reach.Look, ids: new Map(), directives: new Map() };
+  /** All logs. The one of an edge layer comes with its first question. */
+  private readonly logs = [this.places, this.looks];
   /** Counts how often something came into {@link looks} after it was read. */
   private readonly looked = signal(0);
 
@@ -544,8 +546,12 @@ export class NodeEntities {
   }
 
   /** The nodes that moved, changed their size, came or went since the last call, with everything below them. */
-  takeChangedIds(): readonly string[] {
-    return [...this.take(this.places, this.placing).keys()];
+  takeChangedIds(reader?: 'spatial' | 'layer'): readonly string[] {
+    let log: ChangeLog | undefined = this.places;
+    if (reader === 'layer' && !(log = this.logs[2])) {
+      this.logs.push((log = { ...this.places, ids: new Map(), directives: new Map() }));
+    }
+    return [...this.take(log, this.placing).keys()];
   }
 
   /**
@@ -589,9 +595,10 @@ export class NodeEntities {
 
   private log(id: string, reach: Reach): void {
     if (this.looks.ids.size === 0) this.looked.update(increment);
-    // What a draft changes is taken back.
-    for (const { least, ids } of this.journal ? [this.places] : [this.places, this.looks]) {
-      if (reach >= least) ids.set(id, furthest(reach, ids.get(id)));
+    for (const log of this.logs) {
+      // What a draft changes is taken back.
+      if (reach < log.least || (this.journal && log === this.looks)) continue;
+      log.ids.set(id, furthest(reach, log.ids.get(id)));
     }
   }
 
@@ -833,7 +840,7 @@ export class NodeEntities {
   }
 
   private forget(id: string): void {
-    for (const { directives } of [this.places, this.looks]) directives.delete(id);
+    for (const { directives } of this.logs) directives.delete(id);
   }
 
   private define(slot: NodeSlot, source: EntitySource<Node>): void {

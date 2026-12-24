@@ -7,7 +7,7 @@ import { provideDeclarative } from '../declarative/provide';
 import { provideDeletion } from '../deletion/provide';
 import { provideDiagnostics } from '../diagnostics/provide';
 import { provideDrag } from '../drag/provide';
-import { provideEdgeLayer } from '../edge/provide';
+import { provideEdgeParts } from '../edge/provide';
 import { provideFitView } from '../fit-view/provide';
 import { provideHandles } from '../handle/provide';
 import { provideInput } from '../input/provide';
@@ -57,7 +57,7 @@ export function provideFeatures(): Provider[] {
     provideSelection(),
     provideNodeEvents(),
     providePaneEvents(),
-    provideEdgeLayer(),
+    provideEdgeParts(),
     provideHandles(),
     providePortals(),
     provideDrag(),

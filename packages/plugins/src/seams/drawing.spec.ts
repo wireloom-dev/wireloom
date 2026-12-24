@@ -9,7 +9,6 @@ import {
   inject,
 } from '@angular/core';
 import {
-  EDGE_LAYER,
   EdgeLayer,
   ElementRegistry,
   FlowProvider,
@@ -19,6 +18,7 @@ import {
   gesturePriorities,
   injectEdgeContext,
   injectFlowRuntime,
+  provideEdgeLayer,
   provideWireloom,
   withEdgePaths,
   withSpatialIndex,
@@ -254,7 +254,7 @@ describe('WP-421 and WP-422, edge layers', () => {
   }
   @Directive({
     selector: 'wire-loom[appCanvas], wl-flow-provider[appCanvas]',
-    providers: [{ provide: EDGE_LAYER, useFactory: () => new Layer() }],
+    providers: [provideEdgeLayer(() => new Layer())],
   })
   class Canvas {}
   @Component({ imports: [Canvas, Wireloom], template: `<wire-loom appCanvas ${bound} />` })

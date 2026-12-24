@@ -1,5 +1,5 @@
-import { Component, computed, inject, signal, type Provider } from '@angular/core';
-import type { Edge } from '@wireloom/kernel';
+import { Component, computed, inject, signal, type Provider, type Type } from '@angular/core';
+import type { Edge, Node } from '@wireloom/kernel';
 import { provideWireloom, withEdgePaths } from '../config';
 import {
   EdgeLayer,
@@ -15,8 +15,8 @@ import {
 import { WlFlow } from '../flow';
 import { FlowProvider } from '../scope/flow-provider';
 import { FakeViewportState, createFlowInjector, render, renderOnServer, testNode } from '../testing-internal';
-import { EDGE_LAYER, FLOW_OVERRIDES } from '../tokens';
-import { WlEdgeLayer } from './index';
+import { FLOW_OVERRIDES } from '../tokens';
+import { WlEdgeLayer, provideEdgeLayer } from './index';
 
 /** Draws every edge without a `zIndex`, and writes down what it is told. */
 class SpyLayer extends EdgeLayer {
@@ -71,20 +71,18 @@ class Layer {
   }
 }
 
-@Component({
-  selector: 'app-page',
-  imports: [FlowProvider, Layer, WlFlow],
-  template: `
-    @if (shown()) {
-      <wl-flow-provider [initialNodes]="nodes" [initialEdges]="edges">
-        <div wlFlow><svg appLayer></svg></div>
-      </wl-flow-provider>
-    }
-  `,
-})
+const pageTemplate = `
+  @if (shown()) {
+    <wl-flow-provider [initialNodes]="nodes" [initialEdges]="edges">
+      <div wlFlow><svg appLayer></svg></div>
+    </wl-flow-provider>
+  }
+`;
+
+@Component({ selector: 'app-page', imports: [FlowProvider, Layer, WlFlow], template: pageTemplate })
 class Page {
   readonly shown = signal(true);
-  readonly nodes = [testNode('a', 0, 0), testNode('b', 200, 100), testNode('c', 0, 300)];
+  readonly nodes: Node[] = [testNode('a', 0, 0), testNode('b', 200, 100), testNode('c', 0, 300)];
   readonly edges: Edge[] = [
     { id: 'ab', source: 'a', target: 'b', type: 'straight', selected: true, interactionWidth: 8 },
     { id: 'top', source: 'a', target: 'b', zIndex: 5 },
@@ -92,9 +90,9 @@ class Page {
   ];
 }
 
-const setup = async (layer: SpyLayer, providers: readonly Provider[] = []) => {
-  const page = await render(Page, [
-    { provide: EDGE_LAYER, useValue: layer },
+const setup = async (layer: SpyLayer, providers: readonly Provider[] = [], type: Type<Page> = Page) => {
+  const page = await render(type, [
+    provideEdgeLayer(() => layer),
     { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
     ...providers,
   ]);
@@ -116,6 +114,40 @@ describe('the edge layer of a flow', () => {
 });
 
 describe('wlEdgeLayer with a renderer', () => {
+  it('never makes the SVG of an edge it draws, also while a node is not measured', async () => {
+    const made: string[] = [];
+    const layer = new SpyLayer();
+    const real = document.createElementNS.bind(document);
+    vi.spyOn(document, 'createElementNS').mockImplementation((space: string | null, name: string) => {
+      made.push(name);
+      return real(space, name);
+    });
+    @Component({ selector: 'app-late', imports: [FlowProvider, Layer, WlFlow], template: pageTemplate })
+    class Late extends Page {
+      override readonly nodes = [testNode('a', 0, 0), { id: 'b', position: { x: 200, y: 100 }, data: {} }];
+    }
+    const { fixture, svg } = await setup(layer, [], Late);
+    expect(svg()).toBe('top');
+    expect(made.filter((name) => name === 'g')).toHaveLength(1);
+    // Nobody knows yet where its edges end.
+    expect(layer.scene && [...layer.scene.flags]).toEqual([edgeFlags.selected | edgeFlags.hidden, edgeFlags.hidden]);
+    state.nodes.setMeasurements([
+      {
+        id: 'b',
+        dimensions: { width: 100, height: 40 },
+        handles: {
+          source: [],
+          target: [{ id: null, nodeId: 'b', type: 'target', position: 'top', x: 49, y: 0, width: 2, height: 2 }],
+        },
+      },
+    ]);
+    await fixture.whenStable();
+    expect(layer.scene && [...layer.scene.flags]).toEqual([edgeFlags.selected, edgeFlags.hidden]);
+    expect(layer.scene?.curves).toHaveLength(8);
+    expect(made.filter((name) => name === 'g')).toHaveLength(1);
+    vi.restoreAllMocks();
+  });
+
   it('draws the edges the layer takes on a canvas, and leaves the others to SVG', async () => {
     const layer = new SpyLayer();
     const { element, svg } = await setup(layer);
@@ -222,7 +254,7 @@ describe('wlEdgeLayer with a renderer', () => {
 
   it('renders SVG on the server and never asks for a renderer', async () => {
     const layer = new SpyLayer();
-    const html = await renderOnServer(Page, [{ provide: EDGE_LAYER, useValue: layer }]);
+    const html = await renderOnServer(Page, [provideEdgeLayer(() => layer)]);
     expect(html.match(/<g /g)).toHaveLength(3);
     expect(html).not.toContain('<canvas');
     expect(layer.log).toEqual([]);

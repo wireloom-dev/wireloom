@@ -347,7 +347,9 @@ export const wave7 = [
     ['Panning 100k edges holds 60 fps on the reference machine; visual parity with the canvas layer within tolerance; falls back cleanly when WebGL2 is unavailable.'],
     {
       notes: [
-        'Measure first: SVG and Canvas from 1,000 to 100,000 edges on a quiet machine. The sizes of ADR-0023 come from a spike, and WP-421 did not find one from which its canvas wins (`plan/reports/WP-421.md`). If WebGL has no size where it is clearly faster either, say so in the report before you build all of it.',
+        'The measurement is done (first stage, branch `wp/422-renderer-webgl`): WebGL wins clearly for pan and zoom from about 20,000 edges, and the work around the layer that hid the gain is gone (ADR-0023, "After the measurement of WP-422"). Build on the prototype of that branch.',
+        'Build: all built-in edge types, markers, dashes, animation, smooth edges, the fallback to the canvas and to SVG, recovery of a lost context, and picking through `SpatialService`. Leave out: labels on the GPU (an edge with a label may stay SVG or go to the label layer that exists) and node sprites (US-422-03, moved to WP-424).',
+        'Look at the canvas as well: an `interactionWidth` that is widened in place may not be hit, because `CanvasFlow.reach` is worked out with a new scene only. And measure the table "Is it worth it?" of `docs/guides/plugins/renderer-canvas.md` again: its numbers are from before `perf/edge-scene`.',
         'The parts of WP-421 for the pointer, the keyboard, the theme and the level of detail do not depend on the 2D context. Share them, and do not write them again.',
       ],
     },

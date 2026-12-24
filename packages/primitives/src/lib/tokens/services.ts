@@ -1,14 +1,10 @@
 import { InjectionToken, type Provider } from '@angular/core';
-import type { EdgeLayer } from '../contracts/edge-layer';
 import type { FlowClock } from '../contracts/flow-clock';
 import type { AgentTools } from '../contracts/flow-tools';
 import type { WireloomInstance } from '../types';
 
 /** The clock, from `withClock()`. The nearest one wins. Optional; the platform decides otherwise. */
 export const FLOW_CLOCK: InjectionToken<FlowClock> = new InjectionToken<FlowClock>('wireloom clock');
-
-/** The layer that draws edges, from a renderer package. The nearest one wins. Optional; SVG otherwise. */
-export const EDGE_LAYER: InjectionToken<EdgeLayer> = new InjectionToken<EdgeLayer>('wireloom edge layer');
 
 /** What agents may do, from `withAgentTools()`. The nearest one wins. Without it there are no tools. */
 export const AGENT_TOOLS: InjectionToken<AgentTools> = new InjectionToken<AgentTools>('wireloom agent tools');

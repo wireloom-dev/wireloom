@@ -120,6 +120,8 @@ export class DefaultEdgesState extends EdgesState {
   /** For {@link DefaultEdgesState.takeChangedIds} and for {@link DefaultEdgesState.takeWrites}. */
   private readonly ends: ChangeLog = { ids: new Set(), declared: [] };
   private readonly looks: ChangeLog = { ids: new Set(), declared: [] };
+  /** The same as {@link DefaultEdgesState.ends} for an edge layer that draws, from its first question on. */
+  private layerEnds: ChangeLog | undefined;
   /** Counts how often something came into {@link DefaultEdgesState.looks} after it was read. */
   private readonly looked = signal(0);
   /** What the ends of the nodes were for somebody who does not say which nodes have changed. */
@@ -276,11 +278,12 @@ export class DefaultEdgesState extends EdgesState {
    *
    * @param nodeIds - the nodes that have changed, from `NodesState.takeChangedIds()`. Without them every
    *   node that has an edge is looked at.
+   * @param reader - who asks
    */
-  override takeChangedIds(nodeIds?: readonly string[]): readonly string[] {
+  override takeChangedIds(nodeIds?: readonly string[], reader?: 'spatial' | 'layer'): readonly string[] {
     return untracked(() => [
       ...this.take(
-        this.ends,
+        reader === 'layer' ? (this.layerEnds ??= { ids: new Set(), declared: [] }) : this.ends,
         this.connectionMode(),
         this.declared.connecting(),
         sameEnds,
@@ -407,7 +410,10 @@ export class DefaultEdgesState extends EdgesState {
     } else if (cell) cell.set(after);
     else this.cells.set(id, signal<Edge | undefined>(after));
     const moved = !before || !after || !sameEnds(before, after);
-    if (moved) this.ends.ids.add(id);
+    if (moved) {
+      this.ends.ids.add(id);
+      this.layerEnds?.ids.add(id);
+    }
     return moved;
   }
 

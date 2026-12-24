@@ -8,7 +8,7 @@ import { createEs2015LinkerPlugin } from '@angular/compiler-cli/linker/babel';
 import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { EXTENSIONS, readExtension } from './extensions.mjs';
@@ -53,8 +53,14 @@ const peers = ['@angular/*', 'rxjs', 'rxjs/*', 'tslib'];
 /** The libraries an application installs for an extension, such as dagre. */
 const libraries = EXTENSIONS.flatMap((name) => [...readExtension(root, name).optional]);
 
+/** The code of an entry point: what is loaded with it, and what an `import()` in it loads later. */
 async function bundle(input) {
-  const result = await build({
+  const { outputFiles, metafile } = await build({
+    splitting: true,
+    metafile: true,
+    entryNames: 'entry',
+    absWorkingDir: root,
+    outdir: root,
     bundle: true,
     minify: true,
     write: false,
@@ -66,11 +72,20 @@ async function bundle(input) {
     external: ['@wireloom/*', ...peers, ...libraries],
     ...input,
   });
-  return result.outputFiles[0];
+  const loaded = new Set(['entry.js']);
+  // A set yields what is added to it during the loop.
+  for (const file of loaded) {
+    for (const { kind, path, external } of metafile.outputs[file].imports) {
+      if (kind === 'import-statement' && !external) loaded.add(path);
+    }
+  }
+  const textOf = (files) => files.map(({ text }) => text).join('\n');
+  const isLoaded = ({ path }) => loaded.has(basename(path));
+  return { now: textOf(outputFiles.filter(isLoaded)), later: textOf(outputFiles.filter((file) => !isLoaded(file))) };
 }
 
-function check(id, { contents, text }) {
-  const bytes = gzipSync(contents).length;
+function check(id, { now: text, later }) {
+  const bytes = gzipSync(text).length;
   // Texts that exist only behind `ngDevMode`. `[Wireloom]` starts everything `FlowDiagnostics` prints.
   if (text.includes('[Wireloom]')) {
     console.error(`size: ${id} ships development code.`);
@@ -86,6 +101,8 @@ function check(id, { contents, text }) {
   console.log(
     `size: ${id.padEnd(28)} ${String(bytes).padStart(7)} B of ${budget ?? 'NO BUDGET'}${over ? '  <-- over' : ''}`,
   );
+  // What loads on demand has a budget of its own, so that nothing hides behind an `import()`.
+  if (later) check(`${id}-on-demand`, { now: later });
 }
 
 for (const entry of entryPoints()) {

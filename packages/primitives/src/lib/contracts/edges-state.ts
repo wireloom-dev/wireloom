@@ -117,12 +117,13 @@ export abstract class EdgesState {
   abstract draft(): Unregister;
   /**
    * The ids of the edges whose end points changed, that came or went since the last call. For the
-   * `SpatialService` only.
+   * `SpatialService` and for an edge layer that draws, as `NodesState.takeChangedIds()`.
    *
    * @param nodeIds - the nodes that have changed, from `NodesState.takeChangedIds()`. Without them every
    *   node that has an edge is looked at. A caller passes them always or never.
+   * @param reader - who asks. A layer passes the nodes
    */
-  abstract takeChangedIds(nodeIds?: readonly string[]): readonly string[];
+  abstract takeChangedIds(nodeIds?: readonly string[], reader?: 'spatial' | 'layer'): readonly string[];
   /**
    * The ids of the edges that may have to be drawn differently since the last call. For the `FlowWriter` only.
    * While a draft of `transact()` is there it returns nothing.

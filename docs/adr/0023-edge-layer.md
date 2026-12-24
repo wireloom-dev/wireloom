@@ -7,7 +7,7 @@ Status: Accepted by WP-001 · Date: 2026-12-23 · Proposed by WP-014, amends [AD
 The decision below stands. The names and points in this section replace the text where they differ; the exact types are the ones in the packages and in `api/*.api.md`.
 
 - **No hit test in the layer**, against ADR-0007, which is corrected. `SpatialService.edgesAt` answers for every layer, with one implementation instead of one per backend. The measurements below are the reason.
-- The layer is provided through the token `EDGE_LAYER`. The flow provides the contract `EdgeLayer` itself and takes the nearest layer it finds under the token, so a flow without a renderer package has the SVG default. A package wraps the token in a provide function, as below.
+- The layer is provided with `provideEdgeLayer(() => new MyLayer())`. The flow provides the contract `EdgeLayer` itself and takes the nearest layer that was provided, so a flow without a renderer package has the SVG default. A package has a provide function on top of it, as below. The token `EDGE_LAYER`, which this was at first, is not public any more.
 - The packages are enabled with `provideCanvasEdgeLayer()` and `provideWebglEdgeLayer()`, the names of the plan.
 - Names: `EdgeLayerView` for `LayerView`, and one object `edgeFlags` (`selected`, `hidden`) for the two constants.
 - **WASM fallback.** It agrees with the WASM kernel within a stated tolerance and need not be identical; ADR-0007 is corrected.
@@ -17,11 +17,37 @@ The decision below stands. The names and points in this section replace the text
 
 The Canvas layer was measured in the library against its own SVG layer, with the scenarios of the benchmark, 1,000 to 10,000 nodes and one to ten edges per node ([report](../../plan/reports/WP-421.md)). **The sizes in the table of section 1 are not confirmed. They are replaced by this:**
 
-- SVG is the choice for every size measured, unless one of the two cases below applies. The SVG layer of the library moves one transform for a pan, while that of the spike did more, and a canvas is painted again for each step.
-- Canvas is faster where many edges change at once: selecting everything takes 0.5 to 0.7 of the time of SVG. One dragged node, a pan, a zoom and the first render are as fast as SVG or slower.
+- Canvas is faster where many edges change at once: selecting everything takes 0.5 to 0.7 of the time of SVG.
+- What this section said about pan, zoom, drag and the first render, that SVG is as fast or faster at every size, no longer holds. See the next section.
 - The level of detail for nodes (section 5) is what makes a large graph fast from far away: 0.2 to 0.4 of the time for pan and zoom.
 
-The runs shared a machine, and the layer wrote its scene again for each step of a pan, which it does not any more (`plan/icr/WP-421-sync-only-changes.md`). WP-422 measures SVG and Canvas again on a quiet machine, above 10,000 edges as well, before it builds on a size from which WebGL wins.
+The runs shared a machine, and the layer wrote its scene again for each step of a pan, which it does not any more (`plan/icr/WP-421-sync-only-changes.md`).
+
+## After the measurement of WP-422
+
+WP-422 measured SVG, Canvas and a WebGL prototype on a quiet machine, 1,000 to 100,000 plain edges between 400 nodes. **Canvas is faster than SVG for pan and zoom from 1,000 edges on**: a step of a pan takes 2.3 ms against 4.8 at 1,000 edges, 2.7 against 11.5 at 5,000, 14 against 184 at 100,000. This is about many edges and few nodes. In a flow with as many nodes as edges most of a pan is the nodes, and there the choice of the edge layer matters less.
+
+Drag, select all and the first draw were limited by the work around the layer, not by drawing. That work now costs what has changed:
+
+- **A drag.** The states of the nodes and edges have a log of changes for the layer, beside the ones of the spatial index and the writer. Only the edges at nodes that moved are asked for their end points and written with `EdgeRenderer.update()`. The scene is built again only when the edges, their order or the number of their curves change.
+- **The look of an edge.** An edge keeps its curves while its end points, `type` and `pathOptions` stay the same, so a selection writes flags only. The question whether the layer draws an edge is kept in parts of 128 edges, so a node that moves asks a few parts again.
+- **The first render.** Without content from the server, an edge the layer draws is never made as SVG. With it, everything is as before: SVG first, and the canvas takes over in one frame. A layer that gives up brings the SVG back. An edge whose node is not measured yet is hidden in the scene until it is.
+- **Size.** The scene and the work of a layer come with `provideEdgeLayer()`. An application without a layer does not have them.
+
+Milliseconds, median of three rounds on a quiet machine (i9-10900KF, RTX 3080, Chromium, production build, 400 nodes, 20 edges at the dragged node); the time before in brackets:
+
+| Edges | Layer | Drag, step | Select all, step | First draw, done |
+|---|---|---|---|---|
+| 5,000 | Canvas | 4.4 (14.0) | 47 (75) | 227 (587) |
+| 5,000 | WebGL prototype | 2.8 (10.4) | 18 (42) | 203 (516) |
+| 20,000 | Canvas | 6.6 (41.2) | 168 (271) | 459 (1,736) |
+| 20,000 | WebGL prototype | 3.2 (32.8) | 53 (154) | 351 (1,549) |
+| 100,000 | Canvas | 18.7 (200.6) | 840 (1,347) | 1,573 (7,221) |
+| 100,000 | WebGL prototype | 2.9 (161.2) | 239 (764) | 927 (7,012) |
+
+The first render in the benchmark, with about as many nodes as edges, against React Flow in the same run (paint, median of nine rounds): 1.22 of its time with the canvas and 1.29 with SVG at 1,000 nodes, 0.97 and 1.17 at 5,000. Before, the canvas took 1.46 and 1.24.
+
+What still grows with all edges: painting the canvas again (11 of the 18.7 ms), and a selection of everything, which changes every edge. With `onlyRenderVisibleElements`, and when an edge gets another number of curves, as `smoothstep` can while a node moves, the scene is built again in that step; the curves of the other edges are copied and not worked out.
 
 ## Context
 
@@ -65,7 +91,7 @@ Both found a hit or a miss at the same points (100%) and the same edge at 99% of
 
 ### 1. Backends
 
-These sizes come from the spike and do not hold for the library, see "After WP-421".
+These sizes come from the spike and do not hold for the library, see "After WP-421" and "After the measurement of WP-422".
 
 | Backend | Use it | Why |
 |---|---|---|
@@ -112,7 +138,7 @@ export abstract class EdgeLayer {
 }
 ```
 
-A layer is provided with `{ provide: EdgeLayer, useClass: ... }`, wrapped by the package as `provideCanvasEdges()` or `provideWebGlEdges()`. Without a provider no scene, index or canvas exists.
+A layer is provided with `provideEdgeLayer()`, wrapped by the package as `provideCanvasEdgeLayer()` or `provideWebglEdgeLayer()`. Without a provider no scene, index or canvas exists.
 
 Duties of the primitives (`wlEdgeLayer`):
 

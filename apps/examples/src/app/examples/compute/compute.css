@@ -1,0 +1,16 @@
+.compute-page {
+  height: 100%;
+}
+
+.compute-page .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.compute-page output {
+  display: block;
+  padding: 4px 8px;
+  background: #fff;
+  color: #222;
+}

@@ -42,6 +42,7 @@
   "renderers-canvas": 10000,
   "renderers-webgl": 16000,
   "compute": 6000,
+  "compute-on-demand": 10000,
   "collab": 10000,
   "devtools": 12000,
   "elements": 8000,

@@ -63,7 +63,7 @@ It is off by itself, because a hidden node takes neither the pointer nor the foc
 
 ## On the server
 
-The server sends SVG, whatever you provide. The canvas takes over in the first frame after the hydration, and the SVG goes in the same frame. Because every edge is SVG first, a canvas does not make the first render faster.
+The server sends SVG, whatever you provide. The canvas takes over in the first frame after the hydration, and the SVG goes in the same frame. Because every edge is SVG first, a canvas does not make the first render faster there. In a page without server content, an edge the canvas draws never becomes SVG.
 
 If the browser has no canvas to give, or takes it away later, all edges are SVG.
 

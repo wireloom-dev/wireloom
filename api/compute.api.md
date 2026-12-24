@@ -4,6 +4,72 @@
 
 ```ts
 
+import { Signal } from '@angular/core';
+
+// @public
+export interface Compute {
+    readonly backend: Signal<ComputeBackend | undefined>;
+    forceLayout(graph: ForceGraph, signal?: AbortSignal): Promise<ForceLayout>;
+}
+
+// @public
+export type ComputeBackend = 'wasm' | 'js';
+
+// @public
+export interface ComputeOptions {
+    readonly worker?: () => Worker;
+}
+
+// @public
+export interface ComputePort {
+    addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void;
+    postMessage(message: unknown, options?: {
+        transfer: ArrayBuffer[];
+    }): void;
+}
+
+// @public
+export interface ForceEdge {
+    readonly source: string;
+    readonly target: string;
+}
+
+// @public
+export interface ForceGraph {
+    readonly edges: readonly ForceEdge[];
+    readonly incremental?: boolean;
+    readonly layerSpacing?: number;
+    readonly nodes: readonly ForceNode[];
+    readonly nodeSpacing?: number;
+    readonly repulsion?: number;
+    readonly steps?: number;
+}
+
+// @public
+export interface ForceLayout {
+    readonly positions: readonly {
+        readonly id: string;
+        readonly x: number;
+        readonly y: number;
+    }[];
+}
+
+// @public
+export interface ForceNode {
+    readonly fixed?: boolean;
+    readonly height: number;
+    readonly id: string;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+}
+
+// @public
+export function injectCompute(input?: ComputeOptions): Compute;
+
+// @public
+export function serveCompute(port?: ComputePort): void;
+
 // (No @packageDocumentation comment for this package)
 
 ```

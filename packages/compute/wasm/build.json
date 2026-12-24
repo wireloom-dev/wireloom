@@ -1,0 +1,8 @@
+{
+  "sources": {
+    "force.rs": "cfd4acfcee95099c4efca0d3c5b593f5221c35424cadb74007982e8bfcd751e9",
+    "rust-toolchain.toml": "c9b8901b263326437189b5a80bfbca41bcee1c751ddd8e0a274beecec30f3264",
+    "build.mjs": "54652a5bf2869b44075298ee286930f37fcc00d33392221ffe60a6abfc17ef60"
+  },
+  "wasm": "44875fc910dd40f3e7d80d13072a441c1713c69438cc4fa89793eb1f00b787a1"
+}

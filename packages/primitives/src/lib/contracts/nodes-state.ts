@@ -175,9 +175,12 @@ export abstract class NodesState {
   abstract setMeasurements(measurements: readonly NodeMeasurement[]): void;
   /**
    * The ids of the nodes that moved, changed their size or their handles, started or stopped being dragged,
-   * came or went since the last call. For the `SpatialService` only.
+   * came or went since the last call. For the `SpatialService` and for an edge layer that draws, of which each has
+   * a log of its own. The one of the layer starts with its first call and names nothing from before.
+   *
+   * @param reader - who asks
    */
-  abstract takeChangedIds(): readonly string[];
+  abstract takeChangedIds(reader?: 'spatial' | 'layer'): readonly string[];
   /**
    * The nodes that may have to be drawn differently since the last call, by id. The number is 0 when its edges
    * stay as they are. For the `FlowWriter` only. While a draft of `transact()` is there it returns nothing.
