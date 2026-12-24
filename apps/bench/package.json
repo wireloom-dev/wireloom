@@ -2,8 +2,11 @@
   "name": "@wireloom/bench",
   "version": "0.0.0",
   "private": true,
-  "description": "Benchmarks with a React Flow reference build. Filled by WP-302.",
+  "description": "The benchmark pages, with the library (src) and with React Flow (react). Measured by e2e/bench.",
   "type": "module",
+  "scripts": {
+    "build:reference": "tsc -p react && vite build react"
+  },
   "dependencies": {
     "@xyflow/react": "13.0.3",
     "react": "19.3.1",

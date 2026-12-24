@@ -1,0 +1,66 @@
+{
+  "about": [
+    "Relative to the React Flow build, from the table in docs/standards/quality.md and the brief of WP-312.",
+    "Provisional: they are reported and block nothing until WP-312 says so.",
+    "listeners: the page has the same number of them at every size.",
+    "left: what one destroyed flow of 100 nodes may leave behind. A flow has about 4 MB on the heap. V8 keeps growing by one or two KB per flow in both libraries, which is compiled code and type feedback, so the limit is not 0."
+  ],
+  "relative": [
+    {
+      "scenario": "first-render",
+      "sizes": [1000],
+      "metric": "paint",
+      "max": 1.2
+    },
+    {
+      "scenario": "drag-one",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "drag-selection",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "drag-parent",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "pan",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "zoom",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "connect",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "marquee",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    }
+  ],
+  "listeners": {
+    "scenario": "first-render"
+  },
+  "left": {
+    "bytes": 4096,
+    "domNodes": 0,
+    "listeners": 0
+  }
+}

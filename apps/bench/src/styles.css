@@ -1,5 +1,2 @@
-html,
-body {
-  height: 100%;
-  margin: 0;
-}
+@import '@wireloom/core/styles/style.css';
+@import './shared/bench.css';
