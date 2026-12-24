@@ -39,13 +39,16 @@ const stages = [
   [
     ['kernel vocabulary', 'node tools/build/check-kernel.mjs'],
     ['contracts', 'node tools/build/check-contracts.mjs'],
-    ['tests and coverage', 'pnpm run test', HEAVY],
+    ['tests: primitives', 'node tools/build/test.mjs primitives', HEAVY],
+    ['tests: kernel, kit and examples', 'node tools/build/test.mjs rest', HEAVY],
+    // Runs what is in dist, which nothing in this stage writes.
+    ['end to end', 'pnpm run e2e', HEAVY],
     ['styles', 'pnpm run test:styles'],
     ['API goldens', 'pnpm run api:check'],
     ['size budget', 'pnpm run size'],
     ['no upstream code', 'pnpm run check:upstream'],
   ],
-  [['end to end', 'pnpm run e2e', HEAVY]],
+  [['coverage', 'node tools/build/test.mjs coverage']],
 ];
 
 const seconds = (from) => ((Date.now() - from) / 1000).toFixed(1);
