@@ -1,6 +1,20 @@
-import { Component, ElementRef, Renderer2, ViewEncapsulation, computed, effect, inject, output } from '@angular/core';
-import type { Connection } from '@wireloom/kernel';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  Renderer2,
+  ViewEncapsulation,
+  effect,
+  inject,
+  output,
+  runInInjectionContext,
+  untracked,
+  type OutputEmitterRef,
+  type Signal,
+} from '@angular/core';
+import type { Connection, HandleType, Position } from '@wireloom/kernel';
 import { FLOW_ID, FlowOptions, NODE_ID, WlHandle, injectNodeConnections } from '@wireloom/primitives';
+import { createAttributeWriter } from './attribute-writer';
 
 /*
  * The classes and attributes are those of packages/react/src/components/Handle/index.tsx, and when the outputs
@@ -34,8 +48,6 @@ import { FLOW_ID, FlowOptions, NODE_ID, WlHandle, injectNodeConnections } from '
 export class Handle {
   private readonly handle = inject(WlHandle);
   private readonly nodeId = inject(NODE_ID, { optional: true });
-  private readonly flowId = inject(FLOW_ID);
-  private readonly noPanClass = inject(FlowOptions).get('noPanClass');
 
   /** An edge was connected to this handle. The edges it starts with are not reported. */
   readonly connect = output<Connection>();
@@ -43,42 +55,65 @@ export class Handle {
   /** An edge was removed from this handle. */
   readonly disconnect = output<Connection>();
 
-  private readonly classes = computed((): readonly string[] => {
-    const { type, position, connectable, connectableStart, connectableEnd } = this.handle;
-    const { connectingFrom, connectingTo, valid, clickConnecting, connectionIndicator } = this.handle.connection();
-    const names = [
-      `angular-flow__handle-${position()}`,
-      ...this.noPanClass().split(/\s+/),
-      type(),
-      connectable() && 'connectable',
-      connectableStart() && 'connectablestart',
-      connectableEnd() && 'connectableend',
-      clickConnecting && 'clickconnecting',
-      connectingFrom && 'connectingfrom',
-      connectingTo && 'connectingto',
-      valid && 'valid',
-      connectionIndicator && 'connectionindicator',
-    ];
-    return names.filter((name): name is string => Boolean(name));
-  });
-
-  private readonly attributes = computed((): Readonly<Record<string, string | null>> => {
-    const { id, type, position } = this.handle;
-    const nodeId = this.nodeId?.() ?? null;
-    return {
-      'data-handleid': id(),
-      'data-nodeid': nodeId,
-      'data-handlepos': position(),
-      'data-id': `${this.flowId()}-${String(nodeId)}-${String(id())}-${type()}`,
-    };
-  });
-
   constructor() {
-    this.writeElement();
+    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const write = createAttributeWriter(element, inject(Renderer2));
+    const flowId = inject(FLOW_ID);
+    const noPanClass = inject(FlowOptions).get('noPanClass');
+    // An effect: `host` bindings would run the view of the node when a connection comes and goes. One, because
+    // every effect costs each handle of the flow, and what is written is compared anyway.
+    effect(() => {
+      const type = this.handle.type();
+      const id = this.handle.id();
+      const position = this.handle.position();
+      const nodeId = this.nodeId?.() ?? null;
+      write(this.classes(type, position, noPanClass()), {
+        'data-handleid': id,
+        'data-nodeid': nodeId,
+        'data-handlepos': position,
+        'data-id': `${flowId()}-${String(nodeId)}-${String(id)}-${type}`,
+      });
+    });
+
     // A handle without a node has reported that already.
     if (!this.nodeId) return;
+    const { nodeId } = this;
+    const injector = inject(Injector);
+    let follows = false;
+    const follow = (): void => {
+      if (follows) return;
+      follows = true;
+      // Somebody may listen from inside an effect, where no other can be made.
+      untracked(() => {
+        runInInjectionContext(injector, () => {
+          this.followConnections(nodeId);
+        });
+      });
+    };
+    onListen(this.connect, follow);
+    onListen(this.disconnect, follow);
+  }
+
+  private classes(type: HandleType, position: Position, noPanClass: string): string[] {
+    const { connectable, connectableStart, connectableEnd } = this.handle;
+    const { connectingFrom, connectingTo, valid, clickConnecting, connectionIndicator } = this.handle.connection();
+    const names = [`angular-flow__handle-${position}`];
+    for (const name of noPanClass.split(/\s+/)) if (name) names.push(name);
+    names.push(type);
+    if (connectable()) names.push('connectable');
+    if (connectableStart()) names.push('connectablestart');
+    if (connectableEnd()) names.push('connectableend');
+    if (clickConnecting) names.push('clickconnecting');
+    if (connectingFrom) names.push('connectingfrom');
+    if (connectingTo) names.push('connectingto');
+    if (valid) names.push('valid');
+    if (connectionIndicator) names.push('connectionindicator');
+    return names;
+  }
+
+  private followConnections(nodeId: Signal<string>): void {
     injectNodeConnections({
-      id: this.nodeId,
+      id: nodeId,
       handleType: this.handle.type,
       handleId: this.handle.id,
       onConnect: (made) => {
@@ -89,23 +124,16 @@ export class Handle {
       },
     });
   }
+}
 
-  /** In effects: `host` bindings would run the view of the node when a connection comes and goes. */
-  private writeElement(): void {
-    const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const renderer = inject(Renderer2);
-    let written: readonly string[] = [];
-    effect(() => {
-      const next = this.classes();
-      for (const name of written) if (!next.includes(name)) renderer.removeClass(element, name);
-      for (const name of next) if (!written.includes(name)) renderer.addClass(element, name);
-      written = next;
-    });
-    effect(() => {
-      for (const [name, value] of Object.entries(this.attributes())) {
-        if (value === null) renderer.removeAttribute(element, name);
-        else renderer.setAttribute(element, name, value);
-      }
-    });
-  }
+/**
+ * Runs something when an output gets a listener. Most handles have none, and following the edges of each would
+ * cost a computed and an effect per handle.
+ */
+function onListen<T>(output: OutputEmitterRef<T>, start: () => void): void {
+  const subscribe = output.subscribe.bind(output);
+  output.subscribe = (listener) => {
+    start();
+    return subscribe(listener);
+  };
 }

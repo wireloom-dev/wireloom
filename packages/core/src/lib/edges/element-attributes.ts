@@ -15,19 +15,19 @@ export class ElementAttributes implements OnChanges {
   readonly wlKitAttributes = input.required<DomAttributes>();
 
   ngOnChanges(): void {
+    const { written } = this;
     const next = this.wlKitAttributes();
-    for (const [name, value] of Object.entries({ ...blank(this.written), ...next })) {
-      // The one attribute whose name in React data differs from the one in SVG.
-      const attribute = name === 'tabIndex' ? 'tabindex' : name;
-      // A handler as text would be code from data.
-      if (value === this.written[name] || /^on/i.test(name)) continue;
-      if (value === null || value === undefined) this.renderer.removeAttribute(this.element, attribute);
-      else this.renderer.setAttribute(this.element, attribute, String(value));
-    }
+    for (const name in written) this.write(name, written[name], next[name]);
+    for (const name in next) if (!Object.hasOwn(written, name)) this.write(name, undefined, next[name]);
     this.written = next;
   }
-}
 
-/** The same names without values. */
-const blank = (attributes: DomAttributes): DomAttributes =>
-  Object.fromEntries(Object.keys(attributes).map((name) => [name, undefined]));
+  private write(name: string, before: DomAttributes[string], value: DomAttributes[string]): void {
+    // A handler as text would be code from data.
+    if (value === before || /^on/i.test(name)) return;
+    // The one attribute whose name in React data differs from the one in SVG.
+    const attribute = name === 'tabIndex' ? 'tabindex' : name;
+    if (value === null || value === undefined) this.renderer.removeAttribute(this.element, attribute);
+    else this.renderer.setAttribute(this.element, attribute, String(value));
+  }
+}

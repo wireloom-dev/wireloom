@@ -28,7 +28,7 @@ import {
   HandleRegistry,
 } from '../contracts';
 import { NODE_ID } from '../tokens';
-import type { Unregister } from '../types';
+import type { HandleDescriptor, Unregister } from '../types';
 import { shallowEqual } from '../utils/shallow-equal';
 import { connectionProgressOf } from './connection-progress';
 
@@ -143,28 +143,32 @@ export class WlHandle {
       })),
     );
 
-    let known: { readonly nodeId: string; readonly id: string | null; readonly type: HandleType } | undefined;
+    let known: HandleDescriptor | undefined;
     let unregister: Unregister | undefined;
     effect(() => {
-      const next = { nodeId: nodeId(), id: this.id(), type: this.type() };
+      const node = nodeId();
+      const id = this.id();
+      const type = this.type();
       this.position();
       untracked(() => {
         // The same handle on another side.
-        if (shallowEqual(known, next)) {
-          measurer.request([next.nodeId]);
+        if (known?.nodeId === node && known.id === id && known.type === type) {
+          measurer.request([node]);
           return;
         }
         unregister?.();
-        known = next;
-        unregister = handles.register({
-          ...next,
+        known = {
+          nodeId: node,
+          id,
+          type,
           element,
           position: this.position,
           connectable: this.connectable,
           connectableStart: this.connectableStart,
           connectableEnd: this.connectableEnd,
           isValidConnection: this.isValidConnection,
-        });
+        };
+        unregister = handles.register(known);
       });
     });
     destroyRef.onDestroy(() => unregister?.());

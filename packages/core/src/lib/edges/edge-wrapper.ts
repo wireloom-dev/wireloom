@@ -34,6 +34,10 @@ function anchorAt(type: HandleType, x: number, y: number, side: Position, radius
   return { type, x: along === 'x' ? x + shift : x, y: along === 'y' ? y + shift : y };
 }
 
+type Anchor = ReturnType<typeof anchorAt>;
+
+const NO_ANCHORS: readonly Anchor[] = [];
+
 /**
  * One edge: the `svg` with its stacking order, and in it the `g` with the classes and attributes of
  * upstream around the look of its type. An edge that is hidden or has no end points is an empty `svg`.
@@ -68,7 +72,6 @@ export class EdgeWrapper {
 
   protected readonly look = computed(() => this.looks.of(this.shown()?.type));
   protected readonly style = computed(() => toCssDeclarations(this.shown()?.style));
-  protected readonly interactionWidth = computed(() => interactionWidthOf(this.shown()?.interactionWidth));
 
   protected readonly reconnectRadius = this.options.get('reconnectRadius');
 
@@ -76,11 +79,11 @@ export class EdgeWrapper {
   protected readonly reconnecting = signal(false);
 
   /** The areas that move an end of the edge, for the ends that may be moved. */
-  protected readonly anchors = computed(() => {
+  protected readonly anchors = computed((): readonly Anchor[] => {
     const edge = this.shown();
     const ends = edge?.reconnectable ?? this.edgesReconnectable();
     const at = edge && ends ? this.edges.endpoints(edge.id) : undefined;
-    if (!at) return [];
+    if (!at) return NO_ANCHORS;
     const radius = this.reconnectRadius();
     return [
       anchorAt('source', at.sourceX, at.sourceY, at.sourcePosition, radius),
@@ -88,22 +91,23 @@ export class EdgeWrapper {
     ].filter(({ type }) => ends === true || ends === type);
   });
 
-  /** In the order of upstream. The rules for `inactive` need to know whether somebody listens, which nobody can. */
+  /**
+   * In the order of upstream, behind the class that `wlEdge` has: they are written as one attribute, because
+   * Angular adds the classes of a `[class]` binding one by one. The rules for `inactive` need to know
+   * whether somebody listens, which nobody can.
+   */
   protected readonly classes = computed(() => {
     const edge = this.shown();
-    return [
-      'angular-flow__edge',
-      `angular-flow__edge-${this.look().type}`,
-      edge?.class,
-      edge?.className,
-      this.noPanClass(),
-      edge?.selected && 'selected',
-      edge?.animated && 'animated',
-      this.hover.edgeId() === this.id() && 'updating',
-      (edge?.selectable ?? this.elementsSelectable()) && 'selectable',
-    ]
-      .filter(Boolean)
-      .join(' ');
+    let names = `wl-edge angular-flow__edge angular-flow__edge-${this.look().type}`;
+    if (edge?.class) names += ` ${edge.class}`;
+    if (edge?.className) names += ` ${edge.className}`;
+    const noPan = this.noPanClass();
+    if (noPan) names += ` ${noPan}`;
+    if (edge?.selected) names += ' selected';
+    if (edge?.animated) names += ' animated';
+    if (this.hover.edgeId() === this.id()) names += ' updating';
+    if (edge?.selectable ?? this.elementsSelectable()) names += ' selectable';
+    return names;
   });
 
   protected readonly attributes = computed((): DomAttributes => {
@@ -111,7 +115,7 @@ export class EdgeWrapper {
     if (!edge) return {};
     const { id, source, target, ariaLabel, ariaRole, domAttributes } = edge;
     const focusable = edge.focusable ?? this.edgesFocusable();
-    return {
+    const attributes: DomAttributes = {
       tabindex: focusable ? 0 : null,
       role: ariaRole ?? (focusable ? 'group' : 'img'),
       'aria-roledescription': 'edge',
@@ -120,9 +124,19 @@ export class EdgeWrapper {
       // An empty label is none, and `null`, which data written for React Flow has, leaves the attribute out.
       'aria-label': ariaLabel === undefined || ariaLabel === '' ? `Edge from ${source} to ${target}` : ariaLabel,
       'aria-describedby': focusable ? `angular-flow__edge-desc-${this.flowId()}` : null,
-      ...domAttributes,
     };
+    return domAttributes ? Object.assign(attributes, domAttributes) : attributes;
   });
+
+  /** The width of the invisible path of an edge that is nothing but its two paths. 0 for every other edge. */
+  protected plainWidth(edge: Edge): number {
+    return this.reconnecting() || this.look().view ? 0 : interactionWidthOf(edge.interactionWidth);
+  }
+
+  /** Whether there is something to draw that most edges do not have. */
+  protected hasMore(edge: Edge): boolean {
+    return Boolean(edge.label) || this.anchors().length > 0 || !this.plainWidth(edge);
+  }
 
   constructor() {
     const renderer = inject(Renderer2);

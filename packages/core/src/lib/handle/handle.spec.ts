@@ -1,4 +1,5 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, signal, viewChild } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import {
   initialConnection,
   type Connection,
@@ -7,7 +8,7 @@ import {
   type Node,
   type Position,
 } from '@wireloom/kernel';
-import { ConnectionState, FLOW_OVERRIDES, WlFlow, type FlowErrorEvent } from '@wireloom/primitives';
+import { ConnectionState, EdgesState, FLOW_OVERRIDES, WlFlow, type FlowErrorEvent } from '@wireloom/primitives';
 import { provideFake, render, renderOnServer, testNode } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
 import { WlNodeType } from '../nodes';
@@ -182,6 +183,59 @@ describe('<wl-handle>', () => {
     expect(element('wl-handle').getAttribute('data-id')).toBe('f-null-null-target');
     expect(element('wl-handle').hasAttribute('data-nodeid')).toBe(false);
     warn.mockRestore();
+  });
+});
+
+describe('what a handle costs', () => {
+  @Component({
+    imports: [Wireloom],
+    template: '<wire-loom id="f" [(nodes)]="nodes" [(edges)]="edges" />',
+  })
+  class Plain {
+    readonly nodes = signal<Node[]>(Array.from({ length: 5 }, (_, index) => testNode(`n${String(index)}`, 0, index)));
+    readonly edges = signal<Edge[]>([{ id: 'e', source: 'n0', target: 'n1' }]);
+  }
+
+  it('is one write of its classes, and no look at the edges while nobody listens', async () => {
+    const { component, fixture } = await render(Plain);
+    const page = fixture.nativeElement as HTMLElement;
+    const flow = fixture.debugElement.query(By.directive(Wireloom)).injector;
+    const connections = vi.spyOn(flow.get(EdgesState), 'connections');
+    const add = vi.spyOn(DOMTokenList.prototype, 'add');
+    component.nodes.update((nodes) => [...nodes, testNode('new', 0, 9)]);
+    await fixture.whenStable();
+    const lists = [...page.querySelectorAll('[data-id="new"] wl-handle')].map(({ classList }) => classList);
+    expect(lists).toHaveLength(2);
+    expect(lists.map((list) => add.mock.contexts.filter((other) => other === list).length)).toEqual([1, 1]);
+    expect(connections).not.toHaveBeenCalled();
+  });
+
+  it('is a look at the edges from the first listener on, also when it is added in an effect', async () => {
+    @Component({ selector: 'app-late', imports: [Handle], template: '<wl-handle type="source" />' })
+    class Late {
+      readonly handle = viewChild.required(Handle);
+      static readonly log: Connection[] = [];
+      constructor() {
+        effect(() => {
+          this.handle().connect.subscribe((connection) => Late.log.push(connection));
+        });
+      }
+    }
+    @Component({
+      imports: [Late, WlNodeType, Wireloom],
+      template: `<wire-loom id="f" [nodes]="nodes" [(edges)]="edges">
+        <ng-template wlNodeType="custom"><app-late /></ng-template>
+      </wire-loom>`,
+    })
+    class LatePage {
+      readonly nodes = [testNode('a', 0, 0, { type: 'custom' })];
+      readonly edges = signal<Edge[]>([]);
+    }
+    const { component, fixture } = await render(LatePage);
+    expect(Late.log).toEqual([]);
+    component.edges.set([{ id: 'e', source: 'a', target: 'a' }]);
+    await fixture.whenStable();
+    expect(Late.log).toEqual([expect.objectContaining({ source: 'a', target: 'a' })]);
   });
 });
 

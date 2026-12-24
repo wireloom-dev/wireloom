@@ -9,7 +9,8 @@ declare const ngDevMode: unknown;
 
 const NONE: readonly HandleDescriptor[] = [];
 
-const keyOf = ({ type, id }: Pick<HandleDescriptor, 'type' | 'id'>): string => JSON.stringify([type, id]);
+/** The type has no space, so a handle without an id and one with any id differ. */
+const keyOf = ({ type, id }: Pick<HandleDescriptor, 'type' | 'id'>): string => (id === null ? type : `${type} ${id}`);
 
 /** The handles of one node. It exists as long as the node has a handle. */
 class NodeHandles {

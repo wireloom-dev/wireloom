@@ -14,6 +14,7 @@ import {
   type EdgeChange,
   type EdgeEndpoints,
   type EdgeEndpointsResult,
+  type EdgeZIndexNode,
   type MarkerProps,
   type NodeConnection,
   type NodeGeometry,
@@ -184,6 +185,9 @@ export class DefaultEdgesState extends EdgesState {
     if (!facts) return 0;
     facts.zIndex ??= computed(() => {
       const { source = '', target = '', selected = false, zIndex = 0 } = this.edge(id) ?? {};
+      const zIndexMode = this.options.get('zIndexMode')();
+      // The nodes are not asked when they do not count.
+      if (zIndexMode === 'manual') return zIndex;
       const [sourceNode, targetNode] = [this.stackedNode(source), this.stackedNode(target)];
       if (!sourceNode || !targetNode) return zIndex;
       return getElevatedEdgeZIndex({
@@ -192,7 +196,7 @@ export class DefaultEdgesState extends EdgesState {
         selected,
         zIndex,
         elevateOnSelect: this.options.get('elevateEdgesOnSelect')(),
-        zIndexMode: this.options.get('zIndexMode')(),
+        zIndexMode,
       });
     });
     return facts.zIndex();
@@ -431,9 +435,10 @@ export class DefaultEdgesState extends EdgesState {
     const source = this.nodes.geometry(edge.source);
     const target = this.nodes.geometry(edge.target);
     if (!source || !target) return { endpoints: null };
-    const [from, to] = [this.nodes.handles(edge.source), this.nodes.handles(edge.target)];
-    const handles = { ...(from && { source: from }), ...(to && { target: to }) };
-    return resolveEdgeEndpoints(edge, source, target, handles, this.connectionMode());
+    const from = this.nodes.handles(edge.source);
+    const to = this.nodes.handles(edge.target);
+    if (!from || !to) return { endpoints: null };
+    return resolveEdgeEndpoints(edge, source, target, { source: from, target: to }, this.connectionMode());
   }
 
   /** The end of an edge whose node does not exist. */
@@ -444,7 +449,8 @@ export class DefaultEdgesState extends EdgesState {
 
   private isAtHidden(id: string): boolean {
     const edge = this.raw(id);
-    return edge !== undefined && [edge.source, edge.target].some((node) => this.nodes.node(node)?.hidden === true);
+    if (!edge) return false;
+    return this.nodes.node(edge.source)?.hidden === true || this.nodes.node(edge.target)?.hidden === true;
   }
 
   private problemOf(id: string): EdgeProblem | undefined {
@@ -462,11 +468,11 @@ export class DefaultEdgesState extends EdgesState {
     });
   }
 
-  /** What the stacking order of an edge depends on at one of its nodes. */
-  private stackedNode(id: string) {
+  /** What the stacking order of an edge depends on at one of its nodes. A copy of the node would cost every edge two. */
+  private stackedNode(id: string): EdgeZIndexNode | undefined {
     const node = this.nodes.node(id);
     const geometry = node && this.nodes.geometry(id);
-    return geometry && { ...node, internals: { z: geometry.z } };
+    return geometry && { parentId: node.parentId ?? '', selected: node.selected ?? false, internals: geometry };
   }
 
   private connectionsAt(place: ConnectionPlace, { nodeId, type, handleId }: NodeConnectionsQuery): NodeConnection[] {

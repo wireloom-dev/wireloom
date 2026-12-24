@@ -546,6 +546,27 @@ describe('what runs again', () => {
   });
 });
 
+describe('what a plain edge costs', () => {
+  it('is three blocks of the template, and one write of its classes for each change of them', async () => {
+    const { element, fixture, group, show } = await setup();
+    const comments = document.createNodeIterator(element('.angular-flow__edges > svg'), NodeFilter.SHOW_COMMENT);
+    let blocks = 0;
+    while (comments.nextNode()) blocks += 1;
+    expect(blocks).toBe(3);
+
+    const added = vi.spyOn(DOMTokenList.prototype, 'add');
+    const written = vi.spyOn(Element.prototype, 'setAttribute');
+    await show({ id: 'e', selected: true, animated: true });
+    expect(added.mock.contexts).not.toContain(group().classList);
+    const names = () => written.mock.calls.flatMap(([name], i) => (written.mock.contexts[i] === group() ? [name] : []));
+    expect(names()).toEqual(['class']);
+    written.mockClear();
+    runtime.nodes.updateNode('a', { position: { x: 9, y: 9 } });
+    await fixture.whenStable();
+    expect(names()).toEqual([]);
+  });
+});
+
 describe('a template of an edge type', () => {
   it('is the look of the type while it exists', async () => {
     @Component({

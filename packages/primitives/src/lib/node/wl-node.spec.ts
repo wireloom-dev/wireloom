@@ -151,6 +151,18 @@ describe('wlNode', () => {
     expect(classes()).toEqual(['wl-node', 'own', 'selected', 'dragging', 'draggable', 'parent']);
   });
 
+  it('writes its classes with one call, and nothing when they are the same', async () => {
+    const add = vi.spyOn(DOMTokenList.prototype, 'add');
+    const { component, element, fixture } = await render(Page);
+    const { classList } = element('section');
+    const calls = () => add.mock.contexts.filter((list) => list === classList).length;
+    expect([...classList]).toEqual(expect.arrayContaining(['selectable', 'connectable']));
+    expect(calls()).toBe(1);
+    component.nodes.set([{ id: 'a', position: { x: 11, y: 20 }, data: {} }]);
+    await fixture.whenStable();
+    expect(calls()).toBe(1);
+  });
+
   it('registers its element for input and measurement, and takes both back', async () => {
     const { component, element, fixture, take } = await measuredPage();
     const registry = component.flowInjector().get(ElementRegistry);

@@ -16,27 +16,36 @@ export class HostWriter {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly renderer = inject(Renderer2);
   private styles: Declarations = {};
-  private classes: Readonly<Record<string, boolean>> = {};
+  private classes: readonly string[] = [];
 
   /** Makes these the styles this writer has set. What the application set itself stays. */
   writeStyles(next: Declarations): void {
-    for (const name of Object.keys(this.styles)) {
+    const { styles } = this;
+    for (const name in styles) {
       if (!Object.hasOwn(next, name)) this.renderer.removeStyle(this.element, name, NAMED);
     }
-    for (const [name, value] of Object.entries(next)) {
-      if (this.styles[name] === value) continue;
-      this.renderer.setStyle(this.element, name, value.replace(IMPORTANT, ''), IMPORTANT.test(value) ? FORCED : NAMED);
+    for (const name in next) {
+      const value = next[name];
+      if (value === undefined || styles[name] === value) continue;
+      const forced = value.includes('!') && IMPORTANT.test(value);
+      this.renderer.setStyle(
+        this.element,
+        name,
+        forced ? value.replace(IMPORTANT, '') : value,
+        forced ? FORCED : NAMED,
+      );
     }
     this.styles = next;
   }
 
-  /** Switches classes on and off. */
-  writeClasses(next: Readonly<Record<string, boolean>>): void {
-    for (const [name, on] of Object.entries(next)) {
-      if ((this.classes[name] ?? false) === on) continue;
-      if (on) this.renderer.addClass(this.element, name);
-      else this.renderer.removeClass(this.element, name);
-    }
+  /** Makes these the classes this writer has set, with one call: each costs the browser a new class attribute. */
+  writeClasses(next: readonly string[]): void {
+    const { classes } = this;
+    const { classList } = this.element;
+    const gone = classes.filter((name) => !next.includes(name));
+    const added = next.filter((name) => !classes.includes(name));
+    if (gone.length > 0) classList.remove(...gone);
+    if (added.length > 0) classList.add(...added);
     this.classes = next;
   }
 }

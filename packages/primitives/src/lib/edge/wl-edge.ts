@@ -100,7 +100,8 @@ export class WlEdge {
     const endpoints = this.endpoints();
     if (!endpoints) return undefined;
     const edge = this.edges.edge(this.id());
-    return edgePathOf(this.paths, edge?.type)({ ...edge?.pathOptions, ...endpoints });
+    const options = edge?.pathOptions;
+    return edgePathOf(this.paths, edge?.type)(options ? { ...options, ...endpoints } : endpoints);
   });
 
   /** The path, from the path function of the type. Empty until both nodes are known. */
