@@ -1,6 +1,6 @@
 # WP-331: serve the example galleries through the SSR fixture, in an end-to-end suite
 
-Status: open
+Status: accepted
 Requested by: agent-331 on 2026-12-24
 Blocks: "without hydration errors when served through the SSR fixture" (US-331-04), in part
 
@@ -27,3 +27,5 @@ It was also run in Chromium: `ng test examples --include "**/basics/*.spec.ts" -
 It turns incremental hydration off, because event replay needs a script that the server puts into the page to have run.
 
 ## Outcome
+
+Accepted 2026-12-24. The suite `e2e/examples` comes from the branch `chore/examples-suite`; the server for the examples is asked of WP-301, which builds the fixture.
