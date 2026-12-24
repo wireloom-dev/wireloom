@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "a11y-fixture": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "outputPath": "dist",
+            "index": "src/index.html",
+            "styles": ["src/styles.css"]
+          }
+        }
+      }
+    }
+  }
+}

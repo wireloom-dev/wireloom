@@ -1,0 +1,12 @@
+@import '@wireloom/core/styles/style.css';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+/* The page follows the colour scheme, so that text over the flow is judged against the right background. */
+:root {
+  color-scheme: light dark;
+}
