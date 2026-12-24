@@ -1343,6 +1343,7 @@ export class ManualClock extends FlowClock {
     advance(milliseconds: number): void;
     frame(callback: (time: number) => void, key?: unknown): Unregister;
     now(): number;
+    get scheduled(): number;
     tick(): void;
     timeout(callback: (time: number) => void, delay: number): Unregister;
 }
