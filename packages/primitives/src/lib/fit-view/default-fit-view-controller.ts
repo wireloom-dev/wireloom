@@ -1,9 +1,10 @@
-import { isPlatformBrowser } from '@angular/common';
-import { Injector, PLATFORM_ID, afterNextRender, computed, inject, signal, untracked } from '@angular/core';
+import { Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { fitViewport, type FitViewOptions, type Viewport } from '@wireloom/kernel';
 import { FitViewController, FlowOptions, NodesState, ViewportState } from '../contracts';
 import type { Unregister } from '../types';
 import { sameViewport } from '../utils/equality';
+import { onServer } from '../utils/is-browser';
+import { noop } from '../utils/noop';
 
 /** A fit that waits. */
 interface Request {
@@ -48,7 +49,6 @@ function createAnswer(): Answer {
  * else has moved the viewport, the fit is done again before anything is painted.
  */
 export class DefaultFitViewController extends FitViewController {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private readonly nodes = inject(NodesState);
   private readonly viewport = inject(ViewportState);
@@ -77,9 +77,17 @@ export class DefaultFitViewController extends FitViewController {
   /** Takes back the look after the next render. */
   private cancelLook: Unregister | null = null;
 
+  constructor() {
+    super();
+    // Nothing is measured there, and an effect would ask for a pass. The first fit is part of the first
+    // viewport, see `ViewportState`.
+    onServer(() => {
+      this.fitView = () => Promise.resolve(false);
+      this.follow = noop;
+    });
+  }
+
   override fitView(options: FitViewOptions = {}): Promise<boolean> {
-    // Nothing is measured there. The first fit is part of the first viewport, see `ViewportState`.
-    if (!this.browser) return Promise.resolve(false);
     const { promise } = (this.answer ??= createAnswer());
     untracked(() => {
       // Takes over an array of the application that nobody has delivered.
@@ -89,6 +97,13 @@ export class DefaultFitViewController extends FitViewController {
       this.lookAgain();
     });
     return promise;
+  }
+
+  /** Does what waits as soon as it can be done. Needs the injection context of the flow. */
+  follow(): void {
+    effect(() => {
+      if (this.ready()) this.run();
+    });
   }
 
   /** Does what waits, if it can be done. */

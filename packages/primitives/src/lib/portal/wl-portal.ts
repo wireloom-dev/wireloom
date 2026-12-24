@@ -1,6 +1,8 @@
+import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Directive, Injector, TemplateRef, inject, input, type OnChanges } from '@angular/core';
 import { PortalRegistry, type PortalEntry } from '../contracts';
 import type { PortalTarget, Unregister } from '../types';
+import { onServer } from '../utils/is-browser';
 
 /**
  * Renders its template in another layer of the flow. The template keeps the injector of the place
@@ -36,6 +38,20 @@ export class WlPortal implements OnChanges {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.remove?.());
+    // Projected content that is shown in another place is found again by a path from `<body>`, for example "the
+    // third child, its first child". Angular writes these paths on the server and afterwards adds a script behind
+    // `#ng-event-dispatch-contract`, or removes that one, in front of the application: each path is wrong by one
+    // and the page does not hydrate (NG0502). Behind the application the script changes no path. Events are then
+    // recorded from the end of the HTML on, so this is done only for a page with a portal.
+    // See docs/architecture/angular-issue-projected-content.md.
+    onServer(() => {
+      const document = inject(DOCUMENT);
+      /* eslint-disable wl/no-dom-behaviour, no-restricted-syntax --
+         A script of Angular in the document of the server. It is no part of the flow, and nothing hydrates it. */
+      const script = document.getElementById('ng-event-dispatch-contract');
+      if (script && script !== document.body.lastElementChild) document.body.appendChild(script);
+      /* eslint-enable wl/no-dom-behaviour, no-restricted-syntax */
+    });
   }
 
   /** Registers in the first update of the declaring view, so the first render has it on the server too. */

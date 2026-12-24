@@ -19,7 +19,9 @@ import { registerPanel, sidesOf } from './panel-part';
   selector: 'wl-panel',
   template: '<ng-content />',
   encapsulation: ViewEncapsulation.None,
-  host: { class: 'angular-flow__panel', '[class]': 'sides()' },
+  // No static class: Angular writes it again when it hydrates the element, and so takes away the sides until the
+  // first update. The browser may paint in between.
+  host: { '[class]': "'angular-flow__panel ' + sides()" },
 })
 export class Panel {
   /**

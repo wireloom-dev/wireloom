@@ -200,6 +200,14 @@ export class ButtonEdge {
 
 The label is HTML, declared inside the SVG edge and rendered in the label layer through the portal registry. In development mode the library reports an edge whose elements ended up in the wrong namespace and names the fix.
 
+A label that an application places itself with `*wlPortal` in the declarative mode goes into an `@if (edge.path())`. Until both nodes are measured an edge has no path and `labelPosition()` is `0, 0`, so the label would be seen at the corner of the flow first. The toolbars wait by themselves.
+
+```html
+@if (edge.path()) {
+  <span *wlPortal="'edge-labels'" [style.transform]="place()">{{ edge.id() }}</span>
+}
+```
+
 When an edge type differs only in its path, no component is needed: register an `EdgePathFn` and name it in `edge.type`.
 
 ```ts

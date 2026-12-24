@@ -15,7 +15,7 @@ Because these do not know of each other, their conflicts are settled by special 
 
 ## Decision
 
-**One pipeline.** Each flow has an `InputPipeline` service. In the browser, after first render, it attaches one fixed set of native listeners to the flow's root element: Pointer Events (mouse, touch and pen are one code path), `wheel` (non-passive), `click`, `dblclick`, `contextmenu`. While a gesture is active it uses pointer capture instead of document listeners. Key state comes from one shared, reference-counted keyboard source per document. The number of listeners does not grow with the number of nodes.
+**One pipeline.** Each flow has an `InputPipeline` service. In the browser, after first render, it attaches one fixed set of native listeners to the flow's root element: Pointer Events (mouse, touch and pen are one code path), `wheel` (non-passive), `click`, `dblclick`, `contextmenu`. While a gesture is active it uses pointer capture instead of document listeners. Key state comes from one shared, reference-counted keyboard source per document. The number of listeners does not grow with the number of nodes. There is one listener beside it: `wlFlow` has a `(click)` of Angular, because event replay repeats a click from before the hydration for Angular's own listeners only. It hands that click to `InputPipeline.replay()`, which ignores every other one.
 
 **Typed samples.** Native events become `PointerSample`, `WheelSample` and `KeySample` values: pointer id and kind, buttons, modifiers, time stamp, the position in client, container and flow coordinates, and the resolved **target**.
 

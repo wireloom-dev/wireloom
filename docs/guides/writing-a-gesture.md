@@ -26,4 +26,6 @@ The higher priority is asked first. `gesturePriorities` holds the values of the 
 
 ::sample double-click-add.ts
 
-A gesture with a session, a lasso that selects what it goes around, is in `apps/examples/src/app/examples/interaction/lasso`.
+A gesture with a session, a lasso that selects what it goes around. Its source is in `apps/examples/src/app/examples/interaction/lasso`:
+
+::example lasso

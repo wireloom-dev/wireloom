@@ -35,7 +35,10 @@ interface Road {
       <svg:circle wlReconnectAnchor type="source" r="9" [attr.cx]="ends.sourceX + 14" [attr.cy]="ends.sourceY" />
       <svg:circle wlReconnectAnchor type="target" r="9" [attr.cx]="ends.targetX - 14" [attr.cy]="ends.targetY" />
     }
-    <span *wlPortal="'edge-labels'" class="sign" [style.transform]="place()">{{ edge.id() }}</span>
+    <!-- Until both nodes are measured there is no path, and the sign would be at the corner of the flow. -->
+    @if (edge.path()) {
+      <span *wlPortal="'edge-labels'" class="sign" [style.transform]="place()">{{ edge.id() }}</span>
+    }
   `,
 })
 class RoadView {

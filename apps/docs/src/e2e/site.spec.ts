@@ -46,7 +46,7 @@ test('a live example answers after hydration', async ({ page }) => {
 
 test('a live node can be dragged', async ({ page }) => {
   await page.goto('/guides/custom-nodes', { waitUntil: 'networkidle' });
-  const node = page.locator('.example .angular-flow__node[data-id="1"]');
+  const node = page.locator('.example').first().locator('.angular-flow__node[data-id="1"]');
   await node.scrollIntoViewIfNeeded();
   const before = await node.boundingBox();
   if (!before) throw new Error('The node is not on the screen.');

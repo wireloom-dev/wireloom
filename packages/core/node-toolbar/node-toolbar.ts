@@ -1,5 +1,13 @@
 import { Component, ViewEncapsulation, computed, inject, input, numberAttribute } from '@angular/core';
-import { Position, boxToRect, getBoundsOfBoxes, getNodeToolbarTransform, type Align, type Box } from '@wireloom/kernel';
+import {
+  Position,
+  boxToRect,
+  getBoundsOfBoxes,
+  getNodeToolbarTransform,
+  nodeHasDimensions,
+  type Align,
+  type Box,
+} from '@wireloom/kernel';
 import { NODE_ID, NodesState, WlNoPan, WlPortal, injectViewport, shallowEqual } from '@wireloom/primitives';
 
 /** What the element of a toolbar shows. */
@@ -114,6 +122,10 @@ export class NodeToolbar {
       for (const id of ids) {
         const geometry = this.nodes.geometry(id);
         if (!geometry) continue;
+        const node = this.nodes.internalNode(id);
+        // Such a node is not shown until it is measured, and nobody knows yet where its sides are. A hidden one
+        // is never measured, and counts with its position as upstream.
+        if (node && !node.hidden && !nodeHasDimensions(node)) return undefined;
         bounds = bounds ? getBoundsOfBoxes(bounds, geometry.bounds) : geometry.bounds;
         zIndex = Math.max(zIndex, geometry.z + 1);
       }

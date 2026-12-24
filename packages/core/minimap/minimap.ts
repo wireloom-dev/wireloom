@@ -95,9 +95,9 @@ export interface MiniMapClickEvent {
   `,
   encapsulation: ViewEncapsulation.None,
   host: {
-    class: 'angular-flow__panel angular-flow__minimap',
     'data-testid': 'wl__minimap',
-    '[class]': 'sides()',
+    // No static class, which would take away the sides while the element hydrates; see `Panel`.
+    '[class]': "'angular-flow__panel angular-flow__minimap ' + sides()",
     '[style.--global--xy-minimap-background-color-props]': 'bgColor()',
     '[style.--global--xy-minimap-mask-background-color-props]': 'maskColor()',
     '[style.--global--xy-minimap-mask-stroke-color-props]': 'maskStrokeColor()',

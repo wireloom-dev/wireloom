@@ -1,7 +1,7 @@
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID, inject, untracked } from '@angular/core';
+import { inject, untracked } from '@angular/core';
 import { ElementRegistry, FlowOptions } from '../contracts';
 import type { FlowPart, InteractionBoundary, Unregister } from '../types';
+import { onServer } from '../utils/is-browser';
 import { addKeyBoundary, isElement, takesText } from '../utils/is-typing';
 import { noop } from '../utils/noop';
 import { createTarget, impliedBoundaries, type ResolvedTarget } from './target';
@@ -33,7 +33,6 @@ export function hasVisibleFocus(element: Element): boolean {
  * elements, the selector `dragHandle` of a node and `:focus-visible`.
  */
 export class DefaultElementRegistry extends ElementRegistry {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly options = inject(FlowOptions);
   private readonly parts = new Map<Element, () => FlowPart>();
   private readonly boundaries = new Map<Element, readonly Boundary[]>();
@@ -43,8 +42,15 @@ export class DefaultElementRegistry extends ElementRegistry {
   private readonly unindexed = new Set<Element>();
   private readonly removedHandlers = new Set<RemovedHandler>();
 
+  constructor() {
+    super();
+    // Nothing is pressed there.
+    onServer(() => {
+      this.register = this.registerBoundary = () => noop;
+    });
+  }
+
   override register(element: Element, part: FlowPart | (() => FlowPart)): Unregister {
-    if (!this.browser) return noop;
     // A function of its own, so a registration only ends itself.
     const read = (): FlowPart => (typeof part === 'function' ? part() : part);
     this.parts.set(element, read);
@@ -63,7 +69,6 @@ export class DefaultElementRegistry extends ElementRegistry {
     boundary: InteractionBoundary,
     enabled: () => boolean = () => true,
   ): Unregister {
-    if (!this.browser) return noop;
     const entry: Boundary = { kind: boundary, enabled };
     this.boundaries.set(element, [...(this.boundaries.get(element) ?? []), entry]);
     const removeKeyBoundary = boundary === 'nokey' ? addKeyBoundary(element, enabled) : noop;

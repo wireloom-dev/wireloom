@@ -1,5 +1,11 @@
-import { Component, Directive, inject, input } from '@angular/core';
-import { bootstrapApplication, provideClientHydration, type BootstrapContext } from '@angular/platform-browser';
+import { Component, Directive, inject, input, type EnvironmentProviders, type Type } from '@angular/core';
+import { bootstrapAppScopedEarlyEventContract } from '@angular/core/primitives/event-dispatch';
+import {
+  bootstrapApplication,
+  provideClientHydration,
+  withNoIncrementalHydration,
+  type BootstrapContext,
+} from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import {
   EDGE_CONTEXT,
@@ -67,15 +73,55 @@ class CustomEdge {}
 })
 class Page {}
 
-const providers = [provideClientHydration()];
+/** The same without a portal. */
+@Component({
+  selector: 'app-root',
+  imports: [WlFlow],
+  template: '<div wlFlow><button type="button" (click)="(0)">x</button></div>',
+})
+class Plain {}
+
+/** What `@angular/build` puts at the start of the body of a page that is rendered on a server. */
+const contract = '<script type="text/javascript" id="ng-event-dispatch-contract"></script>';
+
+/** Renders a component on a server, in a page as `@angular/build` makes it. */
+const serve = (component: Type<unknown>, providers: readonly EnvironmentProviders[], scripts = contract) =>
+  renderApplication(
+    (context: BootstrapContext) =>
+      bootstrapApplication(component, { providers: [provideServerRendering(), ...providers] }, context),
+    { document: `<html><head></head><body>${scripts}<app-root></app-root><p>after</p></body></html>`, url: '/' },
+  );
+const childrenOf = (html: string) =>
+  [...new DOMParser().parseFromString(html, 'text/html').body.children]
+    .map((child) => child.id || child.localName)
+    .filter((name) => name !== 'ng-state');
+
+describe('the script that records events', () => {
+  const replay = [provideClientHydration()];
+
+  it('is behind the application of a page with a portal, where it changes no path of the hydration', async () => {
+    expect(childrenOf(await serve(Page, replay))).toEqual(['app-root', 'p', 'ng-event-dispatch-contract', 'script']);
+  });
+
+  it('stays where it is on a page without a portal, and records from the start', async () => {
+    expect(childrenOf(await serve(Plain, replay))).toEqual(['ng-event-dispatch-contract', 'script', 'app-root', 'p']);
+  });
+});
 
 describe('hydration of portals', () => {
-  it('reports nothing and keeps every element', async () => {
-    const html = await renderApplication(
-      (context: BootstrapContext) =>
-        bootstrapApplication(Page, { providers: [provideServerRendering(), ...providers] }, context),
-      { document: '<html><head></head><body><app-root></app-root></body></html>', url: '/' },
-    );
+  // The spies of one page must not hear the server of the next one.
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // With events to replay Angular adds a second script, without it removes the only one. Neither may change a path.
+  it.each([
+    { page: 'without scripts', scripts: '', replays: false },
+    { page: 'whose script is removed', scripts: contract, replays: false },
+    { page: 'with event replay', scripts: contract, replays: true },
+  ])('reports nothing and keeps every element in a page $page', async ({ scripts, replays }) => {
+    const providers = [replays ? provideClientHydration() : provideClientHydration(withNoIncrementalHydration())];
+    const html = await serve(Page, providers, scripts);
     const parsed = new DOMParser().parseFromString(html, 'text/html');
     document.body.replaceChildren(...[...parsed.body.childNodes].map((node) => document.importNode(node, true)));
     const elements = () => [...document.querySelectorAll('app-root, app-root *')];
@@ -92,6 +138,8 @@ describe('hydration of portals', () => {
     expect(texts().sort()).toEqual([...labels].sort());
     const order = texts();
 
+    // The scripts do not run here. This is what they do.
+    if (replays) bootstrapAppScopedEarlyEventContract(document.body, 'ng', ['click'], []);
     const changes: MutationRecord[] = [];
     const observer = new MutationObserver((records) => changes.push(...records));
     observer.observe(document.body, { childList: true, subtree: true });

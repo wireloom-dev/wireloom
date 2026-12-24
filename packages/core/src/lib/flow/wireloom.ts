@@ -200,6 +200,8 @@ import { FlowViewport } from '../viewport/flow-viewport';
   host: {
     class: 'angular-flow',
     '[class]': 'colorMode()',
+    // The static classes take that class away while the element hydrates. A style stays, and it has the colours.
+    '[style.color-scheme]': 'colorMode() || null',
     role: 'application',
     'data-testid': 'wl__wrapper',
   },

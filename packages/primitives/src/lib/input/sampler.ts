@@ -111,20 +111,25 @@ export class Sampler {
 /** The elements at a point from the innermost outwards, through shadow roots, as `composedPath()` lists them. */
 export function pathAt(root: Element, { x, y }: Readonly<XYPosition>): readonly EventTarget[] {
   // The hit test belongs to the tree the flow is in: a document sees only the host of a shadow root.
-  let tree = root.getRootNode() as Document | ShadowRoot;
+  let tree = root.getRootNode() as Document | ShadowRoot | null;
   let hit: Element | null = null;
-  for (;;) {
+  while (tree) {
     const inner: Element | null = tree.elementFromPoint(x, y);
     if (!inner || inner === hit) break;
     hit = inner;
-    if (!inner.shadowRoot) break;
     tree = inner.shadowRoot;
   }
+  const path = pathFrom(hit);
+  return path.includes(root) ? path : [];
+}
+
+/** An element and what is around it, as `composedPath()` lists them. An event has that only while it is dispatched. */
+export function pathFrom(target: Node | null): readonly EventTarget[] {
   const path: Node[] = [];
-  let step: Node | null = hit;
+  let step = target;
   while (step) {
     path.push(step);
     step = (step as Element).assignedSlot ?? step.parentNode ?? (step as Partial<ShadowRoot>).host ?? null;
   }
-  return path.includes(root) ? path : [];
+  return path;
 }

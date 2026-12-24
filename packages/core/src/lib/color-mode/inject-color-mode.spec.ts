@@ -38,6 +38,19 @@ describe('forceColorMode', () => {
     expect(element('wire-loom').classList.contains('dark')).toBe(true);
   });
 
+  it('is a style too, which stays when Angular writes the static classes again during hydration', async () => {
+    const { component, element, fixture } = await render(Page);
+    const { style } = element('wire-loom');
+    expect(style.getPropertyValue('color-scheme')).toBe('');
+    component.mode.set('dark');
+    await fixture.whenStable();
+    expect(style.getPropertyValue('color-scheme')).toBe('dark');
+    component.mode.set(undefined);
+    await fixture.whenStable();
+    expect(style.getPropertyValue('color-scheme')).toBe('');
+    expect(await renderOnServer(Dark)).toMatch(/<wire-loom[^>]* style="color-scheme: dark;?"/);
+  });
+
   it('is in the HTML of the server', async () => {
     expect(await renderOnServer(Dark)).toMatch(/<wire-loom[^>]* class="[^"]*\bdark\b/);
     expect(await renderOnServer(Page)).not.toMatch(/<wire-loom[^>]* class="[^"]*\b(dark|light)\b/);

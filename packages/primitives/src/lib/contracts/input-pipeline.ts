@@ -73,6 +73,14 @@ export abstract class InputPipeline {
   abstract hitTest(client: Readonly<XYPosition>): FlowTarget;
 
   /**
+   * Handles a click from before the hydration, which Angular repeats for its own listeners only. `wlFlow` has
+   * such a listener and passes every click on.
+   *
+   * @param event - a click; one that is not repeated is ignored, because the pipeline hears it itself
+   */
+  abstract replay(event: MouseEvent): void;
+
+  /**
    * Handles a sample as if it came from the browser. For the sample driver of tests, so a production build
    * leaves it out: it does nothing there.
    *

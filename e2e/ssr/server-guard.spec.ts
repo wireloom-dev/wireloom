@@ -1,0 +1,39 @@
+// What a render must leave alone. The fixture writes down who breaks a rule and sends it in a header, see
+// apps/ssr-fixture/src/app/server-guard.ts.
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import { EXAMPLES, PAGES } from './pages';
+import { developmentUrl } from './playwright.config';
+
+/** What a render did that it must not, without what Angular does itself. */
+async function violations(request: APIRequestContext, name: string): Promise<string[]> {
+  const response = await request.get(`${developmentUrl}/${name}`);
+  expect(response.ok()).toBe(true);
+  const found = JSON.parse(decodeURIComponent(response.headers()['x-violations'] ?? '')) as string[];
+  return found.filter((one) => !/[\\/]node_modules[\\/].*@angular/.test(one)).map((one) => one.replace(/ \(.*/, ''));
+}
+
+for (const name of [...PAGES, 'deferred']) {
+  test(`/${name}: reads no browser global, schedules nothing, attaches nothing`, async ({ request }) => {
+    expect(await violations(request, name)).toEqual([]);
+  });
+}
+
+for (const name of EXAMPLES) {
+  test(`/${name}: reads no browser global, schedules nothing, attaches nothing`, async ({ request }) => {
+    expect(await violations(request, name)).toEqual([]);
+  });
+}
+
+for (const [name, what] of [
+  ['window', 'window'],
+  ['observer', 'ResizeObserver'],
+  ['frame', 'clock.frame()'],
+  ['timeout', 'clock.timeout()'],
+  ['listener', 'input.attach()'],
+] as const) {
+  test(`a component that is guilty of ${what} is caught`, async ({ request }) => {
+    const found = await violations(request, `guilty/${name}`);
+    expect(found).toHaveLength(1);
+    expect(found[0]).toMatch(new RegExp(`^${what.replace(/[().]/g, '\\$&')} at .*Culprit`));
+  });
+}

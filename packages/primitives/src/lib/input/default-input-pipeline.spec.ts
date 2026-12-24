@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideWireloom, withClock, withDefaults, withGestures } from '../config';
 import { EdgesState, ElementRegistry, FlowClock, InputPipeline, InteractionState, NodesState } from '../contracts';
 import { WlFlow } from '../flow';
+import { WlNode } from '../node';
 import {
   FakeClock,
   FakeEdgesState,
@@ -355,6 +356,54 @@ describe('the native events', () => {
     pointer('pointerdown', 0);
     pointer('pointerup', 0);
     expect(log).toEqual(['press']);
+  });
+});
+
+describe('a click', () => {
+  /** What Angular makes of an event from before the hydration: it is not dispatched any more, so it has no path. */
+  const repeated = (target: Element, eventPhase = 101) =>
+    Object.defineProperties(new MouseEvent('click'), { target: { value: target }, eventPhase: { value: eventPhase } });
+
+  it('from before the hydration is reported once, for the part it was on', () => {
+    const { pipeline, registry, inner, part, root } = setup();
+    registry.register(part, { kind: 'node', id: 'a' });
+    const heard: string[] = [];
+    pipeline.onTarget('node', 'click', ({ part: { kind } }) => heard.push(kind));
+    const event = repeated(inner);
+    pipeline.replay(event);
+    pipeline.replay(event);
+    expect(heard).toEqual(['node']);
+    // Any other one was heard by the listeners of the pipeline already.
+    pipeline.replay(repeated(inner, 3));
+    expect(heard).toEqual(['node']);
+    pipeline.replay(repeated(root));
+    expect(heard).toEqual(['node']);
+  });
+
+  it('from before the hydration means nothing to a flow that is gone', () => {
+    const { pipeline, registry, inner, part, detach } = setup();
+    registry.register(part, { kind: 'node', id: 'a' });
+    const click = vi.fn();
+    pipeline.onTarget('node', 'click', click);
+    detach();
+    pipeline.replay(repeated(inner));
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('is handled exactly once by a flow, which has a listener of Angular as well', async () => {
+    const clicks = vi.fn();
+    @Component({
+      imports: [WlFlow, WlNode],
+      template: `<div wlFlow (nodeClick)="clicks($event)">
+        <div wlNode id="a" [position]="{ x: 0, y: 0 }"><b>a</b></div>
+      </div>`,
+    })
+    class Page {
+      protected readonly clicks = clicks;
+    }
+    const { element } = await render(Page);
+    element('b').dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true, detail: 1 }));
+    expect(clicks).toHaveBeenCalledTimes(1);
   });
 });
 

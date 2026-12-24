@@ -1,6 +1,7 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 import type { Unregister } from '../types';
+import { onServer } from './is-browser';
 import { listen } from './listen';
 import { noop } from './noop';
 
@@ -18,8 +19,13 @@ export type KeyEventHandler = (event: KeyboardEvent | null) => void;
 @Injectable({ providedIn: 'root' })
 export class KeyEvents {
   private readonly window = inject(DOCUMENT).defaultView;
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly targets = new Map<EventTarget, { readonly handlers: Set<KeyEventHandler>; stop: Unregister }>();
+
+  constructor() {
+    onServer(() => {
+      this.listen = () => noop;
+    });
+  }
 
   /**
    * Hears the keys of a target. Does nothing on the server.
@@ -29,7 +35,6 @@ export class KeyEvents {
    * @returns ends it; the listeners go with the last handler of the target
    */
   listen(target: EventTarget, handler: KeyEventHandler): Unregister {
-    if (!this.browser) return noop;
     const entry = this.targets.get(target) ?? this.start(target);
     // A function of its own, so the same handler can be added twice.
     const own: KeyEventHandler = (event) => {

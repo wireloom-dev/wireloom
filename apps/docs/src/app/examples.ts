@@ -1,9 +1,5 @@
 // The live examples of the guides: components of the examples application, imported from its sources. A
 // guide names one with `::example <name>`.
-//
-// Not listed: pages with content in a toolbar, an edge label or a viewport portal (the lasso, the edge
-// renderer, the toolbars, the resizer with a fixed extent). They do not hydrate yet
-// (plan/icr/WP-301-projected-content.md).
 import type { Type } from '@angular/core';
 
 type Loader = () => Promise<{ default: Type<unknown> }>;
@@ -20,8 +16,13 @@ export const EXAMPLES: Record<string, Loader | undefined> = {
   'custom-node': () => import('../../../examples/src/app/examples/nodes/custom-node/custom-node'),
   'declarative-basic': () =>
     import('../../../examples/src/app/examples/declarative/declarative-basic/declarative-basic'),
+  'edge-renderer': () => import('../../../examples/src/app/examples/edges/edge-renderer/edge-renderer'),
+  'edge-toolbar': () => import('../../../examples/src/app/examples/edges/edge-toolbar/edge-toolbar'),
   'keys-and-commands': () =>
     import('../../../examples/src/app/examples/interaction/keys-and-commands/keys-and-commands'),
+  lasso: () => import('../../../examples/src/app/examples/interaction/lasso/lasso'),
+  'node-resizer': () => import('../../../examples/src/app/examples/nodes/node-resizer/node-resizer'),
+  'node-toolbar': () => import('../../../examples/src/app/examples/nodes/node-toolbar/node-toolbar'),
   overview: () => import('../../../examples/src/app/examples/basics/overview/overview'),
   provider: () => import('../../../examples/src/app/examples/basics/provider/provider'),
 };

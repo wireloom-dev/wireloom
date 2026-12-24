@@ -1,4 +1,4 @@
-/* For the headless flow. Before the kit: its elements have the headless classes too, and its rules win. */
+/* For the headless flows. Before the kit: its elements have the headless classes too, and its rules win. */
 @import '@wireloom/primitives/styles/primitives.css';
 @import '@wireloom/core/styles/style.css';
 
@@ -6,4 +6,60 @@ html,
 body {
   height: 100%;
   margin: 0;
+}
+
+/* The size the flows with a known container are told, see app/graph.ts. */
+.frame {
+  width: 800px;
+  height: 480px;
+  font:
+    14px/20px system-ui,
+    sans-serif;
+}
+
+/* A node of the application, in both kinds of flow. */
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  border-radius: 6px;
+  background: #dfe8ff;
+}
+
+/* A handle of 10 pixels around the middle of its side, for the headless flows. */
+.dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #556;
+  transform: translate(-50%, -50%);
+}
+.dot[position='left'] {
+  top: 50%;
+  left: 0;
+}
+.dot[position='right'] {
+  top: 50%;
+  left: 100%;
+}
+
+.link {
+  fill: none;
+  stroke: #778;
+  stroke-width: 2;
+}
+
+.tag {
+  position: absolute;
+  background: #063;
+  color: #fff;
+}
+
+.corner {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  background: #36c;
 }

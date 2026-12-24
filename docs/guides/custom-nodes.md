@@ -16,3 +16,11 @@ For a small node an `<ng-template wlNodeType="name" [wlNodeTypeOf]="nodes()" let
 ## Live
 
 ::example custom-node
+
+Toolbars, on every side of a node and for a selection:
+
+::example node-toolbar
+
+Nodes that can be resized:
+
+::example node-resizer

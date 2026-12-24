@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, PLATFORM_ID, effect, inject } from '@angular/core';
+import { DestroyRef, inject } from '@angular/core';
 import { FitViewController } from '../contracts';
 import { DefaultFitViewController } from './default-fit-view-controller';
 
@@ -11,9 +10,5 @@ export function startFitView(): void {
   inject(DestroyRef).onDestroy(() => {
     controller.reset();
   });
-  // Nothing is measured on the server.
-  if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
-  effect(() => {
-    if (controller.ready()) controller.run();
-  });
+  controller.follow();
 }

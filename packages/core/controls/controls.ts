@@ -98,12 +98,12 @@ import {
   `,
   encapsulation: ViewEncapsulation.None,
   host: {
-    class: 'angular-flow__panel angular-flow__controls',
     // Without a role an element may not have a name.
     role: 'group',
     'data-testid': 'wl__controls',
     '[attr.aria-label]': "ariaLabel() ?? messages()['controls.ariaLabel']",
-    '[class]': 'sides()',
+    // No static class, which would take away the sides while the element hydrates; see `Panel`.
+    '[class]': "'angular-flow__panel angular-flow__controls ' + sides()",
     '[class.horizontal]': "orientation() === 'horizontal'",
     '[class.vertical]': "orientation() === 'vertical'",
   },

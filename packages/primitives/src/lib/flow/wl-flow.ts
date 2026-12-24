@@ -77,11 +77,13 @@ import { outputNames } from './output-names';
 @Directive({
   selector: '[wlFlow]',
   exportAs: 'wlFlow',
-  host: { class: 'wl-flow', '[attr.id]': 'id()' },
+  host: { class: 'wl-flow', '[attr.id]': 'id()', '(click)': 'pipeline.replay($event)' },
   providers: [provideFlowScope({ adopt: true })],
 })
 export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
   private readonly scope = inject(FlowScope);
+  /** Hears everything itself but a click from before the hydration, which Angular repeats for its own listeners only. */
+  protected readonly pipeline = this.scope.injector.get(InputPipeline);
 
   /** The viewport. `[(viewport)]` follows it and sets it. */
   readonly viewport = input<Viewport>();
@@ -761,7 +763,7 @@ export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
     // Runs in the browser only.
     afterNextRender(() => {
       destroyRef.onDestroy(injector.get(FlowMeasurer).observeContainer(element));
-      this.scope.beforeRelease = injector.get(InputPipeline).attach(element);
+      this.scope.beforeRelease = this.pipeline.attach(element);
     });
   }
 }

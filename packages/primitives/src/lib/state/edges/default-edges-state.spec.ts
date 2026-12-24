@@ -1,4 +1,5 @@
-import { computed, signal, type Signal } from '@angular/core';
+import { PLATFORM_ID, computed, signal, type Signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import {
   ConnectionMode,
   MarkerType,
@@ -369,6 +370,15 @@ describe('a broken edge', () => {
     clock.advance(16);
     expect(edges.endpoints('early')).toBeUndefined();
     clock.advance(16);
+    expect(errors).toEqual([]);
+  });
+
+  it('asks for no frame on the server', () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const { clock, edges, errors } = setup();
+    edges.updateEdge('e0', { target: 'gone' });
+    expect(edges.endpoints('e0')).toBeUndefined();
+    expect(clock.waiting).toBe(0);
     expect(errors).toEqual([]);
   });
 

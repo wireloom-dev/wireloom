@@ -1,19 +1,31 @@
 import { expect, test } from '@playwright/test';
+import { hydrate, listen } from './expect-hydrates';
+import { KNOWN, expectFindings, findingsOf } from './known-findings';
+import { MEASURED_PAGES, MODES, PAGES } from './pages';
 import { developmentUrl } from './playwright.config';
-import { expectHydrates } from './expect-hydrates';
 
-test('the server sends the empty flows', async ({ request }) => {
-  const html = await (await request.get('/')).text();
-  expect(html).toMatch(/<wire-loom[^>]*class="[^"]*angular-flow/);
-  expect(html).toContain('angular-flow__viewport');
-  expect(html).toMatch(/<div[^>]* wlflow=""[^>]*class="[^"]*wl-flow/);
+for (const { mode, base } of MODES) {
+  for (const name of PAGES) {
+    test(`/${name}, ${mode}: hydrates in place`, async ({ page }) => {
+      const hydration = await hydrate(page, developmentUrl + base + name);
+      // What needs a measurement, such as an edge, comes with it.
+      const measured = (MEASURED_PAGES as readonly string[]).includes(name);
+      expectFindings(findingsOf(measured ? { ...hydration, added: [] } : hydration), KNOWN[name] ?? []);
+    });
+  }
+}
+
+test('a flow prints nothing at all', async ({ page }) => {
+  const output = listen(page, () => true);
+  await hydrate(page, `${developmentUrl}/two-flows`);
+  expect(await output()).toEqual([]);
 });
 
-test('the empty flows hydrate in place and print nothing', async ({ page }) => {
-  const output: string[] = [];
-  page.on('console', (message) => output.push(message.text()));
-  await expectHydrates(page, developmentUrl);
-  // What Angular itself says in every development build.
-  const angular = /^Angular (hydrated|is running in development mode)/;
-  expect(output.filter((text) => !angular.test(text))).toEqual([]);
-});
+for (const name of ['sized', 'custom', 'headless', 'two-flows', 'components']) {
+  // The build that is shipped is faster, and its first paint comes from the styles inside the page.
+  test(`/${name}: nothing moves in the production build`, async ({ page }) => {
+    const { problems, jumped } = await hydrate(page, `/${name}`);
+    expect({ problems, jumped }).toEqual({ problems: [], jumped: [] });
+    expect(await page.evaluate(() => window.watched?.shift)).toBe(0);
+  });
+}

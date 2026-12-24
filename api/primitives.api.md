@@ -1302,6 +1302,7 @@ export abstract class InputPipeline {
     abstract onFocus(handler: (event: FocusSample | null) => void): Unregister;
     abstract onKey(handler: (sample: KeySample | null) => void): Unregister;
     abstract onTarget(kind: FlowPartKind, type: TargetEventType, handler: (event: TargetEvent) => void): Unregister;
+    abstract replay(event: MouseEvent): void;
 }
 
 // @public
@@ -2205,6 +2206,7 @@ export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
     readonly panOnScroll: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly panOnScrollMode: InputSignal<PanOnScrollMode | undefined>;
     readonly panOnScrollSpeed: InputSignalWithTransform<number | undefined, NumberInput>;
+    protected readonly pipeline: InputPipeline;
     readonly preventScrolling: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly reconnect: OutputEmitterRef<ReconnectEvent<E>>;
     readonly reconnectEnd: OutputEmitterRef<ReconnectEndEvent<N, E>>;

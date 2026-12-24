@@ -1,8 +1,12 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID, inject } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { inject } from '@angular/core';
+import { onServer } from './is-browser';
 
 /** Whether `Mod` is the command key, by the test of upstream's `isMacOs`. Always `false` on the server. */
 export function injectIsMac(): boolean {
-  if (!isPlatformBrowser(inject(PLATFORM_ID))) return false;
-  return inject(DOCUMENT).defaultView?.navigator.userAgent.includes('Mac') ?? false;
+  let view = inject(DOCUMENT).defaultView;
+  onServer(() => {
+    view = null;
+  });
+  return view?.navigator.userAgent.includes('Mac') ?? false;
 }

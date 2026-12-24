@@ -21,10 +21,18 @@ If an edge type differs in its path alone, you need no component: register an `E
 
 ## Server rendering
 
-A page with content between the tags of `<wl-edge-label>`, `<wl-edge-label-renderer>`, a toolbar or `<wl-viewport-portal>` does not hydrate yet when a server renders it. See [SSR and hydration](/guides/ssr-and-hydration).
+Labels and toolbars are in the HTML of the server and hydrate. An edge has a path there only when the sizes and handles of its nodes are given, see [SSR and hydration](/guides/ssr-and-hydration).
 
 ## Live
 
 A custom connection line, the line that follows the pointer while you connect:
 
 ::example custom-connection-line
+
+Labels made of HTML, in `<wl-edge-label>`:
+
+::example edge-renderer
+
+A toolbar on each edge:
+
+::example edge-toolbar

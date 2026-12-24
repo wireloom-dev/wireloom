@@ -1,6 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { getNodeToolbarTransform, type Node } from '@wireloom/kernel';
-import { ViewportState, injectNodeContext } from '@wireloom/primitives';
+import { NodesState, ViewportState, WlFlow, WlNode, WlPortalOutlet, injectNodeContext } from '@wireloom/primitives';
 import { render, renderOnServer, testNode } from '../../primitives/src/lib/testing-internal';
 import { Wireloom } from '@wireloom/core';
 import { NodeToolbar } from './public-api';
@@ -205,6 +205,42 @@ class ServerPage {
   protected readonly Task = Task;
   readonly nodes: Node[] = [task('a', 0, 0, { data: { label: 'inside', show: true } }), task('b', 300, 200)];
 }
+
+/** Nodes that say no size, in a flow that cannot measure: a DOM without layout, or a server. */
+@Component({
+  selector: 'app-root',
+  imports: [NodeToolbar, WlFlow, WlNode, WlPortalOutlet],
+  template: `<div wlFlow>
+    <div wlNode id="sized" [position]="at" [width]="100" [height]="40"></div>
+    <div wlNode id="gone" [position]="at" [hidden]="true"></div>
+    <div wlNode id="unknown" [position]="at">
+      <wl-node-toolbar [isVisible]="true"><b>around</b></wl-node-toolbar>
+    </div>
+    <wl-node-toolbar [nodeId]="['sized', 'unknown']" [isVisible]="true"><b>one of two</b></wl-node-toolbar>
+    <wl-node-toolbar [nodeId]="['sized', 'gone']" [isVisible]="true"><b>one is hidden</b></wl-node-toolbar>
+    <div wlPortalOutlet="root"></div>
+  </div>`,
+})
+class Unmeasured {
+  protected readonly at = { x: 10, y: 20 };
+}
+
+describe('<wl-node-toolbar> of a node without a size', () => {
+  it('is not there until the node is measured, in the browser and on the server', async () => {
+    const texts = (root: ParentNode) =>
+      [...root.querySelectorAll('.angular-flow__node-toolbar')].map((toolbar) => toolbar.textContent.trim());
+    const { host, fixture } = await render(Unmeasured);
+    expect(texts(host)).toEqual(['one is hidden']);
+    expect(texts(new DOMParser().parseFromString(await renderOnServer(Unmeasured), 'text/html'))).toEqual([
+      'one is hidden',
+    ]);
+    fixture.debugElement.children[0]?.injector
+      .get(NodesState)
+      .setMeasurements([{ id: 'unknown', dimensions: { width: 50, height: 30 } }]);
+    await fixture.whenStable();
+    expect(texts(host).sort()).toEqual(['around', 'one is hidden', 'one of two']);
+  });
+});
 
 describe('<wl-node-toolbar> on the server', () => {
   it('is in the HTML, in the root layer, with nothing of a browser touched', async () => {

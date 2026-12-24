@@ -1,4 +1,16 @@
-import { ApplicationRef, Component, Directive, computed, inject, input, signal, type Signal } from '@angular/core';
+import {
+  APP_BOOTSTRAP_LISTENER,
+  ApplicationRef,
+  Component,
+  DOCUMENT,
+  Directive,
+  computed,
+  inject,
+  input,
+  provideEnvironmentInitializer,
+  signal,
+  type Signal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { PortalRegistry, type PortalEntry } from '../contracts';
 import { injectEdgeContext } from '../edge';
@@ -209,6 +221,30 @@ describe('*wlPortal', () => {
     expect(layer('labels')).toEqual(['edge a', 'edge b']);
     expect(layer('root')).toEqual(['node 1 clicked 0', 'node 2 clicked 0']);
     expect(layer('front')).toEqual(['static', 'late']);
+  });
+
+  it('puts the script that records events behind the application on the server, whatever the number of portals', async () => {
+    let inBody: string[] = [];
+    // `@angular/build` writes it in front of the application, where it shifts the paths that hydration follows.
+    const scriptInFront = provideEnvironmentInitializer(() => {
+      const document = inject(DOCUMENT);
+      const script = document.createElement('script');
+      script.id = 'ng-event-dispatch-contract';
+      document.body.insertBefore(script, document.body.firstChild);
+    });
+    // After the first render. Later Angular removes the script, because this page has no event to replay.
+    const rendered = {
+      provide: APP_BOOTSTRAP_LISTENER,
+      multi: true,
+      useFactory: () => {
+        const { body } = inject(DOCUMENT);
+        return () => {
+          inBody = Array.from(body.children, ({ id, localName }) => id || localName);
+        };
+      },
+    };
+    await renderOnServer(Page, [scriptInFront, rendered]);
+    expect(inBody).toEqual(['app-page', 'ng-event-dispatch-contract']);
   });
 });
 

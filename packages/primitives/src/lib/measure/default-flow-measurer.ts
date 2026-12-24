@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, Injector, PLATFORM_ID, afterNextRender, effect, inject, untracked } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender, effect, inject, untracked } from '@angular/core';
 import { errorMessages, type Dimensions, type NodeChange, type Rect } from '@wireloom/kernel';
 import {
   FlowClock,
@@ -15,6 +14,7 @@ import {
 import type { Unregister } from '../types';
 import { sameSize } from '../utils/equality';
 import { injectLazy } from '../utils/inject-lazy';
+import { onServer } from '../utils/is-browser';
 import { noop } from '../utils/noop';
 import { readHandles, readSize } from './read-layout';
 
@@ -40,7 +40,6 @@ interface Observed {
  * rendered, and what is written there is rendered in the same tick.
  */
 export class DefaultFlowMeasurer extends FlowMeasurer {
-  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly injector = inject(Injector);
   private readonly clock = inject(FlowClock);
   // These may ask for a measurement themselves.
@@ -62,6 +61,11 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
 
   constructor() {
     super();
+    // There is no layout.
+    onServer(() => {
+      this.observeNode = this.observeContainer = () => noop;
+      this.request = noop;
+    });
     const options = inject(FlowOptions);
     const width = options.get('width');
     const height = options.get('height');
@@ -78,7 +82,6 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
   }
 
   override observeNode(id: string, element: HTMLElement): Unregister {
-    if (!this.isBrowser) return noop;
     const node: Observed = { id, element, reported: false };
     this.observedNodes.set(id, node);
     const end = this.observe(node);
@@ -92,7 +95,6 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
   }
 
   override observeContainer(element: HTMLElement): Unregister {
-    if (!this.isBrowser) return noop;
     const container: Observed = { id: null, element, reported: false };
     this.container = container;
     const end = this.observe(container);
@@ -106,7 +108,6 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
   }
 
   override request(ids: readonly string[] = [...this.observedNodes.keys()]): void {
-    if (!this.isBrowser) return;
     for (const id of ids) this.dueNodes.add(id);
     this.schedule();
   }
@@ -148,12 +149,12 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
   private getObserver(): ResizeObserver | null {
     if (this.observer !== undefined) return this.observer;
     this.observer = null;
-    if (this.isBrowser) {
-      if (typeof ResizeObserver !== 'undefined') {
-        this.observer = new ResizeObserver((entries) => {
-          for (const { target } of entries) this.resized(target);
-        });
-      }
+    // eslint-disable-next-line wl/fenced-browser-globals -- the server observes nothing, see the constructor
+    if (typeof ResizeObserver !== 'undefined') {
+      // eslint-disable-next-line wl/fenced-browser-globals -- as above
+      this.observer = new ResizeObserver((entries) => {
+        for (const { target } of entries) this.resized(target);
+      });
     }
     return this.observer;
   }

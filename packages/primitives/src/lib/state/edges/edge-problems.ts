@@ -3,6 +3,8 @@ import type { ErrorCode } from '@wireloom/kernel';
 import { FlowClock, FlowDiagnostics } from '../../contracts';
 import type { Unregister } from '../../types';
 import { injectLazy } from '../../utils/inject-lazy';
+import { onServer } from '../../utils/is-browser';
+import { noop } from '../../utils/noop';
 
 /** What is wrong with an edge. */
 export interface EdgeProblem {
@@ -13,7 +15,7 @@ export interface EdgeProblem {
 /**
  * Reports broken edges in the next frame, if they are still broken then. In a template an edge can come
  * before its nodes and go after them, and a report runs code of the application, which has no place in a
- * `computed`. On the server there is no frame, and the browser reports the problem after it took over.
+ * `computed`. The server asks for no frame, and the browser reports the problem after it took over.
  */
 export class EdgeProblems {
   private readonly clock = injectLazy(FlowClock);
@@ -25,6 +27,9 @@ export class EdgeProblems {
   constructor(private readonly find: (id: string) => EdgeProblem | undefined) {
     inject(DestroyRef).onDestroy(() => {
       this.clear();
+    });
+    onServer(() => {
+      this.suspect = noop;
     });
   }
 

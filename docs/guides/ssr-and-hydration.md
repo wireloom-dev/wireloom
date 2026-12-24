@@ -20,8 +20,8 @@ Without them the flow still renders and hydrates. A node of unknown size is hidd
 - Render the same content on the server and in the browser: no random numbers or clock times in the first paint.
 - Do not use `ngSkipHydration` for the flow; it does not need it.
 
-## One known gap
+## Clicks before hydration
 
-A page does **not** hydrate yet when a server renders content between the tags of `<wl-node-toolbar>`, `<wl-edge-toolbar>`, `<wl-edge-label>`, `<wl-edge-label-renderer>` or `<wl-viewport-portal>`. The browser reports `NG0502`. Until that is fixed, show such content after the first render in the browser, or keep the page client-rendered.
+With `withEventReplay()`, which `provideClientHydration()` turns on, a click on a node or an edge from before the hydration is handled after it. On a page with content in a toolbar, an edge label or a viewport portal, events are recorded from the end of the HTML on, and not while it still arrives.
 
 This site is a server-rendered application that uses the library; the live examples are hydrated.

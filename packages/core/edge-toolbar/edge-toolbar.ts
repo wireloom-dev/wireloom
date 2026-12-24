@@ -113,11 +113,13 @@ export class EdgeToolbar {
     return edge && (this.isVisible() ?? edge.selected === true) ? id : undefined;
   });
 
-  /** Reads the zoom and the z-index only while the toolbar is there. */
+  /** Reads the zoom, the z-index and the nodes only while the toolbar is there. */
   protected readonly placement = computed(
     (): Placement | undefined => {
       const id = this.shown();
       if (id === undefined) return undefined;
+      // The edge around the toolbar is not drawn until its nodes are measured, and has no point to give before.
+      if (this.around?.id() === id && !this.edges.endpoints(id)) return undefined;
       return {
         id,
         transform: getEdgeToolbarTransform(this.x(), this.y(), this.zoom(), this.alignX(), this.alignY()),

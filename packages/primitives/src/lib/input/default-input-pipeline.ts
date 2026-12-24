@@ -1,5 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, PLATFORM_ID, inject, untracked } from '@angular/core';
+import { DestroyRef, inject, untracked } from '@angular/core';
 import type { XYPosition } from '@wireloom/kernel';
 import { EdgesState, ElementRegistry, FlowClock, InputPipeline, Keymap, NodesState, ViewportState } from '../contracts';
 import type {
@@ -16,6 +15,7 @@ import type {
   WheelSample,
 } from '../types';
 import { injectLazy } from '../utils/inject-lazy';
+import { onServer } from '../utils/is-browser';
 import { KeyEvents } from '../utils/key-events';
 import { listen } from '../utils/listen';
 import { noop } from '../utils/noop';
@@ -26,7 +26,7 @@ import { DefaultInteractionState } from './default-interaction-state';
 import { DefaultElementRegistry, hasVisibleFocus } from './element-registry';
 import { GestureList } from './gesture-list';
 import { canvasGestures, decidePress } from './rules';
-import { Sampler, middleButton, pathAt, pointerTypeOf, rightButton } from './sampler';
+import { Sampler, middleButton, pathAt, pathFrom, pointerTypeOf, rightButton } from './sampler';
 import { SimulatedPointer } from './simulated-pointer';
 import { nothing, ownerOf, partsOf } from './target';
 import { TargetEvents } from './target-events';
@@ -58,7 +58,6 @@ const entityParts: ReadonlySet<FlowPartKind> = new Set(['node', 'edge', 'handle'
  * listen on the document or the window for a pointer.
  */
 export class DefaultInputPipeline extends InputPipeline {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly clock = inject(FlowClock);
   private readonly elements = inject(ElementRegistry);
   private readonly ownElements = inject(DefaultElementRegistry);
@@ -104,6 +103,9 @@ export class DefaultInputPipeline extends InputPipeline {
 
   constructor() {
     super();
+    onServer(() => {
+      this.attach = () => noop;
+    });
     const stop = this.ownElements.onRemoved((element, part) => {
       this.partRemoved(element, part);
     });
@@ -115,7 +117,6 @@ export class DefaultInputPipeline extends InputPipeline {
   }
 
   override attach(root: HTMLElement): Unregister {
-    if (!this.browser) return noop;
     this.detach();
     this.root = root;
     flowRoots.add(root);
@@ -157,6 +158,13 @@ export class DefaultInputPipeline extends InputPipeline {
   override hitTest(client: Readonly<XYPosition>): FlowTarget {
     const { root } = this;
     return root ? this.elements.resolve(pathAt(root, client), root) : nothing;
+  }
+
+  override replay(event: MouseEvent): void {
+    const { root } = this;
+    // The phase of a repeated event, `EventPhase.REPLAY` of Angular. Those of a browser are 0 to 3.
+    if (event.eventPhase !== 101 || !root || !take(event)) return;
+    this.events.report('click', this.elements.resolve(pathFrom(event.target as Node), root), event);
   }
 
   override dispatch(sample: PointerSample | WheelSample | KeySample): void {

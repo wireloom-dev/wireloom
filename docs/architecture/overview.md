@@ -356,7 +356,7 @@ Edges live in SVG, and Angular creates dynamic hosts in the HTML namespace unles
 
 ### Portals
 
-Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*wlPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)). Entries are only ever appended, so what a flow declares in its first render must be the same on the server and in the browser ([ADR-0020](../adr/0020-portal-registry.md)).
+Edge labels, toolbars and viewport portals render in a different layer than where they are declared. Upstream moves DOM nodes; Angular hydration forbids that. Here `*wlPortal` registers its `TemplateRef` in the `PortalRegistry` of the flow and an outlet in the target layer stamps it with the declaring injector. No node is ever moved, and node or edge context is still injectable inside the portal ([ADR-0005](../adr/0005-portals.md)). Entries are only ever appended, so what a flow declares in its first render must be the same on the server and in the browser ([ADR-0020](../adr/0020-portal-registry.md)). On the server a portal also moves a script of Angular behind the application, without which projected content does not hydrate ([angular-issue-projected-content.md](angular-issue-projected-content.md)).
 
 ### The renderer seam
 

@@ -1,6 +1,17 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { getEdgeToolbarTransform, type Edge, type Node } from '@wireloom/kernel';
-import { FLOW_OVERRIDES, FlowMeasurer, ViewportState, injectEdgeContext } from '@wireloom/primitives';
+import {
+  FLOW_OVERRIDES,
+  FlowMeasurer,
+  NodesState,
+  ViewportState,
+  WlEdge,
+  WlEdgeLayer,
+  WlFlow,
+  WlNode,
+  WlPortalOutlet,
+  injectEdgeContext,
+} from '@wireloom/primitives';
 import { fake, render, renderOnServer, testNode } from '../../primitives/src/lib/testing-internal';
 import { WlEdgeType, Wireloom } from '@wireloom/core';
 import { EdgeToolbar } from './public-api';
@@ -219,6 +230,48 @@ class ServerPage {
   protected readonly nodes = nodes;
   readonly edges = [link('e', { data: { show: true } }), link('f')];
 }
+
+describe('<wl-edge-toolbar> of an edge whose nodes have no size', () => {
+  @Component({
+    selector: 'g[appRoad]',
+    imports: [EdgeToolbar],
+    hostDirectives: [{ directive: WlEdge, inputs: ['id', 'source', 'target'] }],
+    template: `<wl-edge-toolbar [x]="edge.labelPosition().x" [y]="edge.labelPosition().y" [isVisible]="true"
+      ><b>around</b></wl-edge-toolbar
+    >`,
+  })
+  class Road {
+    protected readonly edge = inject(WlEdge);
+  }
+
+  @Component({
+    imports: [EdgeToolbar, Road, WlEdgeLayer, WlFlow, WlNode, WlPortalOutlet],
+    template: `<div wlFlow>
+      <svg wlEdgeLayer><g appRoad id="e" source="a" target="b"></g></svg>
+      <div wlNode id="a" [position]="{ x: 0, y: 0 }" [handles]="handles"></div>
+      <div wlNode id="b" [position]="{ x: 200, y: 200 }" [handles]="handles"></div>
+      <wl-edge-toolbar edgeId="e" x="30" y="40" [isVisible]="true"><b>at a point</b></wl-edge-toolbar>
+      <div wlPortalOutlet="edge-labels"></div>
+    </div>`,
+  })
+  class Headless {
+    protected readonly handles = testNode('any', 0, 0).handles;
+  }
+
+  it('is not there until the edge has a path, unless it was given a point by somebody else', async () => {
+    const { host, fixture } = await render(Headless);
+    const texts = () =>
+      [...host.querySelectorAll('.angular-flow__edge-toolbar')].map((toolbar) => toolbar.textContent.trim());
+    expect(texts()).toEqual(['at a point']);
+    const dimensions = { width: 100, height: 40 };
+    fixture.debugElement.children[0]?.injector.get(NodesState).setMeasurements([
+      { id: 'a', dimensions },
+      { id: 'b', dimensions },
+    ]);
+    await fixture.whenStable();
+    expect(texts().sort()).toEqual(['around', 'at a point']);
+  });
+});
 
 describe('<wl-edge-toolbar> on the server', () => {
   it('is in the HTML, in the edge label layer, with nothing of a browser touched', async () => {
