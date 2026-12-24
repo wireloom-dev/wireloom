@@ -1,6 +1,6 @@
 import { Injector, computed, inject, runInInjectionContext, signal, untracked, type Signal } from '@angular/core';
 import { FlowCommands, FlowDiagnostics } from '../../contracts';
-import { FLOW_COMMANDS } from '../../tokens';
+import { AGENT_TOOLS, FLOW_COMMANDS } from '../../tokens';
 import type {
   FlowCommand,
   FlowCommandArgs,
@@ -9,8 +9,7 @@ import type {
   MaybePromise,
   Unregister,
 } from '../../types';
-import { injectExtensions } from '../../utils/extensions';
-import { toolProblem } from './tool-metadata';
+import { injectRegistered } from '../../utils/extensions';
 
 declare const ngDevMode: unknown;
 
@@ -18,7 +17,8 @@ declare const ngDevMode: unknown;
 export class DefaultFlowCommands extends FlowCommands {
   private readonly injector = inject(Injector);
   private readonly diagnostics = inject(FlowDiagnostics);
-  private readonly provided = injectExtensions(FLOW_COMMANDS).map((command) => this.checked(command));
+  private readonly agentTools = inject(AGENT_TOOLS, { optional: true });
+  private readonly provided = this.registered();
   private readonly added = signal<readonly { readonly command: FlowCommand }[]>([]);
   /** By id. A command that replaces another one takes its place in the order. */
   private readonly byId = computed(
@@ -69,25 +69,24 @@ export class DefaultFlowCommands extends FlowCommands {
 
   override register(command: FlowCommand): Unregister {
     // An object of its own, so that a registration only ends itself.
-    const entry = { command: this.checked(command) };
+    const entry = { command: this.forAgents(command, false) };
     this.added.update((entries) => [...entries, entry]);
     return () => {
       this.added.update((entries) => entries.filter((other) => other !== entry));
     };
   }
 
-  /** The command, without its tool metadata when they are wrong: people keep it, an agent never sees it. */
-  private checked(command: FlowCommand): FlowCommand {
-    const problem = toolProblem(command);
-    if (!problem) return command;
-    if (ngDevMode) {
-      this.diagnostics.report('invalid-tool', `The command "${command.id}" is not offered to agents: ${problem}.`);
-    }
-    // Calls instead of a spread: a command may be an instance of a class, with its functions on the prototype.
-    return {
-      id: command.id,
-      canExecute: () => command.canExecute?.() !== false,
-      execute: (input) => command.execute(input),
-    };
+  /** The commands of the library, then the ones of the application. */
+  private registered(): readonly FlowCommand[] {
+    const { builtIn, added } = injectRegistered(FLOW_COMMANDS);
+    return [
+      ...builtIn.map((command) => this.forAgents(command, true)),
+      ...added.map((command) => this.forAgents(command, false)),
+    ];
+  }
+
+  /** The command with what agents are told about it. Without agent tools nobody reads that, and it stays as it is. */
+  private forAgents(command: FlowCommand, builtIn: boolean): FlowCommand {
+    return this.agentTools?.describe(command, builtIn, this.diagnostics) ?? command;
   }
 }

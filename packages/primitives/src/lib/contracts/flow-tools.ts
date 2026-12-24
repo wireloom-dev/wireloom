@@ -1,6 +1,7 @@
 import type { Signal } from '@angular/core';
 import type { FlowToolResult } from '@wireloom/kernel';
-import type { FlowTool, FlowToolCallOptions } from '../types';
+import type { FlowCommand, FlowTool, FlowToolCallOptions } from '../types';
+import type { FlowDiagnostics } from './flow-diagnostics';
 
 /**
  * The door for agents. Every protocol adapter is built on it.
@@ -25,4 +26,19 @@ export abstract class FlowTools {
    * @returns the result as plain data, or a refusal that tells the agent what to do
    */
   abstract call(name: string, input: unknown, options?: FlowToolCallOptions): Promise<FlowToolResult>;
+}
+
+/** What `withAgentTools()` brings to a flow. It is not part of an application that does not use it. */
+export interface AgentTools {
+  /** Makes the tools of a flow, in its injection context. */
+  create(): FlowTools;
+  /**
+   * A command as an agent may see it: with the metadata of the library for a built-in one, without wrong
+   * metadata for one of the application.
+   *
+   * @param command - as it was registered
+   * @param builtIn - whether the library registered it
+   * @param diagnostics - hears what is wrong with it, in development
+   */
+  describe(command: FlowCommand, builtIn: boolean, diagnostics: FlowDiagnostics): FlowCommand;
 }

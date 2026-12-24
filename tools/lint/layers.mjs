@@ -9,7 +9,7 @@ const SPEC = /\.(spec|test-d)\.tsx?$|^packages\/kernel\/src\/lib\/testing\//;
 
 const PUBLIC_ENTRY = {
   kernel: /^@wireloom\/kernel$/,
-  primitives: /^@wireloom\/primitives(\/(testing|webmcp|webmcp\/testing))?$/,
+  primitives: /^@wireloom\/primitives(\/(testing|agent-tools|webmcp|webmcp\/testing))?$/,
   core: /^@wireloom\/core(\/(background|controls|minimap|node-resizer|node-toolbar|edge-toolbar|testing))?$/,
 };
 

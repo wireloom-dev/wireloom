@@ -425,7 +425,7 @@ describe('the arrow keys', () => {
 });
 
 describe('the commands of the keys', () => {
-  it('can be run by a button, and are tools', async () => {
+  it('can be run by a button', async () => {
     const { page, position, selected, said } = await open();
     const commands = page.commands();
     expect(commands.canExecute('selection.move')()).toBe(false);
@@ -440,8 +440,6 @@ describe('the commands of the keys', () => {
     page.draggable.set(false);
     TestBed.tick();
     expect(commands.canExecute('selection.move')()).toBe(false);
-    const tools = commands.list().filter(({ id }) => ['selection.move', 'selection.set'].includes(id));
-    expect(tools.map(({ tool }) => tool?.consequential)).toEqual([false, false]);
   });
 });
 

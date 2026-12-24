@@ -1,12 +1,11 @@
 // Connecting without a browser: the sample driver, a clock moved by hand and the real states.
 import { InjectionToken, inject, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { GridIndex, validateSchema, type Connection, type Edge, type SpatialIndex } from '@wireloom/kernel';
+import { GridIndex, type Connection, type Edge, type SpatialIndex } from '@wireloom/kernel';
 import { provideWireloom, withGuards, withIdFactory } from '../config';
 import { Keymap, SpatialService } from '../contracts';
 import { gridNodes, paneTarget, targetOf } from '../testing-internal';
 import { SPATIAL_INDEX_FACTORY } from '../tokens';
-import { cancelConnection } from './commands';
 import { at, createConnectFlow, onHandle, source, target, three } from './connect-harness.test-d';
 import { injectConnection } from './index';
 
@@ -517,14 +516,6 @@ describe('connection.cancel', () => {
     flow.driver.move(at(300, 400), paneTarget);
     flow.driver.key('Escape');
     expect(flow.state.connection().inProgress).toBe(true);
-  });
-
-  it('is described for an agent', () => {
-    const { tool } = cancelConnection;
-    expect(tool?.description.length).toBeGreaterThan(80);
-    expect(tool?.inputSchema.type).toBe('object');
-    expect(tool).toMatchObject({ readOnly: false, consequential: false, untrustedContent: false });
-    expect(validateSchema(tool?.inputSchema ?? {})).toEqual([]);
   });
 });
 

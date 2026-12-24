@@ -21,7 +21,6 @@ import { FLOW_KEY_BINDINGS, FLOW_OVERRIDES } from '../tokens';
 import type { FlowCommand, FlowOptionSource, KeyBinding, KeySample } from '../types';
 import { provideBuiltIn } from '../utils/extensions';
 import { DefaultKeymap } from './default-keymap';
-import { setInteractive } from './set-interactive';
 
 const windows = 'Windows NT 10.0';
 const mac = 'Macintosh; Intel Mac OS X 10_15_7';
@@ -575,20 +574,6 @@ describe('flow.setInteractive', () => {
     expect(options.interactive()).toBe(false);
     void commands.execute('flow.setInteractive', { interactive: true });
     expect(values()).toEqual([true, true, true]);
-  });
-
-  it('is a tool, and asks before it unlocks', () => {
-    const { injector } = setup();
-    const { tool } =
-      injector
-        .get(FlowCommands)
-        .list()
-        .find(({ id }) => id === 'flow.setInteractive') ?? {};
-    expect(tool).toBe(setInteractive.tool);
-    expect(tool).toMatchObject({ readOnly: false, untrustedContent: false });
-    const { consequential } = setInteractive.tool ?? {};
-    if (typeof consequential !== 'function') throw new Error('It depends on the input.');
-    expect([consequential({ interactive: true }), consequential({ interactive: false })]).toEqual([true, false]);
   });
 });
 

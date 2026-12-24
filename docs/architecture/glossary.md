@@ -87,6 +87,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `FlowAnnouncer` | What is spoken to assistive technology. |
 | `FlowDiagnostics` | Error codes, development checks, the debug log. |
 | `FlowTools` | The door for agents: the catalogue of exposed tools as a signal, and `call(name, input)`. Empty unless `withAgentTools()` is provided. |
+| `AgentTools`, the token `AGENT_TOOLS` | What `withAgentTools()` brings to a flow: it makes the `FlowTools` and describes the commands. |
 
 **scope**: the set of these services for one flow, bound by `provideFlowScope()`. A flow adopts the nearest unclaimed `<wl-flow-provider>` or creates its own; nested flows are isolated. **runtime**: the scope seen as one object, `FlowRuntime`, from `injectFlowRuntime()`. **override**: a provider in `FLOW_OVERRIDES` that replaces a contract in every scope below it, for tests and for services without a feature of their own. **flow instance**: `WireloomInstance`, what `injectFlow()` returns.
 
@@ -156,6 +157,8 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 
 `provideWireloom(...features)` at application, route or component level. A child level adds to its parent or overrides it key by key.
 
+`provideFlow()` in the providers of a component gives it the services of the flow in its own template, so it can call `injectFlow()`.
+
 | Feature | Adds |
 |---|---|
 | `withDefaults({ … })` | Default values for options. |
@@ -170,7 +173,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `withMessages({ … })` | Labels and announcements. |
 | `withSpatialIndex(factory)` | The spatial index implementation. |
 | `withClock(clock)` | The clock. |
-| `withAgentTools({ expose, project, confirm, prefix })` | The tool catalogue for agents. Off until provided. |
+| `withAgentTools({ expose, project, confirm, prefix })` from `@wireloom/primitives/agent-tools` | The tool catalogue for agents. Off until provided. |
 | `withWebMcp(options)` from `@wireloom/primitives/webmcp` | Registration of the catalogue with the browser (WebMCP). |
 
 **guard**: a function that answers "may the user do this?" before a transaction is built. `canConnect` is upstream's `isValidConnection`; the `before*` guards may rewrite, veto and be asynchronous. Guards run in the injection context of the flow.
@@ -235,7 +238,7 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | `injectNodeId()`, `injectNodeContext()`, `injectEdgeContext()` | The node or edge the caller is inside. |
 | `injectConnection(selector?)`, `injectOnSelectionChange(handler)`, `injectInteraction()` | What the user is doing. |
 | `injectKeyPress(keyCode, options)`, `injectFlowCommands()` | Keys and commands. |
-| `injectFlowTools()` | The tool catalogue and `call()`: what an agent may do, usable from application code and tests. |
+| `injectFlowTools()` from `@wireloom/primitives/agent-tools` | The tool catalogue and `call()`: what an agent may do, usable from application code and tests. |
 | `injectFlowEvent(name, handler)`, `injectChangeInterceptor(fn)` | Events and interceptors with automatic clean-up. |
 | `injectUpdateNodeInternals()` | A request to re-measure nodes. |
 | `nodesState(initial)`, `edgesState(initial)` | An `ElementsSignal`: a writable signal with `apply(changeset)`, for application code outside a flow. |

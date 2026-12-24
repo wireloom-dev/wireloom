@@ -9,8 +9,6 @@ import type {
   SpatialIndex,
   XYPosition,
 } from '@wireloom/kernel';
-import type { FlowToolCall } from './commands';
-import type { MaybePromise } from './common';
 
 /** Labels and announcements, by upstream's keys. */
 export type FlowMessages = AriaLabelConfig;
@@ -26,38 +24,6 @@ export type SpatialIndexFactory = <Value>() => SpatialIndex<Value>;
  * element, and `DestroyRef` ends with it.
  */
 export type FlowBehavior = () => void;
-
-/** What of a node and an edge an agent may see. */
-export interface AgentProjection {
-  /**
-   * The fields of a node to show.
-   *
-   * @param node - the whole node
-   */
-  readonly node?: (node: Node) => object;
-  /**
-   * The fields of an edge to show.
-   *
-   * @param edge - the whole edge
-   */
-  readonly edge?: (edge: Edge) => object;
-}
-
-/** Options of `withAgentTools()`. */
-export interface AgentToolOptions {
-  /** The ids of the commands an agent may call. Every command that describes itself, by default. */
-  readonly expose?: readonly string[];
-  /** What an agent sees of the elements. The public fields and `data`, by default. */
-  readonly project?: AgentProjection;
-  /**
-   * Asked before a consequential command runs; without a yes the call ends with `rejected`.
-   * Without this function the command runs, and development mode says once that nobody is asked.
-   * It runs in the injection context of the flow.
-   */
-  readonly confirm?: (call: FlowToolCall) => MaybePromise<boolean>;
-  /** Put before the name of each tool, to tell the flows of a page apart. */
-  readonly prefix?: string;
-}
 
 /**
  * Where an entity of a flow comes from. The state reads it and hands changes back; it never keeps

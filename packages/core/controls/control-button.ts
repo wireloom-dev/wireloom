@@ -56,9 +56,12 @@ export class ControlButton {
   });
 
   /** The accessible name and the tooltip that are shown. */
-  protected readonly label = computed(
-    () => this.ariaLabel() ?? this.commands?.list().find(({ id }) => id === this.command())?.tool?.title,
-  );
+  protected readonly label = computed(() => {
+    const label = this.ariaLabel();
+    if (label !== undefined) return label;
+    const command = this.commands?.list().find(({ id }) => id === this.command());
+    return command?.title ?? command?.tool?.title;
+  });
 
   /** Runs the command, when there is one. */
   protected run(): void {

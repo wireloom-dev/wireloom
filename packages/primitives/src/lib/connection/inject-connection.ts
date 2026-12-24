@@ -1,7 +1,8 @@
-import { computed, inject, type Signal } from '@angular/core';
+import { computed, type Signal } from '@angular/core';
 import type { ConnectionState as ConnectionValue, Node } from '@wireloom/kernel';
 import { ConnectionState } from '../contracts';
 import { shallowEqual } from '../utils/shallow-equal';
+import { injectInFlow } from '../utils/inject-in-flow';
 
 /** The connection the user is making. Its positions change with every move of the pointer. */
 export function injectConnection<NodeType extends Node = Node>(): Signal<ConnectionValue<NodeType>>;
@@ -21,6 +22,6 @@ export function injectConnection<Selected, NodeType extends Node = Node>(
 ): Signal<Selected>;
 /** Both forms. */
 export function injectConnection(selector?: (connection: ConnectionValue<Node>) => unknown): Signal<unknown> {
-  const connection = inject(ConnectionState).connection as Signal<ConnectionValue<Node>>;
+  const connection = injectInFlow(ConnectionState).connection as Signal<ConnectionValue<Node>>;
   return selector ? computed(() => selector(connection()), { equal: shallowEqual }) : connection;
 }

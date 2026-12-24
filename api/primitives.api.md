@@ -88,20 +88,12 @@ import { ZIndexMode } from '@wireloom/kernel';
 export type ActivationKey = 'selection' | 'multi-selection' | 'pan' | 'zoom';
 
 // @public
-export const AGENT_TOOL_OPTIONS: InjectionToken<AgentToolOptions>;
+export const AGENT_TOOLS: InjectionToken<AgentTools>;
 
 // @public
-export interface AgentProjection {
-    readonly edge?: (edge: Edge) => object;
-    readonly node?: (node: Node_2) => object;
-}
-
-// @public
-export interface AgentToolOptions {
-    readonly confirm?: (call: FlowToolCall) => MaybePromise<boolean>;
-    readonly expose?: readonly string[];
-    readonly prefix?: string;
-    readonly project?: AgentProjection;
+export interface AgentTools {
+    create(): FlowTools;
+    describe(command: FlowCommand, builtIn: boolean, diagnostics: FlowDiagnostics): FlowCommand;
 }
 
 // @public
@@ -431,6 +423,7 @@ export interface FlowCommand<Input = unknown, Result = unknown> {
     canExecute?(): boolean;
     execute(input: Input): MaybePromise<Result>;
     readonly id: string;
+    readonly title?: string;
     readonly tool?: ToolMetadata<Input>;
 }
 
@@ -1063,14 +1056,6 @@ export interface FlowTool {
 }
 
 // @public
-export interface FlowToolCall {
-    readonly command: string;
-    readonly input: unknown;
-    readonly name: string;
-    readonly title?: string;
-}
-
-// @public
 export interface FlowToolCallOptions {
     readonly signal?: AbortSignal;
 }
@@ -1212,9 +1197,6 @@ export function injectFlowEvent<Name extends FlowEventName, NodeType extends Nod
 
 // @public
 export function injectFlowRuntime(): FlowRuntime;
-
-// @public
-export function injectFlowTools(): FlowTools;
 
 // @public
 export function injectInteraction(): InteractionState;
@@ -1534,6 +1516,9 @@ export interface ProOptions {
 export function provideEdgeBehavior(behavior: FlowBehavior): Provider[];
 
 // @public
+export function provideFlow(): Provider[];
+
+// @public
 export function provideFlowBehavior(behavior: FlowBehavior): Provider[];
 
 // @public
@@ -1777,9 +1762,6 @@ export interface WireloomInstance<NodeType extends Node_2 = Node_2, EdgeType ext
     zoomOut(options?: ViewportHelperFunctionOptions): Promise<boolean>;
     zoomTo(zoom: number, options?: ViewportHelperFunctionOptions): Promise<boolean>;
 }
-
-// @public
-export function withAgentTools(options?: AgentToolOptions): WireloomFeature;
 
 // @public
 export function withChangeInterceptors(...interceptors: readonly ChangeInterceptor[]): WireloomFeature;

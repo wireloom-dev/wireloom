@@ -9,9 +9,11 @@ import {
   NodesState,
   ViewportState,
   WlFlow,
+  provideFlowCommand,
   provideWireloom,
   withCommands,
   withMessages,
+  type FlowCommand,
 } from '@wireloom/primitives';
 import { render, renderOnServer, testNode } from '../../primitives/src/lib/testing-internal';
 import { Wireloom } from '@wireloom/core';
@@ -351,6 +353,22 @@ describe('<wl-control-button>', () => {
     const { element } = await render(Titled);
     const button = element('wl-control-button button');
     expect([button.ariaLabel, button.title]).toEqual(['Zoom in', 'Zoom in']);
+  });
+
+  it.each<[string, Partial<FlowCommand>, string]>([
+    ['its title', { title: 'Save', tool: { title: 'Save for later', description: '', inputSchema: {} } }, 'Save'],
+    ['the title for agents', { tool: { title: 'Save for later', description: '', inputSchema: {} } }, 'Save for later'],
+  ])('is named after a command of the application by %s', async (_, fields, name) => {
+    @Component({
+      imports: [ControlButton, Controls, Wireloom],
+      providers: [provideFlowCommand({ id: 'app.save', execute: () => undefined, ...fields })],
+      template: `<wire-loom
+        ><wl-controls><wl-control-button command="app.save">+</wl-control-button></wl-controls></wire-loom
+      >`,
+    })
+    class Named {}
+    const { element } = await render(Named);
+    expect(element('wl-control-button button').ariaLabel).toBe(name);
   });
 
   it('outside a flow is a plain button, and disabled with a command', async () => {

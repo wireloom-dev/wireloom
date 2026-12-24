@@ -1,8 +1,6 @@
 import { signal } from '@angular/core';
-import { validateSchema } from '@wireloom/kernel';
 import { FlowCommands, FlowOptions, ViewportState } from '../contracts';
 import { createFlowInjector } from '../testing-internal';
-import { panBy, setViewport, zoomIn, zoomOut, zoomTo } from './commands';
 
 function setup() {
   const injector = createFlowInjector();
@@ -39,12 +37,5 @@ describe('the commands of the viewport', () => {
     expect(can()).toEqual([false, true]);
     await state.zoomTo(0.1);
     expect(can()).toEqual([true, false]);
-  });
-
-  it.each([zoomIn, zoomOut, zoomTo, panBy, setViewport])('$id is described for an agent', ({ tool }) => {
-    expect(tool?.description.length).toBeGreaterThan(80);
-    expect(tool?.inputSchema.type).toBe('object');
-    expect(tool).toMatchObject({ readOnly: false, consequential: false, untrustedContent: false });
-    expect(validateSchema(tool?.inputSchema ?? {})).toEqual([]);
   });
 });

@@ -56,6 +56,16 @@ export function provideBuiltIn<T>(token: ExtensionToken<T>, factory: () => T): P
  * @param token - the extension point
  */
 export function injectExtensions<T>(token: ExtensionToken<T>): T[] {
+  const { builtIn, added } = injectRegistered(token);
+  return [...builtIn, ...added];
+}
+
+/**
+ * The same, with the values of the library apart from the ones of the application.
+ *
+ * @param token - the extension point
+ */
+export function injectRegistered<T>(token: ExtensionToken<T>): { readonly builtIn: T[]; readonly added: T[] } {
   const builtIn: T[] = [];
   const added: T[] = [];
   const seen = new Set<readonly Extension<T>[]>();
@@ -67,5 +77,5 @@ export function injectExtensions<T>(token: ExtensionToken<T>): T[] {
     for (const entry of entries) if ('value' in entry) (entry.builtIn ? builtIn : added).push(entry.value);
   };
   collect(inject(token, { optional: true }));
-  return [...builtIn, ...added];
+  return { builtIn, added };
 }

@@ -3,6 +3,7 @@
   "kernel-without-tools": 34000,
   "primitives": 60000,
   "primitives-testing": 8000,
+  "primitives-agent-tools": 8000,
   "primitives-webmcp": 6000,
   "primitives-webmcp-testing": 4000,
   "core": 25000,
@@ -13,5 +14,5 @@
   "core-node-toolbar": 4000,
   "core-edge-toolbar": 4000,
   "core-testing": 8000,
-  "application": 88000
+  "application": 85500
 }

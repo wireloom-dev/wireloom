@@ -1,5 +1,4 @@
-import { inject, type ProviderToken } from '@angular/core';
-import { errorMessages } from '@wireloom/kernel';
+import type { ProviderToken } from '@angular/core';
 import {
   ConnectionState,
   DirectiveSources,
@@ -28,6 +27,7 @@ import {
   SpatialService,
   ViewportState,
 } from '../contracts';
+import { injectInFlow } from '../utils/inject-in-flow';
 import { FlowScope } from './flow-scope';
 
 /** The contract behind each part of the runtime. */
@@ -123,8 +123,7 @@ export interface FlowRuntime {
  * @throws when there is no flow around the caller, with the message of error 001
  */
 export function injectFlowRuntime(): FlowRuntime {
-  const scope = inject(FlowScope, { optional: true });
-  if (!scope) throw new Error(errorMessages.error001());
+  const scope = injectInFlow(FlowScope);
   const runtime = {};
   for (const [name, contract] of Object.entries(flowContracts)) {
     Object.defineProperty(runtime, name, {

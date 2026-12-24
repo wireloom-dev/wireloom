@@ -1,12 +1,12 @@
-import { inject } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import { FLOW_INSTANCE } from '../tokens';
 import type { WireloomInstance } from '../types';
+import { injectInFlow } from '../utils/inject-in-flow';
 
 /**
  * The flow the caller is inside: read and change nodes, edges and the viewport.
  *
- * @throws when there is no flow around the caller
+ * @throws when there is no flow around the caller, with the message of error 001
  *
  * @example
  * ```ts
@@ -21,5 +21,5 @@ export function injectFlow<NodeType extends Node = Node, EdgeType extends Edge =
   NodeType,
   EdgeType
 > {
-  return inject(FLOW_INSTANCE) as unknown as WireloomInstance<NodeType, EdgeType>;
+  return injectInFlow(FLOW_INSTANCE) as unknown as WireloomInstance<NodeType, EdgeType>;
 }

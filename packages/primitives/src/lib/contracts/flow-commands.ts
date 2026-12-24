@@ -19,7 +19,7 @@ import type {
  * - **Server.** Commands can be run; the ones that need layout answer that they cannot.
  */
 export abstract class FlowCommands implements FlowCommandRunner {
-  /** Every command, in the order of registration. */
+  /** Every command, in the order of registration. A built-in one has `tool` only with `withAgentTools()`. */
   abstract readonly list: Signal<readonly FlowCommand[]>;
 
   /** {@inheritDoc FlowCommandRunner.execute} */

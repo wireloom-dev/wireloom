@@ -41,7 +41,7 @@ A command may carry **tool metadata**: a description written for a model, a JSON
 | `consequential` | It cannot be taken back by the user in one step, or it destroys work. | WebMCP `consequentialHint`; the confirmation policy below |
 | `untrustedContent` | Its result contains text the application does not control. | WebMCP `untrustedContentHint` |
 
-A command without tool metadata is never offered to an agent. Every built-in command has it. Plugin and application commands get it the same way, so `history.undo` or an application's `tasks.complete` is a tool as soon as its author describes it.
+A command without tool metadata is never offered to an agent. Every built-in command has it once agent tools are on: its texts are part of `withAgentTools()`, so an application without agents does not load them, and `commands.list()` shows them only then. Plugin and application commands get it the same way, so `history.undo` or an application's `tasks.complete` is a tool as soon as its author describes it.
 
 The built-in commands so far are about the viewport and the selection. Agents also need to read and edit the graph, so the runtime adds commands that mirror the flow instance: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set` and `viewport.get`. They are ordinary commands: a context menu or a test may run them too.
 
@@ -64,7 +64,7 @@ A runtime contract with two members: the catalogue of tools that are exposed rig
 - `confirm`: the function asked before a consequential command runs.
 - `prefix`: put before every tool name, for pages with several flows. The name of a tool is the prefix and the command id with `_` for `.`, such as `graph_addNodes`.
 
-Without `withAgentTools()` a flow has no catalogue, and no adapter has anything to register.
+Without `withAgentTools()` a flow has no catalogue, and no adapter has anything to register. The feature is an entry point of its own, `@wireloom/primitives/agent-tools`.
 
 ### 4. The pure half is in the kernel
 

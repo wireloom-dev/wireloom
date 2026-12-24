@@ -11,7 +11,7 @@ import {
   type Provider,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import type { CommittedTransaction, JsonSchema } from '@wireloom/kernel';
+import type { CommittedTransaction } from '@wireloom/kernel';
 import { provideFlowCommand, provideWireloom, withCommands, withGuards } from '../../config';
 import {
   EdgesState,
@@ -21,6 +21,7 @@ import {
   FlowTransactions,
   NodesState,
   ViewportState,
+  type AgentTools,
 } from '../../contracts';
 import { WlFlow } from '../../flow';
 import {
@@ -33,13 +34,19 @@ import {
   renderOnServer,
   testNode,
 } from '../../testing-internal';
-import { FLOW_COMMANDS, FLOW_OVERRIDES } from '../../tokens';
+import { AGENT_TOOLS, FLOW_COMMANDS, FLOW_OVERRIDES } from '../../tokens';
 import type { FlowCommand, ToolMetadata } from '../../types';
 import { provideBuiltIn } from '../../utils/extensions';
 import { whenReady } from '../../utils/maybe-promise';
 import { injectFlowCommands } from './index';
 
 const command = (id: string, answer: unknown = id): FlowCommand => ({ id, execute: () => answer });
+const fakeTools = (describe: AgentTools['describe']): AgentTools => ({
+  create: () => {
+    throw new Error('Nobody asks for the tools here.');
+  },
+  describe,
+});
 /** The commands of the tests, and the one of this directory. The features of the library bring more. */
 const ids = (commands: FlowCommands) =>
   commands
@@ -323,53 +330,46 @@ describe('a key, a button and a test', () => {
   });
 });
 
-describe('tool metadata', () => {
-  const tool = (metadata: Partial<ToolMetadata> = {}): ToolMetadata => ({
-    description: 'Does something.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    ...metadata,
-  });
-  const cyclic: { type: 'object'; items?: unknown } = { type: 'object' };
-  cyclic.items = cyclic;
+describe('what a command tells an agent', () => {
+  const tool: ToolMetadata = { description: ' ', inputSchema: { type: 'string' } };
 
-  it('are kept for FlowTools', () => {
-    const metadata = tool({
-      inputSchema: {
-        type: 'object',
-        properties: { ids: { type: 'array', items: { type: 'string' } }, at: { anyOf: [{ type: 'null' }] } },
-        additionalProperties: { oneOf: [{ const: 1 }] },
-      },
-      outputSchema: { type: 'string' },
-    });
-    const { commands, problems } = setup(provideFlowCommand({ ...command('app.save'), tool: metadata }));
-    expect(commands.list().find(({ id }) => id === 'app.save')?.tool).toBe(metadata);
+  it('is not there for the commands of the library without agent tools, and they still have a title', () => {
+    const { commands } = setup();
+    for (const { id, title, tool } of commands.list()) {
+      expect([id, tool]).toEqual([id, undefined]);
+      expect(title, id).toBeTruthy();
+    }
+  });
+
+  it('stays as it is for a command of the application, and nobody checks it', () => {
+    const { commands, problems } = setup(provideFlowCommand({ ...command('app.save'), tool }));
+    commands.register({ ...command('app.print'), tool });
+    expect(
+      commands
+        .list()
+        .slice(-2)
+        .map((entry) => entry.tool),
+    ).toEqual([tool, tool]);
     expect(problems).toEqual([]);
   });
 
-  it.each<[string, string, ToolMetadata]>([
-    ['an id with other characters', 'app save', tool()],
-    ['a long id', `app.${'a'.repeat(61)}`, tool()],
-    ['no description', 'app.a', tool({ description: ' ' })],
-    ['a description that is no text', 'app.a', tool({ description: 1 as unknown as string })],
-    ['no schema', 'app.a', tool({ inputSchema: undefined as unknown as JsonSchema })],
-    ['a schema of something else', 'app.a', tool({ inputSchema: { type: 'string' } })],
-    ['a keyword nobody checks', 'app.a', tool({ inputSchema: { type: 'object', pattern: 'a' } as JsonSchema })],
-    [
-      'a keyword nobody checks, further in',
-      'app.a',
-      tool({ inputSchema: { type: 'object', properties: { a: { anyOf: [{ format: 'uri' } as JsonSchema] } } } }),
-    ],
-    ['properties that are a list', 'app.a', tool({ inputSchema: { type: 'object', properties: [] as never } })],
-    ['alternatives that are no list', 'app.a', tool({ inputSchema: { type: 'object', oneOf: {} as never } })],
-    ['a schema that contains itself', 'app.a', tool({ inputSchema: cyclic as JsonSchema })],
-    ['a wrong schema of the result', 'app.a', tool({ outputSchema: { $ref: '#' } as JsonSchema })],
-  ])('with %s are reported and left out; people keep the command', (_, id, metadata) => {
-    const { commands, problems } = setup(provideFlowCommand({ ...command(id), tool: metadata }));
-    expect(problems).toEqual([expect.stringMatching(/^invalid-tool: .*not offered to agents/)]);
-    const kept = commands.list().find((entry) => entry.id === id);
-    expect(kept).toBeDefined();
-    expect(kept?.tool).toBeUndefined();
-    expect(commands.execute(id)).toBe(id);
+  it('is asked of the agent tools for every command, with who registered it', () => {
+    const asked: [string, boolean][] = [];
+    const describeCommand: AgentTools['describe'] = (entry, builtIn) => {
+      asked.push([entry.id, builtIn]);
+      return { ...entry, title: 'described' };
+    };
+    const { commands } = setup(
+      { provide: AGENT_TOOLS, useValue: fakeTools(describeCommand) },
+      provideFlowCommand(command('app.save')),
+    );
+    commands.register(command('app.print'));
+    expect(asked.filter(([, builtIn]) => !builtIn)).toEqual([
+      ['app.save', false],
+      ['app.print', false],
+    ]);
+    expect(asked).toContainEqual(['viewport.zoomIn', true]);
+    expect(new Set(commands.list().map(({ title }) => title))).toEqual(new Set(['described']));
   });
 });
 
@@ -378,13 +378,12 @@ describe('commands in production', () => {
     vi.unstubAllGlobals();
   });
 
-  it('say nothing, and still keep a wrong tool from agents', () => {
+  it('say nothing', () => {
     const { commands, log, problems } = setup();
     vi.stubGlobal('ngDevMode', false);
-    commands.register({ ...command('app.a'), canExecute: () => false, tool: { description: '', inputSchema: {} } });
+    commands.register({ ...command('app.a'), canExecute: () => false });
     expect(commands.execute('app.a')).toBeUndefined();
     expect(commands.execute('app.missing')).toBeUndefined();
-    expect(commands.list().at(-1)?.tool).toBeUndefined();
     expect([log, problems]).toEqual([[], []]);
   });
 });

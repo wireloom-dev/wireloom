@@ -1,6 +1,12 @@
-import type { WritableSignal } from '@angular/core';
-import type { Edge, EdgeChange, Node, NodeChange } from '@wireloom/kernel';
-import { notImplemented } from '../utils/not-implemented';
+import { signal, type WritableSignal } from '@angular/core';
+import {
+  applyEdgeChanges,
+  applyNodeChanges,
+  type Edge,
+  type EdgeChange,
+  type Node,
+  type NodeChange,
+} from '@wireloom/kernel';
 
 /** A signal of a list that can apply changesets. */
 export interface ElementsSignal<Element, Change> extends WritableSignal<Element[]> {
@@ -10,6 +16,18 @@ export interface ElementsSignal<Element, Change> extends WritableSignal<Element[
    * @param changes - a changeset of `(nodeChanges)` or `(edgeChanges)`, or a list of changes
    */
   apply(changes: Iterable<Change>): void;
+}
+
+function elementsState<Element, Change>(
+  initial: Element[],
+  applyChanges: (elements: Element[], changes: Iterable<Change>) => Element[],
+): ElementsSignal<Element, Change> {
+  const elements = signal(initial);
+  return Object.assign(elements, {
+    apply: (changes: Iterable<Change>) => {
+      elements.update((before) => applyChanges(before, changes));
+    },
+  });
 }
 
 /**
@@ -26,7 +44,7 @@ export interface ElementsSignal<Element, Change> extends WritableSignal<Element[
 export function nodesState<NodeType extends Node = Node>(
   initial: NodeType[] = [],
 ): ElementsSignal<NodeType, NodeChange<NodeType>> {
-  return notImplemented('WP-170', initial);
+  return elementsState(initial, applyNodeChanges<NodeType>);
 }
 
 /**
@@ -37,5 +55,5 @@ export function nodesState<NodeType extends Node = Node>(
 export function edgesState<EdgeType extends Edge = Edge>(
   initial: EdgeType[] = [],
 ): ElementsSignal<EdgeType, EdgeChange<EdgeType>> {
-  return notImplemented('WP-170', initial);
+  return elementsState(initial, applyEdgeChanges<EdgeType>);
 }

@@ -1,5 +1,5 @@
-import { inject } from '@angular/core';
 import { FlowMeasurer } from '../contracts';
+import { injectInFlow } from '../utils/inject-in-flow';
 
 /**
  * A function that measures nodes and their handles again, after a change the library cannot see:
@@ -8,7 +8,7 @@ import { FlowMeasurer } from '../contracts';
  * @returns takes one id or several
  */
 export function injectUpdateNodeInternals(): (id: string | readonly string[]) => void {
-  const measurer = inject(FlowMeasurer);
+  const measurer = injectInFlow(FlowMeasurer);
   return (id) => {
     measurer.request(typeof id === 'string' ? [id] : id);
   };

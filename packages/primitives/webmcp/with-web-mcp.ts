@@ -14,6 +14,8 @@ export interface WebMcpOptions {
  *
  * @example
  * ```ts
+ * import { withAgentTools } from '@wireloom/primitives/agent-tools';
+ *
  * provideWireloom(withAgentTools({ confirm }), withWebMcp());
  * ```
  */

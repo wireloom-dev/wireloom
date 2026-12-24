@@ -46,6 +46,7 @@ const fakes = {
   provide: FLOW_OVERRIDES,
   useValue: [
     provideFake(ViewportState, {
+      initialized: signal(false),
       connect: (value) => {
         source = value;
         return ending('viewport');

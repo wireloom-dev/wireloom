@@ -1,5 +1,5 @@
 import { flowToolNamePattern, type JsonSchema } from '@wireloom/kernel';
-import type { FlowCommand } from '../../types';
+import type { FlowCommand } from '@wireloom/primitives';
 
 /** The keywords of `JsonSchema`. The type keeps the list complete. */
 const keywords: Readonly<Record<keyof JsonSchema, true>> = {

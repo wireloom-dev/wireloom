@@ -359,6 +359,7 @@ An AI agent uses a flow through **tools**: commands that describe themselves. No
 
 ```ts
 // app.config.ts, a route, or the providers of one editor
+import { withAgentTools } from '@wireloom/primitives/agent-tools'; // from there in the kit too
 import { withWebMcp } from '@wireloom/primitives/webmcp';
 
 provideWireloom(
@@ -379,7 +380,7 @@ provideWireloom(
 | WebMCP | the agent of the browser | `withWebMcp()` | `@wireloom/primitives/webmcp` (1.0) |
 | AG-UI | an agent the application runs: a copilot | `injectAgUi()`: tools, context and shared state for the run input, `handle(event)`, `run` | `@wireloom/plugins/ag-ui` |
 | A2UI | an agent that answers with interface | `flowCatalog()`: a catalog with a `Flow` component for the A2UI renderer | `@wireloom/plugins/a2ui` |
-| anything else, and tests | your code | `injectFlowTools()` | `@wireloom/primitives` |
+| anything else, and tests | your code | `injectFlowTools()` | `@wireloom/primitives/agent-tools` |
 
 The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set`, `viewport.get`. The name of a tool is the prefix and the command id with `_` for `.`, because some agents accept no dots.
 

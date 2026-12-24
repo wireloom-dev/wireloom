@@ -12,12 +12,12 @@ import { DRAG_MODIFIERS } from '../tokens';
 import type { FlowCommand, FlowCommandInput } from '../types';
 import { injectExtensions } from '../utils/extensions';
 import { injectOptionReader } from '../utils/option-reader';
-import { harmlessChange } from '../utils/tool-parts';
 import { FocusedElement } from './focused-element';
 
 /** What the arrow keys run. */
 export const moveSelection: FlowCommand<XYPosition, undefined> = {
   id: 'selection.move',
+  title: 'Move the selection',
   execute: (step) => {
     const nodes = inject(NodesState);
     const diagnostics = inject(FlowDiagnostics);
@@ -48,52 +48,16 @@ export const moveSelection: FlowCommand<XYPosition, undefined> = {
     const nodesDraggable = inject(FlowOptions).get('nodesDraggable');
     return nodes.selectedIds().some((id) => nodes.node(id)?.draggable ?? nodesDraggable());
   },
-  tool: {
-    title: 'Move the selection',
-    description:
-      'Moves every selected node that can be dragged by the same distance, in units of the diagram: a positive x moves ' +
-      'to the right, a positive y moves down. The nodes may move less, because they stay inside their areas and on ' +
-      'the grid when there is one. It can run only while such a node is selected, and returns nothing.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        x: { type: 'number', description: 'How far to the right.' },
-        y: { type: 'number', description: 'How far down.' },
-      },
-      required: ['x', 'y'],
-      additionalProperties: false,
-    },
-    ...harmlessChange,
-  },
 };
-
-const ids = (kind: string) =>
-  ({
-    type: 'array',
-    items: { type: 'string' },
-    description: `The ids of the ${kind} to select, as the diagram has them. None by default.`,
-  }) as const;
 
 /** What Enter, Space and Escape run on a node or an edge. */
 export const setSelection: FlowCommand<FlowCommandInput<'selection.set'>, undefined> = {
   id: 'selection.set',
+  title: 'Select elements',
   execute: (elements) => {
     const selection = inject(SelectionState);
     selection.setBoxActive(false);
     selection.replace(elements);
     return undefined;
-  },
-  tool: {
-    title: 'Select elements',
-    description:
-      'Selects exactly the given nodes and edges and deselects everything else. Ids that do not exist and elements ' +
-      'that cannot be selected are left out. It changes only the selection, not the content of the diagram, and ' +
-      'returns nothing.',
-    inputSchema: {
-      type: 'object',
-      properties: { nodes: ids('nodes'), edges: ids('edges') },
-      additionalProperties: false,
-    },
-    ...harmlessChange,
   },
 };

@@ -1,0 +1,14 @@
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › rootObject
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › rootId
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › explicitTargets
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › implicitTargets
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › ownOrigin
+intersection-origin.spec.ts › intersection helpers with a non-default node origin › child
+viewport.spec.ts › Viewport transitions › fit view resolves with false when a scroll interrupts it
+viewport.spec.ts › Viewport transitions › set center resolves with false when a scroll interrupts it
+viewport.spec.ts › Viewport transitions › zoom to resolves with false when a scroll interrupts it
+viewport.spec.ts › Viewport transitions › zoom in resolves with false when a scroll interrupts it
+viewport.spec.ts › Viewport transitions › a transition that runs to the end resolves with true
+viewport.spec.ts › Viewport transitions › a transition resolves with false when a viewport change cancels it before it starts
+viewport.spec.ts › Viewport transitions › fit view called again during its transition settles when the last fit ends
+viewport.spec.ts › Viewport transitions › an interrupted fit view does not run again when a node is dragged

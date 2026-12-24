@@ -4,12 +4,12 @@ import type { FlowCommand, FlowCommandInput, FlowCommandResult } from '../types'
 
 type DeleteCommand = FlowCommand<FlowCommandInput<'selection.delete'>, FlowCommandResult<'selection.delete'>>;
 
-const ids = { type: 'array', items: { type: 'string' } } as const;
 const toId = ({ id }: { readonly id: string }): string => id;
 
 /** What the delete key runs. */
 export const deleteSelection: DeleteCommand = {
   id: 'selection.delete',
+  title: 'Delete the selection',
   execute: async () => {
     const selection = inject(SelectionState);
     const deletion = inject(FlowDeletion);
@@ -27,18 +27,5 @@ export const deleteSelection: DeleteCommand = {
   canExecute: () => {
     const { nodeIds, edgeIds } = inject(SelectionState);
     return nodeIds().length + edgeIds().length > 0;
-  },
-  tool: {
-    title: 'Delete the selection',
-    description:
-      'Deletes the selected nodes and edges, the children of a deleted node and every edge connected to a deleted ' +
-      'node. Elements the application has marked as not deletable stay, and the application may refuse the deletion ' +
-      'or reduce it. It can run only while something is selected, takes no input, and returns the ids of the nodes ' +
-      'and edges that were deleted; both lists are empty when nothing was.',
-    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    outputSchema: { type: 'object', properties: { nodes: ids, edges: ids }, required: ['nodes', 'edges'] },
-    readOnly: false,
-    consequential: true,
-    untrustedContent: false,
   },
 };

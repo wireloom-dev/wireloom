@@ -322,11 +322,9 @@ describe('selection.delete', () => {
     expect(left()[0]).toEqual(['b']);
   });
 
-  it('cannot run without a selection, and is a tool that asks first', () => {
+  it('cannot run without a selection', () => {
     const { commands } = setup();
     expect(commands.canExecute('selection.delete')()).toBe(false);
-    const tool = commands.list().find(({ id }) => id === 'selection.delete')?.tool;
-    expect(tool).toMatchObject({ readOnly: false, consequential: true, untrustedContent: false });
   });
 
   it('keeps the box when the guard refuses', async () => {

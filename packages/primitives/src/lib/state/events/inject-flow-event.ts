@@ -2,6 +2,7 @@ import { DestroyRef, inject } from '@angular/core';
 import type { Edge, Node } from '@wireloom/kernel';
 import { FlowEvents } from '../../contracts';
 import type { FlowEventHandler, FlowEventMap, FlowEventName } from '../../types';
+import { injectInFlow } from '../../utils/inject-in-flow';
 
 /**
  * Hears a channel of the flow the caller is inside: every output, `transaction` and
@@ -43,6 +44,6 @@ export function injectFlowEvent<Name extends FlowEventName, NodeType extends Nod
   name: Name,
   handler: FlowEventHandler<FlowEventMap<NodeType, EdgeType>[Name]>,
 ): void {
-  const end = inject(FlowEvents).on(name, handler as FlowEventHandler<unknown>);
+  const end = injectInFlow(FlowEvents).on(name, handler as FlowEventHandler<unknown>);
   inject(DestroyRef).onDestroy(end);
 }

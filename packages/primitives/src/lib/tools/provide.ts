@@ -1,8 +1,14 @@
-import type { Provider } from '@angular/core';
+import { inject, type Provider } from '@angular/core';
 import { FlowTools } from '../contracts';
-import { DefaultFlowTools } from './default-flow-tools';
+import { AGENT_TOOLS } from '../tokens';
+import { NoFlowTools } from './no-flow-tools';
 
-/** The tool catalogue and the commands `graph.*`, `selection.get`, `selection.set` and `viewport.get`, for the scope of a flow. */
+/** What agents may do with a flow: what `withAgentTools()` brings, or nothing. */
 export function provideTools(): Provider[] {
-  return [{ provide: FlowTools, useClass: DefaultFlowTools }];
+  return [
+    {
+      provide: FlowTools,
+      useFactory: () => inject(AGENT_TOOLS, { optional: true })?.create() ?? new NoFlowTools(),
+    },
+  ];
 }

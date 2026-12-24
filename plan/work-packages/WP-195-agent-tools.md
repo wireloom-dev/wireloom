@@ -154,6 +154,7 @@ Note: WebMCP has a hint that asks the agent to confirm with the user. It is a hi
 
 You may create, change and delete files **only** here. Everything else is read-only for you.
 
+- `packages/primitives/agent-tools/**`
 - `packages/primitives/src/lib/tools/**`
 
 Plus files named after this work package in the drop directories: `plan/reports/WP-195*`, `plan/icr/WP-195*`, `docs/adr/proposed/WP-195*`, `.changeset/WP-195*`, `e2e/parity/passing/WP-195*`.

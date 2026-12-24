@@ -1,6 +1,7 @@
 import { DestroyRef, inject, type Signal } from '@angular/core';
 import type { Viewport } from '@wireloom/kernel';
 import { FlowEvents, ViewportState } from '../../contracts';
+import { injectInFlow } from '../../utils/inject-in-flow';
 
 /** Handlers of {@link injectOnViewportChange}. */
 export interface ViewportChangeHandlers {
@@ -14,12 +15,12 @@ export interface ViewportChangeHandlers {
 
 /** The viewport of the flow the caller is inside. */
 export function injectViewport(): Signal<Viewport> {
-  return inject(ViewportState).viewport;
+  return injectInFlow(ViewportState).viewport;
 }
 
 /** Whether the viewport is ready: the container has a size and the first fit is done. */
 export function injectViewportInitialized(): Signal<boolean> {
-  return inject(ViewportState).initialized;
+  return injectInFlow(ViewportState).initialized;
 }
 
 /**
@@ -28,7 +29,7 @@ export function injectViewportInitialized(): Signal<boolean> {
  * @param handlers - what to call
  */
 export function injectOnViewportChange(handlers: ViewportChangeHandlers): void {
-  const events = inject(FlowEvents);
+  const events = injectInFlow(FlowEvents);
   const destroyRef = inject(DestroyRef);
   const { onStart, onChange, onEnd } = handlers;
   if (onStart)

@@ -2,7 +2,6 @@ import { Injector, runInInjectionContext, type Provider } from '@angular/core';
 import { ManualClock } from '../clock';
 import type { FlowGestureClass } from '../types';
 import {
-  AGENT_TOOL_OPTIONS,
   CHANGE_INTERCEPTORS,
   DRAG_MODIFIERS,
   EDGE_BEHAVIORS,
@@ -27,7 +26,6 @@ import {
   provideFlowGesture,
   provideNodeBehavior,
   provideWireloom,
-  withAgentTools,
   withChangeInterceptors,
   withClock,
   withCommands,
@@ -84,18 +82,11 @@ describe('provideWireloom', () => {
   it('replaces what a flow has one of', () => {
     const clock = new ManualClock();
     const injector = Injector.create({
-      providers: provideWireloom(
-        withClock(clock),
-        withIdFactory(factory),
-        withSpatialIndex(spatial),
-        withAgentTools({ prefix: 'a_' }),
-      ),
+      providers: provideWireloom(withClock(clock), withIdFactory(factory), withSpatialIndex(spatial)),
     });
     expect(injector.get(FLOW_CLOCK)).toBe(clock);
     expect(injector.get(ID_FACTORY)).toBe(factory);
     expect(injector.get(SPATIAL_INDEX_FACTORY)).toBe(spatial);
-    expect(injector.get(AGENT_TOOL_OPTIONS)).toEqual({ prefix: 'a_' });
-    expect(Injector.create({ providers: provideWireloom(withAgentTools()) }).get(AGENT_TOOL_OPTIONS)).toEqual({});
   });
 
   it('has functions for directives and libraries', () => {

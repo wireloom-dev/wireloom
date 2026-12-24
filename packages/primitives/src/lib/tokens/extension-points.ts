@@ -1,6 +1,5 @@
 import { InjectionToken } from '@angular/core';
 import type {
-  AgentToolOptions,
   ChangeInterceptor,
   DragModifier,
   EdgePathMap,
@@ -64,9 +63,4 @@ export const ID_FACTORY: InjectionToken<IdFactory> = new InjectionToken<IdFactor
 /** Makes the spatial indexes, from `withSpatialIndex()`. The nearest one wins. Optional. */
 export const SPATIAL_INDEX_FACTORY: InjectionToken<SpatialIndexFactory> = new InjectionToken<SpatialIndexFactory>(
   'wireloom spatial index factory',
-);
-
-/** What agents may do, from `withAgentTools()`. The nearest one wins. Without it there are no tools. */
-export const AGENT_TOOL_OPTIONS: InjectionToken<AgentToolOptions> = new InjectionToken<AgentToolOptions>(
-  'wireloom agent tools',
 );

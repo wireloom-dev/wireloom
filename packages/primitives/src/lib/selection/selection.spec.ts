@@ -591,7 +591,7 @@ describe('the state of the selection', () => {
     expect(state.node('a')?.selected).toBeFalsy();
   });
 
-  it('has commands, which are tools', () => {
+  it('has commands', () => {
     const { injector, ids } = createSelectionFlow();
     const commands = injector.get(FlowCommands);
     const canClear = commands.canExecute('selection.clear');
@@ -604,16 +604,6 @@ describe('the state of the selection', () => {
     expect(canClear()).toBe(true);
     void commands.execute('selection.clear');
     expect([ids(), canClear()]).toEqual([none, false]);
-    for (const id of ['selection.selectAll', 'selection.clear']) {
-      const tool = commands.list().find((command) => command.id === id)?.tool;
-      expect(tool?.description).toBeTruthy();
-      expect(tool).toMatchObject({
-        inputSchema: { type: 'object' },
-        readOnly: false,
-        consequential: false,
-        untrustedContent: false,
-      });
-    }
   });
 });
 

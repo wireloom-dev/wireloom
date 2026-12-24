@@ -1,9 +1,10 @@
-import { computed, inject, type Signal } from '@angular/core';
+import { computed, type Signal } from '@angular/core';
 import { nodeHasDimensions, type InternalNode, type Node } from '@wireloom/kernel';
 import { NodesState } from '../../contracts';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
 import { shallowEqual } from '../../utils/shallow-equal';
+import { injectInFlow } from '../../utils/inject-in-flow';
 
 /** The part of a node {@link injectNodesData} returns. */
 export type NodeDataView<NodeType extends Node = Node> = NodeType extends unknown
@@ -21,7 +22,7 @@ export interface NodesInitializedOptions {
 
 /** All nodes. It changes with every move; prefer a narrower function where there is one. */
 export function injectNodes<NodeType extends Node = Node>(): Signal<NodeType[]> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   return computed(() => nodes.list() as NodeType[]);
 }
 
@@ -31,7 +32,7 @@ export function injectNodes<NodeType extends Node = Node>(): Signal<NodeType[]> 
  * @param id - its id, or a signal of it
  */
 export function injectNode<NodeType extends Node = Node>(id: MaybeSignal<string>): Signal<NodeType | undefined> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   return computed(() => nodes.node(readMaybeSignal(id)) as NodeType | undefined);
 }
 
@@ -43,13 +44,13 @@ export function injectNode<NodeType extends Node = Node>(id: MaybeSignal<string>
 export function injectInternalNode<NodeType extends Node = Node>(
   id: MaybeSignal<string>,
 ): Signal<InternalNode<NodeType> | undefined> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   return computed(() => nodes.internalNode(readMaybeSignal(id)) as InternalNode<NodeType> | undefined);
 }
 
 /** All nodes with their absolute positions, sizes and handles. */
 export function injectInternalNodes<NodeType extends Node = Node>(): Signal<InternalNode<NodeType>[]> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   return computed(() =>
     nodes.ids().flatMap((id) => (nodes.internalNode(id) as InternalNode<NodeType> | undefined) ?? []),
   );
@@ -74,7 +75,7 @@ export function injectNodesData<NodeType extends Node = Node>(
 ): Signal<NodeDataView<NodeType>[]>;
 /** Both forms. */
 export function injectNodesData(ids: MaybeSignal<string | readonly string[] | null | undefined>): Signal<unknown> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   const viewOf = (id: string): Signal<NodeDataView | null> =>
     computed(
       () => {
@@ -104,7 +105,7 @@ export function injectNodesData(ids: MaybeSignal<string | readonly string[] | nu
  * @param options - whether hidden nodes count
  */
 export function injectNodesInitialized(options: NodesInitializedOptions = {}): Signal<boolean> {
-  const nodes = inject(NodesState);
+  const nodes = injectInFlow(NodesState);
   if (!options.includeHiddenNodes) return nodes.nodesInitialized;
   const isKnown = (node: InternalNode | undefined): boolean =>
     node?.internals.handleBounds !== undefined && nodeHasDimensions(node);

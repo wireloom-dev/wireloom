@@ -590,7 +590,7 @@ export const wave3 = [
     milestone: 'M3',
     size: 'L',
     deps: ['WP-031', 'WP-107', 'WP-170'],
-    owns: prim('tools'),
+    owns: [primEntry('agent-tools'), ...prim('tools')],
     summary:
       'Agents as first-class users (ADR-0017). Commands describe themselves, the graph gets commands for reading and editing, and one service validates, confirms, runs and answers every call an agent makes, whatever protocol it arrived by. Nothing in this work package knows WebMCP, AG-UI or A2UI.',
     upstream: ['react:hooks/useReactFlow.ts', 'react:types/instance.ts'],

@@ -1,6 +1,6 @@
-import { inject } from '@angular/core';
 import { FlowCommands } from '../../contracts';
 import type { FlowCommandRunner } from '../../types';
+import { injectInFlow } from '../../utils/inject-in-flow';
 
 /**
  * Runs the commands of the flow the caller is inside.
@@ -12,5 +12,5 @@ import type { FlowCommandRunner } from '../../types';
  * ```
  */
 export function injectFlowCommands(): FlowCommandRunner {
-  return inject(FlowCommands);
+  return injectInFlow(FlowCommands);
 }

@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import type { FlowToolResult } from '@wireloom/kernel';
-import { FlowTools } from '../contracts';
-import type { FlowTool } from '../types';
+import { FlowTools, type FlowTool } from '@wireloom/primitives';
 
 /** Stub of WP-195: an agent finds nothing. */
 export class DefaultFlowTools extends FlowTools {

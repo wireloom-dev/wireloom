@@ -1,6 +1,5 @@
 import type { Edge, Node } from '@wireloom/kernel';
 import {
-  AGENT_TOOL_OPTIONS,
   CHANGE_INTERCEPTORS,
   DRAG_MODIFIERS,
   EDGE_BEHAVIORS,
@@ -19,7 +18,6 @@ import {
 } from '../tokens';
 import type { FlowClock } from '../contracts';
 import type {
-  AgentToolOptions,
   ChangeInterceptor,
   DragModifier,
   EdgePathMap,
@@ -168,15 +166,6 @@ export function withSpatialIndex(factory: SpatialIndexFactory): WireloomFeature 
  */
 export function withClock(clock: FlowClock): WireloomFeature {
   return { providers: [{ provide: FLOW_CLOCK, useValue: clock }] };
-}
-
-/**
- * Lets agents use the flow. Without it there are no tools.
- *
- * @param options - which commands, what an agent sees, and who is asked
- */
-export function withAgentTools(options: AgentToolOptions = {}): WireloomFeature {
-  return { providers: [{ provide: AGENT_TOOL_OPTIONS, useValue: options }] };
 }
 
 /**

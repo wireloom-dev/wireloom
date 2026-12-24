@@ -10,7 +10,7 @@ export type CommandInput = object | undefined;
  * language model: write them for a reader that knows nothing of the application.
  */
 export interface ToolMetadata<Input = unknown> {
-  /** A short name for people, for a confirmation or a menu. */
+  /** A short name for people, for a confirmation or a menu. The title of the command by default. */
   readonly title?: string;
   /** What the tool does, when to use it, and where its ids come from. */
   readonly description: string;
@@ -46,6 +46,8 @@ export interface ToolMetadata<Input = unknown> {
 export interface FlowCommand<Input = unknown, Result = unknown> {
   /** The name, with the prefix of the feature or plugin: `tasks.complete`. */
   readonly id: string;
+  /** A short name for people, for a button or a menu. An agent gets it too, unless `tool` has a title of its own. */
+  readonly title?: string;
   /**
    * Runs the command.
    *
@@ -252,18 +254,6 @@ export interface FlowTool {
   readonly consequential: boolean;
   /** Whether the result has text the application does not control. */
   readonly untrustedContent: boolean;
-}
-
-/** A call an agent wants to make, as `confirm` sees it. */
-export interface FlowToolCall {
-  /** The name of the tool. */
-  readonly name: string;
-  /** The command it runs. */
-  readonly command: string;
-  /** A short name for people. */
-  readonly title?: string;
-  /** The input, already checked against the schema. */
-  readonly input: unknown;
 }
 
 /** Options of a call. */

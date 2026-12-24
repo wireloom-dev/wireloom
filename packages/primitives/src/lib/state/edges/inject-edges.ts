@@ -10,6 +10,7 @@ import { EdgesState } from '../../contracts';
 import { NODE_ID } from '../../tokens';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
+import { injectInFlow } from '../../utils/inject-in-flow';
 import { shallowEqual } from '../../utils/shallow-equal';
 import { sameItems } from '../../utils/equality';
 
@@ -34,7 +35,7 @@ export interface NodeConnectionsOptions {
 
 /** All edges, as the application has them. */
 export function injectEdges<EdgeType extends Edge = Edge>(): Signal<EdgeType[]> {
-  const edges = inject(EdgesState);
+  const edges = injectInFlow(EdgesState);
   return computed(() => [...edges.list()] as EdgeType[]);
 }
 
@@ -44,7 +45,7 @@ export function injectEdges<EdgeType extends Edge = Edge>(): Signal<EdgeType[]> 
  * @param id - its id, or a signal of it
  */
 export function injectEdge<EdgeType extends Edge = Edge>(id: MaybeSignal<string>): Signal<EdgeType | undefined> {
-  const edges = inject(EdgesState);
+  const edges = injectInFlow(EdgesState);
   return computed(() => edges.edge(readMaybeSignal(id)) as EdgeType | undefined);
 }
 
@@ -66,7 +67,7 @@ export function injectEdgesData<EdgeType extends Edge = Edge>(
 ): Signal<EdgeDataView<EdgeType>[]>;
 /** Both forms. */
 export function injectEdgesData(ids: MaybeSignal<string | readonly string[]>): Signal<unknown> {
-  const edges = inject(EdgesState);
+  const edges = injectInFlow(EdgesState);
   const view = (id: string): EdgeDataView | undefined => {
     const edge = edges.edge(id);
     if (!edge) return undefined;
@@ -102,7 +103,7 @@ export function injectEdgesData(ids: MaybeSignal<string | readonly string[]>): S
  */
 export function injectNodeConnections(options: NodeConnectionsOptions = {}): Signal<NodeConnection[]> {
   const { handleType, handleId, onConnect, onDisconnect } = options;
-  const edges = inject(EdgesState);
+  const edges = injectInFlow(EdgesState);
   const nodeId = options.id ?? inject(NODE_ID, { optional: true });
   if (nodeId === null) throw new Error(errorMessages.error014());
 

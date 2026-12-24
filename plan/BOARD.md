@@ -93,7 +93,7 @@ One vertical slice per feature: the headless directive, the gesture, and the par
 | [WP-170](work-packages/WP-170-composition-api.md) | Composition API and flow instance | L | agent | 10 | WP-101, WP-102, WP-103, WP-107, WP-121, WP-130, WP-140, WP-150, WP-160, WP-180 | `packages/primitives/src/lib/api/**` |
 | [WP-180](work-packages/WP-180-shell-misc.md) | Panel, attribution and colour mode | S | agent | 3 | WP-003, WP-110, WP-002 | `packages/core/src/lib/panel/**`<br>`packages/core/src/lib/attribution/**`<br>`packages/core/src/lib/color-mode/**` |
 | [WP-190](work-packages/WP-190-declarative-mode.md) | Declarative authoring mode | L | agent | 11 | WP-110, WP-120, WP-125, WP-130, WP-131, WP-140, WP-150, WP-160 | `packages/primitives/src/lib/declarative/**`<br>`apps/examples/src/app/examples/declarative/**`<br>`e2e/declarative/**` |
-| [WP-195](work-packages/WP-195-agent-tools.md) | Agent tools: the catalogue, the graph commands and the call path | L | agent | 12 | WP-031, WP-107, WP-170 | `packages/primitives/src/lib/tools/**` |
+| [WP-195](work-packages/WP-195-agent-tools.md) | Agent tools: the catalogue, the graph commands and the call path | L | agent | 12 | WP-031, WP-107, WP-170 | `packages/primitives/agent-tools/**`<br>`packages/primitives/src/lib/tools/**` |
 | [WP-196](work-packages/WP-196-webmcp.md) | WebMCP adapter | M | agent | 8 | WP-195 | `packages/primitives/webmcp/**`<br>`apps/examples/src/app/examples/agents/**`<br>`e2e/agents/**` |
 
 ### Wave 4 · Additional components
