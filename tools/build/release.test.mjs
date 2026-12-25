@@ -160,7 +160,8 @@ it('has a release workflow only a person can start, that publishes behind the en
   assert.match(publish, /id-token: write/);
   assert.match(publish, /environment: npm-release/);
   assert.match(publish, /if: \$\{\{ !inputs\.dry_run/);
-  assert.match(publish, /npm publish .*--provenance/);
+  // Without the "./" npm looks for a repository of that name on GitHub.
+  assert.match(publish, /npm publish "\.\/tarballs\/\$file" .*--provenance/);
 });
 
 it('sets npm up for the workflow that publishes, and for nothing else', () => {

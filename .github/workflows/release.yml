@@ -101,7 +101,8 @@ jobs:
               echo "$id is published already"
               continue
             fi
-            npm publish "tarballs/$file" --access public --tag "$tag" --provenance
+            # Without "./" npm takes "tarballs/…" for a repository on GitHub.
+            npm publish "./tarballs/$file" --access public --tag "$tag" --provenance
           done
       - name: GitHub release
         env:

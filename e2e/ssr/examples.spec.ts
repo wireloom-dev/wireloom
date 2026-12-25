@@ -12,7 +12,10 @@ test('the registry has pages', () => {
 });
 
 for (const name of EXAMPLES) {
-  test(`/${name}: its nodes come from the server, and it hydrates in place and in silence`, async ({ page }) => {
+  test(`/${name}: its nodes come from the server, and it hydrates in place and in silence`, async ({
+    page,
+    context,
+  }) => {
     const output = listen(page, () => true);
     const { problems, replaced, twice } = await hydrate(page, `${developmentUrl}/${name}`);
     const nodes = await page.evaluate(() => {
@@ -30,7 +33,8 @@ for (const name of EXAMPLES) {
     ];
     // The machine may have no WebGL, and Firefox says so. The layer then draws in another way.
     const noWebgl = found.filter((one) => one.includes('Failed to create WebGL context'));
-    if (noWebgl.length > 0) expect(await page.evaluate(hasWebgl)).toBe(false);
+    // Asked in a page of its own: here Firefox would say it once more, to a test that is over by then.
+    if (noWebgl.length > 0) expect(await (await context.newPage()).evaluate(hasWebgl)).toBe(false);
     expectFindings(
       found.filter((one) => !noWebgl.includes(one)),
       KNOWN[name] ?? [],
