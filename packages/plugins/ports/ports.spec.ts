@@ -359,7 +359,8 @@ it('portMessage has the words, and an empty text is not said', async () => {
   await t.drag('int', 'num');
   await t.drag('int2', 'num');
   expect(t.connected()).toEqual(['int>num']);
-  expect(t.said()).toBe('Passt nicht: Text');
+  // The kit says the connection. The refusal after it has no words, so that stays.
+  expect(t.said()).toBe('Connected int to num');
 });
 
 it('without wlPorts nothing is refused, and with its end the rules end', async () => {

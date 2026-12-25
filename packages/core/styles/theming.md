@@ -34,6 +34,21 @@ The flow declares `color-scheme: light dark` and follows the system. `data-theme
 `dark` or `light`, on an ancestor forces the flows below it; the same class on the flow element itself wins over the
 page. No script takes part.
 
+## Contrast
+
+The colours of lines and borders are React Flow's, and fainter than the 3:1 of WCAG 1.4.11. For who asks the system for
+more contrast (`prefers-contrast: more`) the stylesheets darken edges, the connection line, the minimap and, in dark
+mode, the borders of nodes. To have that for everybody, set the properties yourself:
+
+```css
+.angular-flow {
+  --xy-edge-stroke: light-dark(#767676, #8a8a8a);
+  --xy-edge-stroke-selected: light-dark(#000, #fff);
+  --xy-node-border: 1px solid light-dark(#1a192b, #8a8a8a);
+  --xy-minimap-node-background-color: light-dark(#767676, #8a8a8a);
+}
+```
+
 ## Angular CSS variable namespacing
 
 The stylesheets of this library are global files, which Angular does not rewrite, so they work unchanged with
@@ -74,7 +89,7 @@ Global stylesheets need no prefix.
 | `--xy-edge-label-background-color` | `--xy-edge-label-background-color-default` | `#ffffff` | `#141414` |
 | `--xy-edge-label-color` | `--xy-edge-label-color-default` | `CanvasText` | `#f8f8f8` |
 | `--xy-edge-stroke` | `--xy-edge-stroke-default` | `#b1b1b7` | `#3e3e3e` |
-| `--xy-edge-stroke-selected` | `--xy-edge-stroke-selected-default` | `#555` | `#727272` |
+| `--xy-edge-stroke-selected` | `--xy-edge-stroke-selected-default` | `#555` | `#8a8a8a` |
 | `--xy-edge-stroke-width` | `--xy-edge-stroke-width-default` | `1` | `1` |
 | `--xy-handle-background-color` | `--xy-handle-background-color-default` | `#1a192b` | `#bebebe` |
 | `--xy-handle-border-color` | `--xy-handle-border-color-default` | `#fff` | `#1e1e1e` |

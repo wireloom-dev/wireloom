@@ -14,6 +14,7 @@ import {
   provideEdgeLayer,
   provideWireloom,
   withEdgePaths,
+  withMessages,
   type EdgeRenderer as LayerRenderer,
   type FlowErrorEvent,
 } from '@wireloom/primitives';
@@ -210,6 +211,21 @@ describe('the element of an edge', () => {
     expect(group().getAttribute('aria-label')).toBe('Edge from a to b');
     await show({ id: 'e', ariaLabel: null as unknown as string });
     expect(group().hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('takes its texts from the messages', async () => {
+    const { group } = await setup({}, [
+      provideWireloom(
+        withMessages({
+          'edge.ariaLabel': ({ id, source, target }) => `Kante ${id} von ${source} nach ${target}`,
+          'edge.ariaRoleDescription': 'Kante',
+        }),
+      ),
+    ]);
+    expect(attributes(group())).toMatchObject({
+      'aria-label': 'Kante e von a nach b',
+      'aria-roledescription': 'Kante',
+    });
   });
 
   it('writes every entry of domAttributes, which wins, and takes it back', async () => {

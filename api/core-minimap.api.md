@@ -51,6 +51,7 @@ export class MiniMap<NodeType extends Node_2 = Node_2> {
     readonly position: InputSignal<PanelPosition>;
     protected readonly sides: Signal<string>;
     protected readonly strokeWidthOfMask: Signal<number | undefined>;
+    protected readonly usesKeys: Signal<boolean>;
     protected readonly viewBox: Signal<string>;
     readonly width: InputSignalWithTransform<number, unknown>;
     readonly zoomable: InputSignalWithTransform<boolean, unknown>;

@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  HostAttributeToken,
   ViewEncapsulation,
   computed,
   inject,
@@ -11,6 +12,7 @@ import {
 import type { ColorMode, Edge, EdgeMarkerType, Node, PanelPosition, StyleDeclarations } from '@wireloom/kernel';
 import {
   EdgesState,
+  FlowAnnouncer,
   FlowOptions,
   NodesState,
   SelectionState,
@@ -204,6 +206,7 @@ import { FlowViewport } from '../viewport/flow-viewport';
     // The static classes take that class away while the element hydrates. A style stays, and it has the colours.
     '[style.color-scheme]': 'colorMode() || null',
     role: 'application',
+    '[attr.aria-label]': "named ?? messages()['flow.ariaLabel']",
     'data-testid': 'wl__wrapper',
   },
 })
@@ -305,6 +308,10 @@ export class Wireloom<N extends Node = Node, E extends Edge = Edge> implements O
 
   private readonly selection = inject(SelectionState);
 
+  /** The name the application has written on the element. */
+  protected readonly named = inject(new HostAttributeToken('aria-label'), { optional: true });
+  /** The texts of the flow. */
+  protected readonly messages = inject(FlowAnnouncer).messages;
   /** The class of the colour mode. */
   protected readonly colorMode = injectColorModeClass();
   /** Whether the user is making a connection. */

@@ -1,6 +1,6 @@
 // The accessibility suite (WP-303): axe-core scans, keyboard walkthroughs, and what a scan cannot see.
 // It runs against the examples application and against the pages in fixture/, which it builds itself.
-// What it finds and tolerates is in known-findings.ts, what is missing in GAPS.md.
+// It tolerates no finding. What a scan cannot see, and what is the task of an application, is in GAPS.md.
 import type { PlaywrightTestConfig } from '@playwright/test';
 import { port, suite } from '../../tools/build/playwright.base';
 

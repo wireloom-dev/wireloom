@@ -3,13 +3,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { MODES, emulate, open, settle } from './flow';
 import { focusIsVisible, focused, tabOrder } from './focus';
-import { expectFindings } from './known-findings';
 import { own } from './pages';
 
 interface State {
   nodes: { id: string; x: number; y: number; selected: boolean }[];
   edges: { id: string; selected: boolean }[];
   zoom: number;
+  x: number;
+  y: number;
 }
 
 const ORDER = [
@@ -22,6 +23,7 @@ const ORDER = [
   'Zoom Out',
   'Fit View',
   'Toggle Interactivity',
+  'Mini Map',
   'xyflow attribution',
 ];
 /** WebKit keeps the Tab key off links, as Safari does unless the user asks otherwise. */
@@ -62,7 +64,6 @@ function observer(page: Page) {
 
 test('the focus order, element by element', async ({ page, browserName }) => {
   await open(page, own.walkthrough);
-  // The minimap is not a stop: nothing on it can be operated with a key (G11).
   expect(await tabOrder(page)).toEqual(orderIn(browserName, ORDER));
 });
 
@@ -83,6 +84,7 @@ for (const mode of MODES) {
 
       await page.keyboard.press('Enter');
       await expect.poll(() => selection(page)).toEqual(['a']);
+      await expect(announcement(page)).toHaveText('Selected nodes: 1, edges: 0');
       await look();
 
       const moves = [
@@ -104,9 +106,11 @@ for (const mode of MODES) {
       await page.keyboard.press('Backspace');
       await expect.poll(async () => (await state(page)).nodes.map(({ id }) => id)).toEqual(['b', 'c']);
       expect((await state(page)).edges.map(({ id }) => id)).toEqual(['b-c']);
-      // G12: the focus is lost with the element that had it.
-      expect(await focused(page)).toBe('body');
-      expectFindings(unseen, []);
+      // The focus goes on to the next node, and not to the start of the page.
+      expect(await focused(page)).toBe('node b');
+      await expect(announcement(page)).toHaveText('Deleted nodes: 1, edges: 1');
+      await look();
+      expect(unseen).toEqual([]);
     });
 
     test('reaches an edge, selects it and deletes it', async ({ page }) => {
@@ -117,13 +121,23 @@ for (const mode of MODES) {
 
       await page.keyboard.press('Space');
       await expect.poll(() => selection(page)).toEqual(['a-b']);
+      await expect(announcement(page)).toHaveText('Selected nodes: 0, edges: 1');
       await look();
 
       await page.keyboard.press('Backspace');
       await expect.poll(async () => (await state(page)).edges.map(({ id }) => id)).toEqual(['b-c']);
       expect((await state(page)).nodes).toHaveLength(3);
-      expect(await focused(page)).toBe('body');
-      expectFindings(unseen, []);
+      expect(await focused(page)).toBe('edge b-c');
+      await expect(announcement(page)).toHaveText('Deleted nodes: 0, edges: 1');
+
+      // With the last edge gone the focus is on the flow, and Tab goes on to the first node.
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Backspace');
+      await expect.poll(async () => (await state(page)).edges).toEqual([]);
+      expect(await focused(page)).toBe('Flow');
+      await page.keyboard.press('Tab');
+      expect(await focused(page)).toBe('node a');
+      expect(unseen).toEqual([]);
     });
 
     test('operates the controls', async ({ page }) => {
@@ -132,6 +146,7 @@ for (const mode of MODES) {
       await look();
       await page.keyboard.press('Enter');
       await expect.poll(async () => (await state(page)).zoom).toBeCloseTo(1.2);
+      await expect(announcement(page)).toHaveText('Zoom 120%');
 
       await page.keyboard.press('Tab');
       expect(await focused(page)).toBe('Zoom Out');
@@ -148,7 +163,10 @@ for (const mode of MODES) {
       await page.keyboard.press('Tab');
       expect(await focused(page)).toBe('Toggle Interactivity');
       await look();
+      const lock = page.getByRole('button', { name: 'Toggle Interactivity' });
+      await expect(lock).toHaveAttribute('aria-pressed', 'true');
       await page.keyboard.press('Enter');
+      await expect(lock).toHaveAttribute('aria-pressed', 'false');
       await settle(page);
       // Locked: a node is still reached, and Enter does not select it.
       await tabTo(page, 'node b', 'Shift+Tab');
@@ -161,10 +179,46 @@ for (const mode of MODES) {
       await tabTo(page, 'node b', 'Shift+Tab');
       await page.keyboard.press('Enter');
       await expect.poll(() => selection(page)).toEqual(['b']);
-      expectFindings(unseen, []);
+      expect(unseen).toEqual([]);
+    });
+
+    test('moves the view on the minimap', async ({ page }) => {
+      const { unseen, look } = observer(page);
+      await tabTo(page, 'Mini Map');
+      await look();
+      const place = async () => {
+        const { x, y } = await state(page);
+        return { x, y };
+      };
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(place).toEqual({ x: 150, y: 100 });
+      await page.keyboard.press('Shift+ArrowDown');
+      await expect.poll(place).toEqual({ x: 150, y: -100 });
+      expect(unseen).toEqual([]);
     });
   });
 }
+
+// G21. A node or an edge that is outside of the view comes into it with the focus.
+test('shows the edge and the node that get the focus', async ({ page }) => {
+  await open(page, own.walkthrough);
+  await tabTo(page, 'Mini Map');
+  for (let presses = 0; presses < 10; presses++) await page.keyboard.press('Shift+ArrowRight');
+  await expect(page.locator('.angular-flow__edge').last()).not.toBeInViewport();
+  await tabTo(page, 'edge b-c', 'Shift+Tab');
+  await expect(page.locator('.angular-flow__edge[data-id="b-c"] .angular-flow__edge-path')).toBeInViewport();
+});
+
+// A button that cannot zoom any further is disabled and gives the focus away.
+test('goes on from a button that got disabled', async ({ page }) => {
+  await open(page, own.walkthrough);
+  await tabTo(page, 'Zoom In');
+  const button = page.getByRole('button', { name: 'Zoom In' });
+  for (let presses = 0; presses < 12 && (await button.isEnabled()); presses++) await page.keyboard.press('Enter');
+  await expect(button).toBeDisabled();
+  await page.keyboard.press('Tab');
+  expect(await focused(page)).toBe('Zoom Out');
+});
 
 // The toolbar is rendered outside of the viewport, so its button comes after every node and not after its own (G16).
 test('the focus order of the additional components, element by element', async ({ page, browserName }) => {
@@ -177,6 +231,7 @@ test('the focus order of the additional components, element by element', async (
       ...controls,
       'Help',
       ...controls,
+      'Mini Map',
       'xyflow attribution',
     ]),
   );

@@ -206,15 +206,17 @@ function classesOf(edge: Edge, type: string, isUpdating: boolean, { noPanClass, 
 
 function attributesOf(edge: Edge, settings: Settings): AttributeValues {
   const { id, source, target, ariaLabel, ariaRole, domAttributes } = edge;
+  const { messages } = settings;
   const focusable = edge.focusable ?? settings.focusable;
   const attributes: AttributeValues = {
     tabindex: focusable ? '0' : null,
     role: ariaRole ?? (focusable ? 'group' : 'img'),
-    'aria-roledescription': 'edge',
+    'aria-roledescription': messages['edge.ariaRoleDescription'],
     'data-id': id,
     'data-testid': `wl__edge-${id}`,
     // An empty label is none, and `null`, which data written for React Flow has, leaves the attribute out.
-    'aria-label': ariaLabel === undefined || ariaLabel === '' ? `Edge from ${source} to ${target}` : ariaLabel,
+    'aria-label':
+      ariaLabel === undefined || ariaLabel === '' ? messages['edge.ariaLabel']({ id, source, target }) : ariaLabel,
     'aria-describedby': focusable ? `angular-flow__edge-desc-${settings.flowId}` : null,
   };
   return domAttributes ? Object.assign(attributes, toAttributes(domAttributes)) : attributes;

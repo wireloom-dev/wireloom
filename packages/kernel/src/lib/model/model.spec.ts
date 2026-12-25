@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { defaultAriaLabelConfig, defaults, errorMessages, flowToolNamePattern, oppositePosition } from './index.js';
+import {
+  defaultAriaLabelConfig,
+  defaults,
+  errorMessages,
+  flowToolNamePattern,
+  getMoveMessage,
+  oppositePosition,
+} from './index.js';
 import { notImplemented } from './stub.js';
 
 describe('kernel model', () => {
@@ -47,6 +54,45 @@ describe('kernel model', () => {
     expect(defaultAriaLabelConfig['node.a11yDescription.ariaLiveMessage']({ direction: 'up', x: 1, y: 2 })).toBe(
       'Moved selected node up. New position, x: 1, y: 2',
     );
+  });
+
+  it('has a text of its own for every message', () => {
+    const texts = Object.values(defaultAriaLabelConfig).map((message) =>
+      typeof message === 'string'
+        ? message
+        : (message as (values: object) => string)({
+            id: 'i',
+            source: 's',
+            target: 't',
+            nodes: 1,
+            edges: 2,
+            zoom: 1.256,
+          }),
+    );
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        'Flow',
+        'Node i',
+        'Edge from s to t',
+        'Selected nodes: 1, edges: 2',
+        'Connected s to t',
+        'Deleted nodes: 1, edges: 2',
+        'Zoom 126%',
+      ]),
+    );
+    expect(texts).not.toContain('');
+  });
+
+  it('says where a move by a key went, in whole numbers', () => {
+    const at = { x: -0.4, y: 12.9 };
+    const directions = [
+      [5, 0],
+      [-5, 0],
+      [0, 5],
+      [0, -5],
+    ].map(([x = 0, y = 0]) => getMoveMessage({ x, y }, at).direction);
+    expect(directions).toEqual(['right', 'left', 'down', 'up']);
+    expect(getMoveMessage({ x: 5, y: 0 }, at)).toStrictEqual({ direction: 'right', x: 0, y: 12 });
   });
 
   it('allows only tool names that every agent protocol accepts', () => {

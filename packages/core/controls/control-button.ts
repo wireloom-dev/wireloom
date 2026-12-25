@@ -1,6 +1,6 @@
 import { Component, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
 import type { StyleDeclarations } from '@wireloom/kernel';
-import { FlowCommands, toDeclarations } from '@wireloom/primitives';
+import { FlowAnnouncer, FlowCommands, toDeclarations } from '@wireloom/primitives';
 
 /**
  * A button that looks like the ones of the controls. With a command it runs it, and it is disabled
@@ -51,11 +51,12 @@ export class ControlButton {
    */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** The accessible name and the tooltip. The title of the command by default. */
+  /** The accessible name and the tooltip. By default the message `command.<id>`, or else the title of the command. */
   readonly ariaLabel = input<string>();
 
   // A button without a command works outside a flow too; one with a command is disabled there.
   private readonly commands = inject(FlowCommands, { optional: true });
+  private readonly announcer = inject(FlowAnnouncer, { optional: true });
 
   /** `class` behind the class of upstream. */
   protected readonly classes = computed(() => `angular-flow__controls-button ${this.class() ?? ''}`);
@@ -73,8 +74,9 @@ export class ControlButton {
   protected readonly label = computed(() => {
     const label = this.ariaLabel();
     if (label !== undefined) return label;
-    const command = this.commands?.list().find(({ id }) => id === this.command());
-    return command?.title ?? command?.tool?.title;
+    const id = this.command();
+    const command = this.commands?.list().find((other) => other.id === id);
+    return this.announcer?.messages()[`command.${id ?? ''}`] ?? command?.title ?? command?.tool?.title;
   });
 
   /** Runs the command, when there is one. */

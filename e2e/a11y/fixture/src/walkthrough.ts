@@ -38,7 +38,7 @@ export class Walkthrough {
         draggable: draggable ?? null,
       })),
       edges: this.edges().map(({ id, selected }) => ({ id, selected: selected === true })),
-      zoom: this.viewport().zoom,
+      ...this.viewport(),
     }),
   );
 }

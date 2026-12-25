@@ -85,6 +85,7 @@ const ingredientsOf = (node: Node | undefined): readonly unknown[] => [
   node?.focusable,
   node?.ariaRole,
   node?.ariaLabel,
+  labelOf(node),
   node?.domAttributes,
 ];
 
@@ -99,16 +100,29 @@ function classesOf(node: Node | undefined, type: string, { draggable, noPanClass
   return names;
 }
 
-function attributesOf(id: string, node: Node | undefined, { focusable, describedBy }: Settings): AttributeValues {
+/** What the node is called in its data. Data written without types may be missing. */
+function labelOf(node: Node | undefined): string {
+  const data = node?.data;
+  const label = data?.['label'];
+  return typeof label === 'string' ? label : '';
+}
+
+function attributesOf(
+  id: string,
+  node: Node | undefined,
+  { focusable, describedBy, messages }: Settings,
+): AttributeValues {
   const isFocusable = node?.focusable ?? focusable;
+  const role = node?.ariaRole ?? (isFocusable ? 'group' : null);
   const attributes: AttributeValues = {
     'data-id': id,
     'data-testid': `wl__node-${id}`,
-    'aria-roledescription': 'node',
+    'aria-roledescription': messages['node.ariaRoleDescription'],
     tabindex: isFocusable ? '0' : null,
-    role: node?.ariaRole ?? (isFocusable ? 'group' : null),
+    role,
     'aria-describedby': describedBy,
-    'aria-label': node?.ariaLabel ?? null,
+    // What is reached needs a name. An element without a role may not have one.
+    'aria-label': node?.ariaLabel ?? (role && (labelOf(node) || messages['node.ariaLabel']({ id }))),
   };
   return node?.domAttributes ? Object.assign(attributes, toAttributes(node.domAttributes)) : attributes;
 }

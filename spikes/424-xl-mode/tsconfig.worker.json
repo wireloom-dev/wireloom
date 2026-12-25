@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": [], "outDir": "dist/tsc-worker", "lib": ["ES2024", "WebWorker"] },
+  "files": ["src/xl/document.worker.ts"]
+}

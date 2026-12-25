@@ -92,6 +92,21 @@ describe('<wire-loom>', () => {
     expect(shown()).toEqual(['connectionline', 'selection', 'nodesselection']);
   });
 
+  it('has the name the application gives it, or the one of the messages', async () => {
+    @Component({
+      imports: [Wireloom],
+      template: `<wire-loom /><wire-loom aria-label="Orders" />
+        <wire-loom [ariaLabelConfig]="{ 'flow.ariaLabel': 'Plan' }" />`,
+    })
+    class Named {}
+    const { host } = await render(Named);
+    expect([...host.querySelectorAll('[role="application"]')].map((flow) => flow.getAttribute('aria-label'))).toEqual([
+      'Flow',
+      'Orders',
+      'Plan',
+    ]);
+  });
+
   it('renders on the server', async () => {
     const html = await renderOnServer(Page);
     expect(html).toContain('class="wl-flow angular-flow"');

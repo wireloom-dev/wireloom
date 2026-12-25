@@ -565,7 +565,7 @@ export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
   readonly ariaLabelConfig = input<Partial<AriaLabelConfig>>();
 
   /**
-   * Moves the viewport when a node outside the visible area gets the focus.
+   * Moves the viewport when a node or an edge outside the visible area gets the focus.
    *
    * @default `true`
    */

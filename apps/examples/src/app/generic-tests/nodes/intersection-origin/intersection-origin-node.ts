@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { injectFlow } from '@wireloom/core';
 
 /** Asks the flow what overlaps what, and prints the answers. */
@@ -9,6 +9,15 @@ import { injectFlow } from '@wireloom/core';
       Check intersections
     </button>
     <output data-testid="intersection-result">{{ result() }}</output>
+  `,
+  encapsulation: ViewEncapsulation.None,
+  // WebKit has a light text on a light face for a plain button in dark mode.
+  styles: `
+    app-intersection-origin-node button {
+      border: 1px solid;
+      background: light-dark(#eee, #333);
+      color: light-dark(#111, #eee);
+    }
   `,
 })
 export class IntersectionOriginNode {

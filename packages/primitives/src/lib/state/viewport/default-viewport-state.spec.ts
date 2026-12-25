@@ -338,6 +338,22 @@ describe('transitions', () => {
     expect([log[0], log.at(-1)]).toEqual(['moveStart 0,0,1 none', 'moveEnd 300,0,1 none']);
   });
 
+  it('are a jump for who asks for less motion', async () => {
+    const matchMedia = vi.fn((query: string) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const { state, clock, log } = setup();
+    expect(await state.setViewport({ x: 300, y: 0, zoom: 1 }, { duration: 300 })).toBe(true);
+    expect(state.viewport()).toEqual({ x: 300, y: 0, zoom: 1 });
+    expect(clock.scheduled).toBe(0);
+    expect(log).toEqual(['moveStart 0,0,1 none', 'move 300,0,1 none', 'moveEnd 300,0,1 none']);
+    matchMedia.mockReturnValue({ matches: false });
+    void state.setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 300 });
+    expect(clock.scheduled).toBe(1);
+  });
+
   it.each([
     ['another call', (state: ViewportState) => void state.setViewport({ x: 1, y: 1, zoom: 1 })],
     ['a gesture', (state: ViewportState) => void state.beginMovement(null)],

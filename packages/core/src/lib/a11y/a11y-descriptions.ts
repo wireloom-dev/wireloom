@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, inject } from '@angular/core';
 import { FLOW_ID, FlowAnnouncer, FlowOptions } from '@wireloom/primitives';
+import { followChanges } from './follow-changes';
 
 /*
  * Adapted from xyflow, packages/react/src/components/A11yDescriptions/index.tsx at
@@ -31,4 +32,8 @@ export class A11yDescriptions {
   protected readonly messages = this.announcer.messages;
   protected readonly message = this.announcer.message;
   protected readonly silent = inject(FlowOptions).get('disableKeyboardA11y');
+
+  constructor() {
+    followChanges();
+  }
 }

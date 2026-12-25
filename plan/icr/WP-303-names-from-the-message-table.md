@@ -1,6 +1,6 @@
 # WP-303: every name and role description from the message table
 
-Status: accepted
+Status: done
 Requested by: agent-303 on 2026-12-24
 Blocks: US-303-04, both criteria (gaps G4 to G7)
 
@@ -222,3 +222,5 @@ The component tests of the kit were not run against it.
 ## Outcome
 
 Accepted 2026-12-24. It is applied after the branch `perf/react-level`, which works in the same files, by WP-313 at the latest.
+
+Done with WP-313.

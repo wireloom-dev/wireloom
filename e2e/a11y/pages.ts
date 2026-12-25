@@ -4,7 +4,7 @@ import { fixture } from './playwright.config';
 
 /** A page the suite opens. */
 export interface TestPage {
-  /** What the known findings and the messages of a failure call it. */
+  /** What the messages of a failure call it. */
   readonly name: string;
   readonly url: string;
   /** How many flows it has. */
@@ -34,6 +34,7 @@ const generic: TestPage[] = readdirSync(directory, { withFileTypes: true })
 export const own = {
   walkthrough: { name: 'walkthrough', url: `${fixture}/walkthrough`, flows: 1 },
   components: { name: 'components', url: `${fixture}/components`, flows: 1 },
+  editor: { name: 'editor', url: `${fixture}/editor`, flows: 1 },
   translated: { name: 'translated', url: `${fixture}/translated`, flows: 1 },
 } satisfies Record<string, TestPage>;
 

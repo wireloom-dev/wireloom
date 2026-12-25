@@ -17,6 +17,7 @@ import {
   FlowAnnouncer,
   FlowCommands,
   FlowOptions,
+  ViewportState,
   type FlowCommandInput,
   type FlowMessages,
 } from '@wireloom/primitives';
@@ -98,6 +99,7 @@ export class WlControlsBefore {}
         type="button"
         class="angular-flow__controls-button angular-flow__controls-interactive"
         [disabled]="!canSetInteractive()"
+        [attr.aria-pressed]="interactive()"
         [attr.aria-label]="messages()['controls.interactive.ariaLabel']"
         [attr.title]="messages()['controls.interactive.ariaLabel']"
         (click)="toggleInteractive()"
@@ -176,10 +178,13 @@ export class Controls {
   readonly interactiveChange = output<boolean>();
 
   private readonly commands = inject(FlowCommands);
-  private readonly interactive = inject(FlowOptions).interactive;
+  private readonly announcer = inject(FlowAnnouncer);
+  private readonly viewport = inject(ViewportState).viewport;
 
+  /** Whether dragging, connecting and selecting are on. */
+  protected readonly interactive = inject(FlowOptions).interactive;
   /** The texts of the flow. */
-  protected readonly messages: Signal<FlowMessages> = inject(FlowAnnouncer).messages;
+  protected readonly messages: Signal<FlowMessages> = this.announcer.messages;
   // Each is a boolean, so the view does not run again while the viewport moves between the limits.
   /** Whether the flow is below its largest zoom. */
   protected readonly canZoomIn = this.commands.canExecute('viewport.zoomIn');
@@ -208,13 +213,13 @@ export class Controls {
 
   /** Zooms in by one step. */
   protected pressZoomIn(): void {
-    void this.commands.execute('viewport.zoomIn');
+    this.announceZoom(this.commands.execute('viewport.zoomIn'));
     this.zoomIn.emit();
   }
 
   /** Zooms out by one step. */
   protected pressZoomOut(): void {
-    void this.commands.execute('viewport.zoomOut');
+    this.announceZoom(this.commands.execute('viewport.zoomOut'));
     this.zoomOut.emit();
   }
 
@@ -222,8 +227,15 @@ export class Controls {
   protected pressFitView(): void {
     // The command hands every option on to `fitView()`; its type names only those an agent can send.
     const options = this.fitViewOptions() as FlowCommandInput<'viewport.fitView'>;
-    void this.commands.execute('viewport.fitView', options);
+    this.announceZoom(this.commands.execute('viewport.fitView', options));
     this.fitView.emit();
+  }
+
+  /** Says how large the flow is once it is there. */
+  private announceZoom(moved: unknown): void {
+    void Promise.resolve(moved).then(() => {
+      this.announcer.announce(this.messages()['controls.zoom.ariaLiveMessage'](this.viewport()));
+    });
   }
 
   /** Locks the flow, or unlocks it. */

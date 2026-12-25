@@ -153,6 +153,34 @@ export const known: readonly Known[] = [
       nodes.some(({ id, parentId }) => id === ours.drawn.focus && parentId !== undefined),
   },
   {
+    id: 'the-focus-goes-on-after-a-deletion',
+    kind: 'deviation',
+    source: `${record}, 68`,
+    what:
+      'When the element the keyboard has reached is deleted, the next one gets the focus, and is brought into view. In ' +
+      'React Flow the focus falls to the page.',
+    diverges: true,
+    explains: ({ path }, { react, ours, input, before }) =>
+      /^(drawn\.(focus|viewport)|events\.move)/.test(path) &&
+      (input?.type === 'keydown' || input?.type === 'rest') &&
+      before?.drawn.focus != null &&
+      react.drawn.focus === null &&
+      ours.drawn.focus !== null &&
+      ![...ours.nodes, ...ours.edges].some(({ id }) => id === before.drawn.focus),
+  },
+  {
+    id: 'pan-to-an-edge-that-gets-the-focus',
+    kind: 'deviation',
+    source: `${record}, 72`,
+    what: 'An edge outside the view that gets the focus from the keyboard is brought into it, as a node is in both.',
+    diverges: true,
+    explains: ({ path }, { ours, input, before }) =>
+      /^(drawn\.viewport\.|events\.move)/.test(path) &&
+      (input?.type === 'keydown' || input?.type === 'rest') &&
+      ours.edges.some(({ id }) => id === ours.drawn.focus) &&
+      (ours.drawn.focus !== before?.drawn.focus || input.type === 'rest'),
+  },
+  {
     id: 'the-flow-writes-the-edges',
     kind: 'deviation',
     source: `${record}, 7`,

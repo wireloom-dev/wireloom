@@ -536,6 +536,24 @@ describe('a node that receives the focus', () => {
   });
 });
 
+describe('an edge that receives the focus', () => {
+  it('is centred when no part of it can be visible, also a straight one', async () => {
+    const { page, fixture, focus } = await open();
+    const viewport = () => page.viewport().viewport();
+    await focus('#ab');
+    expect(viewport()).toEqual({ x: 0, y: 0, zoom: 1 });
+    await page.viewport().setViewport({ x: -3000, y: 0, zoom: 2 });
+    await focus('#ba');
+    // From 0 to 300 and from 0 to 40.
+    expect(viewport()).toEqual({ x: 400 - 150 * 2, y: 300 - 20 * 2, zoom: 2 });
+    await page.viewport().setViewport({ x: -3000, y: 0, zoom: 1 });
+    page.autoPan.set(false);
+    await fixture.whenStable();
+    await focus('#ab');
+    expect(viewport().x).toBe(-3000);
+  });
+});
+
 describe('the announcer', () => {
   it('knows the texts: of the option, of withMessages(), then the ones of upstream', () => {
     TestBed.configureTestingModule({

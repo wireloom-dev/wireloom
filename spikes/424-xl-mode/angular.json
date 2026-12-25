@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "cli": { "analytics": false, "cache": { "enabled": false } },
+  "projects": {
+    "xl": {
+      "projectType": "application",
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "src/main.ts",
+            "tsConfig": "tsconfig.json",
+            "webWorkerTsConfig": "tsconfig.worker.json",
+            "outputPath": "dist",
+            "index": "src/index.html",
+            "styles": ["src/styles.css"],
+            "sourceMap": { "scripts": true, "styles": false, "vendor": true }
+          }
+        }
+      }
+    }
+  }
+}

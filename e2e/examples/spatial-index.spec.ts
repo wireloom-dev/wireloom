@@ -11,8 +11,14 @@ test('spatial-indexes: every index shows the same nodes, also after panning, and
   const seen: unknown[] = [];
   for (const index of ['default', 'packed R-tree', 'dynamic R-tree', 'hierarchical grid']) {
     await page.getByRole('button', { name: index, exact: true }).click();
-    await expect(nodes(page).first()).toBeVisible();
-    await expect.poll(async () => (await shown()).length).toBeLessThan(200);
+    // The flow is made again: this node was out of view in the one before, and for a moment there are no nodes at all.
+    await expect(node(page, 'r1.1.2')).toBeVisible();
+    await expect
+      .poll(async () => {
+        const { length } = await shown();
+        return length < 200 && (await readout.textContent()) === `${String(length)} of 447 nodes in view`;
+      })
+      .toBe(true);
     const before = await shown();
 
     await drag(page, await center(node(page, 'r1.1.1')), { x: 500, y: 400 });

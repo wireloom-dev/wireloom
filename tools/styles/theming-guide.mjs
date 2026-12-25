@@ -22,9 +22,11 @@ function resolveScheme(value, scheme) {
 function read(file) {
   const defaults = new Map();
   const names = new Set();
-  for (const { selector, declarations } of readStylesheet(join(FORK, file)).rules) {
+  for (const { context, selector, declarations } of readStylesheet(join(FORK, file)).rules) {
     for (const [property, value] of declarations) {
       for (const [name] of `${property} ${value}`.matchAll(/--xy-[\w-]+/g)) names.add(name);
+      // What a media query sets is not the default.
+      if (context.includes('@media')) continue;
       if (property.startsWith('--') && (selector === '.angular-flow' || selector === ':root')) {
         defaults.set(property, squash(value));
       }
@@ -94,6 +96,21 @@ The \`--xy-theme-*\` properties of \`xy-theme.css\` have no \`-default\` twin an
 The flow declares \`color-scheme: light dark\` and follows the system. \`data-theme="dark"\` or \`"light"\`, or the class
 \`dark\` or \`light\`, on an ancestor forces the flows below it; the same class on the flow element itself wins over the
 page. No script takes part.
+
+## Contrast
+
+The colours of lines and borders are React Flow's, and fainter than the 3:1 of WCAG 1.4.11. For who asks the system for
+more contrast (\`prefers-contrast: more\`) the stylesheets darken edges, the connection line, the minimap and, in dark
+mode, the borders of nodes. To have that for everybody, set the properties yourself:
+
+\`\`\`css
+.angular-flow {
+  --xy-edge-stroke: light-dark(#767676, #8a8a8a);
+  --xy-edge-stroke-selected: light-dark(#000, #fff);
+  --xy-node-border: 1px solid light-dark(#1a192b, #8a8a8a);
+  --xy-minimap-node-background-color: light-dark(#767676, #8a8a8a);
+}
+\`\`\`
 
 ## Angular CSS variable namespacing
 

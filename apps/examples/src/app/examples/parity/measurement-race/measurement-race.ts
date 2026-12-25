@@ -1,4 +1,4 @@
-import { Component, computed, effect, model, signal } from '@angular/core';
+import { Component, ViewEncapsulation, computed, effect, model, signal } from '@angular/core';
 import { Panel, Wireloom, injectInternalNodes, type Edge, type Node } from '@wireloom/core';
 
 /** How many nodes of the flow around it are measured, and how many can be connected. */
@@ -43,7 +43,7 @@ export class MeasurementRaceTrigger {
   imports: [MeasurementRaceTrigger, MeasurementStatus, Panel, Wireloom],
   template: `
     <wire-loom [(nodes)]="nodes" [edges]="edges">
-      <wl-panel position="top-right">
+      <wl-panel position="top-right" class="race-status">
         <button type="button" (click)="load(false)">Load nodes</button>
         <button type="button" (click)="load(true)">Load nodes with explicit dimensions</button>
         <button type="button" (click)="reset()">Reset measurements</button>
@@ -53,6 +53,19 @@ export class MeasurementRaceTrigger {
       </wl-panel>
       <app-measurement-race-trigger [(stale)]="stale" [(nodes)]="nodes" [(races)]="races" />
     </wire-loom>
+  `,
+  encapsulation: ViewEncapsulation.None,
+  // The panel lies on the flow, which follows the colour scheme of the system.
+  styles: `
+    .race-status {
+      color: CanvasText;
+    }
+
+    .race-status button {
+      border: 1px solid;
+      background: light-dark(#eee, #333);
+      color: light-dark(#111, #eee);
+    }
   `,
 })
 export default class MeasurementRace {

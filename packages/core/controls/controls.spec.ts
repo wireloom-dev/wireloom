@@ -195,6 +195,23 @@ describe('<wl-controls>', () => {
     expect(component.events.length).toBe(2);
   });
 
+  it('tells the live region how large the flow is now', async () => {
+    const { element, press, set } = await page([
+      provideWireloom(withMessages({ 'controls.zoom.ariaLiveMessage': ({ zoom }) => `Größe ${zoom.toFixed(1)}` })),
+    ]);
+    const said = () => element('[aria-live]').textContent.trim();
+    expect(said()).toBe('');
+    await press('zoomin');
+    await expect.poll(said).toBe('Größe 1.2');
+    await press('zoomout');
+    await expect.poll(said).toBe('Größe 1.0');
+    await set(() => {
+      parts.nodes.setMeasurements(['a', 'b'].map((id) => ({ id, dimensions: { width: 100, height: 40 } })));
+    });
+    await press('fitview');
+    await expect.poll(said).toMatch(/^Größe 0\.\d$/);
+  });
+
   it('fits the view with its options, says so, and needs a node', async () => {
     const { component, button, press, set } = await page();
     // There is no layout here, so the test says what was measured.
@@ -235,7 +252,10 @@ describe('<wl-controls>', () => {
       (['nodesDraggable', 'nodesConnectable', 'elementsSelectable'] as const).map((name) => parts.options.get(name)());
     const icon = () => button('interactive').querySelector('path')?.getAttribute('d') ?? '';
     const open = icon();
+    const pressed = () => button('interactive').getAttribute('aria-pressed');
+    expect(pressed()).toBe('true');
     await press('interactive');
+    expect(pressed()).toBe('false');
     expect(state()).toEqual([false, false, false]);
     const closed = icon();
     expect(closed).not.toBe(open);
@@ -409,6 +429,25 @@ describe('<wl-control-button>', () => {
     class Named {}
     const { element } = await render(Named);
     expect(element('wl-control-button button').ariaLabel).toBe(name);
+  });
+
+  it('is named after its command in the language of the application, unless it has a name', async () => {
+    @Component({
+      imports: [ControlButton, Controls, Wireloom],
+      providers: [provideWireloom(withMessages({ 'command.selection.delete': 'Auswahl löschen' }))],
+      template: `<wire-loom
+        ><wl-controls>
+          <wl-control-button command="selection.delete">x</wl-control-button>
+          <wl-control-button command="selection.delete" ariaLabel="Weg damit">x</wl-control-button>
+          <wl-control-button command="selection.clear">o</wl-control-button>
+          <wl-control-button>?</wl-control-button>
+        </wl-controls></wire-loom
+      >`,
+    })
+    class Translated {}
+    const { host } = await render(Translated);
+    const names = [...host.querySelectorAll('wl-control-button button')].map((button) => button.getAttribute('title'));
+    expect(names).toEqual(['Auswahl löschen', 'Weg damit', 'Clear the selection', null]);
   });
 
   it('outside a flow is a plain button, and disabled with a command', async () => {

@@ -2133,23 +2133,7 @@ export class WlEdgeView {
 // @public
 export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
     constructor();
-    readonly ariaLabelConfig: InputSignal<Partial<{
-    'node.a11yDescription.default': string;
-    'node.a11yDescription.keyboardDisabled': string;
-    'node.a11yDescription.ariaLiveMessage': (input: {
-    direction: string;
-    x: number;
-    y: number;
-    }) => string;
-    'edge.a11yDescription.default': string;
-    'controls.ariaLabel': string;
-    'controls.zoomIn.ariaLabel': string;
-    'controls.zoomOut.ariaLabel': string;
-    'controls.fitView.ariaLabel': string;
-    'controls.interactive.ariaLabel': string;
-    'minimap.ariaLabel': string;
-    'handle.ariaLabel': string;
-    }> | undefined>;
+    readonly ariaLabelConfig: InputSignal<Partial<AriaLabelConfig> | undefined>;
     readonly autoPanOnConnect: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly autoPanOnNodeDrag: InputSignalWithTransform<boolean | undefined, BooleanInput>;
     readonly autoPanOnNodeFocus: InputSignalWithTransform<boolean | undefined, BooleanInput>;

@@ -18,6 +18,7 @@ import {
   type Type,
 } from '@angular/core';
 import {
+  defaults,
   getMiniMapView,
   type MiniMapMoveOptions,
   type Node,
@@ -30,6 +31,7 @@ import {
   FlowAnnouncer,
   FlowOptions,
   InputPipeline,
+  Keymap,
   NodesState,
   ViewportState,
   type NodeEvent,
@@ -40,6 +42,10 @@ import { MiniMapPan, MiniMapZoom, addMiniMapGesture, minimapNodeOf, type MiniMap
 import { MiniMapNodeTemplate } from './minimap-node';
 import { MiniMapNodes, type MiniMapLook } from './minimap-nodes';
 import { nodesBounds } from './nodes-bounds';
+
+const { arrowKeyDiffs, arrowKeyShiftFactor } = defaults;
+/** How far an arrow key moves the view, in pixels of the screen. */
+const ARROW_KEY_PAN = 50;
 
 /** A value for every node of the minimap, or a function of the node. */
 export type MiniMapNodeValue<NodeType extends Node = Node> = string | ((node: NodeType) => string);
@@ -56,8 +62,9 @@ export interface MiniMapClickEvent {
  * A small picture of the flow with the part that is visible.
  *
  * With `pannable` a drag on it moves the viewport, and with `zoomable` the wheel zooms. Without it the wheel does
- * nothing, and the page does not scroll. Both are gestures of the flow, `minimap-pan` and `minimap-zoom`, which
- * `withGestures()` can replace or remove. For a gesture the minimap
+ * nothing, and the page does not scroll. A pannable one also takes the focus, and the arrow keys move the view, four
+ * times as far with Shift; not with `disableKeyboardA11y`. The drag and the wheel are gestures of the flow,
+ * `minimap-pan` and `minimap-zoom`, which `withGestures()` can replace or remove. For a gesture the minimap
  * is the part `minimap`, and each node on it the part `custom` with the name `wl-minimap-node` and the id of the
  * node.
  *
@@ -76,6 +83,8 @@ export interface MiniMapClickEvent {
       #svg
       class="angular-flow__minimap-svg"
       role="img"
+      [attr.tabindex]="usesKeys() ? 0 : null"
+      [attr.aria-keyshortcuts]="usesKeys() ? 'ArrowUp ArrowDown ArrowLeft ArrowRight' : null"
       [attr.width]="width()"
       [attr.height]="height()"
       [attr.viewBox]="viewBox()"
@@ -243,6 +252,7 @@ export class MiniMap<NodeType extends Node = Node> {
   private readonly minZoom = this.options.get('minZoom');
   private readonly maxZoom = this.options.get('maxZoom');
   private readonly translateExtent = this.options.get('translateExtent');
+  private readonly disableKeyboardA11y = this.options.get('disableKeyboardA11y');
 
   private readonly bounds = nodesBounds(this.nodes);
   private readonly view = computed(() =>
@@ -255,6 +265,8 @@ export class MiniMap<NodeType extends Node = Node> {
     ),
   );
 
+  /** Whether the arrow keys move the view while the minimap has the focus. */
+  protected readonly usesKeys = computed(() => this.pannable() && !this.disableKeyboardA11y());
   /** The class of each side the element touches. */
   protected readonly sides = computed(() => this.position().split('-').join(' '));
   /** The id of the title, one for each flow as upstream. */
@@ -304,6 +316,20 @@ export class MiniMap<NodeType extends Node = Node> {
       zoomable: () => untracked(this.zoomable),
       moveOptions: () => untracked(() => this.moveOptions()),
     };
+    destroyRef.onDestroy(
+      inject(Keymap).bind({
+        keyCode: Object.keys(arrowKeyDiffs).flatMap((key) => [key, `Shift+${key}`]),
+        command: 'viewport.panBy',
+        when: ({ target, event }) => target?.part.kind === 'minimap' && untracked(this.usesKeys) && this.owns(event),
+        inputFor: ({ key, modifiers }) => {
+          const { x = 0, y = 0 } = arrowKeyDiffs[key] ?? {};
+          // To see what is on the right, the content goes to the left.
+          const step = -ARROW_KEY_PAN * (modifiers.shift ? arrowKeyShiftFactor : 1);
+          return { x: x * step, y: y * step };
+        },
+        actInsideInputWithModifier: false,
+      }),
+    );
     // None of this runs on the server.
     afterRenderEffect((onCleanup) => {
       if (!this.pannable()) return;

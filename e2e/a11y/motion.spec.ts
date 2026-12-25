@@ -1,7 +1,6 @@
 // US-303-03: what still moves when the user asks for reduced motion.
 import { expect, test, type Page } from '@playwright/test';
 import { open } from './flow';
-import { MOTION, expectFindings } from './known-findings';
 import { own } from './pages';
 
 /** Every CSS animation and transition that is running. */
@@ -21,7 +20,7 @@ const running = (page: Page): Promise<string[]> =>
     }),
   );
 
-test('records what moves with prefers-reduced-motion: reduce', async ({ page }) => {
+test('nothing moves with prefers-reduced-motion: reduce', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page, own.components);
   const moving = new Set(await running(page));
@@ -64,5 +63,5 @@ test('records what moves with prefers-reduced-motion: reduce', async ({ page }) 
     if ((await places()) > 2) moving.add(found);
   }
 
-  expectFindings(moving, MOTION);
+  expect([...moving]).toEqual([]);
 });

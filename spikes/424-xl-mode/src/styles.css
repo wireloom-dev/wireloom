@@ -1,0 +1,61 @@
+@import '../../../packages/core/styles/style.css';
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  font: 12px / 16px sans-serif;
+}
+
+.pane {
+  position: relative;
+  width: 1200px;
+  height: 800px;
+}
+
+/* Moves in every frame, see shared/scenarios.ts. */
+.beat {
+  position: absolute;
+  z-index: 1;
+  width: 2px;
+  height: 2px;
+  background: #1a192b;
+  will-change: transform;
+}
+
+app-node {
+  display: block;
+  box-sizing: border-box;
+  width: 150px;
+  height: 50px;
+  padding: 6px 10px;
+  border: 1px solid #1a192b;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.selected app-node {
+  border-color: #2563eb;
+  background: #dbeafe;
+}
+
+app-node small {
+  display: block;
+  color: #6b7280;
+}
+
+/* The prototype: the picture is below the flow, which has no background. */
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.status {
+  position: absolute;
+  bottom: 4px;
+  left: 8px;
+  margin: 0;
+  color: #6b7280;
+}

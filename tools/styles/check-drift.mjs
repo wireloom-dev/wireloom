@@ -25,12 +25,22 @@ const OWN = [
   '.angular-flow [wlKitDescriptions] > [aria-live]',
   // base.css has no look for a node that can be selected.
   '.angular-flow__node.selectable:focus-visible',
+  '.angular-flow__minimap-svg:focus-visible',
+  '@media (prefers-contrast: more) .angular-flow',
   '@media (prefers-reduced-motion: reduce) .angular-flow__edge.animated path',
   '@media (prefers-reduced-motion: reduce) .angular-flow__connection .animated',
   '.angular-flow__controls.vertical wl-control-button:not(:last-child) > .angular-flow__controls-button',
   '.angular-flow__controls.horizontal wl-control-button:not(:last-child) > .angular-flow__controls-button',
 ];
-const isOwn = (fact) => OWN.some((selector) => fact.startsWith('selector ') && fact.endsWith(` ${selector}`));
+/** Default colours of the kit that are not upstream's, on purpose (docs/adr/0033, row 74). */
+const OWN_VALUES = ['--xy-edge-stroke-selected-default'];
+const isOwn = (fact) =>
+  OWN.some((selector) => fact.startsWith('selector ') && fact.endsWith(` ${selector}`)) ||
+  // The values inside a selector that is ours are ours as well.
+  OWN.some(
+    (selector) => fact.startsWith('value ') && selector.startsWith('@media') && fact.includes(` ${selector} {`),
+  ) ||
+  OWN_VALUES.some((name) => fact.startsWith('value ') && fact.includes(`{ ${name}:`));
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const FORK = join(root, 'packages/core/styles');
@@ -68,7 +78,7 @@ export function checkDrift({ upstream = pinnedUpstream(), fork = FORK } = {}) {
     const theirs = facts(join(upstream, file));
     const ours = facts(join(fork, file));
     return [
-      ...[...theirs].filter((fact) => !ours.has(fact)).map((fact) => ({ file, kind: 'missing', fact })),
+      ...[...theirs].filter((fact) => !ours.has(fact) && !isOwn(fact)).map((fact) => ({ file, kind: 'missing', fact })),
       ...[...ours].filter((fact) => !theirs.has(fact) && !isOwn(fact)).map((fact) => ({ file, kind: 'added', fact })),
     ];
   });

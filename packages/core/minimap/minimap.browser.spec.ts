@@ -6,7 +6,7 @@ import { provideServerRendering, renderApplication } from '@angular/platform-ser
 import { Wireloom } from '@wireloom/core';
 import type { Node, Viewport } from '@wireloom/kernel';
 import { FLOW_OVERRIDES, FlowMeasurer, NodesState, ViewportState, WlFlow } from '@wireloom/primitives';
-import { cdp } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 import { RenderCounter, fake, gridNodes, render, testNode } from '../../primitives/src/lib/testing-internal';
 import { MiniMap, MiniMapNodeTemplate, type MiniMapClickEvent } from './public-api';
 
@@ -133,6 +133,61 @@ describe('the mouse on <wl-minimap>', () => {
     expect(click.position.x).toBeCloseTo(expected.x, 1);
     expect(click.position.y).toBeCloseTo(expected.y, 1);
     expect(Math.hypot(expected.x - 1950, expected.y - 1020)).toBeLessThan(20);
+  });
+});
+
+describe('the keyboard on <wl-minimap>', () => {
+  @Component({
+    imports: [MiniMap, Styles, Wireloom],
+    template: `
+      <app-styles />
+      <div style="width: 360px; height: 400px">
+        <wire-loom [nodes]="nodes" [(viewport)]="viewport" [disableKeyboardA11y]="silent()">
+          <wl-minimap [pannable]="pannable()" [inversePan]="true" />
+          <wl-minimap position="top-left" pannable />
+        </wire-loom>
+      </div>
+    `,
+  })
+  class Page {
+    readonly nodes = [testNode('a', 0, 0, { selected: true }), testNode('b', 1900, 1000)];
+    readonly viewport = signal<Viewport>({ x: 0, y: 0, zoom: 1 });
+    readonly pannable = signal(true);
+    readonly silent = signal(false);
+  }
+
+  it('moves the view by the arrow keys, further with Shift, and nothing else', async () => {
+    const { component, element, fixture } = await render(Page);
+    const svg = element('.angular-flow__minimap-svg');
+    expect([svg.getAttribute('tabindex'), svg.getAttribute('aria-keyshortcuts')]).toEqual([
+      '0',
+      'ArrowUp ArrowDown ArrowLeft ArrowRight',
+    ]);
+    svg.focus();
+    const press = async (keys: string) => {
+      await userEvent.keyboard(keys);
+      await fixture.whenStable();
+      return [component.viewport().x, component.viewport().y];
+    };
+    expect(await press('{ArrowRight}')).toEqual([-50, 0]);
+    expect(await press('{ArrowDown}')).toEqual([-50, -50]);
+    expect(await press('{Shift>}{ArrowLeft}{/Shift}')).toEqual([150, -50]);
+    expect(await press('{ArrowUp}')).toEqual([150, 0]);
+    // The selected node has not moved.
+    expect(element('[data-id="a"]').style.transform).toContain('0px');
+    expect(getComputedStyle(svg).outlineStyle).toBe('solid');
+  });
+
+  it('is out of the tab order when it cannot be panned, or with disableKeyboardA11y', async () => {
+    const { component, element, fixture } = await render(Page);
+    const svg = element('.angular-flow__minimap-svg');
+    component.pannable.set(false);
+    await fixture.whenStable();
+    expect([svg.hasAttribute('tabindex'), svg.hasAttribute('aria-keyshortcuts')]).toEqual([false, false]);
+    component.pannable.set(true);
+    component.silent.set(true);
+    await fixture.whenStable();
+    expect(svg.hasAttribute('tabindex')).toBe(false);
   });
 });
 

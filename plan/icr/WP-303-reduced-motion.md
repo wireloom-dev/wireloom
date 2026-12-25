@@ -1,6 +1,6 @@
 # WP-303: respect prefers-reduced-motion
 
-Status: accepted
+Status: done
 Requested by: agent-303 on 2026-12-24
 Blocks: US-313-04; gaps G9, G10
 
@@ -41,3 +41,5 @@ first entry has to be removed.
 ## Outcome
 
 The stylesheet part is accepted 2026-12-24, in all three stylesheets. The viewport transition is for WP-313.
+
+Done with WP-313: a transition of the viewport is over at once.

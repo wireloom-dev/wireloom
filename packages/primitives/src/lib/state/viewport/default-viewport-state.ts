@@ -1,4 +1,4 @@
-import { isPlatformBrowser } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import {
   DestroyRef,
   Injector,
@@ -65,6 +65,7 @@ interface DefaultSource {
  */
 export class DefaultViewportState extends ViewportState {
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly view = inject(DOCUMENT).defaultView as Partial<Window> | null;
   private readonly injector = inject(Injector);
   private readonly events = inject(FlowEvents);
   // It writes the size of the container here, so each needs the other.
@@ -299,8 +300,8 @@ export class DefaultViewportState extends ViewportState {
   private moveTo(target: Target, options: TransitionOptions = {}): Promise<boolean> {
     const { duration = 0, event = null } = options;
     if (!event) this.interpolate = options.interpolate;
-    // The clock of a server stands still.
-    if (duration > 0 && this.browser) {
+    // The clock of a server stands still. Who asks for less motion is there at once.
+    if (duration > 0 && this.browser && !this.view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       return this.transitions.start(target, { ...options, interpolate: this.interpolate });
     }
     this.transitions.stop();

@@ -1,5 +1,13 @@
 import { Injector, afterNextRender, inject, untracked } from '@angular/core';
-import { defaults, getOverlappingArea, isSelectable, rectToRendererRect, type XYPosition } from '@wireloom/kernel';
+import {
+  boxToRect,
+  defaults,
+  getBoundsOfBoxes,
+  getMoveMessage,
+  isEdgeVisible,
+  isSelectable,
+  type XYPosition,
+} from '@wireloom/kernel';
 import {
   EdgesState,
   ElementRegistry,
@@ -16,10 +24,6 @@ import { injectLazy } from '../utils/inject-lazy';
 type Owner = NonNullable<FlowTarget['owner']>;
 
 const { arrowKeyDiffs, arrowKeyStep, arrowKeyShiftFactor } = defaults;
-
-/** The name upstream announces: the key without `Arrow`. */
-const directionOf = ({ x, y }: Readonly<XYPosition>): string =>
-  x === 0 ? (y < 0 ? 'up' : 'down') : x < 0 ? 'left' : 'right';
 
 /** The node or edge with the focus: what the keys do to it, and what happens when it gets the focus. */
 export class FocusedElement {
@@ -62,24 +66,22 @@ export class FocusedElement {
     ];
   }
 
-  /** Follows the focus, and shows a node the keyboard has reached outside of the visible area. */
+  /** Follows the focus, and shows a node or an edge the keyboard has reached outside of the visible area. */
   follow(sample: FocusSample | null): void {
     const owner = sample?.target.owner;
     this.node = owner?.kind === 'node' ? owner.id : undefined;
-    if (!sample?.fromKeyboard || owner?.kind !== 'node' || !this.isItself(owner, sample.event)) return;
+    if (!sample?.fromKeyboard || !owner || !this.isItself(owner, sample.event)) return;
     untracked(() => {
-      const geometry = this.nodes.geometry(owner.id);
-      if (!geometry || !this.option('autoPanOnNodeFocus') || this.option('disableKeyboardA11y')) return;
-      const { positionAbsolute, dimensions } = geometry;
-      const { x, y, zoom } = this.viewport.viewport();
-      const visible = rectToRendererRect({ x: 0, y: 0, ...this.viewport.size() }, [x, y, zoom]);
-      if (getOverlappingArea({ ...positionAbsolute, ...dimensions }, visible) > 0) return;
+      const edge = owner.kind === 'edge' ? this.edges.edge(owner.id) : undefined;
       // The absolute position. React takes the one in the parent, which is somewhere else for a child.
-      void this.viewport.setCenter(
-        positionAbsolute.x + dimensions.width / 2,
-        positionAbsolute.y + dimensions.height / 2,
-        { zoom },
+      const [source, target = source] = (edge ? [edge.source, edge.target] : [owner.id]).map((id) =>
+        this.nodes.geometry(id),
       );
+      if (!source || !target || !this.option('autoPanOnNodeFocus') || this.option('disableKeyboardA11y')) return;
+      const { x, y, zoom } = this.viewport.viewport();
+      if (isEdgeVisible({ source, target, ...this.viewport.size(), transform: [x, y, zoom] })) return;
+      const area = boxToRect(getBoundsOfBoxes(source.bounds, target.bounds));
+      void this.viewport.setCenter(area.x + area.width / 2, area.y + area.height / 2, { zoom });
     });
   }
 
@@ -103,9 +105,7 @@ export class FocusedElement {
         const at = this.nodes.geometry(id)?.positionAbsolute;
         if (!at) return;
         const say = this.announcer.messages()['node.a11yDescription.ariaLiveMessage'];
-        // Not -0, which a message that formats numbers would show.
-        const whole = (value: number): number => Math.trunc(value) || 0;
-        this.announcer.announce(say({ direction: directionOf(step), x: whole(at.x), y: whole(at.y) }));
+        this.announcer.announce(say(getMoveMessage(step, at)));
       },
       { injector: this.injector },
     );

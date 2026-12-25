@@ -1,3 +1,4 @@
+@import '@wireloom/primitives/styles/primitives.css';
 @import '@wireloom/core/styles/style.css';
 
 html,
@@ -9,4 +10,11 @@ body {
 /* The page follows the colour scheme, so that text over the flow is judged against the right background. */
 :root {
   color-scheme: light dark;
+}
+
+/* The buttons of the page. WebKit has a light text on a light face for a plain button in dark mode. */
+button:not([class]) {
+  border: 1px solid;
+  background: light-dark(#eee, #333);
+  color: light-dark(#111, #eee);
 }

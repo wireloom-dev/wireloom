@@ -4,12 +4,14 @@ import {
   EDGE_PATHS,
   EdgesState,
   FLOW_ID,
+  FlowAnnouncer,
   FlowDiagnostics,
   FlowOptions,
   FlowWriter,
   injectExtensions,
   shallowEqual,
   type EdgePathMap,
+  type FlowMessages,
 } from '@wireloom/primitives';
 import { EdgeTypeRegistry } from '../types/type-registry';
 import { ReconnectHover } from './reconnect-hover';
@@ -41,18 +43,20 @@ export class EdgeSurroundings {
   private readonly paths = Object.assign({}, edgePaths, ...injectExtensions(EDGE_PATHS)) as EdgePathMap;
   private readonly looks = new Map<string, Signal<EdgeLook>>();
 
-  /** The options an edge reads for its element. */
+  /** The options and texts an edge reads for its element. */
   readonly settings: Signal<{
     readonly selectable: boolean;
     readonly focusable: boolean;
     readonly reconnectable: boolean;
     readonly noPanClass: string;
     readonly flowId: string;
+    readonly messages: FlowMessages;
   }>;
 
   constructor() {
     const options = inject(FlowOptions);
     const flowId = inject(FLOW_ID);
+    const { messages } = inject(FlowAnnouncer);
     this.reconnectRadius = options.get('reconnectRadius');
     this.settings = computed(() => ({
       selectable: options.get('elementsSelectable')(),
@@ -60,6 +64,7 @@ export class EdgeSurroundings {
       reconnectable: options.get('edgesReconnectable')(),
       noPanClass: options.get('noPanClass')(),
       flowId: flowId(),
+      messages: messages(),
     }));
     const common = computed(() => [this.settings(), this.types.epoch()]);
     inject(DestroyRef).onDestroy(this.writer.follow('edge', common));

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { Handle, injectNodeContext, type Align, type Node, type Position } from '@wireloom/core';
 import { NodeToolbar } from '@wireloom/core/node-toolbar';
 
@@ -23,6 +23,15 @@ export type ToolbarNodeType = Node<
     <div>{{ data().label }}</div>
     <wl-handle type="target" position="left" />
     <wl-handle type="source" position="right" />
+  `,
+  encapsulation: ViewEncapsulation.None,
+  // WebKit has a light text on a light face for a plain button in dark mode.
+  styles: `
+    .angular-flow__node-toolbar button {
+      border: 1px solid;
+      background: light-dark(#eee, #333);
+      color: light-dark(#111, #eee);
+    }
   `,
 })
 export class ToolbarNode {

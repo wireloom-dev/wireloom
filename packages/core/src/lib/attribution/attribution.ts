@@ -1,5 +1,5 @@
 import { Component, ViewEncapsulation, computed, inject } from '@angular/core';
-import { FlowOptions } from '@wireloom/primitives';
+import { FlowAnnouncer, FlowOptions } from '@wireloom/primitives';
 import { registerPanel, sidesOf } from '../panel/panel-part';
 
 /**
@@ -15,13 +15,15 @@ import { registerPanel, sidesOf } from '../panel/panel-part';
     href="https://github.com/xyflow/xyflow"
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="xyflow attribution"
+    [attr.aria-label]="messages()['attribution.ariaLabel']"
     >xyflow</a
   >`,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'angular-flow__attribution angular-flow__panel', '[class]': 'sides()' },
 })
 export class Attribution {
+  /** The texts of the flow. */
+  protected readonly messages = inject(FlowAnnouncer).messages;
   private readonly position = inject(FlowOptions).get('attributionPosition');
 
   /** The class of each side the element touches. */

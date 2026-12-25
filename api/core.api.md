@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AriaLabelConfig } from '@wireloom/kernel';
 import { BezierPathOptions } from '@wireloom/kernel';
 import { ColorMode } from '@wireloom/kernel';
 import { Connection } from '@wireloom/kernel';
@@ -599,6 +600,8 @@ export class Wireloom<N extends Node_2 = Node_2, E extends Edge = Edge> implemen
     readonly edgeTypes: InputSignal<Readonly<Record<string, Type<unknown>>>>;
     readonly forceColorMode: InputSignal<ColorMode | undefined>;
     get instance(): WireloomInstance<N, E>;
+    protected readonly messages: Signal<AriaLabelConfig>;
+    protected readonly named: string | null;
     ngOnChanges(): void;
     readonly nodes: InputSignal<N[] | undefined>;
     protected readonly nodesSelection: Signal<boolean>;

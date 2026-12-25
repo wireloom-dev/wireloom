@@ -1,14 +1,13 @@
 // US-303-04: every interactive element of the library has a name, and the names come from the message table.
 import { expect, test, type Page } from '@playwright/test';
 import { open, settle } from './flow';
-import { NAMELESS, NAMELESS_SELECTION, NOT_TRANSLATED, expectFindings } from './known-findings';
 import { PAGES, own } from './pages';
 
 /** What can have the focus or be pressed, and the flow, whose role `application` needs a name. */
 const INTERACTIVE = 'wire-loom, wire-loom :is([tabindex], button, a[href], input, select, textarea, [role="button"])';
 
 /** The kinds of interactive element that are in the accessibility tree without a name. */
-async function nameless(page: Page): Promise<Set<string>> {
+async function nameless(page: Page): Promise<string[]> {
   const found = new Set<string>();
   for (const element of await page.locator(INTERACTIVE).filter({ visible: true }).all()) {
     // The first line is the element: its role, and its name in quotes when it has one.
@@ -23,13 +22,13 @@ async function nameless(page: Page): Promise<Set<string>> {
       }),
     );
   }
-  return found;
+  return [...found];
 }
 
 for (const target of PAGES) {
   test(`every interactive element has a name: ${target.name}`, async ({ page }) => {
     await open(page, target);
-    expectFindings(await nameless(page), NAMELESS);
+    expect(await nameless(page)).toEqual([]);
   });
 }
 
@@ -42,7 +41,8 @@ test('every interactive element has a name: the box around a selection', async (
   await page.mouse.up();
   await page.keyboard.up('Shift');
   await page.locator('.angular-flow__nodesselection-rect').waitFor();
-  expectFindings(await nameless(page), [...NAMELESS, NAMELESS_SELECTION]);
+  await expect(page.getByRole('group', { name: 'Selected nodes' })).toBeVisible();
+  expect(await nameless(page)).toEqual([]);
 });
 
 test('leaves no default text when every message is replaced', async ({ page }) => {
@@ -50,6 +50,7 @@ test('leaves no default text when every message is replaced', async ({ page }) =
   // A move, for the announcement.
   await page.locator('.angular-flow__node[data-id="b"]').focus();
   await page.keyboard.press('Enter');
+  await expect(page.locator('#angular-flow__aria-live-parts')).toHaveText('QQ gewählt 1 0');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('#angular-flow__aria-live-parts')).toHaveText(/QQ bewegt right /);
   await settle(page);
@@ -71,10 +72,8 @@ test('leaves no default text when every message is replaced', async ({ page }) =
   });
   // What the application named itself.
   const given = /: (Remove the selection|Help|Alpha|Beta|Gamma)$/;
-  const untranslated = said
-    .filter((text) => !text.includes('QQ') && !given.test(text))
-    // An added button says its name twice, as label and as tooltip.
-    .map((text) => text.replace(/^(title|aria-label): (Delete the selection)$/, 'button: $2'));
   expect(said.filter((text) => text.includes('QQ')).length).toBeGreaterThan(10);
-  expectFindings(untranslated, NOT_TRANSLATED);
+  expect(said.filter((text) => !text.includes('QQ') && !given.test(text))).toEqual([]);
+  // The name of the button that has a command and no label of its own.
+  expect(said).toContain('aria-label: QQ weg');
 });

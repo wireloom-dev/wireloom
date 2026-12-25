@@ -48,7 +48,7 @@ export function areConnectionMapsEqual(a?: ReadonlyMap<string, NodeConnection>, 
 export function areSetsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean;
 
 // @public
-export type AriaLabelConfig = typeof defaultAriaLabelConfig;
+export type AriaLabelConfig = typeof defaultAriaLabelConfig & Readonly<Partial<Record<`command.${string}`, string>>>;
 
 // @public
 export function arrayOf(items: JsonSchema, options?: Readonly<Pick<JsonSchema, 'description' | 'minItems' | 'maxItems'>>): JsonSchema;
@@ -414,6 +414,34 @@ export const defaultAriaLabelConfig: {
     'controls.interactive.ariaLabel': string;
     'minimap.ariaLabel': string;
     'handle.ariaLabel': string;
+    'flow.ariaLabel': string;
+    'attribution.ariaLabel': string;
+    'node.ariaLabel': (input: {
+        id: string;
+    }) => string;
+    'node.ariaRoleDescription': string;
+    'edge.ariaLabel': (edge: {
+        id: string;
+        source: string;
+        target: string;
+    }) => string;
+    'edge.ariaRoleDescription': string;
+    'selection.ariaLabel': string;
+    'selection.ariaLiveMessage': (input: {
+        nodes: number;
+        edges: number;
+    }) => string;
+    'connect.ariaLiveMessage': (input: {
+        source: string;
+        target: string;
+    }) => string;
+    'delete.ariaLiveMessage': (input: {
+        nodes: number;
+        edges: number;
+    }) => string;
+    'controls.zoom.ariaLiveMessage': (input: {
+        zoom: number;
+    }) => string;
 };
 
 // @public
@@ -1030,6 +1058,11 @@ export function getMarkerId(marker: EdgeMarkerType | undefined, id?: string | nu
 
 // @public
 export function getMiniMapView(nodesBounds: Rect | null, viewport: Viewport, size: Dimensions, minimap: Dimensions, offsetScale?: number): MiniMapView;
+
+// @public
+export function getMoveMessage(input: Readonly<XYPosition>, position: Readonly<XYPosition>): {
+    direction: string;
+} & XYPosition;
 
 // @public
 export function getNearestPointOnPath(path: string, position: Readonly<XYPosition>): XYPosition;

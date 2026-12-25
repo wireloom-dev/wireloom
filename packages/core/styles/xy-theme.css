@@ -44,7 +44,8 @@
 
     --xy-edge-stroke-default: light-dark(#b1b1b7, #3e3e3e);
     --xy-edge-stroke-width-default: 1;
-    --xy-edge-stroke-selected-default: light-dark(#555, #727272);
+    /* Upstream has #727272 in dark mode, which is too close to an edge that is not selected. */
+    --xy-edge-stroke-selected-default: light-dark(#555, #8a8a8a);
 
     --xy-connectionline-stroke-default: #b1b1b7;
     --xy-connectionline-stroke-width-default: 1;
@@ -443,7 +444,8 @@
 
   .angular-flow__attribution a {
     text-decoration: none;
-    color: #999;
+    /* Upstream has #999, which is too faint on both backgrounds. */
+    color: light-dark(#707070, #a0a0a0);
   }
 
   @keyframes dashdraw {
@@ -773,6 +775,8 @@
 
   .angular-flow__edge-text {
     font-size: 10px;
+    /* The text is painted with `fill`. `color` is for tools that judge the contrast by it. */
+    color: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
     fill: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
   }
 
@@ -909,6 +913,26 @@
 
   .angular-flow__edge.selectable:focus-visible .angular-flow__edge-path {
     stroke-width: 3;
+  }
+
+  .angular-flow__minimap-svg:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  /*
+   * React Flow's colours for lines and borders are fainter than 3:1 (WCAG 1.4.11). Who asks the system for more
+   * contrast gets it; an application that sets the colours itself keeps them.
+   */
+  @media (prefers-contrast: more) {
+    .angular-flow {
+      --xy-edge-stroke-default: light-dark(#767676, #8a8a8a);
+      --xy-edge-stroke-selected-default: light-dark(#000, #fff);
+      --xy-connectionline-stroke-default: light-dark(#767676, #8a8a8a);
+      --xy-node-border-default: 1px solid light-dark(#1a192b, #8a8a8a);
+      --xy-minimap-node-background-color-default: light-dark(#333, #ccc);
+      --xy-minimap-mask-background-color-default: light-dark(rgba(240, 240, 240, 0.4), rgba(60, 60, 60, 0.4));
+    }
   }
 
   /* The dashes stay, so an animated edge still differs from the others. */

@@ -1,7 +1,14 @@
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import type { Node } from '@wireloom/kernel';
-import { FlowDiagnostics, FLOW_OVERRIDES, WlHandle, WlNodeView } from '@wireloom/primitives';
+import {
+  FlowDiagnostics,
+  FLOW_OVERRIDES,
+  WlHandle,
+  WlNodeView,
+  provideWireloom,
+  withMessages,
+} from '@wireloom/primitives';
 import {
   gridNodes,
   provideFake,
@@ -152,7 +159,7 @@ describe('the element of a node', () => {
       'aria-roledescription': 'node',
       'aria-describedby': 'angular-flow__node-desc-f',
     };
-    expect(attributes()).toEqual({ ...always, role: 'group', tabindex: '0' });
+    expect(attributes()).toEqual({ ...always, role: 'group', tabindex: '0', 'aria-label': 'a' });
     await show(
       testNode('a', 0, 0, {
         ariaLabel: 'Task A',
@@ -170,6 +177,40 @@ describe('the element of a node', () => {
     });
     await show(testNode('a', 0, 0, { focusable: false }));
     expect(attributes()).toEqual(always);
+  });
+
+  it('is named by its label, else by its id, and has no name without a role', async () => {
+    const { attributes, show } = await page();
+    const name = async (node: Partial<Node>): Promise<string | undefined> => {
+      await show({ ...testNode('a', 0, 0), ...node });
+      return attributes()['aria-label'];
+    };
+    expect(await name({ data: { label: 'Draft' } })).toBe('Draft');
+    expect(await name({ data: { label: 'Review' } })).toBe('Review');
+    expect(await name({ data: { label: '' } })).toBe('Node a');
+    expect(await name({ data: { label: { text: 'no string' } } })).toBe('Node a');
+    expect(await name({ data: { label: 'Draft' }, ariaLabel: 'Step 1' })).toBe('Step 1');
+    expect(await name({ data: { label: 'Draft' }, focusable: false })).toBeUndefined();
+    expect(await name({ data: { label: 'Draft' }, focusable: false, ariaRole: 'img' })).toBe('Draft');
+  });
+
+  it('takes its texts from the messages', async () => {
+    @Component({
+      imports: [Wireloom],
+      template: '<wire-loom [nodes]="nodes" [ariaLabelConfig]="labels()" />',
+      providers: [provideWireloom(withMessages({ 'node.ariaRoleDescription': 'Knoten' }))],
+    })
+    class Translated {
+      readonly nodes: Node[] = [{ id: 'a', position: { x: 0, y: 0 }, data: {} }];
+      readonly labels = signal({ 'node.ariaLabel': ({ id }: { id: string }) => `Knoten ${id}` });
+    }
+    const { component, element, fixture } = await render(Translated);
+    const texts = () =>
+      ['aria-label', 'aria-roledescription'].map((name) => element('[data-id="a"]').getAttribute(name));
+    expect(texts()).toEqual(['Knoten a', 'Knoten']);
+    component.labels.set({ 'node.ariaLabel': ({ id }) => `Schritt ${id}` });
+    await fixture.whenStable();
+    expect(texts()).toEqual(['Schritt a', 'Knoten']);
   });
 
   it('has the style and the size of the node', async () => {
