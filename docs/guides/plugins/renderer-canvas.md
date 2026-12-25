@@ -12,19 +12,28 @@ Provide it in a component for the flows in it, or in the configuration of the ap
 
 ## Is it worth it?
 
-Measure your own flow before you decide. The canvas alone does not make a large flow faster in general. A browser moves finished SVG at little cost, while a canvas is painted again for every step. This is a flow with nearly as many edges as nodes; with 1,000 nodes and 5,000 edges the canvas is slower for a pan as well. The time of a step on the main thread, compared with SVG (less than 1 is faster), is the median of 3 to 9 pairs of runs in Chromium:
+Measure your own flow before you decide. These are the milliseconds for one step in Chromium, the median of three rounds, where 16.7 is 60 frames a second. First with many edges between few nodes, 400 of them:
 
-| Step | 1,000 | 5,000 | 10,000 |
+| Step | 1,000 edges: SVG | canvas | 5,000 edges: SVG | canvas | 20,000 edges: SVG | canvas |
+|---|---|---|---|---|---|---|
+| Pan | 5.4 | 2.8 | 13 | 3.1 | 40 | 5.4 |
+| Zoom | 4.8 | 3.2 | 12 | 3.1 | 38 | 5.4 |
+| Drag a node with 20 edges | 6.3 | 4.3 | 19 | 4.6 | 70 | 6.9 |
+| Select everything | 36 | 17 | 139 | 50 | 510 | 172 |
+| First draw | 224 | 169 | 537 | 240 | 1,453 | 510 |
+
+And with as many nodes as edges, 5,000 of each, all of them in view:
+
+| Step | SVG | canvas | canvas, nodes as rectangles |
 |---|---|---|---|
-| Select everything | 0.54 | 0.69 | 0.73 |
-| Drag 100 selected nodes | 0.85 | 0.86 | 1.11 |
-| Drag one node | 1.07 | 1.08 | 1.04 |
-| Pan | 0.99 | 0.96 | 1.05 |
-| Zoom | 0.90 | 1.04 | 0.84 |
-| Pan, nodes as rectangles | 0.41 | 0.24 | 0.24 |
-| Zoom, nodes as rectangles | 0.38 | 0.26 | 0.11 |
+| Pan | 46 | 29 | 6.9 |
+| Zoom | 37 | 28 | 6.8 |
+| Drag a node with 20 edges | 46 | 31 | 15 |
+| Select everything | 228 | 153 | 194 |
 
-So it is worth it in two cases: many edges change at once, or people look at thousands of nodes from far away and you turn on the rectangles described below. The rectangles save work for each node, not for each edge. When people mostly move one node or pan, stay with SVG. The runs shared a machine with other work, so take a difference of less than 20 % as none.
+So it is worth it from about 1,000 edges. In a flow with thousands of nodes the nodes take most of the time, and there the rectangles described below help more than anything else. With a few hundred edges stay with SVG: nobody sees a difference, and there is nothing to load. Above about 20,000 edges, and in Firefox from about 5,000, look at [WebGL](/guides/plugins-renderer-webgl).
+
+The computer was a fast one (i9-10900KF, RTX 3080). Without a graphics card SVG can be the faster of the two, so measure there too. Take a difference of less than 20 % as none.
 
 ## What stays in SVG
 

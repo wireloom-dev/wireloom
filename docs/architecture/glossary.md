@@ -287,6 +287,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `labelFontSize`, `levelOfDetail`, `messages`. |
 | `NodeLevelOfDetail` | Below which zoom nodes are rectangles on the canvas. |
 | `CanvasEdgeLayerMessages` | The texts of the tab stop in front of the edges on the canvas. |
+| `provideWebglEdgeLayer()` | Draws the lines and markers of the edges with WebGL2, and everything else as `provideCanvasEdgeLayer()`, with its options. The canvas draws the lines too while there is no WebGL2. |
 
 ## Collaboration (`@wireloom/collab`)
 

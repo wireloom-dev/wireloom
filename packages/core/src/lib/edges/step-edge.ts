@@ -1,4 +1,5 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation, type Signal } from '@angular/core';
+import type { EdgePathResult } from '@wireloom/kernel';
 import { BaseEdge } from './base-edge';
 import { BuiltInEdge } from './built-in-edge';
 import { drawEdge } from './draw-edge';
@@ -12,5 +13,5 @@ import { drawEdge } from './draw-edge';
 })
 export class StepEdge extends BuiltInEdge {
   /** The path and the label position between the end points. */
-  protected readonly line = drawEdge(this, 'step');
+  protected readonly line: Signal<EdgePathResult> = drawEdge(this, 'step');
 }

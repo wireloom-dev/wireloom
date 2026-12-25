@@ -4,6 +4,11 @@
 
 ```ts
 
+import { Provider } from '@angular/core';
+
+// @public
+export function provideWebglEdgeLayer(options?: CanvasEdgeLayerOptions): Provider[];
+
 // (No @packageDocumentation comment for this package)
 
 ```

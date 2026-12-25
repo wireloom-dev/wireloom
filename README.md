@@ -12,9 +12,23 @@ A library for building node-based editors and interactive diagrams in Angular, w
 - **Usable by AI agents.** Every action is a self-describing command, so it is also a tool: validated input, the same guards as a gesture, one undoable step. First-class [WebMCP](docs/adr/0017-agent-tools.md) support registers the tools of a flow with the browser; adapters for AG-UI and A2UI serve an application's own agent and let an agent answer with a diagram. Off until the application switches it on.
 - **Beyond parity**: undo/redo, clipboard, helper lines, layout, edge routing, collaboration, devtools, and optional Canvas/WebGL renderers and WASM compute for very large graphs.
 
-## Status
+## Install
 
-**Workspace ready, no features yet.** The pnpm and Angular CLI workspace, the three empty packages, the application shells and every gate exist (`WP-000`). The plan in `plan/` says what is built next.
+Not published yet. Once it is, in an Angular 22.2 or later application:
+
+```sh
+ng add @wireloom/core
+```
+
+[Getting started](docs/guides/getting-started.md) goes on from there. [Versions and deprecations](docs/guides/versioning.md) says what a version number promises.
+
+| Package | What it is |
+|---|---|
+| `@wireloom/core` | `<wire-loom>` and its parts, the kit that matches React Flow |
+| `@wireloom/primitives` | The runtime and the headless directives |
+| `@wireloom/kernel` | The engine in plain TypeScript, without Angular |
+
+## Working on it
 
 ```sh
 pnpm install --frozen-lockfile   # Node from .node-version, pnpm 12
@@ -39,6 +53,7 @@ pnpm verify                      # every gate, the same as CI
 | [plan/README.md](plan/README.md) | How the plan is organised and the commands to work with it |
 | [docs/research/](docs/research) | What was investigated: the xyflow engine, Angular 22 platform facts, prior art, agent interfaces (WebMCP, AG-UI, A2UI) |
 | [docs/standards/](docs/standards) | Code quality and testing standards |
+| [RELEASING.md](RELEASING.md) | How a release is made, and what the owner sets up |
 | [AGENTS.md](AGENTS.md) | Instructions every agent reads first |
 
 ## Quick start

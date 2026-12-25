@@ -12,11 +12,16 @@ export interface Point {
   readonly y: number;
 }
 
+/** What Chromium without a graphics card says about itself when it shows a canvas with WebGL. */
+const DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, /;
+
 export const test = base.extend<{ silent: undefined }>({
   silent: [
     async ({ page }, use) => {
       const output: string[] = [];
-      page.on('console', (message) => output.push(`${message.type()}: ${message.text()}`));
+      page.on('console', (message) => {
+        if (!DRIVER.test(message.text())) output.push(`${message.type()}: ${message.text()}`);
+      });
       page.on('pageerror', (error) => output.push(error.message));
       await use(undefined);
       expect(output).toEqual([]);

@@ -1,0 +1,17 @@
+.webgl-page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.webgl-page .choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 4px 8px;
+}
+
+.webgl-page app-graph {
+  flex: 1;
+  min-height: 0;
+}

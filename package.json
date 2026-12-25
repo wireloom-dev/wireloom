@@ -41,6 +41,10 @@
     "api:update": "node tools/build/api.mjs --update",
     "size": "node tools/build/size.mjs",
     "check:upstream": "node tools/build/check-upstream.mjs",
+    "check:tarballs": "node tools/build/check-tarballs.mjs",
+    "test:release": "node --test tools/build/release.test.mjs",
+    "release:version": "changeset version && pnpm install --lockfile-only --offline",
+    "release:rehearse": "node tools/build/rehearse.mjs",
     "e2e": "node tools/build/e2e.mjs parity ssr a11y bench conformance declarative examples && playwright test -c apps/docs/src/e2e/playwright.config.ts",
     "e2e:parity": "node e2e/parity/run.mjs",
     "e2e:agents": "node tools/build/e2e.mjs agents"

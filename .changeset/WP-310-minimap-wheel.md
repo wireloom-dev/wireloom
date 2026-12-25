@@ -2,4 +2,4 @@
 '@wireloom/core': patch
 ---
 
-The wheel over `<wl-minimap>` no longer scrolls or zooms the page when `zoomable` is off, as in React Flow.
+The wheel over `<wl-minimap>` does not scroll or zoom the page when `zoomable` is off, as in React Flow.

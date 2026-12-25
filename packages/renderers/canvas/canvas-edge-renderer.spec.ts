@@ -62,6 +62,7 @@ function start(host: Partial<RendererHost> = {}) {
     labelPosition: () => ({ x: 50, y: 50 }),
     leftOut: () => undefined,
     nodes: () => null,
+    reacts: () => undefined,
     shows,
     ...host,
   });
@@ -168,6 +169,14 @@ describe('the canvas', () => {
     change('(resolution: 2dppx)');
     other.clock.advance(16);
     expect(other.canvas.width).toBe(200);
+  });
+
+  it('draws again when the graphics card has been reset', () => {
+    const { canvas, draw, context, clock } = start();
+    draw({});
+    canvas.dispatchEvent(new Event('contextrestored'));
+    clock.advance(16);
+    expect(context.take()).toHaveLength(1);
   });
 
   it('draws once more when the fonts of the page have come', () => {

@@ -137,6 +137,18 @@ it('reacts as far from the line as the edge says, and on its label', async () =>
   expect(selected()).toEqual(['cd']);
 });
 
+it('reacts to an area that is widened later, while the edge stays where it is', async () => {
+  const { flow, click, selected } = await open((page) => {
+    crossing(page, { interactionWidth: 4 });
+  });
+  await click(160, 145);
+  expect(selected()).toEqual([]);
+  flow.runtime.edges.updateEdge('ab', { interactionWidth: 60 });
+  await flow.settle();
+  await click(160, 145);
+  expect(selected()).toEqual(['ab']);
+});
+
 describe('a finger, which does not hover', () => {
   const touch = (type: string, x: number, y: number, more: object = {}) =>
     document.elementFromPoint(x, y)?.dispatchEvent(

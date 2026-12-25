@@ -38,6 +38,7 @@
           "options": {
             "buildTarget": "examples:build:development",
             "tsConfig": "apps/examples/tsconfig.spec.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "isolate": true
           }
@@ -245,6 +246,7 @@
           "options": {
             "buildTarget": "primitives:build:development",
             "tsConfig": "packages/primitives/tsconfig.spec.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],
@@ -260,6 +262,7 @@
           "options": {
             "buildTarget": "primitives:build:development",
             "tsConfig": "packages/primitives/tsconfig.spec.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],
@@ -314,6 +317,7 @@
           "options": {
             "buildTarget": "core:build:development",
             "tsConfig": "packages/core/tsconfig.spec.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],
@@ -329,6 +333,7 @@
           "options": {
             "buildTarget": "core:build:development",
             "tsConfig": "packages/core/tsconfig.spec.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],
@@ -687,6 +692,7 @@
           "options": {
             "buildTarget": "plugins:build:development",
             "tsConfig": "tsconfig.extensions.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],
@@ -702,6 +708,7 @@
           "options": {
             "buildTarget": "plugins:build:development",
             "tsConfig": "tsconfig.extensions.json",
+            "runnerConfig": "tools/build/vitest.angular.config.mjs",
             "watch": false,
             "coverage": true,
             "coverageReporters": ["json"],

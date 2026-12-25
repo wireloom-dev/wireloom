@@ -25,6 +25,7 @@ const stages = [
     ['plan: generated files', 'pnpm run plan:render --check'],
     ['plan: tooling tests', 'pnpm run plan:test'],
     ['build: tooling tests', 'node --test tools/build/slots.test.mjs tools/build/coverage.test.mjs'],
+    ['release: tooling tests', 'pnpm run test:release'],
     ['upstream: vendored files', 'pnpm run check:vendored'],
     ['upstream: parity matrix', 'pnpm run check:parity'],
     ['upstream: tooling tests', 'pnpm run test:upstream'],
@@ -50,6 +51,7 @@ const stages = [
     ['API goldens', 'pnpm run api:check'],
     ['size budget', 'pnpm run size'],
     ['no upstream code', 'pnpm run check:upstream'],
+    ['tarballs', 'pnpm run check:tarballs'],
   ],
   [['coverage', 'node tools/build/test.mjs coverage']],
 ];

@@ -7,6 +7,6 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "privatePackages": { "version": false, "tag": false },
-  "ignore": []
+  "privatePackages": { "version": true, "tag": false },
+  "ignore": ["@wireloom/bench", "@wireloom/reference", "@wireloom/oracle", "@wireloom/e2e-*"]
 }

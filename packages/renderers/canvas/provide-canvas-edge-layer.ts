@@ -128,8 +128,18 @@ const onEdges = ({ target }: KeySample): boolean =>
  * ```
  */
 export function provideCanvasEdgeLayer(options: CanvasEdgeLayerOptions = {}): Provider[] {
+  return provideDrawnEdges(() => new CanvasEdgeLayer(options), options);
+}
+
+/**
+ * Everything around a layer that is a canvas or has one: the pointer, the keyboard and small nodes.
+ *
+ * @param create - makes the layer
+ * @param options - its options
+ */
+export function provideDrawnEdges(create: () => CanvasEdgeLayer, options: CanvasEdgeLayerOptions): Provider[] {
   return [
-    provideEdgeLayer(() => new CanvasEdgeLayer(options)),
+    provideEdgeLayer(create),
     provideFlowBehavior(startCanvas),
     // Without `tool`: where the keyboard of a person is, is not the business of an agent.
     provideFlowCommand<{ to: CursorStep; from?: string }, boolean>({

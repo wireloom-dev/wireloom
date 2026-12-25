@@ -12,6 +12,7 @@ import { ConnectionLineType } from '@wireloom/kernel';
 import { ConnectionState } from '@wireloom/kernel';
 import { Edge } from '@wireloom/kernel';
 import { EdgeMarkerType } from '@wireloom/kernel';
+import { EdgePathResult } from '@wireloom/kernel';
 import { EdgeTemplateContext } from '@wireloom/primitives';
 import { HandleType } from '@wireloom/kernel';
 import * as i0 from '@angular/core';
@@ -142,7 +143,7 @@ export class BaseEdge {
 
 // @public
 export class BezierEdge extends BuiltInEdge {
-    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
+    protected readonly line: Signal<EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<BezierEdge, "g[wlBezierEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -528,7 +529,7 @@ export function provideNodeTypes(types: NodeTypes): Provider[];
 
 // @public
 export class SimpleBezierEdge extends BuiltInEdge {
-    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
+    protected readonly line: Signal<EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<SimpleBezierEdge, "g[wlSimpleBezierEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -537,7 +538,7 @@ export class SimpleBezierEdge extends BuiltInEdge {
 
 // @public
 export class SmoothStepEdge extends BuiltInEdge {
-    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
+    protected readonly line: Signal<EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<SmoothStepEdge, "g[wlSmoothStepEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -546,7 +547,7 @@ export class SmoothStepEdge extends BuiltInEdge {
 
 // @public
 export class StepEdge extends BuiltInEdge {
-    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
+    protected readonly line: Signal<EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<StepEdge, "g[wlStepEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)
@@ -555,7 +556,7 @@ export class StepEdge extends BuiltInEdge {
 
 // @public
 export class StraightEdge extends BuiltInEdge {
-    protected readonly line: Signal<public_api_d_exports.EdgePathResult>;
+    protected readonly line: Signal<EdgePathResult>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<StraightEdge, "g[wlStraightEdge]", never, {}, {}, never, never, true, never>;
     // (undocumented)

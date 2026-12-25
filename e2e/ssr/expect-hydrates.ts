@@ -124,6 +124,8 @@ async function textOf(message: ConsoleMessage): Promise<string> {
 
 /** What Angular itself says in every development build. */
 const ANGULAR = /^Angular (hydrated|is running in development mode)/;
+/** What Chromium without a graphics card says about itself when it shows a canvas with WebGL. */
+const DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, /;
 const isProblem = (message: ConsoleMessage): boolean => ['error', 'warning'].includes(message.type());
 
 /** Collects what a page throws, and what it prints from now on: errors and warnings, or what `heeds` says. */
@@ -131,7 +133,8 @@ export function listen(page: Page, heeds = isProblem): () => Promise<string[]> {
   const output: Promise<string>[] = [];
   page.on('pageerror', (error) => output.push(Promise.resolve(error.message)));
   page.on('console', (message) => {
-    if (heeds(message) && !ANGULAR.test(message.text())) output.push(textOf(message));
+    const text = message.text();
+    if (heeds(message) && !ANGULAR.test(text) && !DRIVER.test(text)) output.push(textOf(message));
   });
   return () => Promise.all(output);
 }

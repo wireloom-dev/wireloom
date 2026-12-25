@@ -39,12 +39,9 @@ export class EdgeCursor {
     return [...new Set(wanted)].filter((id): id is string => id !== undefined && this.flow.drawn().has(id));
   });
   /** How many edges the keyboard can reach. */
-  readonly count = computed(() => {
-    if (this.isSilent()) return 0;
-    let count = 0;
-    for (const id of this.flow.drawn().keys()) if (this.isReachable(id)) count++;
-    return count;
-  });
+  readonly count = computed(() =>
+    this.isSilent() ? 0 : [...this.flow.drawn().keys()].filter((id) => this.isReachable(id)).length,
+  );
 
   /** The element of the tab stop. */
   stop: HTMLElement | undefined;

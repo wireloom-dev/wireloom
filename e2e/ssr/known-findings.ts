@@ -62,6 +62,14 @@ export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   // A canvas takes over the edges after the hydration, and their SVG goes (ADR-0023). Nodes stay what they were.
   'examples/canvas-edges': ['replaced: svg', ...['1', '2', '3', '4'].flatMap(replacedEdge)],
   'examples/canvas-level-of-detail': ['replaced: svg'],
+  'examples/webgl-edges': [
+    'replaced: svg',
+    ...Array.from({ length: 200 }, (_, id) =>
+      ['g wl-edge', 'path angular-flow__edge-interaction', 'path angular-flow__edge-path'].map(
+        (part) => `replaced: ${String(id)}: ${part}`,
+      ),
+    ).flat(),
+  ],
 
   // Not supported (ADR-0020), and worse than the ADR says when the portal has projected content. For WP-311.
   'deferred part of a node': ['its toolbar goes away', 'it does not hydrate'],

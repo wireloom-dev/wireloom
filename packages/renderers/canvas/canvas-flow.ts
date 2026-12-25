@@ -11,15 +11,17 @@ import {
 import { appearanceOf, type Appearance } from './appearance';
 import type { CanvasEdgeLayerOptions } from './canvas-edge-layer-options';
 import type { EdgeCursor } from './edge-cursor';
-import { CanvasEdgeRenderer, type Boxes, type RendererHost } from './canvas-edge-renderer';
+import type { Boxes, CanvasEdgeRenderer, RendererHost } from './canvas-edge-renderer';
 
 /** As many edges the selection raises above the nodes are SVG. Nobody follows the order of more. */
 const RAISED_IN_SVG = 100;
 
 /** One flow and its canvas: what is drawn there, and what is where on it. */
 export class CanvasFlow implements RendererHost {
+  /** The element of the flow. */
   readonly root = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly runtime = injectFlowRuntime();
+  /** The frames of the flow. */
   readonly clock = this.runtime.clock;
   private readonly paths = Object.assign(
     // The name of a type may be one every other object has.
@@ -28,11 +30,12 @@ export class CanvasFlow implements RendererHost {
     ...injectExtensions(EDGE_PATHS),
   ) as Partial<EdgePathMap>;
   private readonly markerColor = this.runtime.options.get('defaultMarkerColor');
+  /** The size of a label without a `fontSize`. */
   readonly labelFontSize: number;
 
   private readonly renderer = signal<CanvasEdgeRenderer | null>(null);
   private scene: EdgeScene | undefined;
-  /** The widest area around an edge of the scene that reacts to a pointer. */
+  /** The widest area around an edge of the scene that reacts to a pointer, or did since the scene was made. */
   private reach = 0;
   private readonly order = signal<ReadonlyMap<string, number>>(new Map());
 
@@ -59,7 +62,10 @@ export class CanvasFlow implements RendererHost {
     return false;
   });
 
-  constructor(readonly options: CanvasEdgeLayerOptions) {
+  constructor(
+    /** What the application asked for. */
+    readonly options: CanvasEdgeLayerOptions,
+  ) {
     this.labelFontSize = options.labelFontSize ?? 10;
   }
 
@@ -71,28 +77,36 @@ export class CanvasFlow implements RendererHost {
   }
 
   /** Begins to draw. */
-  start(canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): EdgeRenderer {
-    const renderer = new CanvasEdgeRenderer(canvas, context, this);
+  start(renderer: CanvasEdgeRenderer): EdgeRenderer {
     this.renderer.set(renderer);
     return renderer;
   }
 
+  /** Takes the edges that are on the canvas from now on. `undefined` when it goes. */
   shows(scene: EdgeScene | undefined): void {
     this.scene = scene;
-    this.reach = (scene?.interaction.reduce((widest, width) => Math.max(widest, width), 0) ?? 0) / 2;
+    this.reach = 0;
+    scene?.interaction.forEach(this.reacts);
     this.order.set(new Map(scene?.edges.map(({ id }, index) => [id, index])));
     if (!scene) this.renderer.set(null);
   }
+
+  /** An edge of the scene reacts to a pointer in an area as wide as this. */
+  readonly reacts = (width: number): void => {
+    this.reach = Math.max(this.reach, width / 2);
+  };
 
   /** Draws again in the next frame. */
   redraw(): void {
     untracked(this.renderer)?.request();
   }
 
+  /** What an edge looks like. `null` when a canvas cannot draw it as SVG does. */
   look(edge: Edge): Appearance | null {
     return appearanceOf(edge, this.markerColor());
   }
 
+  /** The middle of the label of an edge, from the function of its path. */
   labelPosition(edge: Edge): XYPosition | undefined {
     const endpoints = this.runtime.edges.endpoints(edge.id);
     if (!endpoints) return undefined;
@@ -101,10 +115,12 @@ export class CanvasFlow implements RendererHost {
     return { x, y };
   }
 
+  /** An edge that is not to be seen now, because the user moves one of its ends. */
   leftOut(): string | undefined {
     return untracked(this.reconnecting);
   }
 
+  /** The nodes that are rectangles now, for a renderer, which is not to follow the signal. */
   nodes(): readonly [Boxes, Boxes] | null {
     return untracked(this.boxes);
   }

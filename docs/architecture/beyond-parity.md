@@ -105,7 +105,7 @@ Both renderers draw from the kernel's path functions, so an edge has the same ge
 |---|---|---|
 | SVG (default) | Up to about 1,000 edges | Full styling, custom edge components, accessible, server-rendered |
 | Canvas 2D | About 1,000 to 20,000 edges | Built-in edge types, markers and labels drawn on one canvas; hit testing through the spatial index |
-| WebGL2 | Above about 20,000 edges | Instanced, GPU-tessellated curves; dashes and animation in the shader; node sprites at low zoom; falls back to canvas or SVG |
+| WebGL2 | Above about 20,000 edges | Instanced, GPU-tessellated curves; dashes and animation in the shader; labels and small nodes as on the canvas; falls back to canvas or SVG |
 | WebGPU, OffscreenCanvas in a worker | Not planned | Possible behind the same contract; the spike found no gain that pays for them now |
 
 The thresholds were measured by WP-014 on one machine (2,000 nodes, the whole graph in view). The WP-302 benchmark repeats them, and the packages document measured crossover points, not guesses.

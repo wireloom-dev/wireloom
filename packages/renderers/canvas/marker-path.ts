@@ -1,7 +1,7 @@
 import type { MarkerLook } from './appearance';
 
-/** Where a line ends and the direction it has there, as a unit vector. */
-interface LineEnd {
+/** A point, and a direction as a unit vector. */
+export interface Place {
   readonly x: number;
   readonly y: number;
   readonly dx: number;
@@ -9,62 +9,51 @@ interface LineEnd {
 }
 
 /**
- * One end of an edge, from its curves.
+ * Where a marker is, and where it looks to.
  *
+ * @param look - the marker
  * @param curves - eight numbers for each cubic curve
  * @param first - the first curve of the edge
  * @param after - the curve behind its last one
- * @param atStart - which end
+ * @param atStart - which end of the edge; a marker at the start may look back
  */
-export function lineEnd(curves: Float32Array, first: number, after: number, atStart: boolean): LineEnd {
-  const at = atStart ? first * 8 : after * 8 - 2;
+export function placeMarker(
+  look: MarkerLook,
+  curves: Float32Array,
+  first: number,
+  after: number,
+  atStart: boolean,
+): Place {
+  let at = (atStart ? first : after) * 8 - (atStart ? 0 : 2);
   const step = atStart ? 2 : -2;
   const x = curves[at] ?? 0;
   const y = curves[at + 1] ?? 0;
-  // A control point may be at the end itself. The next one has the direction then.
-  for (let other = at + step; other >= first * 8 && other < after * 8; other += step) {
-    const dx = ((curves[other] ?? 0) - x) * step;
-    const dy = ((curves[other + 1] ?? 0) - y) * step;
-    const length = Math.hypot(dx, dy);
-    if (length > 0) return { x, y, dx: dx / length, dy: dy / length };
+  // The direction a browser gives a line that is a point.
+  let [dx, dy, length] = [1, 0, 0];
+  if (look.angle !== undefined) {
+    const angle = (look.angle * Math.PI) / 180;
+    return { x, y, dx: Math.cos(angle), dy: Math.sin(angle) };
   }
-  // As a browser does with a line that is a point.
-  return { x, y, dx: 1, dy: 0 };
+  // A control point may be at the end itself. The next one has the direction then.
+  for (at += step; length === 0 && at >= first * 8 && at < after * 8; at += step) {
+    const toX = (curves[at] ?? 0) - x;
+    const toY = (curves[at + 1] ?? 0) - y;
+    length = Math.hypot(toX, toY);
+    if (length > 0) [dx, dy] = [toX / length, toY / length];
+  }
+  // It was seen from the end, against the way of the line.
+  const turn = length > 0 && (!atStart || look.reversed) ? -1 : 1;
+  return { x, y, dx: dx * turn, dy: dy * turn };
 }
 
-/**
- * Adds the outline of a marker to the current path.
- *
- * @param context - where
- * @param look - the marker
- * @param end - the end of the line
- * @param atStart - whether it is the start, where a marker may look back
- * @param lineWidth - the width of the line
- */
-export function addMarker(
-  context: CanvasRenderingContext2D,
-  look: MarkerLook,
-  end: LineEnd,
-  atStart: boolean,
-  lineWidth: number,
-): void {
-  const scale = markerScale(look, lineWidth);
-  let { dx, dy } = end;
-  if (look.angle !== undefined) {
-    dx = Math.cos((look.angle * Math.PI) / 180);
-    dy = Math.sin((look.angle * Math.PI) / 180);
-  } else if (atStart && look.reversed) {
-    dx = -dx;
-    dy = -dy;
-  }
-  let started = false;
-  for (const { x, y } of look.points) {
-    const toX = end.x + scale * (x * dx - y * dy);
-    const toY = end.y + scale * (x * dy + y * dx);
-    if (started) context.lineTo(toX, toY);
-    else context.moveTo(toX, toY);
-    started = true;
-  }
+/** Adds the outline of a marker to the current path. */
+export function addMarker(context: CanvasRenderingContext2D, look: MarkerLook, at: Place, scale: number): void {
+  look.points.forEach(({ x, y }, index) => {
+    context[index > 0 ? 'lineTo' : 'moveTo'](
+      at.x + scale * (x * at.dx - y * at.dy),
+      at.y + scale * (x * at.dy + y * at.dx),
+    );
+  });
 }
 
 /** How much larger than its view box a marker is, in flow coordinates. */

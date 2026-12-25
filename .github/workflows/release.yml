@@ -1,0 +1,116 @@
+# Publishes the packages to npm. Only a person can start it, and the job that publishes waits for the
+# approval of the environment `npm-release`. What the owner has to set up: RELEASING.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "publish <version>", with the version of the packages'
+        required: true
+        type: string
+      dry_run:
+        description: 'Rehearse only: build, check and attach the tarballs, publish nothing'
+        required: true
+        type: boolean
+        default: true
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  rehearse:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # to read the protection of the environment
+    env:
+      E2E_BROWSERS: chromium,firefox,webkit
+      WIRELOOM_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: The workspace is ready for what was confirmed
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: node tools/build/release.mjs check --confirm "$CONFIRM"
+      - name: The environment asks a person before it publishes
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/npm-release" > "$RUNNER_TEMP/environment.json"
+          node tools/build/release.mjs approval "$RUNNER_TEMP/environment.json"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm verify
+      - name: Install the tarballs in a new application, render and hydrate
+        run: node tools/build/rehearse.mjs
+      - name: Pack what will be published, and write its notes
+        run: node tools/build/release.mjs plan
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            dist/release/plan.json
+            dist/release/notes.md
+            dist/release/tarballs/
+          if-no-files-found: error
+
+  publish:
+    needs: rehearse
+    if: ${{ !inputs.dry_run && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    # Waits for a required reviewer.
+    environment: npm-release
+    permissions:
+      contents: write # the tag and the GitHub release
+      id-token: write # provenance
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: npm can attach provenance to what a public repository builds
+        if: ${{ github.event.repository.private }}
+        run: |
+          echo "npm refuses provenance for a private repository: RELEASING.md" >&2
+          exit 1
+      - name: Publish the rehearsed tarballs
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          tag="$(node -p "require('./plan.json').tag")"
+          for file in $(node -p "require('./plan.json').tarballs.join(' ')"); do
+            id="$(tar -xOzf "tarballs/$file" package/package.json | node -p "const m = JSON.parse(require('fs').readFileSync(0)); m.name + '@' + m.version")"
+            # A run that stopped half way is started again: what is out stays out.
+            if [ -n "$(npm view "$id" version 2>/dev/null)" ]; then
+              echo "$id is published already"
+              continue
+            fi
+            npm publish "tarballs/$file" --access public --tag "$tag" --provenance
+          done
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p "require('./plan.json').version")"
+          tag="$(node -p "require('./plan.json').tag")"
+          flags=()
+          if [ "$tag" = next ]; then flags+=(--prerelease); fi
+          gh release create "v$version" tarballs/*.tgz --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "v$version" --notes-file notes.md "${flags[@]}"

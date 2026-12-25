@@ -1,13 +1,17 @@
 import type { Edge } from '@wireloom/kernel';
 import { EdgeLayer, type EdgeRenderer, type EdgesState, type Unregister } from '@wireloom/primitives';
 import type { CanvasEdgeLayerOptions } from './canvas-edge-layer-options';
+import { CanvasEdgeRenderer } from './canvas-edge-renderer';
 import type { CanvasFlow } from './canvas-flow';
 
 /** Draws the edges of every flow that finds it, each on a canvas of its own. */
 export class CanvasEdgeLayer extends EdgeLayer {
   private readonly flows = new Map<EdgesState, CanvasFlow>();
 
-  constructor(readonly options: CanvasEdgeLayerOptions) {
+  constructor(
+    /** What the application asked for. */
+    readonly options: CanvasEdgeLayerOptions,
+  ) {
     super();
   }
 
@@ -29,15 +33,26 @@ export class CanvasEdgeLayer extends EdgeLayer {
     return this.flows.get(edges);
   }
 
+  /** Whether the flow of an edge draws it here. All others are SVG. */
   override draws(edge: Edge): boolean {
     for (const [edges, flow] of this.flows) if (edges.edge(edge.id) === edge) return flow.draws(edge);
     return false;
   }
 
+  /** Makes what draws on a canvas. `null` when the browser has no context for it. */
   override create(canvas: HTMLCanvasElement): EdgeRenderer | null {
     const context = canvas.getContext('2d');
     // A node may have a flow in it. That one is created later, and it is the one that asks.
     const flow = [...this.flows.values()].filter(({ root }) => root.contains(canvas)).at(-1);
-    return context && flow ? flow.start(canvas, context) : null;
+    return context && flow ? flow.start(this.rendererOf(flow, canvas, context)) : null;
+  }
+
+  /** Makes what draws on the canvas of a flow. */
+  protected rendererOf(
+    flow: CanvasFlow,
+    canvas: HTMLCanvasElement,
+    context: CanvasRenderingContext2D,
+  ): CanvasEdgeRenderer {
+    return new CanvasEdgeRenderer(canvas, context, flow);
   }
 }

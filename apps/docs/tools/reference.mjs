@@ -138,7 +138,8 @@ export async function buildReference(root, toolchain = root) {
       })
       .sort((a, b) => a.name.localeCompare(b.name, 'en'));
     for (const name of signatures.keys()) {
-      if (!symbols.some((symbol) => symbol.name === name)) {
+      // Exports with this letter are for the other packages, and not in the reference.
+      if (!name.startsWith('ɵ') && !symbols.some((symbol) => symbol.name === name)) {
         problems.push(`${specifier}: ${name} is in the golden and not exported by the build.`);
       }
     }

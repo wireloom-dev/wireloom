@@ -2,7 +2,7 @@ import type { Edge, XYPosition } from '@wireloom/kernel';
 import { edgeFlags, type EdgeLayerView, type EdgeRenderer, type EdgeScene, type FlowClock } from '@wireloom/primitives';
 import type { Appearance, MarkerLook } from './appearance';
 import { drawLabel, placeLabel, setColor, type LabelBox } from './label';
-import { addMarker, lineEnd, markerReach, markerScale } from './marker-path';
+import { addMarker, markerReach, markerScale, placeMarker } from './marker-path';
 import { watchTheme, type Theme } from './theme';
 
 /** Rectangles in flow coordinates, four numbers each: left, top, right, bottom. */
@@ -10,11 +10,14 @@ export type Boxes = readonly number[];
 
 /** What a renderer asks the flow it is in. Nothing here is asked for every frame of an edge. */
 export interface RendererHost {
+  /** The frames of the flow. */
   readonly clock: FlowClock;
   /** The size of a label without a `fontSize`. */
   readonly labelFontSize: number;
   /** The edges that are on the canvas from now on. `undefined` when it goes. */
   shows(scene: EdgeScene | undefined): void;
+  /** An edge of the scene reacts to a pointer in an area as wide as this. */
+  reacts(width: number): void;
   /** What an edge looks like. */
   look(edge: Edge): Appearance | null;
   /** The middle of the label of an edge, from the function of its path. */
@@ -24,6 +27,13 @@ export interface RendererHost {
   /** The nodes when they are to be drawn as rectangles: first the ones with children, then the others. */
   nodes(): readonly [groups: Boxes, nodes: Boxes] | null;
 }
+
+/** The part of the flow that can be seen: left, top, right, bottom. */
+type Visible = readonly [number, number, number, number];
+
+/** Whether something of a rectangle can be seen. */
+export const isIn = ([left, top, right, bottom]: Visible, x = 0, y = 0, x2 = 0, y2 = 0): boolean =>
+  x <= right && x2 >= left && y <= bottom && y2 >= top;
 
 /** Segments in one `stroke()`. A path with all curves of a large graph is far slower than many small ones. */
 const BATCH = 200;
@@ -42,15 +52,20 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
   private readonly window: Partial<Window> | null;
   private readonly reducedMotion: MediaQueryList | undefined;
 
-  private scene: EdgeScene | undefined;
-  private looks: (Appearance | null)[] = [];
-  private labels: (LabelBox | undefined)[] = [];
+  /** The edges to draw. */
+  protected scene: EdgeScene | undefined;
+  /** What each edge of the scene looks like. */
+  protected looks: (Appearance | null)[] = [];
+  /** Where the label of each edge is, if it has one. */
+  protected labels: (LabelBox | undefined)[] = [];
   /** Around each edge, with its width and its markers: left, top, right, bottom. */
   private boxes = new Float32Array(0);
   /** Which curves are straight. A line is cheaper, and its dashes are where SVG has them. */
   private straight = new Uint8Array(0);
-  private theme: Theme;
-  private view: EdgeLayerView | undefined;
+  /** The colours and widths of the page. */
+  protected theme: Theme;
+  /** The part of the flow that is shown, and how large. `undefined` before the first picture. */
+  protected view: EdgeLayerView | undefined;
   /** Listens for the moment when the window has another pixel density than this. */
   private density = 0;
 
@@ -60,9 +75,12 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
    * @param host - the flow
    */
   constructor(
-    private readonly canvas: HTMLCanvasElement,
-    private readonly context: CanvasRenderingContext2D,
-    private readonly host: RendererHost,
+    /** The canvas. */
+    protected readonly canvas: HTMLCanvasElement,
+    /** Its context. */
+    protected readonly context: CanvasRenderingContext2D,
+    /** The flow. */
+    protected readonly host: RendererHost,
   ) {
     const { signal } = this.listening;
     const { defaultView, fonts } = canvas.ownerDocument as Omit<Document, 'fonts'> & { fonts?: FontFaceSet };
@@ -73,30 +91,40 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
       this.readAgain();
     });
     this.reducedMotion?.addEventListener('change', this.request, { signal });
+    // The picture was in the memory of a graphics card that has been reset.
+    canvas.addEventListener('contextrestored', this.request, { signal });
     // A label was measured with the font that stood in for the one of the page.
     fonts?.addEventListener('loadingdone', this.readAgain, { signal });
   }
 
+  /** Takes other edges to draw, and draws them in the next frame. */
   setScene(scene: EdgeScene): void {
     this.scene = scene;
     this.host.shows(scene);
     this.readAll(scene);
   }
 
-  private readAll(scene: EdgeScene): void {
+  /** Reads every edge of a new scene. */
+  protected readAll(scene: EdgeScene): void {
     const { length } = scene.edges;
     this.looks = new Array<Appearance | null>(length).fill(null);
-    this.labels = new Array<LabelBox | undefined>(length);
+    this.labels = [];
     this.boxes = new Float32Array(length * 4);
     this.straight = new Uint8Array(scene.curves.length / 8);
     for (let edge = 0; edge < length; edge++) this.read(scene, edge);
   }
 
+  /** Reads the edges at these places of the scene again. */
   update(edges: readonly number[]): void {
-    if (!this.scene) return;
-    for (const edge of edges) this.read(this.scene, edge);
+    const { host, scene } = this;
+    if (!scene) return;
+    for (const edge of edges) {
+      this.read(scene, edge);
+      host.reacts(scene.interaction[edge] ?? 0);
+    }
   }
 
+  /** Draws the flow as this view shows it, in this frame. */
   draw(view: EdgeLayerView): void {
     this.view = view;
     this.paint();
@@ -107,6 +135,7 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     this.host.clock.frame(this.paint, this);
   };
 
+  /** Ends all it listens to. */
   destroy(): void {
     this.listening.abort();
     // A frame that was asked for before draws nothing then.
@@ -128,35 +157,43 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     this.request();
   };
 
-  /** Reads what does not change from frame to frame. */
-  private read({ edges, curves, first }: EdgeScene, index: number): void {
-    const edge = edges[index];
+  /** Reads the look of an edge and puts its label in its place. */
+  protected readLook(edge: Edge | undefined, index: number): Appearance | null {
     const look = edge ? this.host.look(edge) : null;
+    const at = edge && look?.label && this.host.labelPosition(edge);
     this.looks[index] = look;
-    if (!edge || !look) return;
-    const at = look.label && this.host.labelPosition(edge);
     this.labels[index] =
-      look.label && at ? placeLabel(this.context, look.label, at, this.theme, this.host.labelFontSize) : undefined;
+      look?.label && at ? placeLabel(this.context, look.label, at, this.theme, this.host.labelFontSize) : undefined;
+    return look;
+  }
 
+  /** Reads what does not change from frame to frame. */
+  protected read({ edges, curves, first }: EdgeScene, index: number): void {
+    const look = this.readLook(edges[index], index);
+    if (!look) return;
     // The hull of the control points is around the curve.
-    let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+    let left = Infinity;
+    let top = left;
+    let right = -left;
+    let bottom = right;
     const end = (first[index + 1] ?? 0) * 8;
     for (let point = (first[index] ?? 0) * 8; point < end; point += 2) {
       const x = curves[point] ?? 0;
       const y = curves[point + 1] ?? 0;
-      if (x < left) left = x;
-      if (x > right) right = x;
-      if (y < top) top = y;
-      if (y > bottom) bottom = y;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+      if (point % 8 === 0) this.straight[point / 8] = Number(isStraight(curves, point));
     }
-    for (let at = (first[index] ?? 0) * 8; at < end; at += 8) this.straight[at / 8] = isStraight(curves, at) ? 1 : 0;
     const width = look.width ?? this.theme.strokeWidth;
     // A pointed corner reaches up to four times half the width out of the line.
     const margin = Math.max(2 * width, markerReach(look.start, width), markerReach(look.end, width));
     this.boxes.set([left - margin, top - margin, right + margin, bottom + margin], index * 4);
   }
 
-  private readonly paint = (): void => {
+  /** Paints everything now. */
+  protected readonly paint = (): void => {
     const { canvas, context, scene, view } = this;
     if (!view) return;
     this.followDensity();
@@ -176,14 +213,12 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     this.paintNodes(visible);
   };
 
-  private paintEdges(scene: EdgeScene, visible: readonly [number, number, number, number]): void {
+  /** Paints the lines, the markers and the labels of the edges that can be seen. */
+  protected paintEdges(scene: EdgeScene, visible: Visible): void {
     const { context, looks, labels, boxes, straight } = this;
     const { edges, curves, first, flags } = scene;
-    const [left, top, right, bottom] = visible;
     const leftOut = this.host.leftOut();
-    const still = this.reducedMotion?.matches === true;
-    const progress = still ? 0 : (this.host.clock.now() % DASH_CYCLE.duration) / DASH_CYCLE.duration;
-    const offset = still ? 0 : DASH_CYCLE.length * (1 - progress);
+    const offset = this.dashOffset();
     let animates = false;
 
     let current: Appearance | null = null;
@@ -205,12 +240,10 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
       if (!look || (flags[edge] ?? 0) & edgeFlags.hidden) continue;
       const box = edge * 4;
       const label = labels[edge];
-      const isOut =
-        (boxes[box] ?? 0) > right ||
-        (boxes[box + 2] ?? 0) < left ||
-        (boxes[box + 1] ?? 0) > bottom ||
-        (boxes[box + 3] ?? 0) < top;
-      if (isOut && !(label && label.left < right && label.right > left && label.top < bottom && label.bottom > top)) {
+      if (
+        !isIn(visible, boxes[box], boxes[box + 1], boxes[box + 2], boxes[box + 3]) &&
+        !(label && isIn(visible, label.left, label.top, label.right, label.bottom))
+      ) {
         continue;
       }
       if (leftOut !== undefined && edges[edge]?.id === leftOut) continue;
@@ -244,7 +277,13 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
       if (look.start || look.end || label) more.push(edge);
     }
     flush();
-    if (animates && !still) this.request();
+    if (animates && offset > 0) this.request();
+  }
+
+  /** Where the dashes of animated edges are now: above 0 while they move, and 0 for a person who wants no motion. */
+  protected dashOffset(): number {
+    const { duration, length } = DASH_CYCLE;
+    return this.reducedMotion?.matches ? 0 : length * (1 - (this.host.clock.now() % duration) / duration);
   }
 
   private stroke(look: Appearance, offset: number): void {
@@ -298,18 +337,23 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
           current = marker;
           currentScale = scale;
         }
-        addMarker(context, marker, lineEnd(curves, from, to, atStart), atStart, width);
+        addMarker(context, marker, placeMarker(marker, curves, from, to, atStart), scale);
       }
     }
     flush();
+    this.paintLabels(edges);
+  }
+
+  /** Draws the labels some edges have, over what is there. */
+  protected paintLabels(edges: readonly number[]): void {
     for (const edge of edges) {
       const label = this.labels[edge];
-      if (label) drawLabel(context, label, theme);
+      if (label) drawLabel(this.context, label, this.theme);
     }
   }
 
   /** The nodes as rectangles, in the colours of the theme. */
-  private paintNodes([left, top, right, bottom]: readonly [number, number, number, number]): void {
+  private paintNodes(visible: Visible): void {
     const boxes = this.host.nodes();
     if (!boxes) return;
     const { context, theme } = this;
@@ -320,11 +364,8 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     for (const [index, list] of boxes.entries()) {
       context.beginPath();
       for (let at = 0; at < list.length; at += 4) {
-        const x = list[at] ?? 0;
-        const y = list[at + 1] ?? 0;
-        const x2 = list[at + 2] ?? 0;
-        const y2 = list[at + 3] ?? 0;
-        if (x <= right && x2 >= left && y <= bottom && y2 >= top) context.rect(x, y, x2 - x, y2 - y);
+        const [x = 0, y = 0, x2 = 0, y2 = 0] = list.slice(at, at + 4);
+        if (isIn(visible, x, y, x2, y2)) context.rect(x, y, x2 - x, y2 - y);
       }
       context.fillStyle = index === 0 ? theme.group : theme.node;
       context.fill();
@@ -349,7 +390,7 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
 }
 
 /** Whether a curve is a line as the kernel writes one: with its control points at the thirds. */
-const isStraight = (curves: Float32Array, at: number): boolean =>
+export const isStraight = (curves: Float32Array, at: number): boolean =>
   [at, at + 1].every((axis) => {
     const start = curves[axis] ?? 0;
     const end = curves[axis + 6] ?? 0;

@@ -8,17 +8,21 @@ import {
 
 /** A marker as a canvas draws it. The points are in the coordinates of its view box, the end of the edge is the origin. */
 export interface MarkerLook {
+  /** Its corners. */
   readonly points: readonly Readonly<{ x: number; y: number }>[];
+  /** Whether it is a closed shape with a colour in it, and not a line. */
   readonly filled: boolean;
   /** `undefined` for the colour of the theme. */
   readonly color: string | undefined;
   /** From the coordinates of the view box to the ones of the flow, or to multiples of the width of the line. */
   readonly scale: number;
+  /** Whether it is larger on a wider line. */
   readonly scalesWithLine: boolean;
   /** The angle in degrees, or `undefined` to follow the line. */
   readonly angle: number | undefined;
   /** Whether the marker at the start looks back. */
   readonly reversed: boolean;
+  /** The width of its own line, in the coordinates of the view box. */
   readonly strokeWidth: number;
 }
 
@@ -38,14 +42,23 @@ export interface LabelLook {
 export interface Appearance {
   /** Edges with the same key share a stroke. */
   readonly key: string;
+  /** The colour of the line. */
   readonly stroke: string | undefined;
+  /** The width of the line. */
   readonly width: number | undefined;
+  /** From 0 to 1, for the line, the markers and the label. */
   readonly opacity: number;
+  /** The lengths of dashes and gaps in turn. Empty for a line without any. */
   readonly dash: readonly number[];
+  /** Whether the dashes move. */
   readonly animated: boolean;
+  /** Whether it has the look of a selected edge. */
   readonly selected: boolean;
+  /** The marker at the source. */
   readonly start: MarkerLook | undefined;
+  /** The marker at the target. */
   readonly end: MarkerLook | undefined;
+  /** The label, if it has one. */
   readonly label: LabelLook | undefined;
 }
 
@@ -74,7 +87,7 @@ function dashes(value: unknown): readonly number[] {
     .trim()
     .split(/[\s,]+/)
     .map(pixels);
-  return lengths.some((length) => length > 0) ? lengths : [];
+  return lengths.some(Boolean) ? lengths : [];
 }
 
 /** Reads the declarations that are known. Another one, or a string of CSS, is for the page. */

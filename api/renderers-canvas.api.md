@@ -4,7 +4,18 @@
 
 ```ts
 
+import { Edge } from '@wireloom/kernel';
+import { EdgeLayer } from '@wireloom/primitives';
+import { EdgeLayerView } from '@wireloom/primitives';
+import { EdgeRenderer } from '@wireloom/primitives';
+import { EdgeScene } from '@wireloom/primitives';
+import { EdgesState } from '@wireloom/primitives';
+import { FlowClock } from '@wireloom/primitives';
 import { Provider } from '@angular/core';
+import { Signal } from '@angular/core';
+import { Unregister } from '@wireloom/primitives';
+import { WritableSignal } from '@angular/core';
+import { XYPosition } from '@wireloom/kernel';
 
 // @public
 export interface CanvasEdgeLayerMessages {
@@ -26,6 +37,127 @@ export interface NodeLevelOfDetail {
 
 // @public
 export function provideCanvasEdgeLayer(options?: CanvasEdgeLayerOptions): Provider[];
+
+// @public
+export interface ɵAppearance {
+    readonly animated: boolean;
+    readonly dash: readonly number[];
+    readonly end: ɵMarkerLook | undefined;
+    readonly key: string;
+    readonly label: LabelLook | undefined;
+    readonly opacity: number;
+    readonly selected: boolean;
+    readonly start: ɵMarkerLook | undefined;
+    readonly stroke: string | undefined;
+    readonly width: number | undefined;
+}
+
+// @public
+export class ɵCanvasEdgeLayer extends EdgeLayer {
+    constructor(
+    options: CanvasEdgeLayerOptions);
+    connect(edges: EdgesState, flow: ɵCanvasFlow): Unregister;
+    create(canvas: HTMLCanvasElement): EdgeRenderer | null;
+    draws(edge: Edge): boolean;
+    flowOf(edges: EdgesState): ɵCanvasFlow | undefined;
+    readonly options: CanvasEdgeLayerOptions;
+    protected rendererOf(flow: ɵCanvasFlow, canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): ɵCanvasEdgeRenderer;
+}
+
+// @public
+export class ɵCanvasEdgeRenderer implements EdgeRenderer {
+    constructor(
+    canvas: HTMLCanvasElement,
+    context: CanvasRenderingContext2D,
+    host: ɵRendererHost);
+    protected readonly canvas: HTMLCanvasElement;
+    protected readonly context: CanvasRenderingContext2D;
+    protected dashOffset(): number;
+    destroy(): void;
+    draw(view: EdgeLayerView): void;
+    protected readonly host: ɵRendererHost;
+    labelAt(input: Readonly<XYPosition>): string | undefined;
+    protected labels: (LabelBox | undefined)[];
+    protected looks: (ɵAppearance | null)[];
+    protected readonly paint: () => void;
+    protected paintEdges(scene: EdgeScene, visible: Visible): void;
+    protected paintLabels(edges: readonly number[]): void;
+    protected read(input: EdgeScene, index: number): void;
+    protected readAll(scene: EdgeScene): void;
+    protected readLook(edge: Edge | undefined, index: number): ɵAppearance | null;
+    readonly request: () => void;
+    protected scene: EdgeScene | undefined;
+    setScene(scene: EdgeScene): void;
+    protected theme: Theme;
+    update(edges: readonly number[]): void;
+    protected view: EdgeLayerView | undefined;
+}
+
+// @public
+export class ɵCanvasFlow implements ɵRendererHost {
+    constructor(
+    options: CanvasEdgeLayerOptions);
+    readonly boxes: Signal<readonly [Boxes, Boxes] | null>;
+    readonly clock: FlowClock;
+    cursor: EdgeCursor | undefined;
+    readonly drawn: Signal<ReadonlyMap<string, number>>;
+    draws(edge: Edge): boolean;
+    edgeAt(point: Readonly<XYPosition>): string | undefined;
+    readonly focusedNode: WritableSignal<string | undefined>;
+    readonly isFar: Signal<boolean>;
+    isReal(id: string): boolean;
+    readonly labelFontSize: number;
+    labelPosition(edge: Edge): XYPosition | undefined;
+    leftOut(): string | undefined;
+    look(edge: Edge): ɵAppearance | null;
+    nodes(): readonly [Boxes, Boxes] | null;
+    readonly options: CanvasEdgeLayerOptions;
+    readonly reacts: (width: number) => void;
+    readonly reconnecting: WritableSignal<string | undefined>;
+    redraw(): void;
+    readonly root: HTMLElement;
+    shows(scene: EdgeScene | undefined): void;
+    start(renderer: ɵCanvasEdgeRenderer): EdgeRenderer;
+}
+
+// @public
+export const ɵisStraight: (curves: Float32Array, at: number) => boolean;
+
+// @public
+export interface ɵMarkerLook {
+    readonly angle: number | undefined;
+    readonly color: string | undefined;
+    readonly filled: boolean;
+    readonly points: readonly Readonly<{
+        x: number;
+        y: number;
+    }>[];
+    readonly reversed: boolean;
+    readonly scale: number;
+    readonly scalesWithLine: boolean;
+    readonly strokeWidth: number;
+}
+
+// @public
+export const ɵmarkerScale: (look: ɵMarkerLook, lineWidth: number) => number;
+
+// @public
+export function ɵplaceMarker(look: ɵMarkerLook, curves: Float32Array, first: number, after: number, atStart: boolean): Place;
+
+// @public
+export function ɵprovideDrawnEdges(create: () => ɵCanvasEdgeLayer, options: CanvasEdgeLayerOptions): Provider[];
+
+// @public
+export interface ɵRendererHost {
+    readonly clock: FlowClock;
+    readonly labelFontSize: number;
+    labelPosition(edge: Edge): XYPosition | undefined;
+    leftOut(): string | undefined;
+    look(edge: Edge): ɵAppearance | null;
+    nodes(): readonly [groups: Boxes, nodes: Boxes] | null;
+    reacts(width: number): void;
+    shows(scene: EdgeScene | undefined): void;
+}
 
 // (No @packageDocumentation comment for this package)
 
