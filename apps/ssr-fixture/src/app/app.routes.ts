@@ -43,6 +43,12 @@ const pages: Routes = [
   },
   { path: 'two-flows', loadComponent: () => import('./pages/two-flows').then((m) => m.TwoFlows) },
   { path: 'deferred', loadComponent: () => import('./pages/deferred').then((m) => m.Deferred) },
+  { path: 'deferred-flows', loadComponent: () => import('./pages/deferred-flows').then((m) => m.DeferredFlows) },
+  { path: 'deferred-parts', loadComponent: () => import('./pages/deferred-parts').then((m) => m.DeferredParts) },
+  {
+    path: 'deferred-headless-parts',
+    loadComponent: () => import('./pages/deferred-headless-parts').then((m) => m.DeferredHeadlessParts),
+  },
   { path: 'deferred-portal', loadComponent: () => import('./pages/deferred-portal').then((m) => m.DeferredPortal) },
   ...Object.entries(culled).flatMap(([name, data]) => [
     { path: `culled-${name}`, data, loadComponent: () => import('./pages/culled').then((m) => m.CulledPage) },

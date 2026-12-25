@@ -8,18 +8,30 @@
     "**/*.css"
   ],
   "peerDependencies": {
+    "@a2ui/angular": ">=0.20.1 <0.21.0",
+    "@a2ui/web_core": ">=0.19.1 <0.20.0",
     "@angular/common": ">=22.2.0 <23.0.0",
     "@angular/core": ">=22.2.0 <23.0.0",
     "@angular/forms": ">=22.2.0 <23.0.0",
     "@wireloom/core": "0.0.0",
     "@wireloom/kernel": "0.0.0",
-    "@wireloom/primitives": "0.0.0"
+    "@wireloom/primitives": "0.0.0",
+    "zod": "^3.25.76"
   },
   "peerDependenciesMeta": {
+    "@a2ui/angular": {
+      "optional": true
+    },
+    "@a2ui/web_core": {
+      "optional": true
+    },
     "@angular/forms": {
       "optional": true
     },
     "@wireloom/core": {
+      "optional": true
+    },
+    "zod": {
       "optional": true
     }
   },

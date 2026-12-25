@@ -66,10 +66,10 @@ export const SIZED_PAGES: readonly FixturePage[] = [
       'edge-labels': [
         'Label of a-b',
         'Free label of a-b',
-        'Tool of a-b',
+        'Tool of a-b: 0',
         'Label of a-c',
         'Free label of a-c',
-        'Tool of a-c',
+        'Tool of a-c: 0',
       ],
       root: ['Tool of a: 0', 'Tool of b: 0', 'Tool of c: 0', 'Toolbar of two nodes'],
     },
@@ -98,7 +98,7 @@ export const SIZED_PAGES: readonly FixturePage[] = [
     name: 'headless-components',
     flows: 1,
     ...tasks,
-    portals: { 'edge-labels': ['Tool of the edge'], root: ['Tool of one', 'Tool of two', 'Tool of three'] },
+    portals: { 'edge-labels': ['Tool of the edge: 0'], root: ['Tool of one', 'Tool of two', 'Tool of three'] },
   },
 ];
 
@@ -125,6 +125,15 @@ export const PAGES: readonly string[] = [
   ...CULLED_PAGES,
   ...CULLED_MEASURED_PAGES,
 ];
+
+/** Pages of which a part waits, so that never everything has hydrated: `deferred.spec.ts` and `parts.spec.ts`. */
+export const DEFERRED_PAGES = [
+  'deferred',
+  'deferred-flows',
+  'deferred-parts',
+  'deferred-headless-parts',
+  'deferred-portal',
+] as const;
 
 /** The registry `pnpm examples:generate` writes, from which the fixture has its routes to the example pages too. */
 const registry = fileURLToPath(new URL('../../apps/examples/src/app/examples.generated.ts', import.meta.url));

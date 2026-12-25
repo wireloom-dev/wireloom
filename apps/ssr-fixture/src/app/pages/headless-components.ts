@@ -66,7 +66,7 @@ import { links, tasks } from '../headless-graph';
         </div>
         <div wlPortalOutlet="root"></div>
         <wl-edge-toolbar edgeId="one-two" [isVisible]="true" x="210" y="85">
-          <button type="button">Tool of the edge</button>
+          <button type="button" (click)="presses.set(presses() + 1)">Tool of the edge: {{ presses() }}</button>
         </wl-edge-toolbar>
         <wl-background />
         <wl-controls />
@@ -79,4 +79,5 @@ export class HeadlessComponents {
   protected readonly frame = frame;
   protected readonly tasks = tasks();
   protected readonly links = signal(links());
+  protected readonly presses = signal(0);
 }

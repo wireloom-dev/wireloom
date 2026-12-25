@@ -228,6 +228,19 @@ describe('<wl-minimap>', () => {
     expect(host.querySelector('wl-minimap title')).toBeNull();
     expect(svg.hasAttribute('aria-labelledby')).toBe(false);
   });
+
+  it('has an id of its own for the title of each minimap of a flow', async () => {
+    const { component, element, set } = await setup();
+    await set(() => {
+      component.second.set(true);
+    });
+    const [first, second] = ['.mine', '#second'].map((minimap) => ({
+      title: element(`${minimap} title`).id,
+      label: element(`${minimap} svg`).getAttribute('aria-labelledby'),
+    }));
+    expect(first).toEqual({ title: 'angular-flow__minimap-desc-f', label: 'angular-flow__minimap-desc-f' });
+    expect(second).toEqual({ title: 'angular-flow__minimap-desc-f-2', label: 'angular-flow__minimap-desc-f-2' });
+  });
 });
 
 describe('the look of <wl-minimap>', () => {

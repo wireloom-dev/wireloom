@@ -1,6 +1,7 @@
 /*
- * What the suite finds today and lets pass, each with the reason. Every check still runs, and an
- * entry whose finding no longer appears makes the check fail, so that it is removed with the fix.
+ * What a page does on purpose and another one must not: a page of the examples that shows a warning, or that adds a
+ * node once it is ready. None of them is a fault of the libraries. Every check still runs, and an entry whose finding
+ * no longer appears makes the check fail.
  */
 import { expect } from '@playwright/test';
 import type { Hydration } from './expect-hydrates';
@@ -27,7 +28,7 @@ export function findingsOf(hydration: Partial<Hydration>): string[] {
   return Object.entries(hydration).flatMap(([kind, all]) => all.map((one) => `${kind}: ${one}`));
 }
 
-/** Whatever the error, Angular has given up on the page. No page has this today. */
+/** Whatever the error, Angular has given up on the page. */
 export const DOES_NOT_HYDRATE = 'the page does not hydrate';
 
 /** What development mode says once in a browser without WebMCP, on purpose; e2e/agents/no-webmcp.spec.ts asks for it. */
@@ -47,6 +48,10 @@ const replacedEdge = (id: string): string[] =>
     'text angular-flow__edge-text',
   ].map((part) => `replaced: ${id}: ${part}`);
 
+/** What Lit says once in a development build. The renderer of A2UI brings it. */
+const LIT_IN_DEVELOPMENT =
+  'problems: Lit is in dev mode. Not recommended for production! See https://lit.dev/msg/dev-mode for more information.';
+
 export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   // The pages themselves: one adds a node once it is ready, one shows that an edge without its nodes is reported.
   'examples/nesting': ['9 nodes from the server, 10 now'],
@@ -55,6 +60,9 @@ export const KNOWN: Readonly<Record<string, readonly string[]>> = {
   'examples/agent-confirm-delete': [NO_WEBMCP],
   'examples/agent-tools': [NO_WEBMCP],
   'examples/agent-two-flows': [NO_WEBMCP],
+  'examples/a2ui-answer': [LIT_IN_DEVELOPMENT],
+  'examples/a2ui-cards': [LIT_IN_DEVELOPMENT],
+  'examples/a2ui-stream': [LIT_IN_DEVELOPMENT],
 
   // A custom element does nothing on the server and starts in the browser (US-414-03).
   'examples/elements-plain-host': ['0 nodes from the server, 3 now'],
@@ -70,10 +78,4 @@ export const KNOWN: Readonly<Record<string, readonly string[]>> = {
       ),
     ).flat(),
   ],
-
-  // Not supported (ADR-0020), and worse than the ADR says when the portal has projected content. For WP-311.
-  'deferred part of a node': ['its toolbar goes away', 'it does not hydrate'],
-
-  // Two minimaps in one flow, as upstream. For WP-311.
-  'ids of components': ['angular-flow__minimap-desc-1'],
 };

@@ -1,4 +1,10 @@
-/*
- * Public API of @wireloom/plugins/a2ui. Empty until WP-419.
- */
-export {};
+export { flowCatalog, type FlowCatalogOptions } from './a2ui-renderer';
+export type { FlowSettings } from './a2ui-flow';
+export type { AgentGraphLimits } from './agent-graph';
+export type {
+  FlowDirection,
+  FlowLayoutEngine,
+  FlowLayoutGraph,
+  FlowLayoutNode,
+  FlowLayoutResult,
+} from './layered-layout';

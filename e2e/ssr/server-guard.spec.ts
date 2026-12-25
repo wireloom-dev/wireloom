@@ -1,7 +1,7 @@
 // What a render must leave alone. The fixture writes down who breaks a rule and sends it in a header, see
 // apps/ssr-fixture/src/app/server-guard.ts.
 import { expect, test, type APIRequestContext } from '@playwright/test';
-import { EXAMPLES, PAGES } from './pages';
+import { DEFERRED_PAGES, EXAMPLES, PAGES } from './pages';
 import { developmentUrl } from './playwright.config';
 
 /**
@@ -20,7 +20,7 @@ async function violations(request: APIRequestContext, name: string): Promise<str
     .map((one) => one.replace(/ \(.*/, ''));
 }
 
-for (const name of [...PAGES, 'deferred']) {
+for (const name of [...PAGES, ...DEFERRED_PAGES]) {
   test(`/${name}: reads no browser global, schedules nothing, attaches nothing`, async ({ request }) => {
     expect(await violations(request, name)).toEqual([]);
   });

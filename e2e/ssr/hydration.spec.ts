@@ -40,11 +40,14 @@ test('a flow prints nothing at all', async ({ page }) => {
   expect(await output()).toEqual([]);
 });
 
-for (const name of ['sized', 'custom', 'headless', 'two-flows', 'components']) {
-  // The build that is shipped is faster, and its first paint comes from the styles inside the page.
-  test(`/${name}: nothing moves in the production build`, async ({ page }) => {
-    const { problems, jumped } = await hydrate(page, `/${name}`);
-    expect({ problems, jumped }).toEqual({ problems: [], jumped: [] });
-    expect(await page.evaluate(() => window.watched?.shift)).toBe(0);
-  });
+// The build that is shipped is faster, and its first paint comes from the styles inside the page.
+for (const { mode, base } of MODES) {
+  for (const name of PAGES) {
+    test(`/${name}, ${mode}: nothing moves in the production build`, async ({ page }) => {
+      const { problems, replaced, jumped } = await hydrate(page, base + name);
+      expect({ problems, replaced, jumped }).toEqual({ problems: [], replaced: [], jumped: [] });
+      // Only Chromium tells it.
+      expect(await page.evaluate(() => window.watched?.shift)).toBe(0);
+    });
+  }
 }

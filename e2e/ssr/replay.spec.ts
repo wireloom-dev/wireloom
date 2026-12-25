@@ -46,3 +46,57 @@ for (const name of ['sized', 'headless', 'portals']) {
     await page.keyboard.up(key);
   });
 }
+
+// Each additional component, in a flow of the kit and in a headless one. A background cannot be clicked itself: the click
+// goes to the pane in front of it.
+for (const name of ['components', 'headless-components']) {
+  test(`/${name}: a click on the controls is replayed`, async ({ page }) => {
+    const button = page.locator('.angular-flow__controls-zoomout').first();
+    const width = async () => (await page.locator('.wl-node').first().boundingBox())?.width ?? NaN;
+    const release = await holdScripts(page);
+    await page.goto(`/${name}`, { waitUntil: 'commit' });
+    const before = await width();
+    await button.click();
+    release();
+    await expect.poll(width).toBeCloseTo(before / 1.2, 0);
+    // The view was fitted on the server. What is measured now does not take the click back.
+    for (let frame = 0; frame < 10; frame++) await page.evaluate(() => new Promise(requestAnimationFrame));
+    expect(await width()).toBeCloseTo(before / 1.2, 0);
+  });
+
+  test(`/${name}: a click on the resizer of a node selects the node`, async ({ page }) => {
+    const target = page.locator('.wl-node', { has: page.locator('wl-node-resizer') });
+    const release = await holdScripts(page);
+    await page.goto(`/${name}`, { waitUntil: 'commit' });
+    await target.locator('.angular-flow__resize-control.handle.bottom.right').click();
+    release();
+    await expect(target).toHaveClass(/\bselected\b/);
+  });
+}
+
+test('/components: a click on the pane, over the background, is replayed', async ({ page }) => {
+  const release = await holdScripts(page);
+  await page.goto('/components', { waitUntil: 'commit' });
+  await expect(page.locator('output')).toBeVisible();
+  await page.mouse.click(400, 90);
+  release();
+  await expect(page.locator('output')).toHaveText('heard: pane');
+});
+
+for (const [name, tool] of [
+  ['portals', 'Tool of a-c'],
+  ['headless-components', 'Tool of the edge'],
+] as const) {
+  test(`/${name}: a click in an edge toolbar is replayed`, async ({ page }) => {
+    const button = page.getByRole('button', { name: tool });
+    await clickEarly(page, `/${name}`, button);
+    await expect(button).toHaveText(`${tool}: 1`);
+  });
+}
+
+for (const [at, which] of ['first', 'second'].entries()) {
+  test(`/components: a click on the ${which} minimap is replayed for that one`, async ({ page }) => {
+    await clickEarly(page, '/components', page.locator('.angular-flow__minimap').nth(at));
+    await expect(page.locator('output')).toHaveText(`heard: ${which}`);
+  });
+}

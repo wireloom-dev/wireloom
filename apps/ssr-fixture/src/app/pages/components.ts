@@ -36,6 +36,7 @@ class ResizableNode {
         [height]="frame.height"
         forceColorMode="dark"
         fitView
+        (paneClick)="heard.set(heard() + ' pane')"
       >
         <wl-background id="small" variant="lines" [gap]="20" />
         <wl-background id="large" variant="cross" [gap]="100" />
@@ -44,18 +45,20 @@ class ResizableNode {
           <wl-control-button command="selection.delete" ariaLabel="Delete">x</wl-control-button>
         </wl-controls>
         <wl-controls position="top-left" orientation="horizontal" [showInteractive]="false" />
-        <wl-minimap pannable zoomable />
-        <wl-minimap position="top-right" width="100" height="75">
+        <wl-minimap pannable zoomable (minimapClick)="heard.set(heard() + ' first')" />
+        <wl-minimap position="top-right" width="100" height="75" (minimapClick)="heard.set(heard() + ' second')">
           <ng-template wlMiniMapNode let-x="x" let-y="y"><svg:circle r="30" [attr.cx]="x" [attr.cy]="y" /></ng-template>
         </wl-minimap>
         <wl-panel position="top-center">Panel</wl-panel>
       </wire-loom>
     </div>
+    <output>heard:{{ heard() }}</output>
   `,
 })
 export class Components {
   protected readonly frame = frame;
   protected readonly ResizableNode = ResizableNode;
+  protected readonly heard = signal('');
   protected readonly nodes = signal<Node[]>([
     {
       id: 'r',

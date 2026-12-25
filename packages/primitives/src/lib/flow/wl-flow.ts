@@ -108,7 +108,9 @@ export class WlFlow<N extends Node = Node, E extends Edge = Edge> {
 
   /**
    * Identifies the flow: marker ids, description ids and the ids of the elements it writes start with it.
-   * Give each flow of a page its own when several share a document that is not rendered by one application.
+   * Give each flow of a page its own when several share a document that is not rendered by one application, or when
+   * one of them waits in a `@defer (hydrate …)`: the server counts them in the order of the page, the browser in
+   * the order in which they hydrate.
    *
    * @default a number that counts the flows of the application
    */

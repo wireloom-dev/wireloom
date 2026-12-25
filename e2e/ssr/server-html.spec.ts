@@ -1,6 +1,5 @@
 // What the server sends, looked at by a browser that runs no script.
 import { expect, test, type Page } from '@playwright/test';
-import { KNOWN, expectFindings } from './known-findings';
 import { MEASURED_PAGES, MODES, SIZED_PAGES } from './pages';
 
 test.use({ javaScriptEnabled: false });
@@ -101,8 +100,7 @@ for (const { mode, context, base } of MODES) {
       test(`${name}: no id twice`, async ({ page }) => {
         await page.goto(base + name);
         const ids = await page.locator('[id]').evaluateAll((all) => all.map((element) => element.id));
-        const twice = ids.filter((id, at) => ids.indexOf(id) !== at);
-        expectFindings(twice, KNOWN[`ids of ${name}`] ?? []);
+        expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
       });
     }
 

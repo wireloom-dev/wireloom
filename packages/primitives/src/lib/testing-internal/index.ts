@@ -5,6 +5,7 @@ export { chainEdges, gridNodes, nestedNodes, testNode } from './graphs';
 export { render, type Rendered } from './render';
 export { RenderCounter } from './render-counter';
 export { renderOnServer } from './render-on-server';
+export { watchParts } from './watch-parts';
 export { SampleDriver, paneTarget, targetOf } from './sample-driver';
 export { expectNotImplemented } from './stubs';
 export { FakeEdgesState, FakeNodesState, FakeTransactions, FakeViewportState } from './fake-state';

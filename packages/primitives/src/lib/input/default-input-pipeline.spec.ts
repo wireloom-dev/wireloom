@@ -380,6 +380,15 @@ describe('a click', () => {
     expect(heard).toEqual(['node']);
   });
 
+  it('that has hydrated a flow in a deferred block is reported too: it is over by then', () => {
+    const { pipeline, registry, inner, part } = setup();
+    registry.register(part, { kind: 'node', id: 'a' });
+    const click = vi.fn();
+    pipeline.onTarget('node', 'click', click);
+    pipeline.replay(repeated(inner, 0));
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
   it('from before the hydration means nothing to a flow that is gone', () => {
     const { pipeline, registry, inner, part, detach } = setup();
     registry.register(part, { kind: 'node', id: 'a' });

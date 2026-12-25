@@ -384,6 +384,10 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | `provideWebMcpTesting()`, `WebMcpTestingController` | The fake model context for unit tests, in `@wireloom/primitives/webmcp/testing`. |
 | `injectAgUi()` | The AG-UI adapter (`@wireloom/plugins/ag-ui`): `tools`, `context` and `state` for the run input, `handle(event)` for the event stream, `run` for what the agent is doing. |
 | `flowCatalog(options)` | The A2UI adapter (`@wireloom/plugins/a2ui`): a catalog with a `Flow` component for the Angular renderer of A2UI. |
+| `FlowCatalogOptions` | What the application decides about the catalog of an A2UI agent: `id`, `components`, `instructions`, and what `FlowSettings` has. |
+| `FlowSettings` | What it decides about the flows of agents: `nodeTypes`, `edgeTypes`, `limits`, `layout`, `ariaLabelConfig`. |
+| `AgentGraphLimits` | The most `nodes` and `edges` an agent may send for one flow. |
+| `FlowLayoutEngine`, `FlowLayoutGraph`, `FlowLayoutNode`, `FlowLayoutResult`, `FlowDirection` | What lays out the nodes an agent gives no place, as structural types: every `LayoutEngine` of `@wireloom/layout` fits, and the plugin needs no import of that package. |
 
 ## Composition API
 

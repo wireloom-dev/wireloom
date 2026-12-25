@@ -1,6 +1,6 @@
-import { isPlatformBrowser } from '@angular/common';
-import { DestroyRef, PLATFORM_ID, effect, inject } from '@angular/core';
+import { DestroyRef, effect, inject } from '@angular/core';
 import { FlowEvents, NodesState } from '../../contracts';
+import { injectIsBrowser } from '../../utils/is-browser';
 import { DefaultNodesState } from './default-nodes-state';
 
 /** Runs when a flow starts, in its injection context. */
@@ -12,7 +12,7 @@ export function startNodes(): void {
     nodes.reset();
   });
   // Nothing is measured on the server, and an effect would ask for a pass.
-  if (!isPlatformBrowser(inject(PLATFORM_ID))) return;
+  if (!injectIsBrowser()) return;
 
   const events = inject(FlowEvents);
   effect(() => {

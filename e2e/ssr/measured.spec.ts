@@ -1,7 +1,6 @@
 // Nodes of an unknown size appear once, where they belong.
 import { expect, test } from '@playwright/test';
 import { compare, holdScripts, open, settle } from './expect-hydrates';
-import { KNOWN, expectFindings } from './known-findings';
 import { MEASURED_PAGES } from './pages';
 
 for (const name of MEASURED_PAGES) {
@@ -17,7 +16,7 @@ for (const name of MEASURED_PAGES) {
         .filter((element) => element.closest('.wl-node, .wl-edge, [wlportaloutlet]'))
         .map((element) => element.textContent.trim()),
     );
-    expectFindings(new Set(seenBefore), KNOWN[`${name} before it is measured`] ?? []);
+    expect(seenBefore).toEqual([]);
 
     release();
     await opened;

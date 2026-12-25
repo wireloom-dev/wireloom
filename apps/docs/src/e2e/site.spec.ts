@@ -34,7 +34,8 @@ for (const path of paths) {
     // The development build reports what it took over, and any node it could not.
     await page.goto(`${developmentUrl}${path}`, { waitUntil: 'networkidle' });
     await expect.poll(() => said.filter((line) => line.startsWith('Angular hydrated'))).toHaveLength(1);
-    expect(said.filter((line) => !line.startsWith('Angular '))).toEqual([]);
+    // Lit says that it is in development mode, on the page of the A2UI plugin, whose renderer brings it.
+    expect(said.filter((line) => !/^(Angular |Lit is in dev mode\.)/.test(line))).toEqual([]);
     expect(said.join('\n')).toContain(' 0 component(s) were skipped');
   });
 }

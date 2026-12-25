@@ -251,6 +251,11 @@ describe('declared sizes (US-160-03)', () => {
     const next = { x: 3, y: 4, zoom: 1 };
     await parts.viewport.setViewport(next);
     expect(parts.viewport.viewport()).toEqual(next);
+    // As a click on the controls from before the hydration, which is repeated before anything is measured.
+    measure('a', 'b');
+    await fixture.whenStable();
+    expect(parts.viewport.viewport()).toEqual(next);
+    expect(parts.viewport.initialized()).toBe(true);
   });
 
   const SERVED = new InjectionToken<{ readonly nodes: readonly Node[]; readonly viewport?: Viewport }>(

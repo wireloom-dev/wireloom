@@ -67,7 +67,7 @@ export abstract class PortalRegistry {
 ## Consequences
 
 - Server rendering, full and incremental hydration and event replay work with no DOM movement, and `injectNodeContext()` and `injectEdgeContext()` resolve inside portal content.
-- A hydrate trigger inside a custom node or edge around a portal is unsupported: the content disappears when the application becomes stable and comes back when the block hydrates, and entries after it may be rebuilt. Its position in the server HTML also differed between the server's first request and later ones (observed; most likely because the block's dependencies are loaded by the first). WP-121 documents this; WP-301 should cover it in the SSR fixture.
+- A hydrate trigger inside a custom node or edge around a portal is unsupported: the content disappears when the application becomes stable. It comes back when the block hydrates only if it has no projected content; otherwise the block does not hydrate (NG0502). The block goes inside the content of the portal instead, which `e2e/ssr/parts.spec.ts` checks for both toolbars. Entries after it may be rebuilt. Its position in the server HTML also differed between the server's first request and later ones (observed; most likely because the block's dependencies are loaded by the first). WP-121 documents this; WP-301 should cover it in the SSR fixture.
 - `ngSkipHydration` hosts re-create portal elements like the rest of their DOM. There is no error and no duplicate.
 - A breach of the timing rule raises no error, so tests of portal features assert element identity across hydration, not only an empty console.
 

@@ -35,8 +35,8 @@ interface Placement {
  *
  * The content is created where it is written, also while the toolbar is not shown; put an `@if` around what
  * is expensive. A class or a style for the box goes on an element inside. Inside a custom edge write it at
- * the top level of the template, not inside an `svg:` element. A `@defer` with a `hydrate` trigger between
- * the flow and this component is not supported; see `WlPortal`.
+ * the top level of the template, not inside an `svg:` element. A `@defer` with a `hydrate` trigger goes inside
+ * this component too: around it, inside a flow, it is not supported; see `WlPortal`.
  *
  * @example
  * ```html

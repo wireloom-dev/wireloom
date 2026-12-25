@@ -47,6 +47,9 @@ const { arrowKeyDiffs, arrowKeyShiftFactor } = defaults;
 /** How far an arrow key moves the view, in pixels of the screen. */
 const ARROW_KEY_PAN = 50;
 
+/** How many minimaps each flow has had, by the state of its nodes, so that each gets an id of its own. */
+const counts = new WeakMap<NodesState, number>();
+
 /** A value for every node of the minimap, or a function of the node. */
 export type MiniMapNodeValue<NodeType extends Node = Node> = string | ((node: NodeType) => string);
 
@@ -269,8 +272,11 @@ export class MiniMap<NodeType extends Node = Node> {
   protected readonly usesKeys = computed(() => this.pannable() && !this.disableKeyboardA11y());
   /** The class of each side the element touches. */
   protected readonly sides = computed(() => this.position().split('-').join(' '));
-  /** The id of the title, one for each flow as upstream. */
-  protected readonly labelId = computed(() => `angular-flow__minimap-desc-${this.flowId()}`);
+  private readonly place = (counts.get(this.nodes) ?? 0) + 1;
+  /** The id of the title: as upstream for the first minimap of a flow, with its place for another one. */
+  protected readonly labelId = computed(
+    () => `angular-flow__minimap-desc-${this.flowId()}${this.place > 1 ? `-${String(this.place)}` : ''}`,
+  );
   /** The accessible name; empty for none. */
   protected readonly label = computed(() => {
     const given = this.ariaLabel();
@@ -305,6 +311,7 @@ export class MiniMap<NodeType extends Node = Node> {
   };
 
   constructor() {
+    counts.set(this.nodes, this.place);
     const input = inject(InputPipeline);
     const destroyRef = inject(DestroyRef);
     const document = inject(DOCUMENT);
@@ -373,10 +380,14 @@ export class MiniMap<NodeType extends Node = Node> {
     };
   }
 
-  /** Whether an event is on this minimap. One that was made by a test has no path, and is on every one. */
+  /** Whether an event is on this minimap. */
   private owns(event: Event): boolean {
-    const path = event.composedPath();
-    return path.length === 0 || path.includes(this.host);
+    // Angular repeats a click from before the hydration after the browser is done with it. Such an event has no path,
+    // and to ask for one is an error.
+    const path = event.eventPhase === 101 ? [] : event.composedPath();
+    if (path.length > 0) return path.includes(this.host);
+    // One that was made by a test has no target either, and is on every minimap.
+    return !event.target || this.host.contains(event.target as Element);
   }
 
   private listen(input: InputPipeline): (() => void)[] {

@@ -58,11 +58,11 @@ export class DefaultFitViewController extends FitViewController {
 
   /** What the program has asked for. A newer request replaces it. */
   private readonly request = signal<Request | null>(null);
-  /** Whether there has been a fit. It counts as the first one, whoever asked for it. */
-  private readonly started = signal(false);
   private readonly next = computed(
     (): Request | null =>
-      this.request() ?? (this.fitFirst() && !this.started() ? { options: this.firstOptions(), rendered: true } : null),
+      this.request() ??
+      // A flow is ready after a fit, whoever asked for it, and when something has moved it from where it was fitted.
+      (this.fitFirst() && !this.viewport.initialized() ? { options: this.firstOptions(), rendered: true } : null),
   );
 
   override readonly pending = computed(() => this.next() !== null);
@@ -121,7 +121,6 @@ export class DefaultFitViewController extends FitViewController {
       const fit: Fit = { options, epoch: this.nodes.geometryEpoch(), target };
       this.fit = fit;
       this.request.set(null);
-      this.started.set(true);
       const moved = target ? this.viewport.setViewport(target, options) : Promise.resolve(false);
       fit.shown = this.viewport.viewport();
       // As upstream, an animated fit does not hold up the flow.
@@ -139,7 +138,6 @@ export class DefaultFitViewController extends FitViewController {
     this.cancelLook = null;
     this.fit = null;
     this.request.set(null);
-    this.started.set(false);
     this.answer?.settle(false);
     this.answer = null;
   }

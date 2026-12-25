@@ -16,8 +16,8 @@ import { onServer } from '../utils/is-browser';
  * portal at the top level of the template and not inside an `svg:` element.
  *
  * Not supported: `@defer` with a `hydrate` trigger between the flow and a portal, for example inside
- * a custom node. The content disappears when the application is stable and returns when the block
- * hydrates. Around the whole flow such a block is fine.
+ * a custom node. The content disappears when the application is stable, and the block may then fail to
+ * hydrate. Put the block inside the content of the portal, or around the whole flow.
  *
  * @example
  * ```html

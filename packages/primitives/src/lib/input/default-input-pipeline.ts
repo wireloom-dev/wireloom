@@ -177,8 +177,9 @@ export class DefaultInputPipeline extends InputPipeline {
 
   override replay(event: MouseEvent): void {
     const { root } = this;
-    // The phase of a repeated event, `EventPhase.REPLAY` of Angular. Those of a browser are 0 to 3.
-    if (event.eventPhase !== 101 || !root || !take(event)) return;
+    // A repeated event has the phase 101, `EventPhase.REPLAY` of Angular. The one that hydrated a deferred block is
+    // handed on after it was dispatched, with the phase 0. In the phases 1 to 3 the pipeline hears it itself.
+    if (event.eventPhase % 101 || !root || !take(event)) return;
     this.events.report('click', this.elements.resolve(pathFrom(event.target as Node), root), event);
   }
 

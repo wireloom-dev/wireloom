@@ -1,8 +1,7 @@
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import {
   DestroyRef,
   Injector,
-  PLATFORM_ID,
   afterRenderEffect,
   computed,
   effect,
@@ -43,6 +42,7 @@ import {
 import type { ScreenToFlowOptions, Unregister } from '../../types';
 import { sameViewport } from '../../utils/equality';
 import { injectLazy } from '../../utils/inject-lazy';
+import { injectIsBrowser } from '../../utils/is-browser';
 import { getFirstFit } from './first-fit';
 import { Transitions, type Target, type TransitionOptions } from './transitions';
 
@@ -64,7 +64,7 @@ interface DefaultSource {
  * own changes, unless it is `controlled`: then what is bound is shown, and a change is only proposed.
  */
 export class DefaultViewportState extends ViewportState {
-  private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly browser = injectIsBrowser();
   private readonly view = inject(DOCUMENT).defaultView as Partial<Window> | null;
   private readonly injector = inject(Injector);
   private readonly events = inject(FlowEvents);
@@ -339,6 +339,8 @@ export class DefaultViewportState extends ViewportState {
     const bound = untracked(this.bound);
     this.shown = { viewport, bound };
     if (!untracked(this.held)) {
+      // The flow was fitted already, by the sizes of its nodes. What moves it from there comes after the first fit.
+      if (untracked(this.firstFit)) this.markInitialized();
       this.own.set(viewport);
       this.moved.set(true);
       this.write(untracked(this.transform));

@@ -51,12 +51,13 @@ class ToolsNode {
       <span class="free">Free label of {{ edge.id() }}</span>
     </wl-edge-label-renderer>
     <wl-edge-toolbar [isVisible]="true" [x]="path().x" [y]="path().y + 40">
-      <button type="button">Tool of {{ edge.id() }}</button>
+      <button type="button" (click)="presses.set(presses() + 1)">Tool of {{ edge.id() }}: {{ presses() }}</button>
     </wl-edge-toolbar>
   `,
 })
 class LabelledEdge {
   protected readonly edge = injectEdgeContext();
+  protected readonly presses = signal(0);
   protected readonly path = computed(() => {
     const [line, x, y] = getBezierPath({
       sourceX: this.edge.sourceX(),

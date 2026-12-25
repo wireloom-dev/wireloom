@@ -1,10 +1,8 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   ApplicationRef,
   ErrorHandler,
   Injectable,
   Injector,
-  PLATFORM_ID,
   PendingTasks,
   afterEveryRender,
   afterNextRender,
@@ -12,6 +10,7 @@ import {
   isWritableSignal,
 } from '@angular/core';
 import type { ArraySource, Unregister } from '../types';
+import { injectIsBrowser } from './is-browser';
 
 /** The code of the error of Angular for a render that is asked for while one runs. */
 const RENDERING = 101;
@@ -50,7 +49,7 @@ export class WriteBack {
 
   constructor() {
     // The server renders once, and no hook runs there. So nothing is ever counted.
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) {
+    if (!injectIsBrowser()) {
       this.bound = NaN;
       return;
     }

@@ -4,6 +4,78 @@
 
 ```ts
 
+import { AngularCatalog } from '@a2ui/angular';
+import { AngularCatalogComponent } from '@a2ui/angular';
+import { AriaLabelConfig } from '@wireloom/kernel';
+import { EdgeTypes } from '@wireloom/core';
+import { NodeTypes } from '@wireloom/core';
+
+// @public
+export interface AgentGraphLimits {
+    readonly edges?: number;
+    readonly nodes?: number;
+}
+
+// @public
+export function flowCatalog(options?: FlowCatalogOptions): AngularCatalog;
+
+// @public
+export interface FlowCatalogOptions extends FlowSettings {
+    readonly components?: readonly AngularCatalogComponent[];
+    readonly id?: string;
+    readonly instructions?: string;
+}
+
+// @public
+export type FlowDirection = 'TB' | 'LR' | 'BT' | 'RL';
+
+// @public
+export interface FlowLayoutEngine {
+    layout(graph: FlowLayoutGraph, signal: AbortSignal): FlowLayoutResult | Promise<FlowLayoutResult>;
+}
+
+// @public
+export interface FlowLayoutGraph {
+    readonly direction: FlowDirection;
+    readonly edges: readonly {
+        readonly id: string;
+        readonly source: string;
+        readonly target: string;
+    }[];
+    readonly incremental: boolean;
+    readonly layerSpacing: number;
+    readonly nodes: readonly FlowLayoutNode[];
+    readonly nodeSpacing: number;
+}
+
+// @public
+export interface FlowLayoutNode {
+    readonly fixed: boolean;
+    readonly height: number;
+    readonly id: string;
+    readonly width: number;
+    readonly x: number;
+    readonly y: number;
+}
+
+// @public
+export interface FlowLayoutResult {
+    readonly positions: readonly {
+        readonly id: string;
+        readonly x: number;
+        readonly y: number;
+    }[];
+}
+
+// @public
+export interface FlowSettings {
+    readonly ariaLabelConfig?: Partial<AriaLabelConfig>;
+    readonly edgeTypes?: EdgeTypes;
+    readonly layout?: FlowLayoutEngine;
+    readonly limits?: AgentGraphLimits;
+    readonly nodeTypes?: NodeTypes;
+}
+
 // (No @packageDocumentation comment for this package)
 
 ```
