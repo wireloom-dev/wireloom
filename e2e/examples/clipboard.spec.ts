@@ -104,11 +104,30 @@ test('what one tab has copied is pasted in another one', async ({ page, context 
   await expect(nodesOf(other, 'right')).toHaveCount(4);
 });
 
-test('in a text field the keys belong to the browser', async ({ page }) => {
+test('in a text field the keys belong to the browser', async ({ page, browserName }) => {
   await open(page, name);
   await pick(page, 'grace');
   const field = page.getByLabel('Text of grace');
   await field.click();
+  await page.evaluate(() => {
+    const keys: KeyboardEvent[] = [];
+    window.addEventListener('keydown', (event) => keys.push(event), true);
+    // Read once every listener has had the key.
+    Object.assign(window, {
+      taken: () => keys.map(({ key, defaultPrevented }) => `${key} ${String(defaultPrevented)}`),
+    });
+  });
+  const flowKey = await mod(page);
+  await page.keyboard.press(`${flowKey}+c`);
+  await page.keyboard.press(`${flowKey}+v`);
+  const taken = await page.evaluate(() => (window as unknown as { taken: () => string[] }).taken());
+  // The key that selects several is heard in a field too, as upstream. Alone it does nothing there.
+  expect(taken.filter((key) => !key.startsWith(flowKey))).toEqual(['c false', 'v false']);
+  await expect(nodes(page)).toHaveCount(5);
+
+  // The clipboard of Playwright's WebKit gives back nothing on Windows, on a page without a flow as well.
+  if (browserName === 'webkit') return;
+  await field.fill('Grace');
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.press('ControlOrMeta+c');
   await page.keyboard.press('End');

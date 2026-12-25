@@ -20,6 +20,22 @@
 
 ::sample large-flow.ts
 
+## Many edges, or many nodes in view
+
+These come with `@wireloom/renderers` and `@wireloom/compute`. None of them changes a template.
+
+| When | Use |
+|---|---|
+| About a thousand edges or more | [`provideCanvasEdgeLayer()`](/guides/plugins-renderer-canvas) draws them on a canvas |
+| Tens of thousands of edges | [`provideWebglEdgeLayer()`](/guides/plugins-renderer-webgl) draws them on the graphics card |
+| Thousands of nodes seen from far away | `levelOfDetail` of either layer: below a zoom the nodes are pictures without elements |
+| A force layout that holds up the page | [compute kernels](/guides/plugins-compute) run it in a worker |
+
+- Some edges stay SVG, for example those with a component, a template or a class of their own.
+- A node that is a picture cannot be clicked, and a screen reader does not find it. Read [what that takes away](/guides/plugins-renderer-canvas#small-nodes-as-pictures) first.
+- `onlyRenderVisibleElements` helps close up. Far out, with thousands of edges in view, it can make a pan slower than the pictures alone.
+- The server sends SVG with either layer.
+
 ## Measure your own flow
 
 Profile a production build with your node types: the cost of a large flow is mostly what your templates do.

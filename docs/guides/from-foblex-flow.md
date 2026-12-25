@@ -38,4 +38,4 @@ Both libraries let your template be the diagram and your application own the sta
 
 ## Check before you move
 
-The library has no counterpart to connection waypoints or to rotating a node.
+Connection waypoints are [edges with control points](/guides/plugins-editable-edges), a plugin. There is no counterpart to rotating a node.

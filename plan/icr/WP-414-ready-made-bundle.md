@@ -20,4 +20,4 @@ The guide describes the script.
 
 ## Outcome
 
-Accepted for later, as a note of WP-322, where the packages are prepared for publishing. Until then the script of the guide.
+Accepted for later, as a note of WP-322, where the packages are prepared for publishing. Until then the script of the guide. Decided since: not in 1.0, because `@wireloom/elements` is not published with it.

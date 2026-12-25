@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation, input, type ApplicationRef } from '@angular/core';
+import { Component, ViewEncapsulation, input, type ApplicationRef, type Signal } from '@angular/core';
 import { Handle, Panel, Wireloom, type NodeTypes } from '@wireloom/core';
 import { Background } from '@wireloom/core/background';
 import { MiniMap } from '@wireloom/core/minimap';
@@ -398,6 +398,80 @@ describe('with onlyRenderVisibleElements', () => {
       { kind: 'edge', name: 'ab' },
       { kind: 'edge', name: 'to-far' },
     ]);
+  });
+});
+
+describe('with nodes that a renderer leaves without an element', () => {
+  const only = (ids: Signal<readonly string[]>) => ids().filter((id) => id === 'a');
+  const began = async (prepare?: (page: OnFlow) => void) => {
+    const opened = await start(OnFlow, prepare);
+    const { nodeFilter } = opened.runtime.spatial;
+    nodeFilter.set(only);
+    await opened.settle();
+    const nodes = () => opened.root.querySelectorAll('.angular-flow__node').length;
+    expect(nodes()).toBe(1);
+    return { ...opened, nodeFilter, nodes };
+  };
+
+  it('all of them are in the picture, also in two at once, and then they go again', async () => {
+    const { export: made, nodeFilter, nodes, settle } = await began();
+    // The second begins when the first is about to end, and ends later.
+    const first = made.toSvg();
+    const second = first.then(() => made.toSvg());
+    const third = made.toPng({ pixelRatio: 1 });
+    for (const picture of [await first, await second]) {
+      expect(picture.problems).toEqual([]);
+      expect((await read(picture)).words).toContain('B');
+    }
+    expect((await third).problems).toEqual([]);
+    expect(nodeFilter()).toBe(only);
+    await settle();
+    expect(nodes()).toBe(1);
+  });
+
+  it('it goes together with onlyRenderVisibleElements', async () => {
+    const {
+      export: made,
+      nodeFilter,
+      runtime,
+      settle,
+      nodes,
+    } = await began((page) => {
+      page.onlyVisible.set(true);
+      page.nodes.update((all) => [...all, { id: 'far', position: { x: 5000, y: 0 }, data: { label: 'Far' } }]);
+    });
+    const picture = await made.toSvg();
+    expect(picture.problems).toEqual([]);
+    expect((await read(picture)).words).toContain('Far');
+    expect(nodeFilter()).toBe(only);
+    expect(runtime.options.get('onlyRenderVisibleElements')()).toBe(true);
+    await settle();
+    expect(nodes()).toBe(1);
+  });
+
+  it('a picture of what the flow shows leaves them out', async () => {
+    const { export: made, nodeFilter } = await began();
+    const set = vi.spyOn(nodeFilter, 'set');
+    expect((await read(await made.toSvg({ area: 'visible' }))).words).not.toContain('B');
+    expect(set).not.toHaveBeenCalled();
+  });
+
+  it('they go again when the picture cannot be made', async () => {
+    const { export: made, nodeFilter, root, runtime, settle } = await began();
+    root.style.display = 'none';
+    await expect(made.toSvg()).rejects.toThrow('not displayed');
+    expect(nodeFilter()).toBe(only);
+    root.style.display = '';
+    await settle();
+    // While it waits for the nodes, and while another one is made.
+    const other = made.toSvg();
+    vi.spyOn(runtime.elements, 'elementOf').mockImplementationOnce(() => {
+      throw new Error('broken');
+    });
+    await expect(made.toSvg()).rejects.toThrow('broken');
+    expect(nodeFilter()).not.toBe(only);
+    expect((await other).problems).toEqual([]);
+    expect(nodeFilter()).toBe(only);
   });
 });
 

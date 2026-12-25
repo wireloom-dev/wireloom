@@ -1,6 +1,6 @@
 # WP-424: a layer gets the same edges while the viewport moves a little
 
-Status: accepted
+Status: done
 Requested by: agent-424-lod on 2026-12-24
 Blocks: "a pan under 16 ms with 10,000 nodes in view" when `onlyRenderVisibleElements` is on
 
@@ -92,3 +92,11 @@ The numbers of the report are without it.
 ## Outcome
 
 Accepted for the same agent, which may change `packages/core/src/lib/edges/edge-renderer.ts` for it. Moving a node must not get slower than it is with the pictures alone, so the reason for the 15 ms is to be found first.
+
+Done on 2026-12-25, with another change than the one above.
+
+**Why moving a node took longer.** The profile of 60 moves has 254 ms more in `edgesIn` and 142 ms more in `EdgeRenderer`, together the 6.6 ms a move. The list was asked for again whenever any node moved, beside the edges in view, which are asked for as well. And without a comparison each new list had every edge looked at again.
+
+**What is built.** The edges in view are the ones SVG needs anyway, and a moved node leaves that list as it is. So the layer keeps its list for as long as it has every edge in view, and only then is the larger area searched, 1.25 times as wide and as high as the view. With 1.5 times a drag at 100,000 nodes and a zoom of 0.25 took 6.3 ms instead of 5.9, because each edge in the list costs a little at every change. The search runs apart from the list, or the list would follow each of the edges.
+
+Tests in `edges.spec.ts`, "with a layer and onlyRenderVisibleElements"; the change above fails the one about a node that moves. Without a layer nothing of it runs. Numbers in `plan/reports/WP-424-level-of-detail.md`.

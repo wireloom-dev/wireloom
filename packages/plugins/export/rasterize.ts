@@ -50,7 +50,7 @@ export async function rasterize(
   page: Document,
   drawing: Drawing,
   ratio: number,
-  wait: (delay: number) => Promise<void>,
+  wait: (delay: number) => Promise<unknown>,
 ): Promise<Blob> {
   const size = svg(drawing.width, drawing.height);
   const pixels = (length: number): number => Math.max(1, Math.round(length * ratio));

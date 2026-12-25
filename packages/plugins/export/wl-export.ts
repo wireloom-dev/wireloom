@@ -30,8 +30,9 @@ export class WlExport implements FlowExport {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly view = isPlatformBrowser(inject(PLATFORM_ID)) ? inject(DOCUMENT).defaultView : null;
   private ended = false;
-  /** While pictures need the whole diagram on the page: how many, and what ends that. */
-  private whole: { users: number; readonly end: Unregister } | undefined;
+  /** How many pictures need the whole diagram on the page now, and what ends that. */
+  private users = 0;
+  private leave: Unregister | undefined;
 
   constructor() {
     const registered = inject(Exports).of(this.runtime.commands);
@@ -60,14 +61,18 @@ export class WlExport implements FlowExport {
   private async draw(options: PictureOptions): Promise<Drawing> {
     const { view, runtime } = this;
     if (!view) throw new Error('A picture needs a browser. The guide has a recipe for the server.');
-    const end = options.area === 'visible' ? undefined : await this.renderWhole();
+    const all = options.area !== 'visible';
+    if (all && this.users++ === 0) this.leave = this.renderWhole();
     let drawing: Promise<Drawing>;
     try {
+      for (let turn = 0; all && turn < patience && !this.ended && !untracked(() => this.isWhole()); turn += 1) {
+        await this.wait(16);
+      }
       if (this.ended) throw new Error('The flow is gone.');
       // What it reads from the page, it reads before it returns the promise.
       drawing = untracked(() => drawPicture(this.element, runtime, view, options));
     } finally {
-      end?.();
+      if (all && --this.users === 0) this.leave?.();
     }
     const result = await drawing;
     const missing = result.problems.map(({ kind, name }) => `${kind} "${name}"`);
@@ -79,38 +84,34 @@ export class WlExport implements FlowExport {
   }
 
   /**
-   * Waits until the diagram is on the page. With `onlyRenderVisibleElements` most of it is not, so for as long as it
-   * is copied, all of it is rendered.
+   * With `onlyRenderVisibleElements` most of the diagram is not on the page, and a renderer may leave nodes without an
+   * element. So for as long as it is copied, all of it is rendered.
    *
    * @returns what ends that
    */
-  private async renderWhole(): Promise<Unregister> {
-    const { options } = this.runtime;
-    if (untracked(options.get('onlyRenderVisibleElements'))) {
-      this.whole = { users: 0, end: options.connect({ onlyRenderVisibleElements: signal(false) }) };
-    }
-    const { whole } = this;
-    if (whole) whole.users += 1;
-    for (let turn = 0; turn < patience && !this.ended && !untracked(() => this.isWhole()); turn += 1) {
-      await this.wait(16);
-    }
+  private renderWhole(): Unregister {
+    const { options, spatial } = this.runtime;
+    const { nodeFilter } = spatial;
+    const filter = untracked(nodeFilter);
+    nodeFilter.set((ids) => ids());
+    const leave =
+      untracked(options.get('onlyRenderVisibleElements')) &&
+      options.connect({ onlyRenderVisibleElements: signal(false) });
     return () => {
-      if (!whole || (whole.users -= 1) > 0) return;
-      this.whole = undefined;
+      nodeFilter.set(filter);
+      if (!leave) return;
       // Whoever leaves the options also takes back what a lock button has set.
       const locks = untracked(() =>
         Object.fromEntries(interactivity.map((name) => [name, options.get(name)()] as const)),
       );
-      whole.end();
+      leave();
       options.setInteractivity(locks);
     };
   }
 
-  private wait(delay: number): Promise<void> {
+  private wait(delay: number): Promise<unknown> {
     return new Promise((resolve) => {
-      this.runtime.clock.timeout(() => {
-        resolve();
-      }, delay);
+      this.runtime.clock.timeout(resolve, delay);
     });
   }
 

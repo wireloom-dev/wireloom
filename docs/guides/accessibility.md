@@ -17,6 +17,8 @@ What the kit does by itself, what is left to you, and how to give a headless flo
 
 `[nodesFocusable]`, `[edgesFocusable]`, `[autoPanOnNodeFocus]` and `[disableKeyboardA11y]` switch parts of it off.
 
+With edges on a [canvas or WebGL](/guides/plugins-renderer-canvas) one tab stop leads through them. With `levelOfDetail`, zoomed far out, nodes have no elements: no screen reader finds them and `Tab` goes to none.
+
 ## Texts
 
 Every text comes from one table. Replace it with `withMessages()` for the application or `[ariaLabelConfig]` for one flow (3.1.2). A message that depends on something is a function: `edge.ariaLabel` gets `id`, `source` and `target`. The direction of a move arrives as `up`, `down`, `left` or `right`, for you to translate. Keep the word `xyflow` in `attribution.ariaLabel`: it is what the link shows, and who speaks to the computer says what they see (2.5.3).
@@ -46,7 +48,7 @@ A `<wl-control-button>` with a command and no `ariaLabel` is named by the messag
 
 Some actions need a pointer: to connect, to reconnect, to resize, to move the canvas without a minimap. Dragging a node has the arrow keys, but no single click. The library has the commands and not the buttons, because it does not know where yours go (2.1.1, 2.5.7).
 
-- Move: `command="selection.move"` and `command="viewport.panBy"` on a `<wl-control-button>`.
+- Move: `command="selection.move"` and `command="viewport.panBy"` on a `<wl-control-button>`, with the distance in `[commandInput]`.
 - Connect: a command that connects the two selected nodes. `[connectOnClick]`, on by default, connects with two clicks.
 - Resize and reconnect: fields or commands that call `updateNode()` and `reconnectEdge()`.
 

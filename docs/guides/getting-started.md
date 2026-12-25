@@ -2,7 +2,7 @@
 
 Put a flow on the screen: nodes you can drag, edges between them, and handles you can connect.
 
-Wireloom needs Angular 22.2 or later. It works without zone.js.
+Wireloom needs Angular 22.2 or a later 22. It works without zone.js.
 
 ## Install
 
@@ -11,6 +11,8 @@ The packages are not published yet. When they are, install the kit; it brings th
 ```sh
 pnpm add @wireloom/core
 ```
+
+`ng add @wireloom/core` does the same, adds the stylesheet and, if you ask, writes a first flow. `ng generate @wireloom/core:node` and `:edge`, `:flow` and `:gesture` write a starting point for each.
 
 Import the stylesheet once, in the global styles of the application.
 

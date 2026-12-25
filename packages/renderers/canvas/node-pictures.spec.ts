@@ -252,6 +252,29 @@ describe('above the zoom', () => {
     expect(elements()).toHaveLength(20);
   });
 
+  it('all elements are there, and to be seen, while something else says which nodes get one', async () => {
+    const { elements, flow, painted, root, show } = await open();
+    const { nodeFilter } = flow.runtime.spatial;
+    await show(far);
+    const own = nodeFilter();
+    const drawn = await painted(async () => {
+      nodeFilter.set((ids) => ids());
+      await flow.settle();
+    });
+    expect(rects(drawn)).toEqual([]);
+    // It changes while its element is there.
+    flow.runtime.nodes.updateNode('1', { data: { label: 'another' } });
+    await flow.advance(32);
+    expect(elements()).toHaveLength(nodes.length);
+    expect(root.querySelectorAll('.angular-flow__node[style*="visibility: hidden"]')).toHaveLength(0);
+    const again = await painted(async () => {
+      nodeFilter.set(own);
+      await flow.settle();
+    });
+    expect(elements()).toEqual([]);
+    expect(again.some(({ how, path }) => how === 'text' && path[0]?.startsWith('another'))).toBe(true);
+  });
+
   it('nothing changes in the state of the nodes', async () => {
     const { flow, page, show } = await open();
     const before = page.nodes();

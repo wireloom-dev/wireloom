@@ -5,6 +5,7 @@ import {
   EdgesState,
   FLOW_OVERRIDES,
   FlowEvents,
+  FlowOptions,
   InputPipeline,
   NodesState,
   SpatialService,
@@ -13,6 +14,7 @@ import {
   injectFlowEvent,
   provideEdgeLayer,
   provideWireloom,
+  withDefaults,
   withEdgePaths,
   withMessages,
   type EdgeRenderer as LayerRenderer,
@@ -47,7 +49,15 @@ import {
 
 const SVG = 'http://www.w3.org/2000/svg';
 const renders = new RenderCounter();
-let runtime: { edges: EdgesState; nodes: NodesState; events: FlowEvents; input: InputPipeline };
+let runtime: {
+  edges: EdgesState;
+  nodes: NodesState;
+  events: FlowEvents;
+  input: InputPipeline;
+  options: FlowOptions;
+  spatial: SpatialService;
+  viewport: ViewportState;
+};
 
 @Component({ selector: 'app-probe', template: '' })
 class Probe {
@@ -57,6 +67,9 @@ class Probe {
       nodes: inject(NodesState),
       events: inject(FlowEvents),
       input: inject(InputPipeline),
+      options: inject(FlowOptions),
+      spatial: inject(SpatialService),
+      viewport: inject(ViewportState),
     };
   }
 }
@@ -738,6 +751,151 @@ describe('the seams', () => {
     await show({ id: 'plain' }, { id: 'step', type: 'step' }, { id: 'custom', type: 'button' });
     expect(all('.angular-flow__edge').map((edge) => edge.getAttribute('data-id'))).toEqual(['custom']);
     expect([...asked]).toEqual([undefined, 'step']);
+  });
+
+  describe('with a layer and onlyRenderVisibleElements', () => {
+    /** An edge every 200 units, 100 wide. The view of 800 has the first four. */
+    const column = (count: number) => ({
+      nodes: Array.from({ length: 2 * count }, (_, i) =>
+        testNode(`${i % 2 === 0 ? 'a' : 'b'}${String(i >> 1)}`, (i >> 1) * 200, (i % 2) * 100),
+      ),
+      edges: Array.from({ length: count }, (_, i): Edge => ({
+        id: String(i),
+        source: `a${String(i)}`,
+        target: `b${String(i)}`,
+      })),
+    });
+
+    async function open(change: (edges: Edge[]) => Edge[] = (edges) => edges, withLayer = true) {
+      let painted: readonly string[] = [];
+      const draws = vi.fn(({ type }: Edge) => type !== 'counted');
+      class Layer extends EdgeLayer {
+        override readonly draws = draws;
+        override create(): LayerRenderer {
+          const nothing = () => undefined;
+          return {
+            setScene: (scene) => {
+              painted = scene.edges.map(({ id }) => id);
+            },
+            update: nothing,
+            draw: nothing,
+            destroy: nothing,
+          };
+        }
+      }
+      const { nodes, edges } = column(20);
+      const page = await setup({}, [
+        ...(withLayer ? [provideEdgeLayer(() => new Layer())] : []),
+        provideWireloom(withDefaults({ onlyRenderVisibleElements: true })),
+        { provide: FLOW_OVERRIDES, useValue: [{ provide: ViewportState, useClass: FakeViewportState }] },
+      ]);
+      const { component, fixture, all } = page;
+      component.nodes.set(nodes);
+      component.edges.set(change(edges));
+      await fixture.whenStable();
+      const search = vi.spyOn(runtime.spatial, 'edgesIn');
+      draws.mockClear();
+      return {
+        component,
+        search,
+        draws,
+        painted: () => painted.join(' '),
+        svg: () =>
+          all('.angular-flow__edge')
+            .map((edge) => edge.getAttribute('data-id'))
+            .join(' '),
+        settle: () => fixture.whenStable(),
+        look: async (x: number, zoom = 1) => {
+          await runtime.viewport.setViewport({ x, y: 0, zoom });
+          await fixture.whenStable();
+        },
+      };
+    }
+
+    it('the layer has the edges around the view too, and the same ones until an edge is missing', async () => {
+      const { draws, look, painted, search } = await open();
+      expect(painted()).toBe('0 1 2 3 4');
+      await look(-50);
+      await look(-190);
+      expect(search).not.toHaveBeenCalled();
+      expect(draws).not.toHaveBeenCalled();
+      await look(-250);
+      expect(search).toHaveBeenCalledOnce();
+      expect(painted()).toBe('1 2 3 4 5');
+      await look(-2000);
+      expect(painted()).toBe('10 11 12 13 14');
+    });
+
+    it('a node that moves changes nothing for it, unless an edge comes into view', async () => {
+      const { draws, painted, search, settle } = await open();
+      for (const x of [10, 20, 30]) {
+        runtime.nodes.updateNode('a1', { position: { x: 200 + x, y: 0 } });
+        await settle();
+      }
+      expect(search).not.toHaveBeenCalled();
+      expect(draws).not.toHaveBeenCalled();
+      runtime.nodes.updateNode('a15', { position: { x: 0, y: 300 } });
+      await settle();
+      expect(painted()).toBe('0 1 2 3 4 15');
+    });
+
+    it('it hears of edges that come, go, change their order or are hidden', async () => {
+      const { component, look, painted, search, settle } = await open((edges) =>
+        edges.map((edge) => (edge.id === '1' ? { ...edge, hidden: true } : edge)),
+      );
+      expect(painted()).toBe('0 2 3 4');
+      await look(5);
+      // An edge in view that is hidden is none that is missing.
+      expect(search).not.toHaveBeenCalled();
+      component.edges.update((edges) => edges.map((edge) => ({ ...edge, hidden: edge.id === '2' })));
+      await settle();
+      expect(painted()).toBe('0 1 3 4');
+      component.edges.update((edges) => [...edges].reverse());
+      await settle();
+      expect(painted()).toBe('4 3 1 0');
+      component.edges.update((edges) => [
+        ...edges.filter(({ id }) => id !== '0'),
+        { id: 'new', source: 'a0', target: 'b1' },
+      ]);
+      await settle();
+      expect(painted()).toBe('4 3 1 new');
+    });
+
+    it('it does not keep the whole diagram when the view comes close', async () => {
+      const { look, painted } = await open();
+      await look(0, 0.2);
+      expect(painted().split(' ')).toHaveLength(20);
+      await look(0, 0.15);
+      await look(0, 0.12);
+      expect(painted().split(' ')).toHaveLength(20);
+      await look(0);
+      expect(painted()).toBe('0 1 2 3 4');
+    });
+
+    it('it has all of them when the option ends', async () => {
+      const { painted, settle } = await open();
+      const end = runtime.options.connect({ onlyRenderVisibleElements: signal(false) });
+      await settle();
+      expect(painted().split(' ')).toHaveLength(20);
+      end();
+      await settle();
+      expect(painted()).toBe('0 1 2 3 4');
+    });
+
+    it('the elements are those of the edges in view, and no others', async () => {
+      const { look, painted, svg } = await open((edges) => edges.map((edge) => ({ ...edge, type: 'counted' })));
+      expect([svg(), painted()]).toEqual(['0 1 2 3', '']);
+      await look(-150);
+      expect(svg()).toBe('1 2 3 4');
+    });
+
+    it('nothing of this is asked without a layer', async () => {
+      const { look, search, svg } = await open(undefined, false);
+      expect(svg()).toBe('0 1 2 3');
+      await look(-450);
+      expect(svg()).toBe('2 3 4 5 6');
+      expect(search).not.toHaveBeenCalled();
+    });
   });
 });
 

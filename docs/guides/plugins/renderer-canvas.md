@@ -70,16 +70,16 @@ Far away nobody can read a node, and thousands of them are what makes a large gr
 
 The text is the `label` in the data of the node, unless you give a function for it. Below a zoom of 0.25 there is none.
 
-All nodes in view, with their edges, in milliseconds for one step of a pan. The memory is the one of the page's own objects:
+All nodes in view, the edges on the canvas, without `levelOfDetail` and with it. Milliseconds for one step of a pan, and the memory of the page's own objects:
 
-| | Pan before | Pan with pictures | Memory before | Memory with pictures |
+| | Pan without | Pan with pictures | Memory without | Memory with pictures |
 |---|---|---|---|---|
-| 10,000 nodes | 13 | 4 | 181 MB | 41 MB |
-| 10,000, `onlyRenderVisibleElements` | 84 | 42 | 193 MB | 57 MB |
-| 30,000 nodes | 42 | 11 | 537 MB | 117 MB |
-| 30,000, `onlyRenderVisibleElements` | 307 | 132 | 572 MB | 164 MB |
+| 10,000 nodes | 72 | 4 | 142 MB | 39 MB |
+| 10,000, `onlyRenderVisibleElements` | 102 | 9 | 160 MB | 55 MB |
+| 30,000 nodes | 238 | 10 | 416 MB | 106 MB |
+| 30,000, `onlyRenderVisibleElements` | 410 | 30 | 468 MB | 154 MB |
 
-Measured with Chromium on one fast computer (i9-10900KF, RTX 3080) that was limited to 14 of its 20 threads. Measure your own flow on the computers your users have.
+Measured on 25 December 2026, before 1.0 (commit `b359909`), three rounds with Chromium on one fast computer (i9-10900KF, RTX 3080) that was limited to 14 of its 20 threads. Measure your own flow on the computers your users have.
 
 **This has a price, so it is off by itself.** Below the zoom you choose:
 
@@ -87,7 +87,7 @@ Measured with Chromium on one fast computer (i9-10900KF, RTX 3080) that was limi
 - **The search of the browser finds no text** in a node, and nobody can select or copy it.
 - **A picture takes no pointer.** A press on it moves the viewport, as beside it. Nobody can click it, drag it or start a connection at it.
 - **What is inside a node is destroyed** and made again when it comes back: the text in an input that is not in your data, the state of a component, a video. The toolbar of a node goes with it.
-- **An export of the whole diagram as an image** lacks the pictures. Zoom in before you call it.
+- **An export of the whole diagram as an image** brings all elements back for as long as it takes, so it has your nodes and not the pictures. With thousands of nodes that is a pause, and what is not there after two seconds is missing and named in `problems`. The edges on the canvas are in such an image only as far as the flow shows them, at every zoom and also without `levelOfDetail`, and `problems` names each of them.
 - The picture has the colours of the theme and nothing else of your own node: not its shape, its handles or its icons.
 
 What still works is everything that needs no element: the viewport, `fitView`, the minimap, the selection rectangle, moving a selection by its box, the keys for deleting, copying and undoing, changes of your data, and the edges.
@@ -104,7 +104,7 @@ When the zoom goes above the limit again, eight nodes in a frame get their eleme
 
 The flow zooms out to 0.5 unless you give it another `minZoom`. A good limit is the zoom at which nobody can read your nodes any more, for most 0.3 to 0.4. The first draw is no faster than without the option, because every node is measured once.
 
-`onlyRenderVisibleElements` works together with this, and it is a trade. With it only the nodes in view come back, and close up the page stays small, which a graph with tens of thousands of nodes needs. But as long as thousands of edges are in view, it looks up at every step of a pan which ones they are, and that is what the second and fourth row of the table show. Up to about 10,000 nodes the pictures alone are the better choice.
+`onlyRenderVisibleElements` works together with this, and it is a trade. With it only the nodes in view come back, and close up the page stays small, which a graph with tens of thousands of nodes needs. But as long as thousands of edges are in view, it looks up at every step of a pan which ones they are, and that is the difference between the rows of the table. Up to about 10,000 nodes the pictures alone are enough.
 
 ## On the server
 

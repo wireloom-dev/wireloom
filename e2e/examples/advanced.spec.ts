@@ -34,7 +34,8 @@ test('layouting: the handles change sides with the direction', async ({ page }) 
 test('stress: moving a node tells how long a frame took', async ({ page }) => {
   await open(page, 'stress');
   await page.getByRole('button', { name: 'move a node for 20 frames' }).click();
-  await expect(page.locator('.readout')).toContainText('ms per frame');
+  // Twenty frames of 625 nodes: WebKit without a graphics card needs seconds. How fast it is, e2e/bench measures.
+  await expect(page.locator('.readout')).toContainText('ms per frame', { timeout: 20_000 });
 });
 
 test('dev-tools: a drag is logged, and the inspector follows the node', async ({ page }) => {

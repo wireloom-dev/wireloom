@@ -1,4 +1,4 @@
-import { DestroyRef, afterRenderEffect, computed, effect, inject, signal, untracked } from '@angular/core';
+import { DestroyRef, afterRenderEffect, computed, effect, inject, signal, untracked, type Signal } from '@angular/core';
 import { rectToRendererRect, type Box, type Node } from '@wireloom/kernel';
 import { injectFlowRuntime, type Unregister } from '@wireloom/primitives';
 import type { NodeLevelOfDetail } from './canvas-edge-layer-options';
@@ -92,12 +92,13 @@ export class NodePictures {
     private readonly detail: NodeLevelOfDetail,
   ) {
     const { interaction, spatial } = this.runtime;
-    spatial.nodeFilter.set((ids) => {
+    const filter = (ids: Signal<readonly string[]>): readonly string[] => {
       const returned = this.returned();
       if (!returned) return ids();
       // What is in view does not matter then, and asking for it costs more than painting it.
       return returned.ids.size === 0 ? this.keptInOrder() : ids().filter((id) => this.hasElement(id));
-    });
+    };
+    spatial.nodeFilter.set(filter);
     inject(DestroyRef).onDestroy(() => this.cancel?.());
     // Before the templates, so the elements go in the same pass.
     effect(() => {
@@ -113,7 +114,8 @@ export class NodePictures {
     });
     // Behind them, so there is no moment without the one or the other.
     afterRenderEffect(() => {
-      const returned = this.returned();
+      // An export puts another filter there for a while, to have the elements of all nodes. Then none is a picture.
+      const returned = spatial.nodeFilter() === filter ? this.returned() : null;
       if (returned) {
         this.kept();
         this.runtime.nodes.ids();

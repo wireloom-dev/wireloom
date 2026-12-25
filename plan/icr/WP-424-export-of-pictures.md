@@ -1,6 +1,6 @@
 # WP-424: an export of the whole diagram brings the nodes back that are pictures
 
-Status: accepted
+Status: done
 Requested by: agent-424-lod on 2026-12-24
 Blocks: nothing. The guide of the canvas names it until then
 
@@ -47,3 +47,7 @@ The guide says that such an export lacks the pictures.
 ## Outcome
 
 Accepted for the same agent, which may change `packages/plugins/export` for it.
+
+Done on 2026-12-25. The filter is put back when the last of several exports ends, and also when one fails while it waits. `NodePictures` of the canvas takes its pictures away while another filter is there; it would have hidden the elements that the export had brought back. Tests in `export.browser.spec.ts`, "with nodes that a renderer leaves without an element", and in `node-pictures.spec.ts`.
+
+An export still lacks the edges on a canvas, see [WP-424-export-of-canvas-edges](WP-424-export-of-canvas-edges.md).
