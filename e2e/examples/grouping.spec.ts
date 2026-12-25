@@ -39,9 +39,13 @@ test('a closed group hides its nodes, holds their edges, and opens to the same p
   await expect.poll(() => ids(page)).toEqual(['note', 'order', 'payment', 'rate', 'ship', 'track']);
   await expect(edges(page)).toHaveCount(4);
   // The line from inside starts at the right border of the closed group.
-  const line = await page.locator('.angular-flow__edge[data-id="charge-ship"] path').first().boundingBox();
-  const area = await node(page, 'payment').boundingBox();
-  expect(Math.abs((line?.x ?? 0) - ((area?.x ?? 0) + (area?.width ?? 0)))).toBeLessThan(8);
+  await expect
+    .poll(async () => {
+      const line = await page.locator('.angular-flow__edge[data-id="charge-ship"] path').first().boundingBox();
+      const area = await node(page, 'payment').boundingBox();
+      return Math.abs((line?.x ?? 0) - ((area?.x ?? 0) + (area?.width ?? 0)));
+    })
+    .toBeLessThan(8);
 
   await fold.click();
   await expect.poll(() => picture(page)).toEqual(before);

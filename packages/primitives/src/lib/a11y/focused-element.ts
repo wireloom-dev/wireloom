@@ -20,6 +20,7 @@ import {
 } from '../contracts';
 import type { FlowTarget, FocusSample, KeyBinding, KeySample } from '../types';
 import { injectLazy } from '../utils/inject-lazy';
+import { WriteBack } from '../utils/write-back';
 
 type Owner = NonNullable<FlowTarget['owner']>;
 
@@ -34,6 +35,7 @@ export class FocusedElement {
   private readonly viewport = inject(ViewportState);
   private readonly announcer = inject(FlowAnnouncer);
   private readonly options = inject(FlowOptions);
+  private readonly arrays = inject(WriteBack);
   private readonly multiSelectionKeyCode = this.options.get('multiSelectionKeyCode');
   // It asks for the bindings below.
   private readonly keymap = injectLazy(Keymap);
@@ -93,7 +95,8 @@ export class FocusedElement {
 
   /**
    * Says where the node with the focus is, once it is there. An application that writes the nodes itself
-   * has done so after the next render.
+   * has done so after the next render. It is told like a change of the selection, and after it: when both are in one
+   * frame, the last message is the one that is read.
    *
    * @param step - how far it was to move
    */
@@ -101,11 +104,15 @@ export class FocusedElement {
     const id = this.node;
     if (id === undefined || !this.nodes.node(id)?.selected || this.option('disableKeyboardA11y')) return;
     afterNextRender(
-      () => {
-        const at = this.nodes.geometry(id)?.positionAbsolute;
-        if (!at) return;
-        const say = this.announcer.messages()['node.a11yDescription.ariaLiveMessage'];
-        this.announcer.announce(say(getMoveMessage(step, at)));
+      {
+        read: () => {
+          this.arrays.tell(() => {
+            const at = this.nodes.geometry(id)?.positionAbsolute;
+            if (!at) return;
+            const say = this.announcer.messages()['node.a11yDescription.ariaLiveMessage'];
+            this.announcer.announce(say(getMoveMessage(step, at)));
+          });
+        },
       },
       { injector: this.injector },
     );

@@ -23,21 +23,52 @@ class Look {}
  * elsewhere; the last test proves that it fails. The largest difference that was measured
  * is 63, where a dash ends on a curve, whose length the two measure differently, 54 without dashes and 16 for text.
  *
+ * Without a graphics card a browser may draw the page with the processor and the canvas with a graphics card it
+ * emulates. The two smooth an edge differently, up to 119 apart, and that is not what is tested here. So the canvas is
+ * asked for the processor too, with the option of the platform for it.
+ *
  * A letter in the page is smoothed for the three colours of a pixel separately, and on a canvas that can be seen
  * through it is not. So text is compared in grey and as an average over three by three pixels.
+ *
+ * The text of the nodes is drawn by the browser on both pages, and smoothed in another way when a canvas is below it,
+ * up to 120 apart. It says nothing about the edges, so it is not in the pictures.
  */
 const TOLERANCE = 64;
+
+beforeEach(() => {
+  const getContext = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'getContext')?.value as (
+    type: string,
+    options?: object,
+  ) => unknown;
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (
+    this: HTMLCanvasElement,
+    type,
+    options,
+  ) {
+    return getContext.call(this, type, { ...(options as object | undefined), willReadFrequently: true }) as null;
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+/** The flow without the text of its nodes. */
+const picture = (root: HTMLElement): Promise<ImageData> => {
+  for (const element of root.querySelectorAll<HTMLElement>('.angular-flow__node')) element.style.color = 'transparent';
+  return screenshot(root);
+};
 
 /** The largest difference between the two layers. */
 async function compare(prepare: (page: CanvasPage) => void, read: (image: ImageData) => Picture = channels) {
   await browser.viewport(640, 440);
   const svg = await openPage(prepare, [], Look);
   expect(svg.canvas()).toBeNull();
-  const expected = await screenshot(svg.root);
+  const expected = await picture(svg.root);
   const drawn = await openPage(prepare, provideCanvasEdgeLayer(), Look);
   // Otherwise SVG would be compared with itself.
   expect(drawn.svgIds()).toEqual([]);
-  const actual = await screenshot(drawn.root);
+  const actual = await picture(drawn.root);
   expect([actual.width, actual.height]).toEqual([expected.width, expected.height]);
   return furthest(read(expected), read(actual));
 }

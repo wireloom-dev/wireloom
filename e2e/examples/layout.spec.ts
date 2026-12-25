@@ -8,7 +8,10 @@ pages('layout');
 test('auto-layout: every engine lays out the graph, in its worker too', async ({ page }) => {
   await open(page, 'auto-layout');
   for (const engine of ['dagre', 'tree', 'force', 'dagre in a worker', 'ELK in a worker']) {
-    await page.getByRole('button', { name: engine, exact: true }).click();
+    const button = page.getByRole('button', { name: engine, exact: true });
+    await button.click();
+    // Before the click is rendered, the readout is still the one of the engine before.
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('output')).toHaveText('done', { timeout: 30_000 });
     const boxes = await nodes(page).evaluateAll((all) =>
       all.map((each) => each.getBoundingClientRect().toJSON() as DOMRect),
@@ -20,7 +23,7 @@ test('auto-layout: every engine lays out the graph, in its worker too', async ({
       }
     }
   }
-  expect(page.workers()).toHaveLength(2);
+  await expect.poll(() => page.workers().length).toBe(2);
 });
 
 test('auto-layout: the nodes turn with the direction, and their handles', async ({ page }) => {

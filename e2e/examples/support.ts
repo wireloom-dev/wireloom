@@ -12,8 +12,12 @@ export interface Point {
   readonly y: number;
 }
 
-/** What Chromium without a graphics card says about itself when it shows a canvas with WebGL. */
-const DRIVER = /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, /;
+/**
+ * What a browser without a graphics card says about itself: Chromium when it shows a canvas with WebGL, and Firefox when
+ * it has none and the edges are drawn without it.
+ */
+export const DRIVER =
+  /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, |^\[JavaScript Warning: "Failed to create WebGL context: /;
 
 export const test = base.extend<{ silent: undefined }>({
   silent: [

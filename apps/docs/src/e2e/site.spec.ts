@@ -13,8 +13,11 @@ const guides = readdirSync(new URL('docs/guides/', root), { recursive: true, enc
 const references = readdirSync(new URL('api/', root))
   .filter((file) => /^export /m.test(readFileSync(new URL(`api/${file}`, root), 'utf8')))
   .map((file) => file.replace('.api.md', ''));
-/** What the browser itself says: no agent is there to take the tools, and how fast its driver read a picture. */
-const EXPECTED = /webmcp-unavailable|GL Driver Message \(OpenGL, Performance/;
+/**
+ * What the browser itself says: no agent is there to take the tools, how fast its driver read a picture, and that it has
+ * no WebGL without a graphics card.
+ */
+const EXPECTED = /webmcp-unavailable|GL Driver Message \(OpenGL, Performance|Failed to create WebGL context: /;
 
 const examples = (
   JSON.parse(readFileSync(new URL('apps/docs/src/gallery.json', root), 'utf8')) as { name: string }[]

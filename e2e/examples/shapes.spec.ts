@@ -62,11 +62,11 @@ test('text is edited in place: dragging selects it, keys stay in the field, and 
 
   const box = await field(page, 'pack').boundingBox();
   if (!box) throw new Error('no field');
-  const middle = box.y + box.height / 2;
   await field(page, 'pack').evaluate((element) => {
     (element as HTMLTextAreaElement).setSelectionRange(0, 0);
   });
-  await drag(page, { x: box.x + 2, y: middle }, { x: box.x + box.width - 2, y: middle });
+  // From corner to corner: how many lines the text has, and so where they are, depends on the fonts of the system.
+  await drag(page, { x: box.x + 2, y: box.y + 2 }, { x: box.x + box.width - 2, y: box.y + box.height - 2 });
   await expect
     .poll(() =>
       field(page, 'pack').evaluate((element) => {

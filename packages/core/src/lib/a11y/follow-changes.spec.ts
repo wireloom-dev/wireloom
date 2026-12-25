@@ -79,6 +79,27 @@ describe('the live region', () => {
     expect(said()).toBe('Selected nodes: 0, edges: 0');
   });
 
+  it('says where a node was moved to, also when it was selected in the same frame', async () => {
+    const { page, element, fixture, focus, said } = await open();
+    focus('b');
+    const tap = (key: string): void => {
+      for (const type of ['keydown', 'keyup']) {
+        element('[data-id="b"]').dispatchEvent(
+          new KeyboardEvent(type, { key, code: key, bubbles: true, cancelable: true, composed: true }),
+        );
+      }
+    };
+    tap('Enter');
+    // It is selected and drawn, and that is said in the next frame.
+    for (let turn = 0; turn < 5; turn++) await Promise.resolve();
+    expect(element('[data-id="b"]').classList).toContain('selected');
+    expect(said()).toBe('');
+    tap('ArrowRight');
+    await fixture.whenStable();
+    expect(page.nodes()[1]?.position).toEqual({ x: 5, y: 100 });
+    expect(said()).toBe('Moved selected node right. New position, x: 5, y: 100');
+  });
+
   it('says nothing about what is selected at the start or by the program', async () => {
     const { page, fixture, said } = await open([], ({ nodes }) => {
       nodes.update((all) => all.map((node) => ({ ...node, selected: node.id === 'a' })));

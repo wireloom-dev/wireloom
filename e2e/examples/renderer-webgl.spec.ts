@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { center, drag, edges, expect, node, open, pages, painted, test as base, viewport } from './support';
+import { DRIVER, center, drag, edges, expect, node, open, pages, painted, test as base, viewport } from './support';
 
 // One after the other: without a graphics card every page draws its moving dashes in software, and some of them at once
 // leave none enough time.
@@ -9,8 +9,7 @@ pages('renderer-webgl');
 
 /** What a browser says of itself, not of the page. Everything else fails a test, as in the other specs. */
 const OF_THE_BROWSER = [
-  // Chromium without a graphics card, when it shows a canvas with WebGL (plan/icr/WP-422-e2e-driver-messages.md).
-  /^\[\.WebGL-0x[0-9a-f]+\]GL Driver Message \(OpenGL, Performance, /,
+  DRIVER,
   // Firefox, when a flow gives its context back, and when a test takes it.
   /^\[JavaScript Warning: "WebGL context was lost\."/,
 ];
@@ -96,8 +95,11 @@ test('webgl-edges: the edges stay when the browser takes the context away, also 
   // Between the first column and the others is nothing.
   await drag(page, { x: x + 60, y: y + 20 }, { x: x + 80, y: y + 40 }, { hold: true });
   const isWebgl = await lose(page);
-  // Every browser of the suite has it, on a graphics card or in software. Without it the test would say nothing.
-  expect(isWebgl, browserName).toBe(true);
+  // Every browser of the suite has it, on a graphics card or in software, except Firefox where there is no card. Then
+  // the edges are drawn without it from the start, and stay as well.
+  const canWebgl = await page.evaluate(() => document.createElement('canvas').getContext('webgl2') !== null);
+  expect(canWebgl || browserName === 'firefox', browserName).toBe(true);
+  expect(isWebgl, browserName).toBe(canWebgl);
   await page.mouse.move(x + 90, y + 50);
   await expect.poll(() => ink(page)).toBeGreaterThan(3);
   await page.mouse.up();
@@ -106,6 +108,8 @@ test('webgl-edges: the edges stay when the browser takes the context away, also 
 });
 
 test('webgl-edges: another number of edges', async ({ page }) => {
+  // How fast it is, e2e/bench measures. In software one picture of 2,000 edges takes seconds.
+  test.setTimeout(120_000);
   await open(page, 'webgl-edges');
   await page.getByLabel('Number of edges').selectOption('2000');
   await expect(page.locator('[role="group"]', { hasText: '2000 edges' })).toHaveCount(1);
@@ -113,5 +117,5 @@ test('webgl-edges: another number of edges', async ({ page }) => {
   const { x, y } = await center(node(page, '0'));
   await drag(page, { x: x + 60, y: y + 20 }, { x: x + 100, y: y + 40 });
   await expect.poll(() => viewport(page)).not.toBe(before);
-  await expect.poll(() => ink(page)).toBeGreaterThan(3);
+  await expect.poll(() => ink(page), { timeout: 60_000 }).toBeGreaterThan(3);
 });

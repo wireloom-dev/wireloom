@@ -50,7 +50,8 @@ for (const [index, id] of ['signal', 'reactive'].entries()) {
     const box = await title.boundingBox();
     if (!box) throw new Error('not on the page');
     const y = box.y + box.height / 2;
-    await drag(page, { x: box.x + box.width - 4, y }, { x: box.x - 30, y: y + 20 });
+    // Along the text: below it, Linux and macOS select up to the end of the line, and Windows up to the pointer.
+    await drag(page, { x: box.x + box.width - 4, y }, { x: box.x - 30, y });
     expect(await place()).toBe(before);
     await page.keyboard.press('Backspace');
     await expect(title).toHaveValue('');

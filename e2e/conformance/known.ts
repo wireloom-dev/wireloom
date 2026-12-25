@@ -83,11 +83,13 @@ export const known: readonly Known[] = [
     what:
       'The right button on a node that cannot be dragged opens the menu of the node. With panOnDrag for that button ' +
       'React Flow opens the one of the pane too.',
-    explains: ({ path, ours }, { react, ours: frame }) =>
+    // Windows asks for the menu when the button goes up, Linux and macOS when it goes down, one frame before. That both
+    // tell the one of the node then has been compared in that frame.
+    explains: ({ path, ours }, { react, ours: frame, before }) =>
       path === 'events.paneContextMenu' &&
       listOf(ours).length === 0 &&
-      has(react, 'nodeContextMenu') &&
-      has(frame, 'nodeContextMenu'),
+      ((has(react, 'nodeContextMenu') && has(frame, 'nodeContextMenu')) ||
+        (before !== undefined && has(before, 'nodeContextMenu'))),
   },
   {
     id: 'double-click-that-zooms-is-told',

@@ -88,7 +88,9 @@ for (const stage of stages) {
   const failed = stage.filter((_, index) => !passed[index]).map(([name]) => name);
   if (failed.length > 0) {
     console.error(`\nverify: failed: ${failed.join(', ')}. Later stages did not run.`);
-    process.exit(1);
+    // Not `process.exit`: where the output is a pipe, as in CI, it would cut off what is not written yet.
+    process.exitCode = 1;
+    break;
   }
 }
-console.log(`\nverify: every gate passed in ${seconds(started)}s.`);
+if (!process.exitCode) console.log(`\nverify: every gate passed in ${seconds(started)}s.`);

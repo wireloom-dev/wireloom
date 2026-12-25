@@ -50,6 +50,8 @@ export class FlowPage {
     const query = new URLSearchParams({ page: options.page, settings: JSON.stringify(settings) });
     await page.goto(`${origin}${library}/index.html?${query.toString()}`);
     await flow.waitUntilReady();
+    // On Linux the pointer is in the corner of a new window, and so over the pane before the first input.
+    await page.mouse.move(-1, -1);
     return flow;
   }
 
