@@ -3,7 +3,7 @@
 `@wireloom/compute` does heavy arithmetic for a flow in a worker, in WebAssembly where the browser has it. Today that is one kernel: a force layout for large networks.
 
 ```sh
-npm install @wireloom/compute @wireloom/layout
+npm install @wireloom/compute@next @wireloom/layout@next
 ```
 
 ::sample plugins/compute/network-map.ts

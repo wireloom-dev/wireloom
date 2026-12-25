@@ -3,7 +3,7 @@
 `@wireloom/renderers/webgl` draws the edges of a flow on the graphics card, for graphs with tens of thousands of edges. One provider turns it on, and no template changes.
 
 ```sh
-npm install @wireloom/renderers
+npm install @wireloom/renderers@next
 ```
 
 ::sample plugins/renderer-webgl/large-flow.ts

@@ -5,7 +5,7 @@
 Install the package and the library of one engine:
 
 ```sh
-npm install @wireloom/layout @dagrejs/dagre
+npm install @wireloom/layout@next @dagrejs/dagre
 ```
 
 ::sample plugins/layout/tidy-up.ts

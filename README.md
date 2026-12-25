@@ -14,12 +14,13 @@ A library for building node-based editors and interactive diagrams in Angular, w
 
 ## Install
 
-Not published yet. Once it is, in an Angular 22.2 or later application:
+A release candidate of 1.0.0 is on npm. In an Angular 22.2 or later application:
 
 ```sh
-ng add @wireloom/core
+ng add @wireloom/core@next
 ```
 
+Until 1.0.0 is out, every package needs the `@next`: without it npm installs an empty placeholder.
 [Getting started](docs/guides/getting-started.md) goes on from there. [Versions and deprecations](docs/guides/versioning.md) says what a version number promises.
 
 | Package | What it is |
