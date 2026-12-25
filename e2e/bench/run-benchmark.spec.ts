@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import budgets from './budgets.json' with { type: 'json' };
 import { defaults } from './options';
+import type { Budgets } from './report';
 import { runBenchmark } from './run-benchmark';
 import { url } from './settings';
 
@@ -31,6 +33,32 @@ test('measures both libraries, writes the report, and compares it with the one b
   const markdown = files.filter((name) => name.endsWith('.md')).sort();
   expect(readFileSync(join(directory, markdown[1] ?? ''), 'utf8')).toBe(second.markdown);
   expect(log).toHaveLength(6);
+});
+
+test('the gate measures again what is over its limit, and only that', async ({ browser }, testInfo) => {
+  test.slow();
+  const directory = testInfo.outputPath('results');
+  const options = {
+    ...defaults,
+    gate: true,
+    scenarios: ['pan', 'leak'],
+    latencySizes: [],
+    rounds: 1,
+    steps: 4,
+    directory,
+  };
+  const relative = [{ scenario: 'pan', metric: 'frame' as const, measured: { 100: 0.01 } }];
+  const strict = { ...(budgets as Budgets), relative, left: { bytes: 1e6, domNodes: 10, listeners: 10 } };
+  const { report, markdown, over } = await runBenchmark(browser, url, options, () => undefined, strict);
+  expect(report.cells.map(({ scenario, size, rounds }) => [scenario, size, rounds])).toEqual([
+    ['pan', 100, 7],
+    ['pan', 100, 7],
+    ['leak', 100, 1],
+    ['leak', 100, 1],
+  ]);
+  expect(over.join()).toContain('pan, 100 nodes');
+  expect(over.join()).toContain('and the limit is 0.01');
+  expect(markdown).toContain('Over a limit at first, so measured again: pan, 100 nodes');
 });
 
 test('measures how long new nodes are waited for, at sizes of its own', async ({ browser }, testInfo) => {

@@ -24,7 +24,8 @@ function take(file) {
     writeFileSync(file, String(process.pid), { flag: 'wx' });
     return true;
   } catch (error) {
-    if (error.code !== 'EEXIST') throw error;
+    // On Windows a file that is being given back is in between for a moment: neither there nor gone.
+    if (error.code !== 'EEXIST' && error.code !== 'EBUSY' && error.code !== 'EPERM') throw error;
   }
   try {
     const owner = Number(readFileSync(file, 'utf8'));

@@ -1,88 +1,126 @@
 {
   "about": [
-    "Relative to the React Flow build, from the table in docs/standards/quality.md and the brief of WP-312.",
-    "Provisional: they are reported and block nothing until WP-312 says so.",
+    "What the benchmark holds the library to. The numbers are shares of the number of the React Flow build in the same run, so a slower machine changes both sides.",
+    "goal: what every scenario is to reach (D14, docs/standards/quality.md). Every report says where it is met and where not. It blocks nothing.",
+    "measured: the ratio measured last, by the number of nodes. `node e2e/bench/compare.mjs <run> <run> --set-limits` writes these numbers, after a run that is to count.",
+    "margin: a ratio above measured * (1 + margin) is a regression, and `node e2e/bench/run.mjs --gate` fails. It measures 3 pages of each side, and what is over its limit again with 7. From 1,300 single pages of earlier runs: with 10 percent a run in which nothing got slower fails in fewer than 1 of 1,000, and a scenario that got 15 percent slower is found in 94 of 100. With 5 percent, 2 of 100 runs would fail for nothing.",
+    "When a scenario gets faster, write its new number, so that it cannot be lost again. When one has to get slower, the report says why, and the number is changed by hand.",
     "listeners: the page has the same number of them at every size.",
     "left: what one destroyed flow of 100 nodes may leave behind. A flow has about 4 MB on the heap. V8 keeps growing by one or two KB per flow in both libraries, which is compiled code and type feedback, so the limit is not 0."
   ],
+  "goal": 1,
+  "margin": 0.1,
   "relative": [
     {
       "scenario": "first-render",
-      "sizes": [1000, 5000],
       "metric": "paint",
-      "max": 1
+      "measured": {
+        "1000": 1.248,
+        "5000": 1.177
+      }
     },
     {
       "scenario": "drag-one",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.799,
+        "5000": 0.656
+      }
     },
     {
       "scenario": "drag-selection",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.799,
+        "5000": 0.64
+      }
     },
     {
       "scenario": "drag-culled",
-      "sizes": [1000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.596
+      }
     },
     {
       "scenario": "drag-parent",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.586,
+        "5000": 0.692
+      }
     },
     {
       "scenario": "pan",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.797,
+        "5000": 0.802
+      }
     },
     {
       "scenario": "zoom",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.981,
+        "5000": 1.02
+      }
     },
     {
       "scenario": "connect",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.566,
+        "5000": 0.529
+      }
     },
     {
       "scenario": "marquee",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 1.042,
+        "5000": 0.973
+      }
     },
     {
       "scenario": "replace-all",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 1.113,
+        "5000": 0.935
+      }
     },
     {
       "scenario": "update-data",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.842,
+        "5000": 0.992
+      }
     },
     {
       "scenario": "select-all",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.871,
+        "5000": 0.92
+      }
     },
     {
       "scenario": "animate",
-      "sizes": [1000, 5000],
       "metric": "frame",
-      "max": 1
+      "measured": {
+        "1000": 0.461,
+        "5000": 0.476
+      }
+    },
+    {
+      "scenario": "first-render",
+      "metric": "heap",
+      "measured": {
+        "1000": 0.754,
+        "5000": 0.675
+      }
     }
   ],
   "listeners": {

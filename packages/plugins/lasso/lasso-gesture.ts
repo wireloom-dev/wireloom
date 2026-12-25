@@ -20,7 +20,7 @@ export function injectLassoGestures(): Readonly<Record<LassoMode, FlowGesture>> 
   const runtime = injectFlowRuntime();
   const preview = injectPreview();
   const destroyRef = inject(DestroyRef);
-  const { events, keymap, options, selection, spatial, edges, transactions } = runtime;
+  const { events, keymap, nodes: states, options, selection, spatial, edges, transactions } = runtime;
   const selectionKey = keymap.isActive('selection');
   const panKey = keymap.isActive('pan');
   const multiKey = keymap.isActive('multi-selection');
@@ -45,13 +45,18 @@ export function injectLassoGestures(): Readonly<Record<LassoMode, FlowGesture>> 
     const partially = options.get('selectionMode')() === SelectionMode.Partial;
     const nodes = spatial.nodeIndex
       .search(boundsOf(polygon), true)
-      // The box first: an entry makes its `value` when it is read, which costs more than the geometry. Nodes
-      // that were never rendered or are dragged are in every answer of the index, as upstream.
-      .filter((entry) => isInLasso(entry.rect, polygon, partially))
-      .filter(({ value }) => !value.hidden && value.selectable !== false)
-      .map(({ id }) => id);
-    const attached = new Set(nodes.flatMap((nodeId) => [...edges.connections({ nodeId })].map((c) => c.edgeId)));
-    const found = { nodes, edges: [...attached].filter((id) => edges.edge(id)?.selectable !== false) };
+      // Nodes that were never rendered or are dragged are in every answer of the index, as upstream.
+      .filter(({ rect }) => isInLasso(rect, polygon, partially))
+      .map(({ id }) => id)
+      // From the state, because an entry makes its `value` when it is read.
+      .filter((id) => {
+        const node = states.node(id);
+        return node && !node.hidden && node.selectable !== false;
+      });
+    // One pass over the edges. Asking for the connections of each node makes a signal for each.
+    const inside = new Set(nodes);
+    const attached = edges.list().filter(({ source, target }) => inside.has(source) || inside.has(target));
+    const found = { nodes, edges: attached.map(({ id }) => id).filter((id) => edges.edge(id)?.selectable !== false) };
     transactions.transact(
       () => {
         if (add) selection.select(found);

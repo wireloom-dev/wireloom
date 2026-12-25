@@ -1,10 +1,11 @@
 // The graphs of the benchmark. Both applications draw exactly these, so nothing here knows a library.
 
-export const GRAPHS = ['grid', 'selection', 'parent'] as const;
+export const GRAPHS = ['grid', 'selection', 'parent', 'woven'] as const;
 /**
  * - `grid`: every node on its own.
  * - `selection`: the same with 100 nodes in the middle selected.
  * - `parent`: a group with 1000 of the nodes in it, or with all of them when there are fewer.
+ * - `woven`: as `grid`, but the edges go up to two columns to the side, so a router has something to do.
  */
 export type GraphKind = (typeof GRAPHS)[number];
 
@@ -114,6 +115,13 @@ export function createGraph(kind: GraphKind, size: number, prefix: string): Grap
     };
   }
   const graph = square(prefix, 0, size, 0, 0);
+  if (kind === 'woven') {
+    const columns = columnsOf(size);
+    for (const [index, edge] of graph.edges.entries()) {
+      const target = Math.min(size - 1, index + columns + ((index * 7919) % 5) - 2);
+      edge.target = `${prefix}-${String(target)}`;
+    }
+  }
   if (kind === 'selection') {
     const columns = columnsOf(size);
     const side = Math.sqrt(SELECTED);

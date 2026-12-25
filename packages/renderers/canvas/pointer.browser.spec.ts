@@ -219,10 +219,12 @@ describe('a finger, which does not hover', () => {
 it('adds to the selection with the key for it, and still clicks with the other', async () => {
   const { click, selected, settle, events } = await open();
   await click(160, 122);
-  await userEvent.keyboard('{Control>}');
+  // Playwright's WebKit says that it runs on a Mac, on every system.
+  const key = navigator.userAgent.includes('Mac') ? 'Meta' : 'Control';
+  await userEvent.keyboard(`{${key}>}`);
   await settle();
   await click(440, 122);
-  await userEvent.keyboard('{/Control}');
+  await userEvent.keyboard(`{/${key}}`);
   expect(selected()).toEqual(['ab', 'cd']);
   await click(300, 60);
   expect(selected()).toEqual([]);

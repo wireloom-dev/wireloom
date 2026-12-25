@@ -312,7 +312,9 @@ describe('server rendering', () => {
     await expect.poll(() => document.querySelectorAll('.angular-flow__edge')).toHaveLength(0);
     watching = false;
     expect(gaps).toEqual([]);
-    expect(ink(document.querySelector('canvas'), 250, 220)).toBe('177,177,183');
+    // The stroke of the theme, #b1b1b7. Firefox is one off, because a canvas keeps its colours multiplied by the opacity.
+    const [red = 0, green = 0, blue = 0] = ink(document.querySelector('canvas'), 250, 220).split(',').map(Number);
+    expect([red - 177, green - 177, blue - 183].every((difference) => Math.abs(difference) <= 1)).toBe(true);
     expect(document.querySelector('.angular-flow__node')).toBe(element);
     expect(problems).not.toHaveBeenCalled();
     app.destroy();

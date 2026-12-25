@@ -1,4 +1,4 @@
-// Serves both built applications from one origin: /wireloom/ and /react-flow/.
+// Serves the built applications from one origin: /wireloom/, /react-flow/ and /wireloom-features/.
 //   node server.mjs <port>
 // tools/build/serve.mjs is not enough: without the two isolation headers the clock of the page is too coarse
 // (0.1 ms) for frames of a millisecond.
@@ -7,7 +7,11 @@ import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 
 const dist = join(import.meta.dirname, '../../dist');
-const roots = { wireloom: join(dist, 'bench/browser'), 'react-flow': join(dist, 'bench-react') };
+const roots = {
+  wireloom: join(dist, 'bench/browser'),
+  'react-flow': join(dist, 'bench-react'),
+  'wireloom-features': join(dist, 'bench-features/browser'),
+};
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 
 createServer((request, response) => {

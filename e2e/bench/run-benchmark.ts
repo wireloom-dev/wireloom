@@ -25,6 +25,9 @@ function readPrevious(directory: string): Report | undefined {
   return last === undefined ? undefined : (JSON.parse(readFileSync(join(directory, last), 'utf8')) as Report);
 }
 
+/** How often the gate measures again what was over its limit. */
+const ROUNDS_TO_BE_SURE = 7;
+
 /** Pages of a latency per round: one step each, and a frame more or less is a large part of it. */
 const LATENCY_PAGES = 3;
 
@@ -34,6 +37,20 @@ interface Setting {
   readonly options: Options;
   /** As in `FlowPageOptions`. */
   readonly afterObservers: boolean;
+}
+
+/** The sizes to measure a scenario at. For the gate they are those budgets.json has a limit for. */
+function sizesOf(
+  scenario: Scenario,
+  { gate, sizes }: Options,
+  limits: Budgets,
+): { scenario: Scenario; size: number }[] {
+  const limited = limits.relative
+    .filter((budget) => budget.scenario === scenario.name)
+    .flatMap(({ measured }) => Object.keys(measured).map(Number));
+  // The leak check has one size of its own, and a limit that is no ratio.
+  const wanted = gate ? (limited.length > 0 ? [...new Set(limited)] : (scenario.sizes ?? [])) : sizes;
+  return wanted.filter((size) => scenario.sizes?.includes(size) ?? true).map((size) => ({ scenario, size }));
 }
 
 /**
@@ -80,14 +97,35 @@ export async function runBenchmark(
   url: string,
   options: Options,
   log: (line: string) => void,
-): Promise<{ report: Report; markdown: string; budgetsMet: boolean }> {
+  limits = budgets as Budgets,
+): Promise<{ report: Report; markdown: string; over: string[] }> {
   const isChosen = ({ name }: Scenario): boolean => options.scenarios.includes(name);
-  const chosen = SCENARIOS.filter(isChosen).flatMap((scenario) =>
-    options.sizes.filter((size) => scenario.sizes?.includes(size) ?? true).map((size) => ({ scenario, size })),
-  );
-  const cells = await measureAll({ browser, url, options, afterObservers: false }, chosen, options.rounds, (round) => {
+  const chosen = SCENARIOS.filter(isChosen).flatMap((scenario) => sizesOf(scenario, options, limits));
+  const setting: Setting = { browser, url, options, afterObservers: false };
+  let cells = await measureAll(setting, chosen, options.rounds, (round) => {
     log(`round ${String(round)} of ${String(options.rounds)} is done`);
   });
+
+  // The median of a few pages is now and then far off. Twice in a row, the second time with more pages, is no chance.
+  const doubts = options.gate ? checkBudgets(cells, limits).filter(({ met }) => !met) : [];
+  if (doubts.length > 0) {
+    log(`over the limit, measured again: ${doubts.map(({ budget, measured }) => `${budget} ${measured}`).join('; ')}`);
+    const isIn = (list: readonly Pick<Cell, 'scenario' | 'size'>[], name: string, size: number): boolean =>
+      list.some((cell) => cell.scenario === name && cell.size === size);
+    const doubted = doubts.flatMap((verdict) => verdict.cells);
+    const again = await measureAll(
+      setting,
+      chosen.filter(({ scenario, size }) => isIn(doubted, scenario.name, size)),
+      ROUNDS_TO_BE_SURE,
+      () => undefined,
+    );
+    cells = cells.map(
+      (cell) =>
+        again.find(
+          ({ scenario, size, library }) => scenario === cell.scenario && size === cell.size && library === cell.library,
+        ) ?? cell,
+    );
+  }
 
   const waits = LATENCY.filter(isChosen).flatMap((scenario) =>
     options.latencySizes.map((size) => ({ scenario, size })),
@@ -126,14 +164,20 @@ export async function runBenchmark(
     settings: { rounds: options.rounds, steps: options.steps, edges: options.edges },
     cells,
     latency,
+    ...(doubts.length > 0 && { repeated: doubts.map(({ budget, measured }) => `${budget} ${measured}`) }),
   };
 
   const directory = resolve(root, options.directory);
   mkdirSync(directory, { recursive: true });
-  const markdown = toMarkdown(report, budgets as Budgets, readPrevious(directory));
+  const markdown = toMarkdown(report, limits, readPrevious(directory));
   const file = join(directory, date.replaceAll(':', '-'));
   writeFileSync(`${file}.json`, `${JSON.stringify(report, null, 2)}\n`);
   writeFileSync(`${file}.md`, markdown);
   log(`written to ${file}.md and .json`);
-  return { report, markdown, budgetsMet: checkBudgets(report.cells, budgets as Budgets).every(({ met }) => met) };
+  const over = checkBudgets(cells, limits).filter(({ met }) => !met);
+  return {
+    report,
+    markdown,
+    over: over.map(({ budget, measured, limit }) => `${budget}: ${measured}, and the limit is ${limit}`),
+  };
 }

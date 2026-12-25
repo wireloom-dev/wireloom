@@ -47,5 +47,6 @@
   "collab": 10000,
   "devtools": 12000,
   "elements": 8000,
-  "application": 90000
+  "application": 90000,
+  "application-headless": 80000
 }

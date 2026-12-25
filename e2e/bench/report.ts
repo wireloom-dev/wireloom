@@ -46,15 +46,21 @@ export interface Report {
   readonly cells: readonly Cell[];
   /** The scenarios of `LATENCY` with the frame rate of a screen. Older reports have none. */
   readonly latency?: readonly Cell[];
+  /** What was over a limit, and was measured a second time to be sure. `cells` has the second numbers. */
+  readonly repeated?: readonly string[];
 }
 
+/** budgets.json. The ratios are shares of the number of React Flow in the same run. */
 export interface Budgets {
+  /** What the library is to reach in every scenario (D14). It is reported and blocks nothing. */
+  readonly goal: number;
+  /** How far a ratio may be above the one measured last, as a share of it. More than that is a regression. */
+  readonly margin: number;
   readonly relative: readonly {
     readonly scenario: string;
-    readonly sizes: readonly number[];
     readonly metric: Metric;
-    /** The largest share of the number of React Flow. */
-    readonly max: number;
+    /** The ratio measured last, by the number of nodes. `limits.mjs` writes it. */
+    readonly measured: Readonly<Record<string, number>>;
   }[];
   readonly listeners: { readonly scenario: string };
   /** The most one destroyed flow may leave behind. */
@@ -64,7 +70,13 @@ export interface Budgets {
 export interface Verdict {
   readonly budget: string;
   readonly measured: string;
+  readonly limit: string;
+  /** Whether it is within the limit. The gate asks only this. */
   readonly met: boolean;
+  /** Whether it is as good as it is to become. What has no goal of its own has none. */
+  readonly goalMet?: boolean;
+  /** What to measure again to be sure. */
+  readonly cells: readonly Pick<Cell, 'scenario' | 'size'>[];
 }
 
 /** Two runs on one machine may differ by this share. */
@@ -126,24 +138,30 @@ const find = (cells: readonly Cell[], scenario: string, size: number, library: L
 
 /** Every budget this run has numbers for. */
 export function checkBudgets(cells: readonly Cell[], budgets: Budgets): Verdict[] {
-  const relative = budgets.relative.flatMap(({ scenario, sizes, metric, max }) =>
-    sizes.flatMap((size): Verdict[] => {
+  const relative = budgets.relative.flatMap(({ scenario, metric, measured }) =>
+    Object.entries(measured).flatMap(([nodes, last]): Verdict[] => {
+      const size = Number(nodes);
       const own = find(cells, scenario, size, 'wireloom');
       const reference = find(cells, scenario, size, 'react-flow');
       if (!own || !reference) return [];
       const ratio = own[metric] / reference[metric];
+      const limit = last * (1 + budgets.margin);
       return [
         {
-          budget: `${scenario}, ${String(size)} nodes: ${metric} at most ${max.toFixed(2)} of React Flow`,
+          budget: `${scenario}, ${nodes} nodes: ${metric} / React Flow`,
           measured: ratio.toFixed(2),
-          met: ratio <= max,
+          limit: limit.toFixed(2),
+          met: ratio <= limit,
+          goalMet: ratio <= budgets.goal,
+          cells: [{ scenario, size }],
         },
       ];
     }),
   );
-  const counts = cells
-    .filter(({ scenario, library }) => scenario === budgets.listeners.scenario && library === 'wireloom')
-    .map(({ listeners }) => listeners);
+  const listening = cells.filter(
+    ({ scenario, library }) => scenario === budgets.listeners.scenario && library === 'wireloom',
+  );
+  const counts = listening.map(({ listeners }) => listeners);
   return [
     ...relative,
     // One size says nothing about the others.
@@ -152,16 +170,20 @@ export function checkBudgets(cells: readonly Cell[], budgets: Budgets): Verdict[
           {
             budget: 'The same number of listeners at every size',
             measured: counts.join(', '),
+            limit: 'the same',
             met: new Set(counts).size === 1,
+            cells: listening.map(({ scenario, size }) => ({ scenario, size })),
           },
         ]
       : []),
-    ...cells.flatMap(({ library, left }): Verdict[] =>
+    ...cells.flatMap(({ scenario, size, library, left }): Verdict[] =>
       left && library === 'wireloom'
         ? [
             {
-              budget: `A destroyed flow leaves at most ${leftover(budgets.left)}`,
+              budget: 'What a destroyed flow leaves behind',
               measured: leftover(left),
+              limit: leftover(budgets.left),
+              cells: [{ scenario, size }],
               met:
                 left.bytes <= budgets.left.bytes &&
                 left.domNodes <= budgets.left.domNodes &&
@@ -327,14 +349,27 @@ export function toMarkdown(report: Report, budgets: Budgets, previous?: Report):
   ];
 
   const verdicts = checkBudgets(cells, budgets);
+  const goals = verdicts.filter(({ goalMet }) => goalMet !== undefined);
+  const missed = goals.filter(({ goalMet }) => !goalMet);
+  const repeated = report.repeated ?? [];
   sections.push(
     `## Budgets\n\n${
       verdicts.length === 0
         ? 'This run has no numbers for any budget.'
-        : table(
-            ['Budget', 'Measured', ''],
-            verdicts.map(({ budget, measured, met }) => [budget, measured, met ? 'met' : '**not met**']),
-          )
+        : [
+            `The goal, ${budgets.goal.toFixed(2)} of React Flow or less, is met in ${String(goals.length - missed.length)} of ${String(goals.length)}. A limit is the ratio measured last and ${(budgets.margin * 100).toFixed(0)} percent of it: it finds what got slower, and does not say that a ratio above the goal is good.`,
+            ...(repeated.length > 0 ? [`Over a limit at first, so measured again: ${repeated.join('; ')}.`] : []),
+            table(
+              ['Budget', 'Measured', 'Limit', 'Within the limit', 'Goal'],
+              verdicts.map(({ budget, measured, limit, met, goalMet }) => [
+                budget,
+                measured,
+                limit,
+                met ? 'yes' : '**no**',
+                goalMet === undefined ? '' : goalMet ? 'met' : '**not met**',
+              ]),
+            ),
+          ].join('\n\n')
     }`,
   );
 
@@ -362,4 +397,111 @@ export function toMarkdown(report: Report, budgets: Budgets, previous?: Report):
     );
   }
   return `${sections.join('\n\n')}\n`;
+}
+
+/** Every number of a cell a reader looks at, with how it is written. */
+const NUMBERS: readonly [string, (cell: Cell) => number, (value: number) => string][] = [
+  ['Frame', ({ frame }) => frame, ms],
+  ['Script', ({ script }) => script, ms],
+  ['Time to paint', ({ paint }) => paint, ms],
+  ['Time to paint, 95 %', ({ paint95 }) => paint95, ms],
+  ['Heap', ({ heap }) => heap, mb],
+];
+
+/** Every cell of a report. Those of the latency are other measurements, so they get another name. */
+const allCells = ({ cells, latency = [] }: Report): Cell[] => [
+  ...cells,
+  ...latency.map((cell) => ({ ...cell, scenario: `${cell.scenario} on a screen` })),
+];
+
+/**
+ * Two runs of the same code beside each other: how far a number can be trusted.
+ *
+ * @returns Markdown with every number of both runs and the difference, those above `TOLERANCE` in bold
+ */
+export function toComparison(first: Report, second: Report): string {
+  const other = [...(first.commit === second.commit ? [] : ['commit']), ...differences(second, first)];
+  const rows = allCells(first).flatMap((cell) => {
+    const again = find(allCells(second), cell.scenario, cell.size, cell.library);
+    if (!again) return [];
+    return [
+      {
+        cell,
+        by: NUMBERS.map(([, pick]) => pick(again) / pick(cell) - 1),
+        texts: NUMBERS.map(([, pick, format]) => `${format(pick(cell))}, ${format(pick(again))}`),
+      },
+    ];
+  });
+  const summary = NUMBERS.map(([title], index) => {
+    const shares = rows.map(({ by }) => Math.abs(by[index] ?? 0));
+    const outside = shares.filter((share) => share > TOLERANCE).length;
+    return [
+      title,
+      `${String(outside)} of ${String(rows.length)}`,
+      shares.length > 0 ? percent(quantile(shares, 0.5)).slice(1) : '',
+      shares.length > 0 ? percent(Math.max(...shares)).slice(1) : '',
+    ];
+  });
+  return `${[
+    '# Two runs beside each other',
+    `${first.date} and ${second.date}, commit ${first.commit}${first.modified || second.modified ? ', with changed files' : ''}, ${String(first.settings.rounds)} rounds.${other.length > 0 ? ` **Not comparable: not the same ${other.join(', ')}.**` : ''}`,
+    table(['Number', `More than ${String(TOLERANCE * 100)} percent apart`, 'Median', 'Largest'], summary),
+    '## Every number',
+    `The first run, the second one, and how much more the second one has. **Bold**: more than ${String(TOLERANCE * 100)} percent.`,
+    table(
+      ['Library', 'Scenario, nodes', ...NUMBERS.map(([title]) => title)],
+      rows.map(({ cell, by, texts }) => [
+        cell.library,
+        `${cell.scenario}, ${String(cell.size)}`,
+        ...texts.map((text, index) => {
+          const share = by[index] ?? 0;
+          return `${text} (${Math.abs(share) > TOLERANCE ? `**${percent(share)}**` : percent(share)})`;
+        }),
+      ]),
+    ),
+  ].join('\n\n')}\n`;
+}
+
+/** The ratio of a metric to React Flow in each of the runs that have both. */
+function ratiosOf(reports: readonly Report[], scenario: string, size: number, metric: Metric): number[] {
+  return reports.flatMap((report) => {
+    const own = find(allCells(report), scenario, size, 'wireloom');
+    const reference = find(allCells(report), scenario, size, 'react-flow');
+    return own && reference ? [own[metric] / reference[metric]] : [];
+  });
+}
+
+const mean = (values: readonly number[]): number => sum(values) / values.length;
+
+/** The mean ratios of some runs to React Flow, a scenario per row and a size per column, for a report. */
+export function toReferenceTable(reports: readonly Report[], metric: Metric): string {
+  const cells = reports.flatMap((report) => allCells(report)).filter(({ library }) => library === 'wireloom');
+  const sizes = [...new Set(cells.map(({ size }) => size))].sort((a, b) => a - b);
+  return table(
+    ['Scenario', ...sizes.map(String)],
+    [...new Set(cells.map(({ scenario }) => scenario))].map((scenario) => [
+      scenario,
+      ...sizes.map((size) => {
+        const ratios = ratiosOf(reports, scenario, size, metric);
+        if (ratios.length === 0) return '';
+        return mean(ratios) > 1 ? `**${mean(ratios).toFixed(2)}**` : mean(ratios).toFixed(2);
+      }),
+    ]),
+  );
+}
+
+/** The budgets with the mean ratios of some runs as those measured last. What no run has keeps its number. */
+export function withMeasured(budgets: Budgets, reports: readonly Report[]): Budgets {
+  return {
+    ...budgets,
+    relative: budgets.relative.map((budget) => ({
+      ...budget,
+      measured: Object.fromEntries(
+        Object.entries(budget.measured).map(([size, last]) => {
+          const ratios = ratiosOf(reports, budget.scenario, Number(size), budget.metric);
+          return [size, ratios.length > 0 ? Number(mean(ratios).toFixed(3)) : last];
+        }),
+      ),
+    })),
+  };
 }

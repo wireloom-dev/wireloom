@@ -18,7 +18,10 @@ export const screenshot = async (root: HTMLElement): Promise<ImageData> => {
   }
   const png = await browser.screenshot({ element, save: false });
   const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
-  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+  // Not every WebKit has an `OffscreenCanvas`.
+  const canvas = document.createElement('canvas');
+  Object.assign(canvas, { width: bitmap.width, height: bitmap.height });
+  const context = canvas.getContext('2d');
   if (!context) throw new Error('No context.');
   context.drawImage(bitmap, 0, 0);
   return context.getImageData(0, 0, bitmap.width, bitmap.height);

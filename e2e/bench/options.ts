@@ -11,8 +11,13 @@ export interface Options {
   /** Measured pointer moves per page. */
   readonly steps: number;
   readonly edges: string;
-  /** Whether a budget that is not met fails the run. */
-  readonly strict: boolean;
+  /**
+   * Measures only what budgets.json has a limit for, whatever `sizes` says. What is over its limit is measured
+   * again, with more rounds. If it still is, the run fails.
+   */
+  readonly gate: boolean;
+  /** Measures the opt-in features (features.ts) and nothing else: those with this text in the title, or all. */
+  readonly features?: string;
   /** Where the reports are, and the previous one is looked for. */
   readonly directory: string;
 }
@@ -24,7 +29,7 @@ export const defaults: Options = {
   latencySizes: LATENCY_SIZES,
   steps: 40,
   edges: 'svg',
-  strict: false,
+  gate: false,
   directory: 'dist/bench-results',
 };
 

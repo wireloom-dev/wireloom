@@ -7,7 +7,10 @@ import {
   differences,
   quantile,
   summarise,
+  toComparison,
   toMarkdown,
+  toReferenceTable,
+  withMeasured,
   type Budgets,
   type Cell,
   type Report,
@@ -41,7 +44,9 @@ const report = (cells: Cell[], more: Partial<Report> = {}): Report => ({
 });
 
 const budgets: Budgets = {
-  relative: [{ scenario: 'pan', sizes: [1000, 5000], metric: 'frame', max: 1 }],
+  goal: 1,
+  margin: 0.1,
+  relative: [{ scenario: 'pan', metric: 'frame', measured: { 1000: 1.2, 5000: 0.8 } }],
   listeners: { scenario: 'first-render' },
   left: { bytes: 100, domNodes: 0, listeners: 0 },
 };
@@ -69,12 +74,39 @@ test('one page with a hidden frame is not lost among the others', () => {
 });
 
 test.describe('a budget', () => {
-  test('is a share of the number of React Flow, and only checked where both were measured', () => {
+  test('is the ratio to React Flow measured last with a margin, checked where both were measured', () => {
     expect(checkBudgets([cell('wireloom', 3), cell('react-flow', 2)], budgets)).toEqual([
-      { budget: 'pan, 1000 nodes: frame at most 1.00 of React Flow', measured: '1.50', met: false },
+      {
+        budget: 'pan, 1000 nodes: frame / React Flow',
+        measured: '1.50',
+        limit: '1.32',
+        met: false,
+        goalMet: false,
+        cells: [{ scenario: 'pan', size: 1000 }],
+      },
     ]);
-    expect(checkBudgets([cell('wireloom', 2), cell('react-flow', 2)], budgets)).toMatchObject([{ met: true }]);
+    // Within the limit is not the goal.
+    expect(checkBudgets([cell('wireloom', 26), cell('react-flow', 20)], budgets)).toMatchObject([
+      { met: true, goalMet: false },
+    ]);
+    expect(checkBudgets([cell('wireloom', 2), cell('react-flow', 2)], budgets)).toMatchObject([
+      { met: true, goalMet: true },
+    ]);
+    // What was faster than the reference may not become as slow as it.
+    const large = { size: 5000 };
+    expect(checkBudgets([cell('wireloom', 9, large), cell('react-flow', 10, large)], budgets)).toMatchObject([
+      { limit: '0.88', met: false, goalMet: true },
+    ]);
     expect(checkBudgets([cell('wireloom', 3)], budgets)).toEqual([]);
+  });
+
+  test('gets its number from the runs that have it, and keeps it otherwise', () => {
+    const run = (own: number): Report => report([cell('wireloom', own), cell('react-flow', 10)]);
+    const next = withMeasured(budgets, [run(9), run(10)]);
+    expect(next).toEqual({
+      ...budgets,
+      relative: [{ scenario: 'pan', metric: 'frame', measured: { 1000: 0.95, 5000: 0.8 } }],
+    });
   });
 
   test('wants the same number of listeners at every size', () => {
@@ -103,6 +135,30 @@ test('two runs are compared cell by cell, and what makes them different is named
   expect(differences(previous, previous)).toEqual([]);
 });
 
+test('two runs of the same code are laid beside each other, and what is far apart is in bold', () => {
+  const latency = [cell('wireloom', 40, { scenario: 'first-render', size: 30 })];
+  const first = report([cell('wireloom', 10), cell('react-flow', 20)], { latency });
+  const second = report([cell('wireloom', 10.4), cell('react-flow', 22)], { latency });
+  const text = toComparison(first, second);
+  expect(text).toContain('| Frame | 1 of 3 | 4.0 % | 10.0 % |');
+  expect(text).toContain('| wireloom | pan, 1000 | 10.0, 10.4 (+4.0 %) |');
+  expect(text).toContain('| react-flow | pan, 1000 | 20.0, 22.0 (**+10.0 %**) |');
+  expect(text).toContain('| wireloom | first-render on a screen, 30 | 40.0, 40.0 (+0.0 %) |');
+  expect(text).not.toContain('Not comparable');
+  expect(toComparison(first, { ...second, commit: 'def456' })).toContain('Not comparable: not the same commit');
+});
+
+test('the table against React Flow has the mean of the runs, and in bold where React Flow is ahead', () => {
+  const run = (own: number): Report =>
+    report([cell('wireloom', own), cell('react-flow', 10), cell('wireloom', 1, { scenario: 'zoom', size: 100 })]);
+  expect(toReferenceTable([run(10), run(12)], 'frame').split('\n')).toEqual([
+    '| Scenario | 100 | 1000 |',
+    '| --- | --- | --- |',
+    '| pan |  | **1.10** |',
+    '| zoom |  |  |',
+  ]);
+});
+
 test.describe('the Markdown', () => {
   const measured = report([cell('wireloom', 3), cell('react-flow', 2)]);
 
@@ -112,7 +168,10 @@ test.describe('the Markdown', () => {
       expect(markdown).toContain(text);
     }
     expect(markdown).toContain('React Flow costs less per frame in 1 of 1: pan, 1000 (1.50).');
-    expect(markdown).toContain('**not met**');
+    expect(markdown).toContain('| pan, 1000 nodes: frame / React Flow | 1.50 | 1.32 | **no** | **not met** |');
+    expect(markdown).toContain('is met in 0 of 1');
+    expect(markdown).not.toContain('measured again');
+    expect(toMarkdown({ ...measured, repeated: ['pan 1.60'] }, budgets)).toContain('measured again: pan 1.60.');
     expect(markdown).toContain('There is no previous run.');
   });
 

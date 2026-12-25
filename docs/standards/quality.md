@@ -84,9 +84,13 @@ For the primitives, the kit and the extensions. All mechanical, all linted.
 
 ## Performance budgets
 
-Measured by the benchmark harness (WP-302) against a React Flow 13 build of the same scenario, on the same machine and browser. Provisional until WP-012 and WP-302 produce numbers; WP-312 makes them blocking.
+Measured by the benchmark harness (WP-302) against a React Flow 13 build of the same scenario, in the same run, on the same machine and browser.
 
 The owner's requirement (D14): as fast as React Flow or faster in every scenario, with the default options. An option, another renderer or WebAssembly may make a flow faster still, but must not be needed to meet the table.
+
+**The table is the goal. The gate is a limit against regressions**, and both are in `e2e/bench/budgets.json`: `goal` is 1.00 of React Flow, and `measured` has the ratio measured last for each scenario. `node e2e/bench/run.mjs --gate` fails when a ratio is more than 10 percent above that, twice in a row; the file says why 10. Every report says for each scenario whether the goal is met. A ratio above 1.00 that is within its limit is still a goal that is not met.
+
+The gate is the CI job `bench` and a command, and no part of `pnpm verify`: it takes too long, and nothing else may run beside it. Run it before you hand over a change to what runs per node, per edge or per frame. When a scenario gets faster, write the new ratio down with `node e2e/bench/compare.mjs <run> [<run>] --set-limits`, so that it cannot be lost.
 
 | Scenario | Budget |
 |---|---|
@@ -99,7 +103,7 @@ The owner's requirement (D14): as fast as React Flow or faster in every scenario
 | Native listeners of one flow | The same number for 10 nodes and for 10k nodes |
 | Closest handle, marquee and visible-element queries at 10k nodes | No node outside the query area is visited |
 | Mount and destroy a flow 100 times | No retained heap growth |
-| Kernel, primitives and kit entry points, minified and compressed | Set by WP-000 from the first build, then ratcheted, and reported next to the React Flow reference build; additional components cost nothing unless imported |
+| Kernel, primitives and kit entry points, minified and compressed | Set by WP-000 from the first build, then ratcheted, and reported next to the React Flow reference build; additional components cost nothing unless imported, and a flow of the primitives has nothing of the kit (`tools/build/size.mjs`) |
 
 ## Accessibility
 

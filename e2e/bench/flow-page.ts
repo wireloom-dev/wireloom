@@ -1,5 +1,6 @@
 import { expect, type Browser, type CDPSession, type Locator, type Page } from '@playwright/test';
 import { PANE, middleOf, type GraphKind, type View } from '../../apps/bench/src/shared/graph';
+import type { Feature } from '../../apps/bench/src/features/names';
 import type { Action } from '../../apps/bench/src/shared/page';
 import type { StepInput, Until } from '../../apps/bench/src/shared/recorder';
 
@@ -55,6 +56,8 @@ export interface FlowPageOptions {
   readonly edges: string;
   /** Whether only the nodes and edges in view are rendered. */
   readonly culled?: boolean;
+  /** An opt-in feature (apps/bench/src/features/names.ts). The page is another one then, with `none` too. */
+  readonly feature?: Feature;
   /** Whether a step is over in the frame in which React Flow has measured its nodes, not one later (recorder.ts). */
   readonly afterObservers?: boolean;
 }
@@ -86,14 +89,15 @@ export class FlowPage {
   }
 
   static async open(browser: Browser, origin: string, options: FlowPageOptions): Promise<FlowPage> {
-    const { library, size, graph, view, edges, culled = false } = options;
+    const { library, size, graph, view, edges, culled = false, feature } = options;
     const context = await browser.newContext({
       viewport: { width: PANE.width, height: PANE.height + TOOLBAR },
       deviceScaleFactor: 1,
     });
     const page = await context.newPage();
     const query = new URLSearchParams({ size: String(size), graph, view, edges, culled: String(culled) });
-    await page.goto(`${origin}${library}/?${query.toString()}`);
+    if (feature) query.set('feature', feature);
+    await page.goto(`${origin}${library}${feature ? '-features' : ''}/?${query.toString()}`);
     await expect(page.getByRole('button', { name: 'Mount' })).toBeVisible();
     const protocol = await context.newCDPSession(page);
     const flow = new FlowPage(page, options, protocol);
@@ -218,6 +222,18 @@ export class FlowPage {
       await this.press(action);
       return frames;
     });
+  }
+
+  /**
+   * What the main thread does while something goes on, whatever it is.
+   *
+   * @returns processor milliseconds
+   */
+  async busy(work: () => Promise<unknown>): Promise<number> {
+    const before = await this.metrics();
+    await work();
+    const after = await this.metrics();
+    return (after('TaskDuration') - before('TaskDuration')) * 1000;
   }
 
   private async sampled(work: () => Promise<number[]>): Promise<Sample> {

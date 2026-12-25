@@ -38,6 +38,39 @@ These come with `@wireloom/renderers` and `@wireloom/compute`. None of them chan
 - `onlyRenderVisibleElements` helps close up. Far out, with thousands of edges in view, it can make a pan slower than the pictures alone.
 - The server sends SVG with either layer.
 
+## What each feature costs
+
+What a feature adds to the same flow without it, at 1,000 nodes and about as many edges. Times are milliseconds of the main thread. A dash means that nothing was found: the difference was within what the runs differ among themselves.
+
+| Feature | Bytes, gzip | First render | A drag step | A pan step |
+|---|---|---|---|---|
+| Nothing, for comparison | | 340 | 10 | 15 |
+| `<wl-background>` | 1,138 | – | – | – |
+| `<wl-controls>` | 1,889 | -3 | – | – |
+| `<wl-minimap>` | 4,774 | +60 | +1.1 | +1.9 |
+| `<wl-node-toolbar>` in every node, open in one | 1,113 | +23 | +0.2 | – |
+| Nodes from a template, not a component | 140 | -25 | +1.2 | – |
+| `onlyRenderVisibleElements`, all nodes in view | 0 | +16 | +0.5 | +3.3 |
+| `onlyRenderVisibleElements`, close up | 0 | -47 | -2.0 of 4.3 | -3.1 of 6.0 |
+| Canvas edges | 12,068 | -37 | +0.9 | – |
+| WebGL edges | 19,850 | -26 | +1.3 | +0.7 |
+| `levelOfDetail` with canvas edges, nodes as pictures | 12,068 | -56 | not possible | -11.3 |
+| `withSpatialIndex(packedRTree)` | 1,952 | – | -0.3 | -0.4 |
+| `wlHistory` | 2,882 | – | – | – |
+| `wlHelperLines` | 3,952 | +8 | +0.4 | – |
+| `wlLasso`, switched on and not in use | 3,907 | – | – | not measured |
+| All edges routed at right angles | 9,704 | +128 | +10 of 13 | – |
+
+- **Animated edges cost while nobody does anything.** With all edges `animated`, the main thread was busy for 0.8 s of every second. Without them it rests. Animate the few that matter.
+- With a few hundred edges a canvas saves little. It pays with many, as the section above says.
+- The spatial index is for tens of thousands of nodes. At 1,000 it makes hardly a difference.
+
+The numbers are medians of seven rounds in Chromium, a production build, the page with the feature and the page without it in turns. Chromium painted in software, and work on a graphics card is not in them. **Another machine has other numbers.** To see yours, run this in the repository of the library:
+
+```sh
+node e2e/bench/run.mjs --features
+```
+
 ## Measure your own flow
 
 Profile a production build with your node types: the cost of a large flow is mostly what your templates do.

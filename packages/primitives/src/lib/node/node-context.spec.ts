@@ -1,8 +1,8 @@
 import { Component, inject, runInInjectionContext, signal, viewChild } from '@angular/core';
 import type { Node } from '@wireloom/kernel';
-import { FlowOptions } from '../contracts';
+import { FlowOptions, NodesState } from '../contracts';
 import { WlFlow } from '../flow';
-import { RenderCounter, createFlowInjector, render, testNode } from '../testing-internal';
+import { RenderCounter, createFlowInjector, gridNodes, render, testNode } from '../testing-internal';
 import { NODE_CONTEXT, NODE_ID } from '../tokens';
 import { WlNodeView, injectNodeContext, injectNodeId } from './index';
 import { ShownNodes, change } from './shown-nodes.test-d';
@@ -38,6 +38,28 @@ class Page {
   readonly shown = signal(true);
   readonly title = viewChild.required(Title);
   readonly directive = viewChild.required<WlNodeView>('a');
+}
+
+@Component({ selector: 'app-one-of-many', template: '{{ count() }}{{ node.data()["label"] }}' })
+class OneOfMany {
+  protected readonly node = injectNodeContext();
+  protected readonly count = () => renders.count(this.node.id());
+}
+
+@Component({
+  imports: [OneOfMany, ShownNodes, WlFlow, WlNodeView],
+  template: `
+    <div wlFlow [(appNodes)]="nodes">
+      @for (id of ids; track id) {
+        <div wlNodeView [id]="id"><app-one-of-many /></div>
+      }
+    </div>
+  `,
+})
+class LargePage {
+  readonly nodes = signal<readonly Node[]>(gridNodes(10_000));
+  protected readonly ids = this.nodes().map(({ id }) => id);
+  readonly state = viewChild.required(WlFlow, { read: NodesState });
 }
 
 /** Every property of the context with its value. */
@@ -115,6 +137,18 @@ describe('injectNodeContext', () => {
     await fixture.whenStable();
     expect(renders.take()).toEqual({ title: 1 });
     expect(element('app-title').textContent).toBe('a: new');
+  });
+
+  it('runs one view of ten thousand for new data, from the array and from the flow', { timeout: 60_000 }, async () => {
+    const { component, fixture } = await render(LargePage);
+    expect(Object.keys(renders.take())).toHaveLength(10_000);
+    component.nodes.update(change('n55', { data: { label: 'new' } }));
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({ n55: 1 });
+    component.state().updateNodeData('n77', { label: 'newer' });
+    await fixture.whenStable();
+    expect(renders.take()).toEqual({ n77: 1 });
+    expect(component.nodes()[77]?.data).toEqual({ label: 'newer' });
   });
 
   it('keeps the last values of a node that is gone', async () => {

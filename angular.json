@@ -130,6 +130,10 @@
             "production": {
               "outputHashing": "all"
             },
+            "features": {
+              "browser": "apps/bench/src/features/main.ts",
+              "outputPath": "dist/bench-features"
+            },
             "development": {
               "optimization": false,
               "sourceMap": true

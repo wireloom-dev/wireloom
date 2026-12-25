@@ -57,7 +57,8 @@ it('has one tab stop with the number of edges, in front of the nodes', async () 
   await userEvent.tab();
   expect(document.activeElement).toBe(stop());
   expect(focused()).toBe('3 edges');
-  expect(stop()?.style.opacity).toBe('1');
+  // Written with the next render.
+  await expect.poll(() => stop()?.style.opacity).toBe('1');
   const description = document.getElementById(stop()?.getAttribute('aria-describedby') ?? '');
   expect(description?.textContent).toContain('arrow keys');
   await press('Tab');

@@ -51,9 +51,9 @@ jobs:
       - run: pnpm e2e:agents
 
   bench:
-    # The budgets are provisional: reported, not blocking, until WP-312.
+    # A job of its own: it is no part of `pnpm verify`, because it takes longer and wants the machine for itself.
+    # It fails when something got slower against React Flow than e2e/bench/budgets.json allows.
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -63,5 +63,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: node e2e/bench/run.mjs --sizes 100,1000,5000 --rounds 3
-      - run: cat dist/bench-results/*.md >> "$GITHUB_STEP_SUMMARY"
+      - run: node e2e/bench/run.mjs --gate
+      - if: ${{ !cancelled() }}
+        run: cat dist/bench-results/*.md >> "$GITHUB_STEP_SUMMARY"
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark
+          path: dist/bench-results/
+          if-no-files-found: ignore

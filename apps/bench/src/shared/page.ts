@@ -2,7 +2,7 @@
 import { GRAPHS, VIEWS, createGraph, viewportOf, type GraphKind, type View } from './graph';
 
 /** The buttons above the pane. The runner presses them with the mouse. */
-export type Action = 'mount' | 'replace' | 'update' | 'select' | 'animate';
+export type Action = 'mount' | 'replace' | 'update' | 'select' | 'animate' | 'move';
 
 export interface PageOptions {
   size: number;
@@ -54,6 +54,11 @@ export const JOURNEY = 2000;
 export function journeyFrom({ x, y }: { x: number; y: number }, isBack: boolean): { x: number; y: number } {
   const by = isBack ? -90 : 90;
   return { x: x + by, y: y + by };
+}
+
+/** All of them somewhere else in one go, as after a layout: to and fro with every press. */
+export function moveAll<N extends { position: { x: number; y: number } }>(nodes: N[], isBack: boolean): N[] {
+  return nodes.map((node) => ({ ...node, position: journeyFrom(node.position, isBack) }));
 }
 
 /** All of them selected, or none. */

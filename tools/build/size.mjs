@@ -1,88 +1,15 @@
 // Minified and gzipped size of every entry point, without its peer packages, against a budget.
 // The budgets are ceilings for the integrator to ratchet down once the library has code in it.
-//
-// The packages are published in the partial format of Angular. An application never ships that: its build links
-// it, which replaces the declarations and drops the class metadata. So the linked code is what is measured.
-import { ConsoleLogger, LogLevel, NodeJSFileSystem } from '@angular/compiler-cli';
-import { createEs2015LinkerPlugin } from '@angular/compiler-cli/linker/babel';
-import { build } from 'esbuild';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { basename, join } from 'node:path';
+import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { EXTENSIONS, readExtension } from './extensions.mjs';
+import { bundle, bundleOfApplication } from './bundle.mjs';
 import { entryPoints } from './packages.mjs';
 import { root } from './run.mjs';
 
 const budgets = JSON.parse(readFileSync(join(root, 'tools/build/size-budgets.json'), 'utf8'));
 let failed = false;
-
-// The copy the linker is made for: a dependency of the compiler, not of this repository.
-const requireOfCompiler = createRequire(createRequire(import.meta.url).resolve('@angular/compiler-cli/package.json'));
-const { transformAsync } = await import(pathToFileURL(requireOfCompiler.resolve('@babel/core')));
-const linker = createEs2015LinkerPlugin({
-  fileSystem: new NodeJSFileSystem(),
-  logger: new ConsoleLogger(LogLevel.error),
-  linkerJitMode: false,
-});
-const link = {
-  name: 'angular-linker',
-  setup({ onLoad }) {
-    onLoad({ filter: /\.m?js$/ }, async ({ path }) => {
-      const code = readFileSync(path, 'utf8');
-      if (!code.includes('ngDeclare')) return { contents: code };
-      const options = { filename: path, plugins: [linker], configFile: false, babelrc: false, compact: false };
-      return { contents: (await transformAsync(code, options)).code };
-    });
-  },
-};
-
-// The packages of the library as they were built, for the bundle of an application.
-const library = {
-  name: 'library',
-  setup({ onResolve }) {
-    const modules = new Map(entryPoints().map(({ id, module }) => [id, module]));
-    onResolve({ filter: /^@wireloom\// }, ({ path }) => ({
-      path: modules.get(path.slice('@wireloom/'.length).replaceAll('/', '-')),
-      sideEffects: false,
-    }));
-  },
-};
-const peers = ['@angular/*', 'rxjs', 'rxjs/*', 'tslib'];
-/** The libraries an application installs for an extension, such as dagre. */
-const libraries = EXTENSIONS.flatMap((name) => [...readExtension(root, name).optional]);
-
-/** The code of an entry point: what is loaded with it, and what an `import()` in it loads later. */
-async function bundle(input) {
-  const { outputFiles, metafile } = await build({
-    splitting: true,
-    metafile: true,
-    entryNames: 'entry',
-    absWorkingDir: root,
-    outdir: root,
-    bundle: true,
-    minify: true,
-    write: false,
-    format: 'esm',
-    logLevel: 'error',
-    // What the Angular CLI sets in a production build. Code behind it must cost nothing.
-    define: { ngDevMode: 'false', ngJitMode: 'false' },
-    plugins: [link],
-    external: ['@wireloom/*', ...peers, ...libraries],
-    ...input,
-  });
-  const loaded = new Set(['entry.js']);
-  // A set yields what is added to it during the loop.
-  for (const file of loaded) {
-    for (const { kind, path, external } of metafile.outputs[file].imports) {
-      if (kind === 'import-statement' && !external) loaded.add(path);
-    }
-  }
-  const textOf = (files) => files.map(({ text }) => text).join('\n');
-  const isLoaded = ({ path }) => loaded.has(basename(path));
-  return { now: textOf(outputFiles.filter(isLoaded)), later: textOf(outputFiles.filter((file) => !isLoaded(file))) };
-}
 
 function check(id, { now: text, later }) {
   const bytes = gzipSync(text).length;
@@ -125,15 +52,43 @@ for (const entry of entryPoints()) {
   }
 }
 
+/** Fails when an application has code of another entry point than these. */
+function checkOrigin(id, { files }, allowed) {
+  const own = new Set(entryPoints().flatMap((entry) => (allowed.includes(entry.id) ? [entry.module] : [])));
+  // What an entry point imports from its own package, such as the files of the kernel, belongs to it.
+  const isAllowed = (path) =>
+    own.has(path) || (allowed.includes('kernel') && path.startsWith(join(root, 'dist/kernel/')));
+  const others = files
+    .map((path) => join(root, path))
+    .filter((path) => path.startsWith(join(root, 'dist')) && !isAllowed(path));
+  if (others.length === 0) return;
+  console.error(`size: ${id} has code nobody asked for: ${others.map((path) => relative(root, path)).join(', ')}`);
+  failed = true;
+}
+
 // What an application pays that uses `<wire-loom>` and nothing else: the kit with the layers below it, without
 // what no import reaches. In the browser, so without the code of the server.
-check(
-  'application',
-  await bundle({
-    stdin: { contents: "export { Wireloom } from '@wireloom/core';", resolveDir: root },
-    define: { ngDevMode: 'false', ngJitMode: 'false', ngServerMode: 'false' },
-    plugins: [library, link],
-    external: peers,
-  }),
+const flow = "export { Wireloom } from '@wireloom/core';";
+const application = await bundleOfApplication(flow);
+check('application', application);
+checkOrigin('application', application, ['kernel', 'primitives', 'core']);
+
+// Every other component and extension is imported here, and none is used: not a byte may be added.
+const unused = entryPoints()
+  .filter(({ id }) => !['kernel', 'primitives', 'core'].includes(id))
+  .map(({ id, pkg }, index) => {
+    const name = id === pkg ? pkg : `${pkg}/${id.slice(pkg.length + 1)}`;
+    return `import * as unused${index} from '@wireloom/${name}';`;
+  });
+if ((await bundleOfApplication([...unused, flow].join('\n'))).now !== application.now) {
+  console.error('size: an application grows with an import from @wireloom that it does not use.');
+  failed = true;
+}
+
+// An editor of one's own with the headless directives, without the kit.
+const headless = await bundleOfApplication(
+  `export { FlowProvider, WlEdgeLayer, WlEdgeView, WlFlow, WlHandle, WlNodeView, WlViewport } from '@wireloom/primitives';`,
 );
+check('application-headless', headless);
+checkOrigin('application-headless', headless, ['kernel', 'primitives']);
 if (failed) process.exit(1);
