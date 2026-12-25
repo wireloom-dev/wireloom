@@ -166,6 +166,8 @@ function App() {
     <CurrentSettings.Provider value={current}>
       <div className="page">
         <ReactFlow
+          // This library has no attribution (docs/adr/0033, row 66), and the link would be one more stop of the Tab key.
+          proOptions={{ hideAttribution: true }}
           {...flow}
           {...listeners}
           {...reconnect}

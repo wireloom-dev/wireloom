@@ -34,7 +34,6 @@ function node(id: string, x: number, y: number, data: NodeText, more: Partial<Ov
         fitView
         snapToGrid
         connectionMode="strict"
-        attributionPosition="top-right"
         [(nodes)]="nodes"
         [(edges)]="edges"
         [snapGrid]="[25, 25]"
@@ -107,7 +106,7 @@ export default class Overview {
     node('4', 250, 200, {
       label: 'The examples are on',
       strong: 'GitHub',
-      href: 'https://github.com/xyflow/xyflow/tree/main/examples',
+      href: 'https://github.com/wireloom-dev/wireloom/tree/main/apps/examples',
     }),
     node('5', 250, 325, { label: 'Or check out the other', strong: 'examples' }),
     node('6', 100, 480, { label: 'An', strong: 'output node (not deletable)' }, { type: 'output', deletable: false }),

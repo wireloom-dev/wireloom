@@ -822,7 +822,6 @@ export type FlowOptionSource = { readonly [Name in FlowOptionName]?: () => FlowO
 // @public
 export interface FlowOptionValues {
     ariaLabelConfig: Partial<AriaLabelConfig>;
-    attributionPosition: PanelPosition;
     autoPanOnConnect: boolean;
     autoPanOnNodeDrag: boolean;
     autoPanOnNodeFocus: boolean;
@@ -881,7 +880,6 @@ export interface FlowOptionValues {
     panOnScrollMode: PanOnScrollMode;
     panOnScrollSpeed: number;
     preventScrolling: boolean;
-    proOptions: ProOptions;
     reconnectRadius: number;
     selectionKeyCode: KeyCode | null;
     selectionMode: SelectionMode_2;
@@ -1603,12 +1601,6 @@ export abstract class PortalRegistry {
 export type PortalTarget = 'viewport-back' | 'viewport-front' | 'edge-labels' | 'root';
 
 export { Position }
-
-// @public
-export interface ProOptions {
-    readonly account?: string;
-    readonly hideAttribution?: boolean;
-}
 
 // @public
 export function provideEdgeBehavior(behavior: FlowBehavior): Provider[];

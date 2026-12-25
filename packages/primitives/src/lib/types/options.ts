@@ -10,7 +10,6 @@ import type {
   IsValidConnection,
   KeyCode,
   NodeOrigin,
-  PanelPosition,
   PanOnScrollMode,
   SelectionMode,
   SnapGrid,
@@ -22,14 +21,6 @@ import type { BeforeConnect, BeforeReconnect, OnBeforeDelete } from './guards';
 
 /** Where key presses are heard. */
 export type KeyScope = 'document' | 'element';
-
-/** Options of the attribution. */
-export interface ProOptions {
-  /** Upstream's field for its paying customers. It has no effect here. */
-  readonly account?: string;
-  /** Hides the attribution. */
-  readonly hideAttribution?: boolean;
-}
 
 /**
  * Every option of a flow with its value. `FlowOptions.get(name)` answers from the input, then from
@@ -446,18 +437,6 @@ export interface FlowOptionValues {
    * @default `{}`
    */
   fitViewOptions: FitViewOptions;
-  /**
-   * The corner of the attribution.
-   *
-   * @default `'bottom-right'`
-   */
-  attributionPosition: PanelPosition;
-  /**
-   * Options of the attribution, as upstream.
-   *
-   * @default `{}`
-   */
-  proOptions: ProOptions;
   /**
    * Draws the flow in light or dark colours, whatever the page uses.
    *

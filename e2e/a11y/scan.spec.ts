@@ -51,9 +51,6 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test(`the colours axe cannot judge, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, contrast: 'no-preference' });
     await open(page, own.walkthrough);
-    const behind = await paint(page, '.angular-flow', 'background-color');
-    // G1. Its own background is half transparent, over the one of the flow.
-    expect(contrast(await paint(page, '.angular-flow__attribution a', 'color'), behind)).toBeGreaterThan(4.5);
     // G18: a selected edge is told apart from the others by its lightness.
     const edge = await paint(page, '.angular-flow__edge-path', 'stroke');
     await page.locator('.angular-flow__edge').first().focus();

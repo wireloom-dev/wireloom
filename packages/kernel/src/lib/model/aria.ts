@@ -21,7 +21,6 @@ export const defaultAriaLabelConfig = {
 
   // Not in upstream's table: what it says in English only, and what it does not say (docs/adr/0033, 67 and 69).
   'flow.ariaLabel': 'Flow',
-  'attribution.ariaLabel': 'xyflow attribution',
   'node.ariaLabel': ({ id }: { id: string }): string => `Node ${id}`,
   'node.ariaRoleDescription': 'node',
   'edge.ariaLabel': (edge: { id: string; source: string; target: string }): string =>

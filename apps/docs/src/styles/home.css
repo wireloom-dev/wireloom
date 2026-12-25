@@ -64,10 +64,6 @@ app-loom {
 app-loom .angular-flow {
   overflow: visible;
   background: transparent;
-  --xy-attribution-background-color: transparent;
-}
-app-loom .angular-flow__attribution a {
-  color: inherit;
 }
 app-bobbin-node,
 app-draft-node,
@@ -791,9 +787,6 @@ app-first-html .action {
   .stage::before {
     inset-inline: 0;
   }
-}
-.heavy .angular-flow .angular-flow__attribution a {
-  color: var(--linen);
 }
 .heavy .angular-flow__controls {
   --xy-controls-button-background-color: #241531;

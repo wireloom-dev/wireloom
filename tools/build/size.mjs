@@ -73,14 +73,16 @@ const application = await bundleOfApplication(flow);
 check('application', application);
 checkOrigin('application', application, ['kernel', 'primitives', 'core']);
 
-// Every other component and extension is imported here, and none is used: not a byte may be added.
+// Every other component and extension is imported here, and none is used: not a byte may be added. The length is
+// compared and not the text, because the minifier may hand out the same short names in another order.
 const unused = entryPoints()
   .filter(({ id }) => !['kernel', 'primitives', 'core'].includes(id))
   .map(({ id, pkg }, index) => {
     const name = id === pkg ? pkg : `${pkg}/${id.slice(pkg.length + 1)}`;
     return `import * as unused${index} from '@wireloom/${name}';`;
   });
-if ((await bundleOfApplication([...unused, flow].join('\n'))).now !== application.now) {
+const withUnused = await bundleOfApplication([...unused, flow].join('\n'));
+if (withUnused.now.length !== application.now.length) {
   console.error('size: an application grows with an import from @wireloom that it does not use.');
   failed = true;
 }

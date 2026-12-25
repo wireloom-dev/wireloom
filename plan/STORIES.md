@@ -555,7 +555,7 @@ An AI agent is a user of a flow, like a person with a mouse and a person with a 
 
 ## E19 · Shell, portals and theming
 
-The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels, attribution and colour mode.
+The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels and colour mode.
 
 | Story | Title | Kind | For | Work package |
 |---|---|---|---|---|
@@ -572,7 +572,7 @@ The pieces around the graph: stylesheets and themes, content rendered in another
 | [US-121-05](stories/E19-shell-portals-theming.md#US-121-05) | A portal registry that other components build on | system | extension-author | [WP-121](work-packages/WP-121-portals.md) |
 | [US-180-01](stories/E19-shell-portals-theming.md#US-180-01) | Panels around the canvas | parity | app-developer | [WP-180](work-packages/WP-180-shell-misc.md) |
 | [US-180-02](stories/E19-shell-portals-theming.md#US-180-02) | Force a flow to light or dark | parity | app-developer | [WP-180](work-packages/WP-180-shell-misc.md) |
-| [US-180-03](stories/E19-shell-portals-theming.md#US-180-03) | An attribution I can move or hide | parity | app-developer | [WP-180](work-packages/WP-180-shell-misc.md) |
+| [US-180-03](stories/E19-shell-portals-theming.md#US-180-03) | A flow without a link to somebody else | parity | app-developer | [WP-180](work-packages/WP-180-shell-misc.md) |
 
 ## E20 · Additional components
 

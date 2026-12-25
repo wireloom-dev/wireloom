@@ -24,7 +24,6 @@ export const nodeSize = { width: 100, height: 40 };
     [disableKeyboardA11y]="silent()"
     [forceColorMode]="scheme()"
     [defaultMarkerColor]="markerColor()"
-    [proOptions]="{ hideAttribution: true }"
   />`,
   encapsulation: ViewEncapsulation.None,
 })

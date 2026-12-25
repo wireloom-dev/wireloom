@@ -7,11 +7,9 @@ import { Wireloom } from './wireloom';
 @Component({
   selector: 'app-page',
   imports: [Wireloom],
-  template: '<wire-loom [proOptions]="{ hideAttribution: hide() }"><b>projected</b></wire-loom>',
+  template: '<wire-loom><b>projected</b></wire-loom>',
 })
-class Page {
-  readonly hide = signal(false);
-}
+class Page {}
 
 /** The classes of the elements below the flow, indented by depth. */
 function outline(element: Element, depth = 0): string[] {
@@ -41,8 +39,6 @@ describe('<wire-loom>', () => {
       '      viewport-portal',
       '  div',
       'b',
-      'attribution panel bottom right',
-      '  a',
       'div',
       '  div',
       '  div',
@@ -63,11 +59,11 @@ describe('<wire-loom>', () => {
     expect(Object.keys(host?.outputs ?? {}).sort()).toEqual(names(WlFlow, 'outputs').sort());
   });
 
-  it('shows the connection line, the boxes and the attribution when they are needed', async () => {
+  it('shows the connection line and the boxes when they are needed', async () => {
     const connection = signal<ConnectionValue>(initialConnection);
     const rect = signal<SelectionRect | null>(null);
     const boxActive = signal(false);
-    const { component, fixture, host } = await render(Page, [
+    const { fixture, host } = await render(Page, [
       {
         provide: FLOW_OVERRIDES,
         useValue: [
@@ -80,14 +76,13 @@ describe('<wire-loom>', () => {
       },
     ]);
     const shown = () =>
-      ['connectionline', 'selection', 'nodesselection', 'attribution'].filter(
+      ['connectionline', 'selection', 'nodesselection'].filter(
         (name) => host.querySelector(`.angular-flow__${name}`) !== null,
       );
-    expect(shown()).toEqual(['attribution']);
+    expect(shown()).toEqual([]);
     connection.set({ inProgress: true } as ConnectionValue);
     rect.set({ x: 0, y: 0, width: 1, height: 1 } as SelectionRect);
     boxActive.set(true);
-    component.hide.set(true);
     await fixture.whenStable();
     expect(shown()).toEqual(['connectionline', 'selection', 'nodesselection']);
   });

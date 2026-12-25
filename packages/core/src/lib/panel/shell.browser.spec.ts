@@ -1,4 +1,4 @@
-// The panel, the attribution and the colour mode in a real browser: where the stylesheet puts them, what the
+// The panel and the colour mode in a real browser: where the stylesheet puts them, what the
 // mouse and the wheel of the browser itself do over them, and what hydration keeps.
 import { Component, ViewEncapsulation, signal, viewChild } from '@angular/core';
 import { bootstrapApplication, provideClientHydration, type BootstrapContext } from '@angular/platform-browser';
@@ -208,7 +208,7 @@ describe('hydration of the shell', () => {
       selector: 'app-root',
       imports: [Panel, Wireloom],
       template: `
-        <wire-loom forceColorMode="dark" attributionPosition="top-center" style="height: 300px">
+        <wire-loom forceColorMode="dark" style="height: 300px">
           <wl-panel position="center-right">tools</wl-panel>
         </wire-loom>
       `,
@@ -226,14 +226,10 @@ describe('hydration of the shell', () => {
     const elements = () => [...document.querySelectorAll('app-root, app-root *')];
     const server = elements();
     const classes = () =>
-      ['wire-loom', 'wl-panel', '.angular-flow__attribution'].map((selector) =>
+      ['wire-loom', 'wl-panel'].map((selector) =>
         [...(document.querySelector(selector)?.classList ?? [])].sort().join(' '),
       );
-    const expected = [
-      'angular-flow dark wl-flow',
-      'angular-flow__panel center right',
-      'angular-flow__attribution angular-flow__panel center top',
-    ];
+    const expected = ['angular-flow dark wl-flow', 'angular-flow__panel center right'];
     expect(classes()).toEqual(expected);
     expect(document.querySelector('[ngh]')).not.toBeNull();
 

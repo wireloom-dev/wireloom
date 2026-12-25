@@ -14,7 +14,6 @@ export const translated: FlowMessages = {
   'minimap.ariaLabel': 'QQ karte',
   'handle.ariaLabel': 'QQ anschluss',
   'flow.ariaLabel': 'QQ plan',
-  'attribution.ariaLabel': 'QQ herkunft: xyflow',
   'node.ariaLabel': ({ id }) => `QQ knoten ${id}`,
   'node.ariaRoleDescription': 'QQ knoten',
   'edge.ariaLabel': ({ id }) => `QQ kante ${id}`,

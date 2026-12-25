@@ -79,9 +79,8 @@ async function scan(page: Page): Promise<string[]> {
     violation.nodes.flatMap(({ target, html }) => {
       const element = target.join(' ');
       if (violation.id === 'color-contrast') {
-        // The known findings of e2e/a11y, matched by the element as scan.spec.ts does: the attribution link (G1), a
-        // button a page puts into a panel or a toolbar (G14), the label of an edge (G15).
-        if (html.includes('aria-label="xyflow attribution"')) return [];
+        // The known findings of e2e/a11y, matched by the element as scan.spec.ts does: a button a page puts into a panel
+        // or a toolbar (G14), the label of an edge (G15).
         if (html.startsWith('<button type="button">')) return [];
         if (element.includes('.angular-flow__edge-textwrapper')) return [];
       }

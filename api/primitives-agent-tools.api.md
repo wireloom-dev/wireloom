@@ -28,7 +28,6 @@ import { NodeChange } from '@wireloom/kernel';
 import { NodeGeometry } from '@wireloom/kernel';
 import { NodeHandleBounds } from '@wireloom/kernel';
 import { NodeOrigin } from '@wireloom/kernel';
-import { PanelPosition } from '@wireloom/kernel';
 import { PanOnScrollMode } from '@wireloom/kernel';
 import { Position } from '@wireloom/kernel';
 import { Provider } from '@angular/core';

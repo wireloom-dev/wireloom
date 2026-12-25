@@ -14,8 +14,6 @@ const names = {
   nodeTypes: PROPERTY,
   edgeTypes: PROPERTY,
   connectionLineComponent: PROPERTY,
-  attributionPosition: ATTRIBUTE,
-  proOptions: PROPERTY,
   forceColorMode: ATTRIBUTE,
   connectionLineStyle: PROPERTY,
   connectionLineContainerStyle: PROPERTY,

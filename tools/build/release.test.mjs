@@ -13,10 +13,12 @@ import {
   distTag,
   needsApproval,
   pendingChangesets,
+  readPackages,
   releaseNotes,
   releasePlan,
   releaseProblems,
 } from './release.mjs';
+import { firstManifest, knowsTrust, trustArguments } from './npm-setup.mjs';
 import { root } from './run.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'wireloom-release-test-'));
@@ -152,8 +154,31 @@ it('has a release workflow only a person can start, that publishes behind the en
   assert.match(triggers, /workflow_dispatch:/);
   assert.doesNotMatch(triggers, /\b(push|pull_request|schedule|workflow_run|workflow_call|release):/);
   const [rehearse, publish] = workflow.split(/\n {2}publish:\n/);
-  assert.doesNotMatch(rehearse, /npm publish|id-token|NPM_TOKEN/);
+  assert.doesNotMatch(rehearse, /npm publish|id-token/);
+  // npm knows the workflow itself, so there is no secret somebody could take.
+  assert.doesNotMatch(workflow, /NPM_TOKEN|NODE_AUTH_TOKEN|secrets\./);
+  assert.match(publish, /id-token: write/);
   assert.match(publish, /environment: npm-release/);
   assert.match(publish, /if: \$\{\{ !inputs\.dry_run/);
   assert.match(publish, /npm publish .*--provenance/);
+});
+
+it('sets npm up for the workflow that publishes, and for nothing else', () => {
+  const args = trustArguments('@wireloom/core').join(' ');
+  assert.match(
+    args,
+    /^trust github @wireloom\/core --file release\.yml --repo wireloom-dev\/wireloom --env npm-release /,
+  );
+  assert.match(readFileSync(join(root, '.github/workflows/release.yml'), 'utf8'), /environment: npm-release/);
+  const first = firstManifest({ pkg: 'core', name: '@wireloom/core' });
+  assert.equal(first.version, '0.0.0');
+  assert.equal(first.repository.url, 'git+https://github.com/wireloom-dev/wireloom.git');
+  assert.deepEqual(['11.14.2', '11.15.0', '12.0.0', '10.99.0'].map(knowsTrust), [false, true, true, false]);
+});
+
+it('publishes every package but the schematics, which are inside of the core', () => {
+  assert.deepEqual(
+    readPackages().filter((entry) => entry.private),
+    [],
+  );
 });

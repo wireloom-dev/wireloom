@@ -101,6 +101,7 @@ const prose = new Map([
       ),
   ],
   ['built-in edge types, also exported', (row) => row.upstream.split(', ').every((name) => directive(name))],
+  ['none', (row) => !tagged('wire-loom').inputs.has(row.upstream)],
   ['attributes of the element', () => true],
   ['`aria-label` on the element', () => true],
   ['projected content', () => true],

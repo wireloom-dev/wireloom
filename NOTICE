@@ -1,7 +1,8 @@
 Wireloom
 
 Parts of this software are derived from the projects below: data types and field names, algorithms
-ported into the kernel, the stylesheet and the vendored test suite. Each ported file names its source.
+ported into the kernel, the stylesheet, the vendored test suite, and test pages in apps/examples that
+repeat upstream's example pages. Each ported file of the library names its source.
 
 --------------------------------------------------------------------------------
 xyflow (https://github.com/xyflow/xyflow) - MIT License

@@ -21,7 +21,7 @@ With edges on a [canvas or WebGL](/guides/plugins-renderer-canvas) one tab stop 
 
 ## Texts
 
-Every text comes from one table. Replace it with `withMessages()` for the application or `[ariaLabelConfig]` for one flow (3.1.2). A message that depends on something is a function: `edge.ariaLabel` gets `id`, `source` and `target`. The direction of a move arrives as `up`, `down`, `left` or `right`, for you to translate. Keep the word `xyflow` in `attribution.ariaLabel`: it is what the link shows, and who speaks to the computer says what they see (2.5.3).
+Every text comes from one table. Replace it with `withMessages()` for the application or `[ariaLabelConfig]` for one flow (3.1.2). A message that depends on something is a function: `edge.ariaLabel` gets `id`, `source` and `target`. The direction of a move arrives as `up`, `down`, `left` or `right`, for you to translate.
 
 A `<wl-control-button>` with a command and no `ariaLabel` is named by the message `command.<id>`, else by the English title of the command.
 

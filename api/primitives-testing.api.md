@@ -44,7 +44,6 @@ import { NodeHandleBounds } from '@wireloom/kernel';
 import { NodeOrigin } from '@wireloom/kernel';
 import { OnConnectStartParams } from '@wireloom/kernel';
 import { OutputEmitterRef } from '@angular/core';
-import { PanelPosition } from '@wireloom/kernel';
 import { PanOnScrollMode } from '@wireloom/kernel';
 import { PointerSample as PointerSample_2 } from '@wireloom/kernel';
 import { Position } from '@wireloom/kernel';

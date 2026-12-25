@@ -116,7 +116,9 @@ export const features = [
       // Fit view, instance, shell
       ...inputs('WP-160', 'fitView', 'fitViewOptions'),
       row('onInit', '(init)', 'WP-170', 'Payload is the flow instance.'),
-      ...inputs('WP-180', 'attributionPosition', 'proOptions', 'forceColorMode'),
+      ...inputs('WP-180', 'forceColorMode'),
+      row('attributionPosition', 'none', 'WP-180', 'There is no attribution in a flow.'),
+      row('proOptions', 'none', 'WP-180', 'Its only option hides the attribution.'),
       row('debug', '[debug]', 'WP-100', 'Logs every transaction with origin, label and changes.'),
     ],
   },
@@ -408,6 +410,7 @@ const deviations = {
   'Controls, ControlButton': '62, 63',
   'MiniMap: nodeColor, nodeStrokeColor, nodeBorderRadius, nodeStrokeWidth, nodeComponent, bgColor, maskColor, maskStrokeColor, maskStrokeWidth, position, pannable, zoomable, inversePan, zoomStep, offsetScale, width, height, ariaLabel': '65',
   attributionPosition: '66',
+  proOptions: '66',
   experimental_useOnNodesChangeMiddleware: '8',
   experimental_useOnEdgesChangeMiddleware: '8',
   useReactFlowStoreApi: '9',

@@ -1,6 +1,6 @@
 {
   "name": "@wireloom/primitives",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.0",
   "description": "The runtime and the headless directives of Wireloom.",
   "license": "MIT",
   "sideEffects": false,
@@ -9,7 +9,7 @@
     "@angular/core": ">=22.2.0 <23.0.0"
   },
   "dependencies": {
-    "@wireloom/kernel": "0.0.0"
+    "@wireloom/kernel": "1.0.0-rc.0"
   },
   "exports": {
     ".": "./src/public-api.ts",

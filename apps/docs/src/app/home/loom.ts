@@ -33,7 +33,6 @@ import { Weaving } from './weaving';
       [autoPanOnNodeDrag]="false"
       [autoPanOnConnect]="false"
       [autoPanOnNodeFocus]="false"
-      attributionPosition="bottom-right"
     >
       <wl-panel position="bottom-left">
         <button type="button" class="quiet" (click)="weaving.thread()">Thread it again</button>

@@ -97,7 +97,7 @@ packages/
     src/lib/
       flow/  types/                                                        frozen by WP-001
       viewport/  pane/  nodes/  edges/  handle/  connection-line/  reconnect/  selection/
-      portals/  panel/  attribution/  color-mode/  a11y/
+      portals/  panel/  color-mode/  a11y/
     background/ controls/ minimap/ node-resizer/ node-toolbar/ edge-toolbar/ testing/
     styles/
   schematics/  plugins/  layout/  routing/  renderers/  compute/  collab/  devtools/  elements/
@@ -332,7 +332,7 @@ The template of `<wire-loom>` is fixed by WP-001 and composes primitives; each p
       marquee rectangle    (WP-140)   div[wlKitSelectionBox] · wlSelectionBox, during a marquee
     outlet: root           (WP-121)   display: contents
   projected content: background, controls, minimap, panels, node and edge templates
-  attribution (WP-180) · accessibility descriptions and live region (WP-150)
+  accessibility descriptions and live region (WP-150)
 ```
 
 Internal structural components use attribute selectors on native elements so the DOM matches upstream class for class; public components use `wl-` element selectors.

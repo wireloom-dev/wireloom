@@ -2,7 +2,7 @@ export const epic = {
   slug: 'shell-portals-theming',
   title: 'Shell, portals and theming',
   goal:
-    'The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels, attribution and colour mode.',
+    'The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels and colour mode.',
   workPackages: ['WP-002', 'WP-121', 'WP-180'],
   stories: [
     {
@@ -197,13 +197,12 @@ export const epic = {
       id: 'US-180-03',
       kind: 'parity',
       as: 'app-developer',
-      title: 'An attribution I can move or hide',
-      want: 'the attribution of the flow at a position I choose, with the opt-out upstream offers',
-      so: 'the credit is shown where it does not cover my own controls',
+      title: 'A flow without a link to somebody else',
+      want: 'a flow that shows nothing but my diagram and my controls',
+      so: 'my application does not name a project it does not use',
       acceptance: [
-        'The attribution is a panel at `attributionPosition`, which accepts every panel position and defaults to `bottom-right`, with the class `angular-flow__attribution`.',
-        '`proOptions` with `hideAttribution` removes it, as upstream.',
-        'Its text and its link are the ones recorded by decisions D1 and D2.',
+        'A flow has no attribution, and neither `attributionPosition` nor `proOptions` (decision D2 of 2026-12-25).',
+        'The licence notices of xyflow are in `NOTICE`, in the README of each package and in each derived file.',
       ],
     },
   ],

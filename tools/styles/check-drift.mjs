@@ -32,6 +32,12 @@ const OWN = [
   '.angular-flow__controls.vertical wl-control-button:not(:last-child) > .angular-flow__controls-button',
   '.angular-flow__controls.horizontal wl-control-button:not(:last-child) > .angular-flow__controls-button',
 ];
+/** What upstream has and the kit leaves out, on purpose: there is no attribution (docs/adr/0033, row 66). */
+const LEFT_OUT = [
+  /^selector \S+ \S+ \.angular-flow__attribution( a)?$/,
+  /^custom property --xy-attribution-background-color(-default)?$/,
+  /^value .* \{ --xy-attribution-background-color-default:/,
+];
 /** Default colours of the kit that are not upstream's, on purpose (docs/adr/0033, row 74). */
 const OWN_VALUES = ['--xy-edge-stroke-selected-default'];
 const isOwn = (fact) =>
@@ -78,7 +84,9 @@ export function checkDrift({ upstream = pinnedUpstream(), fork = FORK } = {}) {
     const theirs = facts(join(upstream, file));
     const ours = facts(join(fork, file));
     return [
-      ...[...theirs].filter((fact) => !ours.has(fact) && !isOwn(fact)).map((fact) => ({ file, kind: 'missing', fact })),
+      ...[...theirs]
+        .filter((fact) => !ours.has(fact) && !isOwn(fact) && !LEFT_OUT.some((left) => left.test(fact)))
+        .map((fact) => ({ file, kind: 'missing', fact })),
       ...[...ours].filter((fact) => !theirs.has(fact) && !isOwn(fact)).map((fact) => ({ file, kind: 'added', fact })),
     ];
   });

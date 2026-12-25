@@ -90,8 +90,6 @@ describe('wlFlow', () => {
     const kitOnly = Object.keys(optionDefaults).filter((name) => !inputs.has(name));
     expect(kitOnly).toMatchInlineSnapshot(`
       [
-        "attributionPosition",
-        "proOptions",
         "forceColorMode",
         "connectionLineStyle",
         "connectionLineContainerStyle",

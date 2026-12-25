@@ -5,7 +5,7 @@ Decisions only the repository owner can make. Each open one has a recommended de
 | # | Decision | State | Decide before |
 |---|---|---|---|
 | D1 | Product name, npm scope, selector prefix | **Decided 2026-12-23: Wireloom** (`@wireloom/*`, `<wire-loom>`, prefix `wl`) | done |
-| D2 | Licence and xyflow attribution | Open. Default: MIT; ship the upstream notice; keep an attribution link to xyflow with the same opt-out upstream offers | WP-000 |
+| D2 | Licence and xyflow attribution | Attribution **decided 2026-12-25: no link to xyflow in the flows; the licence notices stay**. Licence open, default MIT | WP-000 |
 | D3 | Engine strategy | **Decided 2026-12-23: an Angular-native engine. xyflow is the reference, not a dependency** ([ADR-0011](../docs/adr/0011-angular-native-engine.md)) | done |
 | D4 | Workspace tooling | Open. Default: Angular CLI + pnpm workspaces, no Nx | WP-000 |
 | D5 | Repository hosting, remote and CI | Open. Default: a private GitHub repository with Actions | first parallel wave (after WP-001) |
@@ -38,7 +38,7 @@ xyflow is MIT, Copyright (c) 2019-2025 webkid GmbH. Nothing of it is a dependenc
 
 MIT for this project keeps that simple.
 
-React Flow renders a small attribution link and asks users to keep it unless they support the project. Recommended: keep an attribution to xyflow by default with the same `proOptions.hideAttribution` opt-out. The design, the behaviour and the tests that prove this library come from their work.
+React Flow renders a small attribution link. Decided 2026-12-25 by the owner: this library shows none, and has neither `attributionPosition` nor `proOptions`. The credit stays where the licence wants it: `NOTICE`, the README of each package and the header of each derived file.
 
 ## D3 · Engine strategy (decided)
 

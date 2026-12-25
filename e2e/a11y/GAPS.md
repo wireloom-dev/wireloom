@@ -47,13 +47,13 @@ and page structure do not concern what a library of diagrams renders.
 
 | Gap | Element | Criterion | What was wrong | Change | Test |
 |---|---|---|---|---|---|
-| G1 | attribution link | 1.4.3 | #999999: 2.84:1 on white, 4.3:1 in dark mode | #707070 and #a0a0a0 (row 74) | `scan.spec.ts` |
+| G1 | attribution link | 1.4.3 | too faint | the link is not there any more (row 66) | `wireloom.spec.ts` |
 | G2 | selected node, selected edge | 2.4.7 | the focus changed nothing | an outline for the keyboard focus, a wider edge | `walkthroughs.spec.ts` |
 | G3 | node in forced colours | 2.4.7 | the shadow is dropped and the outline was off | with G2 | `walkthroughs.spec.ts` |
 | G4 | node | 4.1.2 | a focusable `group` without a name | `ariaLabel`, else `data.label`, else the message `node.ariaLabel` (row 67) | `names.spec.ts`, `node-wrapper.spec.ts` |
 | G5 | flow | 4.1.2 | `role="application"` without a name | the message `flow.ariaLabel`; `aria-label` of the application wins | `names.spec.ts`, `wireloom.spec.ts` |
 | G6 | box around the selected nodes | 4.1.2 | took the focus without a role and a name | a `group` with the message `selection.ariaLabel` | `names.spec.ts` |
-| G7 | edge, attribution, role descriptions | 3.1.2 | English whatever the message table held | messages for all of them | `names.spec.ts` |
+| G7 | edge, role descriptions | 3.1.2 | English whatever the message table held | messages for all of them | `names.spec.ts` |
 | G8 | `<wl-control-button>` with a command | 3.1.2 | named by the English title of the command | the message `command.<id>` comes first | `names.spec.ts`, `controls.spec.ts` |
 | G9 | animated edge and connection line | 2.2.2 | ran for ever, also with reduced motion | the dashes stand still | `motion.spec.ts` |
 | G10 | viewport transition with a `duration` | 2.3.3 | animated with reduced motion | it is there at once (row 73) | `motion.spec.ts` |

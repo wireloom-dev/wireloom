@@ -9,7 +9,7 @@ import {
   type OnChanges,
   type Type,
 } from '@angular/core';
-import type { ColorMode, Edge, EdgeMarkerType, Node, PanelPosition, StyleDeclarations } from '@wireloom/kernel';
+import type { ColorMode, Edge, EdgeMarkerType, Node, StyleDeclarations } from '@wireloom/kernel';
 import {
   EdgesState,
   FlowAnnouncer,
@@ -20,11 +20,9 @@ import {
   WlPortalOutlet,
   injectConnection,
   injectExtensions,
-  type ProOptions,
   type WireloomInstance,
 } from '@wireloom/primitives';
 import { A11yDescriptions } from '../a11y/a11y-descriptions';
-import { Attribution } from '../attribution/attribution';
 import { injectColorModeClass } from '../color-mode/inject-color-mode';
 import { ConnectionLine } from '../connection-line/connection-line';
 import { EdgeRenderer } from '../edges/edge-renderer';
@@ -55,7 +53,6 @@ import { FlowViewport } from '../viewport/flow-viewport';
   exportAs: 'wireloom',
   imports: [
     A11yDescriptions,
-    Attribution,
     ConnectionLine,
     EdgeRenderer,
     FlowRenderer,
@@ -251,20 +248,6 @@ export class Wireloom<N extends Node = Node, E extends Edge = Edge> implements O
   readonly connectionLineComponent = input<Type<unknown>>();
 
   /**
-   * The corner of the attribution.
-   *
-   * @default `'bottom-right'`
-   */
-  readonly attributionPosition = input<PanelPosition>();
-
-  /**
-   * Options of the attribution, as upstream.
-   *
-   * @default `{}`
-   */
-  readonly proOptions = input<ProOptions>();
-
-  /**
    * Draws the flow in light or dark colours, whatever the page uses.
    *
    * @default the colour scheme of the page
@@ -320,9 +303,6 @@ export class Wireloom<N extends Node = Node, E extends Edge = Edge> implements O
   protected readonly selectionBox = computed(() => this.selection.rect() !== null);
   /** Whether the box around the selected nodes is there. */
   protected readonly nodesSelection = this.selection.boxActive;
-  private readonly pro = inject(FlowOptions).get('proOptions');
-  /** Whether the attribution is shown. */
-  protected readonly attribution = computed(() => !this.pro().hideAttribution);
 
   private readonly nodeBinding = inject(NodesState).connectArray({
     value: this.nodes,

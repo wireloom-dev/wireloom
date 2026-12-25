@@ -5,11 +5,19 @@ For the owner of the repository. A release cannot be taken back: npm does not le
 ## Set up once
 
 1. **A public repository on GitHub.** npm attaches provenance only to what a public repository builds. With a private repository the workflow stops before it publishes.
-2. **The npm organisation `wireloom`**, owned by you, with two-factor authentication. Whether the name is free has not been checked, on purpose.
-3. **An environment named `npm-release`** (Settings, Environments) with you as a **required reviewer**, and `main` as the only branch that may deploy to it. The workflow refuses to publish when the environment has no reviewer: GitHub would create a missing environment without any protection. Required reviewers exist for public repositories on every plan, and for private ones only on GitHub Enterprise.
+2. **The npm organisation `wireloom`**, owned by you, with two-factor authentication on your account.
+3. **An environment named `npm-release`** (Settings, Environments) with you as a **required reviewer**, and `main` as the only branch that may deploy to it. It exists since 2026-12-25. The workflow refuses to publish when the environment has no reviewer.
 4. **Protect `main`**, so only reviewed commits reach it.
-5. **The first publication needs a token**, because npm can set up trusted publishing only for a package that exists. Create a granular access token limited to the `wireloom` organisation with a short life, and store it as the secret `NPM_TOKEN` **of the environment**, not of the repository.
-6. **After the first release**, add a trusted publisher to each published package on npmjs.com (your repository, workflow `release.yml`, environment `npm-release`), then delete the token and the secret. Disallow token publishing for the packages.
+5. **Let npm trust the workflow.** There is no token, here or on GitHub: npm ends direct publishing with tokens in January 2027. On your computer, in this repository, at most two days before the first release:
+
+   ```sh
+   npm login
+   node tools/build/npm-setup.mjs           # says what it would do
+   node tools/build/npm-setup.mjs --apply
+   ```
+
+   npm can trust a workflow only for a package that exists, so the script publishes an empty `0.0.0` of each package first. npm asks for the second factor in the browser; there you can skip it for the next five minutes. Until 1.0.0 is out, an install without a tag finds that empty version.
+6. **After the first release**, open the settings of each package on npmjs.com and choose "Require two-factor authentication and disallow tokens".
 
 ## Each release
 

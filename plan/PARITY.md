@@ -128,9 +128,9 @@ A row is implemented when its work package is done; `node tools/plan/board.mjs` 
 | `fitView` | `[fitView]` | [WP-160](work-packages/WP-160-fit-view.md) | Deviates: ADR-0033, 49, 50, 53. |
 | `fitViewOptions` | `[fitViewOptions]` | [WP-160](work-packages/WP-160-fit-view.md) |  |
 | `onInit` | `(init)` | [WP-170](work-packages/WP-170-composition-api.md) | Payload is the flow instance. |
-| `attributionPosition` | `[attributionPosition]` | [WP-180](work-packages/WP-180-shell-misc.md) | Deviates: ADR-0033, 66. |
-| `proOptions` | `[proOptions]` | [WP-180](work-packages/WP-180-shell-misc.md) |  |
 | `forceColorMode` | `[forceColorMode]` | [WP-180](work-packages/WP-180-shell-misc.md) |  |
+| `attributionPosition` | `none` | [WP-180](work-packages/WP-180-shell-misc.md) | There is no attribution in a flow. Deviates: ADR-0033, 66. |
+| `proOptions` | `none` | [WP-180](work-packages/WP-180-shell-misc.md) | Its only option hides the attribution. Deviates: ADR-0033, 66. |
 | `debug` | `[debug]` | [WP-100](work-packages/WP-100-flow-runtime.md) | Logs every transaction with origin, label and changes. |
 
 ## Flow features that exist only in Svelte Flow 2 or Vue Flow 2

@@ -5,7 +5,6 @@
   {"name":"insert-step","group":"Made with it","title":"Grow a workflow from its edges","line":"Press a plus on an edge, and a step goes between the two others.","guide":"custom-edges"},
   {"name":"first-steps","group":"First steps","title":"Drag, connect, select","line":"Two signals and one element. The buttons change the signals, and the flow follows.","guide":"getting-started"},
   {"name":"declarative-basic","group":"First steps","title":"The template is the diagram","line":"Nodes, handles and edges as directives on your own elements, without an array.","guide":"authoring-modes"},
-  {"name":"overview","group":"First steps","title":"Everything of the kit","line":"Every built-in node and edge type, the minimap, the controls and the background.","guide":"core-concepts"},
   {"name":"routed-edges","group":"Edges","title":"Edges that walk around nodes","line":"Drag a node into the way of an edge. It takes another route, and crosses the others on bridges.","guide":"plugins-routing"},
   {"name":"editable-edges-points","group":"Edges","title":"Bend an edge by hand","line":"Pull an edge anywhere to give it a corner, and drag the corner again.","guide":"plugins-editable-edges"},
   {"name":"edge-toolbar","group":"Edges","title":"Tools on an edge","line":"A toolbar that stays with its edge and keeps its size while you zoom.","guide":"custom-edges"},

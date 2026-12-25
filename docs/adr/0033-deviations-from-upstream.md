@@ -106,20 +106,20 @@ We keep these, on purpose. "Upstream" is React Flow where no other library is na
 | 63 | The controls are a `div` with a name | The element has `role="group"` | Without a role it may not have a name. |
 | 64 | The minimap uses `geometricPrecision` outside Chrome | Always `crispEdges` | The server does not know the browser. |
 | 65 | An `ariaLabel` of `null` on the minimap falls back to the message | It gives no title | There is a way to leave the title out. |
-| 66 | The attribution asks, in `data-message` and in the console, for a subscription to hide it | Neither | The subscription is for their library. |
+| 66 | A small link to xyflow in a corner of every flow, `attributionPosition` and `proOptions` to move or hide it | There is none, and neither input | Owner's decision of 2026-12-25 (D2). The credit is in `NOTICE`, in the README of each package and in each file that is derived from xyflow. |
 
 ### Accessibility
 
 | # | Upstream | Here | Why |
 |---|---|---|---|
-| 67 | A node without `ariaLabel`, the flow and the box around the selected nodes have no name; "Edge from a to b", the role descriptions and the name of the attribution are English | A node is named by a `data.label` that is text, else by its id; every name comes from the message table | WCAG 4.1.2 and 3.1.2. |
+| 67 | A node without `ariaLabel`, the flow and the box around the selected nodes have no name; "Edge from a to b", and the role descriptions are English | A node is named by a `data.label` that is text, else by its id; every name comes from the message table | WCAG 4.1.2 and 3.1.2. |
 | 68 | After a deletion with the keyboard the focus is on the page | On the next node or edge, or the flow | WCAG 2.4.3. After a click it is as upstream. |
 | 69 | Only a move with the arrow keys is announced | Also what was selected with the focus in the flow, connected and deleted, and the zoom after a button of the controls | WCAG 4.1.3. |
 | 70 | The lock button does not say its state | `aria-pressed`, true while the flow is interactive | WCAG 4.1.2. |
 | 71 | The minimap is for the pointer | A `pannable` one takes the focus and the arrow keys move the view | WCAG 2.1.1. |
 | 72 | A node that is outside the view and gets the focus from the keyboard is centred, an edge is not | An edge as well | WCAG 2.4.11. |
 | 73 | A `duration` animates the viewport, and animated edges run, whatever the system asks | With `prefers-reduced-motion: reduce` the viewport is there at once, and the dashes stand still | WCAG 2.2.2 and 2.3.3. |
-| 74 | Attribution `#999`; selected edge in dark mode `#727272`; the focus looks like the selection | `#707070` and `#a0a0a0`; `#8a8a8a`; an outline and a wider edge for the focus of the keyboard; stronger lines with `prefers-contrast: more` | WCAG 1.4.3, 1.4.1, 2.4.7, 1.4.11. |
+| 74 | Selected edge in dark mode `#727272`; the focus looks like the selection | `#8a8a8a`; an outline and a wider edge for the focus of the keyboard; stronger lines with `prefers-contrast: more` | WCAG 1.4.3, 1.4.1, 2.4.7, 1.4.11. |
 
 ### Taken over from later versions
 
@@ -132,7 +132,6 @@ The pin stays where it is. These points follow a later version of React Flow, be
 | 77 | A drag that comes back to its handle starts a connection of two clicks | It starts none. With `connectionDragThreshold` 0 a press that does not move still does, which 13.1.0 has lost | 13.1.0 |
 | 78 | A modifier whose release the page did not hear stays held until the window loses the focus | It comes up with the next key, or with a press of the mouse or a turn of the wheel in a flow, that says so. A finger and a pen say nothing reliable | 13.1.0 |
 | 79 | The first release after a match forgets all keys | A combination ends when one of its own keys comes up, and the modifiers that are still down count for the next one: `Control+z` twice without releasing Control, `Shift` while another key comes and goes | 13.1.0 |
-| 80 | The text of the attribution can be selected | It cannot | 13.1.0 |
 
 ## Consequences
 

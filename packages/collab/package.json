@@ -1,7 +1,6 @@
 {
   "name": "@wireloom/collab",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0-rc.0",
   "description": "Real-time collaboration for Wireloom.",
   "license": "MIT",
   "sideEffects": [
@@ -10,9 +9,9 @@
   "peerDependencies": {
     "@angular/common": ">=22.2.0 <23.0.0",
     "@angular/core": ">=22.2.0 <23.0.0",
-    "@wireloom/core": "0.0.0",
-    "@wireloom/kernel": "0.0.0",
-    "@wireloom/primitives": "0.0.0",
+    "@wireloom/core": "1.0.0-rc.0",
+    "@wireloom/kernel": "1.0.0-rc.0",
+    "@wireloom/primitives": "1.0.0-rc.0",
     "yjs": "^13.6.0"
   },
   "peerDependenciesMeta": {

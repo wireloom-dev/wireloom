@@ -76,7 +76,7 @@ jobs:
     environment: npm-release
     permissions:
       contents: write # the tag and the GitHub release
-      id-token: write # provenance
+      id-token: write # who this is, for npm, and provenance
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -91,8 +91,7 @@ jobs:
           echo "npm refuses provenance for a private repository: RELEASING.md" >&2
           exit 1
       - name: Publish the rehearsed tarballs
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        # No token: npm trusts this workflow in this environment (tools/build/npm-setup.mjs).
         run: |
           tag="$(node -p "require('./plan.json').tag")"
           for file in $(node -p "require('./plan.json').tarballs.join(' ')"); do

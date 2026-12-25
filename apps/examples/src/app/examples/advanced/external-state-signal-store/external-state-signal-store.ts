@@ -15,7 +15,6 @@ import { FlowStore } from './flow-store';
     <div class="advanced">
       <wire-loom
         fitView
-        attributionPosition="top-right"
         [nodes]="store.nodes()"
         [edges]="store.edges()"
         (nodesChange)="store.setNodes($event)"

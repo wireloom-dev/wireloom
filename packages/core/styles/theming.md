@@ -73,7 +73,6 @@ Global stylesheets need no prefix.
 
 | Property | Default held in | Light | Dark |
 |---|---|---|---|
-| `--xy-attribution-background-color` | `--xy-attribution-background-color-default` | `rgba(255, 255, 255, 0.5)` | `rgba(150, 150, 150, 0.25)` |
 | `--xy-background-color` | `--xy-background-color-default` | `transparent` | `#141414` |
 | `--xy-background-pattern-color` | `--xy-background-pattern-cross-color-default` | `#e2e2e2` | `#333` |
 | `--xy-background-pattern-color` | `--xy-background-pattern-dots-color-default` | `#91919a` | `#555` |

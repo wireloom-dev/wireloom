@@ -24,11 +24,7 @@ const ORDER = [
   'Fit View',
   'Toggle Interactivity',
   'Mini Map',
-  'xyflow attribution',
 ];
-/** WebKit keeps the Tab key off links, as Safari does unless the user asks otherwise. */
-const orderIn = (browser: string, order: readonly string[]): string[] =>
-  order.filter((stop) => browser !== 'webkit' || stop !== 'xyflow attribution');
 
 const state = async (page: Page): Promise<State> =>
   JSON.parse((await page.getByTestId('state').getAttribute('data-state')) ?? '') as State;
@@ -62,9 +58,9 @@ function observer(page: Page) {
   };
 }
 
-test('the focus order, element by element', async ({ page, browserName }) => {
+test('the focus order, element by element', async ({ page }) => {
   await open(page, own.walkthrough);
-  expect(await tabOrder(page)).toEqual(orderIn(browserName, ORDER));
+  expect(await tabOrder(page)).toEqual(ORDER);
 });
 
 for (const mode of MODES) {
@@ -221,18 +217,15 @@ test('goes on from a button that got disabled', async ({ page }) => {
 });
 
 // The toolbar is rendered outside of the viewport, so its button comes after every node and not after its own (G16).
-test('the focus order of the additional components, element by element', async ({ page, browserName }) => {
+test('the focus order of the additional components, element by element', async ({ page }) => {
   await open(page, own.components);
   const controls = ['Zoom In', 'Zoom Out', 'Fit View', 'Toggle Interactivity'];
-  expect(await tabOrder(page)).toEqual(
-    orderIn(browserName, [
-      ...['edge a-b', 'edge b-c', 'node a', 'node b', 'node c', 'Copy'],
-      // The button that deletes is disabled, because nothing is selected.
-      ...controls,
-      'Help',
-      ...controls,
-      'Mini Map',
-      'xyflow attribution',
-    ]),
-  );
+  expect(await tabOrder(page)).toEqual([
+    ...['edge a-b', 'edge b-c', 'node a', 'node b', 'node c', 'Copy'],
+    // The button that deletes is disabled, because nothing is selected.
+    ...controls,
+    'Help',
+    ...controls,
+    'Mini Map',
+  ]);
 });

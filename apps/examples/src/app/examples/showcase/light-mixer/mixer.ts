@@ -53,7 +53,8 @@ export class Mixer {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.view?.cancelAnimationFrame(this.frame);
+      // The window of the server knows no frames, and none was asked for there.
+      if (this.frame !== 0) this.view?.cancelAnimationFrame(this.frame);
       this.watcher?.disconnect();
     });
   }

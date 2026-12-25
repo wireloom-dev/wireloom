@@ -154,7 +154,6 @@ pre {
   --xy-minimap-node-background-color: var(--ink-soft);
   --xy-edge-label-background-color: var(--sheet);
   --xy-edge-label-color: var(--ink);
-  --xy-attribution-background-color: transparent;
   font-family: var(--text);
 }
 

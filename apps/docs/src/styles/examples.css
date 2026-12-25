@@ -80,7 +80,7 @@
 }
 
 /* What lies on a flow is one bar of glass. */
-.example .angular-flow__panel:not(.angular-flow__attribution, .angular-flow__controls, .angular-flow__minimap, .show *) {
+.example .angular-flow__panel:not(.angular-flow__controls, .angular-flow__minimap, .show *) {
   padding: 5px;
   border-radius: 12px;
   color: var(--ink);
@@ -219,9 +219,6 @@
   color: var(--ink);
 }
 
-.example .angular-flow .angular-flow__panel.angular-flow__attribution {
-  background: none;
-}
 .example .provider-page code {
   color: inherit;
   background: none;

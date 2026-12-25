@@ -415,7 +415,6 @@ export const defaultAriaLabelConfig: {
     'minimap.ariaLabel': string;
     'handle.ariaLabel': string;
     'flow.ariaLabel': string;
-    'attribution.ariaLabel': string;
     'node.ariaLabel': (input: {
         id: string;
     }) => string;

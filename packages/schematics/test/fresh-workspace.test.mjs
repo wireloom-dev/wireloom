@@ -13,8 +13,8 @@ import {
   readdirSync,
   realpathSync,
   rmSync,
-  rmdirSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { createServer } from 'node:http';
@@ -170,7 +170,7 @@ before(async () => {
 
 after(() => {
   // The links first, one by one: nothing that removes the workspace may walk into the repository.
-  for (const link of links) rmdirSync(link);
+  for (const link of links) unlinkSync(link);
   rmSync(temporary, { recursive: true, force: true, maxRetries: 5 });
 });
 

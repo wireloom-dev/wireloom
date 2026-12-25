@@ -3448,7 +3448,7 @@
     {
       "id": "WP-180",
       "slug": "shell-misc",
-      "title": "Panel, attribution and colour mode",
+      "title": "Panel and colour mode",
       "wave": 3,
       "role": "agent",
       "kind": "feature",
@@ -3461,10 +3461,9 @@
       ],
       "owns": [
         "packages/core/src/lib/panel/**",
-        "packages/core/src/lib/attribution/**",
         "packages/core/src/lib/color-mode/**"
       ],
-      "summary": "The small pieces of the xyflow-compatible component around the graph: the panel, the attribution and the colour mode.",
+      "summary": "The small pieces of the xyflow-compatible component around the graph: the panel and the colour mode.",
       "upstream": [
         "react:components/Panel",
         "react:components/Attribution",
@@ -3481,7 +3480,6 @@
       ],
       "deliverables": [
         "`<wl-panel position>` with the upstream positions and classes.",
-        "Attribution with `attributionPosition` and `proOptions`. Its text and link are decided with D1 and D2.",
         "Colour mode: `forceColorMode` as a class on the flow element; no script is needed on the server."
       ],
       "acceptance": [
@@ -7418,22 +7416,22 @@
           "note": "Payload is the flow instance."
         },
         {
-          "upstream": "attributionPosition",
-          "angular": "[attributionPosition]",
-          "wp": "WP-180",
-          "note": "Deviates: ADR-0033, 66."
-        },
-        {
-          "upstream": "proOptions",
-          "angular": "[proOptions]",
-          "wp": "WP-180",
-          "note": ""
-        },
-        {
           "upstream": "forceColorMode",
           "angular": "[forceColorMode]",
           "wp": "WP-180",
           "note": ""
+        },
+        {
+          "upstream": "attributionPosition",
+          "angular": "none",
+          "wp": "WP-180",
+          "note": "There is no attribution in a flow. Deviates: ADR-0033, 66."
+        },
+        {
+          "upstream": "proOptions",
+          "angular": "none",
+          "wp": "WP-180",
+          "note": "Its only option hides the attribution. Deviates: ADR-0033, 66."
         },
         {
           "upstream": "debug",
@@ -15979,7 +15977,7 @@
     {
       "slug": "shell-portals-theming",
       "title": "Shell, portals and theming",
-      "goal": "The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels, attribution and colour mode.",
+      "goal": "The pieces around the graph: stylesheets and themes, content rendered in another layer without moving DOM, panels and colour mode.",
       "workPackages": [
         "WP-002",
         "WP-121",
@@ -16229,18 +16227,17 @@
           "id": "US-180-03",
           "kind": "parity",
           "as": "app-developer",
-          "title": "An attribution I can move or hide",
-          "want": "the attribution of the flow at a position I choose, with the opt-out upstream offers",
-          "so": "the credit is shown where it does not cover my own controls",
+          "title": "A flow without a link to somebody else",
+          "want": "a flow that shows nothing but my diagram and my controls",
+          "so": "my application does not name a project it does not use",
           "acceptance": [
-            "The attribution is a panel at `attributionPosition`, which accepts every panel position and defaults to `bottom-right`, with the class `angular-flow__attribution`.",
-            "`proOptions` with `hideAttribution` removes it, as upstream.",
-            "Its text and its link are the ones recorded by decisions D1 and D2."
+            "A flow has no attribution, and neither `attributionPosition` nor `proOptions` (decision D2 of 2026-12-25).",
+            "The licence notices of xyflow are in `NOTICE`, in the README of each package and in each derived file."
           ],
           "parity": [],
           "wp": "WP-180",
           "epic": "shell-portals-theming",
-          "sentence": "As an application developer, I want the attribution of the flow at a position I choose, with the opt-out upstream offers, so that the credit is shown where it does not cover my own controls."
+          "sentence": "As an application developer, I want a flow that shows nothing but my diagram and my controls, so that my application does not name a project it does not use."
         }
       ],
       "id": "E19",

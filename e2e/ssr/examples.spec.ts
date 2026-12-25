@@ -5,6 +5,8 @@ import { KNOWN, expectFindings, findingsOf } from './known-findings';
 import { EXAMPLES } from './pages';
 import { developmentUrl } from './playwright.config';
 
+const hasWebgl = () => document.createElement('canvas').getContext('webgl2') !== null;
+
 test('the registry has pages', () => {
   expect(EXAMPLES.length).toBeGreaterThan(40);
 });
@@ -20,13 +22,17 @@ for (const name of EXAMPLES) {
         now: document.querySelectorAll('.wl-node').length,
       };
     });
+    const found = [
+      ...findingsOf({ problems, replaced, twice }),
+      ...(await output()).filter((one) => !problems.includes(one)).map((one) => `prints: ${one}`),
+      // A page without nodes, or with hidden ones only, has none in both.
+      ...(nodes.sent === nodes.now ? [] : [`${String(nodes.sent)} nodes from the server, ${String(nodes.now)} now`]),
+    ];
+    // The machine may have no WebGL, and Firefox says so. The layer then draws in another way.
+    const noWebgl = found.filter((one) => one.includes('Failed to create WebGL context'));
+    if (noWebgl.length > 0) expect(await page.evaluate(hasWebgl)).toBe(false);
     expectFindings(
-      [
-        ...findingsOf({ problems, replaced, twice }),
-        ...(await output()).filter((one) => !problems.includes(one)).map((one) => `prints: ${one}`),
-        // A page without nodes, or with hidden ones only, has none in both.
-        ...(nodes.sent === nodes.now ? [] : [`${String(nodes.sent)} nodes from the server, ${String(nodes.now)} now`]),
-      ],
+      found.filter((one) => !noWebgl.includes(one)),
       KNOWN[name] ?? [],
     );
   });

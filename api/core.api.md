@@ -31,7 +31,6 @@ import { OutputEmitterRef } from '@angular/core';
 import { PanelPosition } from '@wireloom/kernel';
 import { PointerSample } from '@wireloom/primitives';
 import { Position } from '@wireloom/kernel';
-import { ProOptions } from '@wireloom/primitives';
 import { Provider } from '@angular/core';
 import { Signal } from '@angular/core';
 import { SmoothStepPathOptions } from '@wireloom/kernel';
@@ -584,8 +583,6 @@ export { WheelSample }
 // @public
 export class Wireloom<N extends Node_2 = Node_2, E extends Edge = Edge> implements OnChanges {
     constructor();
-    protected readonly attribution: Signal<boolean>;
-    readonly attributionPosition: InputSignal<PanelPosition | undefined>;
     protected readonly colorMode: Signal<string>;
     protected readonly connecting: Signal<boolean>;
     readonly connectionLineClass: InputSignal<string | undefined>;
@@ -606,7 +603,6 @@ export class Wireloom<N extends Node_2 = Node_2, E extends Edge = Edge> implemen
     readonly nodes: InputSignal<N[] | undefined>;
     protected readonly nodesSelection: Signal<boolean>;
     readonly nodeTypes: InputSignal<Readonly<Record<string, Type<unknown>>>>;
-    readonly proOptions: InputSignal<ProOptions | undefined>;
     protected readonly selectionBox: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<Wireloom<any, any>, "wire-loom", ["wireloom"], {
@@ -642,16 +638,6 @@ export class Wireloom<N extends Node_2 = Node_2, E extends Edge = Edge> implemen
         };
         "connectionLineComponent": {
             "alias": "connectionLineComponent";
-            "required": false;
-            "isSignal": true;
-        };
-        "attributionPosition": {
-            "alias": "attributionPosition";
-            "required": false;
-            "isSignal": true;
-        };
-        "proOptions": {
-            "alias": "proOptions";
             "required": false;
             "isSignal": true;
         };

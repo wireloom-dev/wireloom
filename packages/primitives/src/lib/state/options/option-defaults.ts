@@ -71,8 +71,6 @@ export const optionDefaults: Omit<FlowOptionValues, 'id'> = {
   autoPanOnNodeFocus: defaults.autoPanOnNodeFocus,
   fitView: false,
   fitViewOptions: {},
-  attributionPosition: 'bottom-right',
-  proOptions: {},
   forceColorMode: undefined,
   connectionLineStyle: undefined,
   connectionLineContainerStyle: undefined,

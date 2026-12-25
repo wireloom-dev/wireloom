@@ -1,6 +1,6 @@
 {
   "name": "@wireloom/schematics",
-  "version": "0.0.0",
+  "version": "1.0.0-rc.0",
   "private": true,
   "description": "`ng add`, generators and migrations. Built into @wireloom/core.",
   "license": "MIT"

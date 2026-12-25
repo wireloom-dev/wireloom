@@ -521,13 +521,13 @@ export const wave3 = [
   {
     id: 'WP-180',
     slug: 'shell-misc',
-    title: 'Panel, attribution and colour mode',
+    title: 'Panel and colour mode',
     ...base,
     milestone: 'M2',
     size: 'S',
     deps: ['WP-003', 'WP-110', 'WP-002'],
-    owns: kit('panel', 'attribution', 'color-mode'),
-    summary: 'The small pieces of the xyflow-compatible component around the graph: the panel, the attribution and the colour mode.',
+    owns: kit('panel', 'color-mode'),
+    summary: 'The small pieces of the xyflow-compatible component around the graph: the panel and the colour mode.',
     upstream: [
       'react:components/Panel',
       'react:components/Attribution',
@@ -542,7 +542,6 @@ export const wave3 = [
     parity: ['props.spec.ts'],
     deliverables: [
       '`<wl-panel position>` with the upstream positions and classes.',
-      'Attribution with `attributionPosition` and `proOptions`. Its text and link are decided with D1 and D2.',
       'Colour mode: `forceColorMode` as a class on the flow element; no script is needed on the server.',
     ],
     acceptance: [PARITY_OK, 'A panel does not start a pan, a marquee or a wheel zoom when the pointer is over it.'],

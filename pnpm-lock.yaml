@@ -255,13 +255,13 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:packages/core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:packages/kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:packages/primitives
       angular-eslint:
         specifier: 22.9.0
@@ -405,13 +405,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
       yjs:
         specifier: ^13.6.0
@@ -426,13 +426,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/core:
@@ -444,10 +444,10 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/devtools:
@@ -459,13 +459,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/elements:
@@ -480,13 +480,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/kernel: {}
@@ -503,13 +503,13 @@ importers:
         specifier: ^3.1.0
         version: 3.1.5
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
       d3-force:
         specifier: ^3.0.0
@@ -539,13 +539,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(@angular/platform-browser@22.3.4(@angular/common@22.3.4(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
       zod:
         specifier: ^3.25.76
@@ -560,7 +560,7 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
 
   packages/renderers:
@@ -572,13 +572,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/routing:
@@ -590,13 +590,13 @@ importers:
         specifier: '>=22.2.0 <23.0.0'
         version: 22.3.4(@angular/compiler@22.3.4)(rxjs@7.8.2)
       '@wireloom/core':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../core
       '@wireloom/kernel':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../kernel
       '@wireloom/primitives':
-        specifier: 0.0.0
+        specifier: 1.0.0-rc.0
         version: link:../primitives
 
   packages/schematics: {}
