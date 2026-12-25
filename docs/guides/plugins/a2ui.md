@@ -6,10 +6,10 @@ With [A2UI](https://a2ui.org), an agent answers with components instead of text.
 
 ## Set it up
 
-Install the renderer. These packages are needed only with this plugin:
+Install the renderer. These packages are needed only with this plugin. The renderer wants Angular 22.2.3 or later:
 
 ```sh
-npm install @a2ui/angular @a2ui/web_core @a2ui/markdown-it zod@3
+npm install @a2ui/angular@0.20 @a2ui/web_core@0.19 @a2ui/markdown-it zod@3
 ```
 
 Give the renderer the catalog. It has all components of the basic catalog as well:

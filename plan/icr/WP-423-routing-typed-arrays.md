@@ -1,6 +1,6 @@
 # WP-423: orthogonal routing, 1.5 to 2 times as fast without WebAssembly
 
-Status: accepted
+Status: done
 Requested by: agent-423 on 2026-12-24
 Blocks: nothing. It is an offer for whoever owns `packages/routing`
 
@@ -60,3 +60,5 @@ Nothing changes in `packages/routing`.
 ## Outcome
 
 Accepted, and left to WP-312. It has to stay within the budget of the routing.
+
+Done in WP-312, 1.5 to 2.1 times as fast for whole routes, with the same ways. The numbers and the differences from the prototype are in `plan/reports/WP-312-routing.md`.

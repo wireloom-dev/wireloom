@@ -43,6 +43,13 @@ const temporary = keep ? resolve(keep) : mkdtempSync(join(tmpdir(), 'wireloom-re
 const app = join(temporary, 'app');
 const logs = join(temporary, 'npm-logs');
 
+/**
+ * Entry points for which a package of somebody else wants a newer Angular than we do, and the package. Below that
+ * version the entry point is left out, and the rehearsal says so.
+ */
+const NEWER = [{ entry: '@wireloom/plugins/a2ui', needs: '@a2ui/angular', from: '22.2.3' }];
+const tooNew = NEWER.filter(({ from }) => angular.localeCompare(from, 'en', { numeric: true }) < 0);
+
 const step = (text) => console.log(`rehearsal: ${text}`);
 
 /** The registry of the tarballs, as much of one as `npm` and `ng add` ask for. */
@@ -211,11 +218,26 @@ function entryPointsOf(names) {
 /** Types, bundling and Node itself resolve every entry point of every package. */
 async function resolveEverything(packed, env) {
   const extensions = packed.filter((entry) => !['kernel', 'primitives', 'core'].includes(entry.pkg));
-  const peers = ['yjs', '@dagrejs/dagre', 'elkjs', 'd3-force', 'd3-hierarchy'].map((name) => `${name}@${pinned[name]}`);
-  peers.push(`@angular/forms@${angular}`);
+  // What an extension wants from the application, from its own manifest: a list here would miss the next one.
+  const present = readJson('package.json').dependencies;
+  const asked = extensions.flatMap(({ file }) =>
+    Object.keys(JSON.parse(readTarball(file).get('package.json').toString('utf8')).peerDependencies ?? {}),
+  );
+  const peers = [...new Set(asked)]
+    .filter(
+      (name) => !name.startsWith('@wireloom/') && !(name in present) && !tooNew.some(({ needs }) => needs === name),
+    )
+    .map((name) => {
+      const version = name.startsWith('@angular/') ? angular : pinned[name];
+      assert.ok(version, `${name} has a version in the package.json of the repository`);
+      return `${name}@${version}`;
+    });
   const wanted = extensions.map((entry) => `${entry.name}@${entry.version}`);
   await node(npmCli(), ['install', ...wanted, ...peers], { env });
-  const { scripts, styles } = entryPointsOf(packed.map((entry) => entry.name));
+  const { scripts: every, styles } = entryPointsOf(packed.map((entry) => entry.name));
+  const scripts = every.filter((specifier) => !tooNew.some(({ entry }) => entry === specifier));
+  assert.equal(scripts.length, every.length - tooNew.length, 'what is left out is there');
+  for (const { entry, needs, from } of tooNew) step(`left out ${entry}: ${needs} needs Angular ${from}`);
   const imports = scripts.map((specifier, index) => `export * as entry${index} from '${specifier}';`).join('\n');
   write('src/entry-points.ts', `${imports}\n`);
   writeJson('tsconfig.entry-points.json', {

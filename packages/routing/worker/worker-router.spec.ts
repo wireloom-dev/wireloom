@@ -76,6 +76,24 @@ describe('workerRouter', () => {
     expect(FakeWorker.made[0]?.posted).toHaveLength(1);
   });
 
+  it('answers searches of different sizes that come together as the router alone does', async () => {
+    // A row of nodes between the ends, which the edge has to go around.
+    const requests = [1, 9, 2, 6, 3].map((count) => ({
+      ...request(String(count)),
+      obstacles: Array.from({ length: count }, (_, index) => ({
+        id: `o${String(index)}`,
+        x: (index - count / 2) * 30 + 50,
+        y: 80,
+        width: 30,
+        height: 40,
+      })),
+    }));
+    const router = inWorker(orthogonalRouter());
+    const answers = await Promise.all(requests.map(async (one) => router.route(one)));
+    expect(answers).toEqual(requests.map((one) => orthogonalRouter().route(one)));
+    expect(new Set(answers.map((answer) => JSON.stringify(answer))).size).toBeGreaterThan(2);
+  });
+
   it('hands on that there is no way, and an error with its message', async () => {
     const router = inWorker({
       route: ({ id }) => {
