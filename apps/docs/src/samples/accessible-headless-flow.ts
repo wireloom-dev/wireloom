@@ -16,7 +16,7 @@ import {
 @Component({
   selector: 'app-flow-announcements',
   template: `
-    <p id="node-help" hidden>{{ messages()['node.a11yDescription.keyboardDisabled'] }}</p>
+    <p id="node-help" hidden>{{ messages()['node.a11yDescription.default'] }}</p>
     <p id="edge-help" hidden>{{ messages()['edge.a11yDescription.default'] }}</p>
     <div class="spoken" aria-live="assertive" aria-atomic="true">{{ silent() ? '' : message() }}</div>
   `,

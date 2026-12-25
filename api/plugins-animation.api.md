@@ -5,6 +5,7 @@
 ```ts
 
 import { BezierPathOptions } from '@wireloom/kernel';
+import { EdgeEndpoints } from '@wireloom/kernel';
 import { EdgePathResult } from '@wireloom/kernel';
 import { edgePaths } from '@wireloom/kernel';
 import * as i0 from '@angular/core';
@@ -49,6 +50,8 @@ export class AnimatedEdge {
         readonly targetHandleId: Signal<string | null | undefined>;
         readonly markerStart: Signal<string | undefined>;
         readonly markerEnd: Signal<string | undefined>;
+    } & {
+        readonly endpoints: Signal<EdgeEndpoints>;
     };
     protected readonly line: Signal<EdgePathResult>;
     // (undocumented)

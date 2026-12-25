@@ -21,6 +21,7 @@
   },
   "exports": {
     ".": "./src/public-api.ts",
+    "./worker": "./worker/public-api.ts",
     "./*.css": "./*.css"
   }
 }

@@ -121,6 +121,19 @@ We keep these, on purpose. "Upstream" is React Flow where no other library is na
 | 73 | A `duration` animates the viewport, and animated edges run, whatever the system asks | With `prefers-reduced-motion: reduce` the viewport is there at once, and the dashes stand still | WCAG 2.2.2 and 2.3.3. |
 | 74 | Attribution `#999`; selected edge in dark mode `#727272`; the focus looks like the selection | `#707070` and `#a0a0a0`; `#8a8a8a`; an outline and a wider edge for the focus of the keyboard; stronger lines with `prefers-contrast: more` | WCAG 1.4.3, 1.4.1, 2.4.7, 1.4.11. |
 
+### Taken over from later versions
+
+The pin stays where it is. These points follow a later version of React Flow, because they are faults at the pin or because a change after 1.0 would break applications.
+
+| # | Upstream at the pin | Here | From |
+|---|---|---|---|
+| 75 | `node.a11yDescription.default` has the text for a flow without the keyboard, `node.a11yDescription.keyboardDisabled` the one with it | Each key has the text its name says. What is read out is the same | 13.1.0 |
+| 76 | A handle with `isConnectableEnd={false}` loses the class `connectionindicator` when a connection of two clicks starts at it, and the other handles keep it by `isConnectableStart` | The handle that was clicked keeps it, the others have it when a connection may end at them | 13.1.0 |
+| 77 | A drag that comes back to its handle starts a connection of two clicks | It starts none. With `connectionDragThreshold` 0 a press that does not move still does, which 13.1.0 has lost | 13.1.0 |
+| 78 | A modifier whose release the page did not hear stays held until the window loses the focus | It comes up with the next key, or with a press of the mouse or a turn of the wheel in a flow, that says so. A finger and a pen say nothing reliable | 13.1.0 |
+| 79 | The first release after a match forgets all keys | A combination ends when one of its own keys comes up, and the modifiers that are still down count for the next one: `Control+z` twice without releasing Control, `Shift` while another key comes and goes | 13.1.0 |
+| 80 | The text of the attribution can be selected | It cannot | 13.1.0 |
+
 ## Consequences
 
 - The table of deviations in `public-api.md` and the migration guide can point here.

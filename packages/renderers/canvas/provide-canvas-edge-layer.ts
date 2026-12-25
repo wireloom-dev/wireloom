@@ -57,9 +57,9 @@ function startCanvas(): void {
   const flow = new CanvasFlow(layer.options);
   const cursor = new EdgeCursor(flow);
   flow.cursor = cursor;
-  for (const stop of [layer.connect(edges, flow), cursor.listen(), input.addGesture(new EdgePress(cursor, keymap))]) {
-    destroyRef.onDestroy(stop);
-  }
+  destroyRef.onDestroy(layer.connect(edges, flow));
+  destroyRef.onDestroy(cursor.listen());
+  destroyRef.onDestroy(input.addGesture(new EdgePress(cursor, keymap)));
   // Never on the server, and not before the hydration is done.
   afterNextRender(() => {
     const elementInjector = Injector.create({

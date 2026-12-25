@@ -340,6 +340,18 @@ describe('injectEdgeContext', () => {
     });
   });
 
+  it('has where it starts and ends in one signal, as the path functions take it', async () => {
+    const { component, fixture } = await render(ContextPage);
+    const fields = ['sourceX', 'sourceY', 'sourcePosition', 'targetX', 'targetY', 'targetPosition'];
+    const ends = () => Object.fromEntries(fields.map((name) => [name, read(name)]));
+    expect(read('endpoints')).toEqual(ends());
+    const first = ends();
+    component.id.set('bc');
+    await fixture.whenStable();
+    expect(read('endpoints')).toEqual(ends());
+    expect(ends()).not.toEqual(first);
+  });
+
   it('does not run a view that reads only the data when a node moves', async () => {
     const { fixture, host } = await render(ContextPage);
     expect(host.textContent.trim()).toBe('yes');

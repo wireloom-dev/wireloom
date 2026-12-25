@@ -196,7 +196,8 @@ export class DefaultInputPipeline extends InputPipeline {
   }
 
   private hearKey(sample: KeySample | null): void {
-    if (sample && untracked(this.options).keyScope === 'element' && !sample.target) return;
+    // A release is heard wherever it happens, or the key would stay down.
+    if (sample?.down && untracked(this.options).keyScope === 'element' && !sample.target) return;
     for (const handler of [...this.keyHandlers]) handler(sample);
   }
 
@@ -245,7 +246,9 @@ export class DefaultInputPipeline extends InputPipeline {
 
     on(
       'pointerdown',
-      () => {
+      (event) => {
+        // The flags of a finger or a pen cannot be relied on.
+        if (pointerTypeOf(event) === 'mouse') this.keyEvents.compare(event);
         this.arbiter.newPress();
         this.released = null;
       },
@@ -302,6 +305,7 @@ export class DefaultInputPipeline extends InputPipeline {
     on(
       'wheel',
       (event) => {
+        this.keyEvents.compare(event);
         if (!take(event)) return;
         sampler.measure();
         this.arbiter.wheel(sampler.wheel(event, targetOf(event)));

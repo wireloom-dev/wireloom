@@ -84,7 +84,7 @@ interface GestureClaim {
   readonly threshold?: { distance?: number; duration?: number }; // absent: immediate
   readonly adopt?: readonly number[];                            // further pointers (pinch)
   start?(sample: PointerSample): GestureSession;
-  click?(sample: PointerSample): void;
+  click?(sample: PointerSample): unknown;
 }
 interface GestureSession { move(s): void; end(s): void; cancel(): void; yield?(): void }
 

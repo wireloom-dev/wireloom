@@ -146,8 +146,8 @@ it('confirm-delete: deletes only what was confirmed', async () => {
 it('a11y: the texts are those of the page', async () => {
   const { element } = await open(A11y);
   expect(element.querySelector('[aria-label="Custom Zoom in"]')).not.toBeNull();
-  // As upstream: while the keyboard works, the node is described by the 'keyboardDisabled' text.
-  expect(element.textContent).toContain('Custom Keyboard Desc.');
+  // The other text is for a flow without the keyboard (ADR-0033, row 75).
+  expect(element.textContent).toContain('Custom Node Desc.');
   expect(element.textContent).toContain('Custom Edge Desc.');
 });
 

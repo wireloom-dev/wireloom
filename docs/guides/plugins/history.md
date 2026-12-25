@@ -43,7 +43,7 @@ A selection alone is no step. Undo restores it together with the step around it,
 | `historyFilter` | Returns `false` for a transaction that shall not be a step. `meta.origin` and `meta.label` tell what it is. |
 | `historyGroup` | Returns `true` when a transaction belongs to the step before it. The third parameter is the time between them in milliseconds. |
 
-By default [`joinKeyMoves`](/reference/plugins-history#joinKeyMoves) joins the moves of an arrow key that follow each other within a second. Your own rule replaces it, so call it in yours to keep that.
+By default [`joinKeyMoves`](/reference/plugins-history#joinKeyMoves) joins the moves of an arrow key that follow each other within a second, and [`joinFieldEdits`](/reference/plugins-history#joinFieldEdits) what is typed into one field of the `data` of a node. Your own rule replaces both, so call them in yours to keep that.
 
 ## What undo leaves alone
 

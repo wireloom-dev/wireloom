@@ -40,17 +40,9 @@ export class ToolbarEdge {
   private readonly flow = injectFlow();
 
   protected readonly path = computed(() => {
-    const ends = {
-      sourceX: this.edge.sourceX(),
-      sourceY: this.edge.sourceY(),
-      sourcePosition: this.edge.sourcePosition(),
-      targetX: this.edge.targetX(),
-      targetY: this.edge.targetY(),
-      targetPosition: this.edge.targetPosition(),
-    };
     const shape = this.edge.data()?.shape;
     const get = shape === 'smoothstep' ? getSmoothStepPath : shape === 'straight' ? getStraightPath : getBezierPath;
-    const [path, x, y] = get(ends);
+    const [path, x, y] = get(this.edge.endpoints());
     return { path, x, y };
   });
 

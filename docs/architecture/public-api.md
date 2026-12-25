@@ -183,14 +183,7 @@ export class ButtonEdge {
   private readonly flow = injectFlow();
 
   protected readonly path = computed(() => {
-    const [path, labelX, labelY] = getBezierPath({
-      sourceX: this.edge.sourceX(),
-      sourceY: this.edge.sourceY(),
-      sourcePosition: this.edge.sourcePosition(),
-      targetX: this.edge.targetX(),
-      targetY: this.edge.targetY(),
-      targetPosition: this.edge.targetPosition(),
-    });
+    const [path, labelX, labelY] = getBezierPath(this.edge.endpoints());
     return { path, labelX, labelY };
   });
 

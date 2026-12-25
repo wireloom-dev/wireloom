@@ -28,16 +28,7 @@ export class ButtonEdge {
   protected readonly edge = injectEdgeContext();
   private readonly flow = injectFlow();
 
-  protected readonly path = computed(() =>
-    getBezierPath({
-      sourceX: this.edge.sourceX(),
-      sourceY: this.edge.sourceY(),
-      sourcePosition: this.edge.sourcePosition(),
-      targetX: this.edge.targetX(),
-      targetY: this.edge.targetY(),
-      targetPosition: this.edge.targetPosition(),
-    }),
-  );
+  protected readonly path = computed(() => getBezierPath(this.edge.endpoints()));
 
   protected remove(): void {
     void this.flow.deleteElements({ edges: [{ id: this.edge.id() }] });

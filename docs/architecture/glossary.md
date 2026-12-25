@@ -197,7 +197,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `WlHistory`, `[wlHistory]`, `#x="wlHistory"` | The directive that gives a flow undo and redo. Inputs `historyLimit`, `historyFilter`, `historyGroup`. |
 | `injectHistory()`, `FlowHistory` | `undo`, `redo`, `canUndo`, `canRedo`, `clear`. |
 | `HistoryFilter`, `HistoryGroup` | Whether a transaction is a step, and whether it belongs to the step before it. |
-| `joinKeyMoves` | The grouping by default: arrow-key moves that follow each other within a second. |
+| `joinKeyMoves`, `joinFieldEdits` | The grouping by default: arrow-key moves that follow each other within a second, and what is typed into one field of the data of a node. |
 | `WlClipboard`, `[wlClipboard]`, `#x="wlClipboard"` | The directive that gives a flow copy, cut, paste and duplicate. Inputs `clipboardOffset`, `clipboardPlacement`, `clipboardFilter`, `systemClipboard`. |
 | `injectClipboard()`, `FlowClipboard` | `copy`, `cut`, `paste`, `duplicate`, `canCopy`, `canPaste`. |
 | `ClipboardContent`, `ClipboardResult` | Nodes and edges that are pasted; the ids an operation was about. |
@@ -244,7 +244,6 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `injectNodeForm(schema, options)` | A Signal Form that edits the `data` of a node (`@wireloom/plugins/forms`). Options `nodeId`, `label`, `defaults`. |
 | `bindNodeForm(group, options)` | Makes a Reactive Form edit the `data` of a node. Options `nodeId`, `label`. |
 | `NodeFormOptions`, `NodeSignalFormOptions` | The options of the two. |
-| `joinFieldEdits` | A `HistoryGroup`: what is typed into one field is one step. |
 | `WlPorts`, `[wlPorts]`, `#x="wlPorts"` | The rules for typed ports (`@wireloom/plugins/ports`), on the flow or its provider. Inputs `portOf`, `portMessage`; `refusal`, `explain()`. |
 | `WlPort`, `[wlPort]`, `#x="wlPort"` | The type of a handle. Input `portMax`; `full`, `fits`. Writes `data-wl-port`, `data-wl-port-full`, `data-wl-port-fits`. |
 | `injectPorts()`, `FlowPorts` | The ports of the flow: `refusal`, `explain(connection)`. |
@@ -277,7 +276,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | **router**, `EdgeRouter` | Finds the way of one edge around nodes. Plain data in, corners out, at once or later. |
 | `RouteRequest`, `RouteObstacle`, `EdgeRoute`, `RoutePoint` | What a router is asked, a node in its way, its answer, and one corner of it. |
 | `orthogonalRouter()`, `OrthogonalRouterOptions` | The router with horizontal and vertical segments. |
-| `workerRouter()`, `serveRouter()`, `RouterPort` | A router in a worker of the application: the side of the page, the side of the worker, and what carries the messages. |
+| `workerRouter()`, `serveRouter()`, `RouterPort` | A router in a worker of the application (`@wireloom/routing/worker`): the side of the page, the side of the worker, and what carries the messages. |
 | `routedEdgePath` | The path function that draws the corners in `pathOptions.points`. |
 | **bridge** | The small arc of an edge where it crosses another one. |
 

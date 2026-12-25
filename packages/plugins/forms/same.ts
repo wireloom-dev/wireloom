@@ -6,7 +6,7 @@ function isPlain(value: unknown): value is Record<string, unknown> {
 }
 
 /** The keys that have another value in `b` than in `a`, or `undefined` when one of them has no keys. */
-export function differingKeys(a: unknown, b: unknown): string[] | undefined {
+function differingKeys(a: unknown, b: unknown): string[] | undefined {
   if (!isPlain(a) || !isPlain(b) || Array.isArray(a) !== Array.isArray(b)) return undefined;
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
     (key) => Object.hasOwn(a, key) !== Object.hasOwn(b, key) || !isSame(a[key], b[key]),

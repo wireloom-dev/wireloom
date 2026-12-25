@@ -8,7 +8,7 @@ import {
   type Edge,
   type Node,
 } from '@wireloom/core';
-import { WlHistory, injectHistory, joinKeyMoves } from '@wireloom/plugins/history';
+import { WlHistory, injectHistory, joinFieldEdits, joinKeyMoves } from '@wireloom/plugins/history';
 
 @Component({
   selector: 'app-undo-buttons',
@@ -49,5 +49,6 @@ export class EditorWithHistory {
   /** Everything typed without a pause of a second is one step. */
   protected readonly group = (previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean =>
     joinKeyMoves(previous, next, elapsed) ||
+    joinFieldEdits(previous, next, elapsed) ||
     (elapsed < 1000 && previous.meta.label === 'rename' && next.meta.label === 'rename');
 }

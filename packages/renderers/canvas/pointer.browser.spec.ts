@@ -216,7 +216,7 @@ describe('a finger, which does not hover', () => {
   });
 });
 
-it('adds to the selection with the key for it, and draws a rectangle with the other', async () => {
+it('adds to the selection with the key for it, and still clicks with the other', async () => {
   const { click, selected, settle, events } = await open();
   await click(160, 122);
   await userEvent.keyboard('{Control>}');
@@ -232,7 +232,60 @@ it('adds to the selection with the key for it, and draws a rectangle with the ot
   await settle();
   await click(160, 122);
   await userEvent.keyboard('{/Shift}');
-  expect(log.filter((entry) => entry.startsWith('edgeClick ab'))).toEqual([]);
+  // Without a movement there is no rectangle, so it is a click, as on an edge in SVG and upstream.
+  expect(log.filter((entry) => entry.includes('lick'))).toEqual(['edgeClick ab']);
+  expect(selected()).toEqual(['ab']);
+});
+
+describe('a press with the selection key', () => {
+  /** What the browser dispatches for a mouse, all of it before the next frame. */
+  const mouse = (type: string, x: number, y: number) => {
+    const init = { clientX: x, clientY: y, bubbles: true, cancelable: true, composed: true, shiftKey: true, detail: 1 };
+    const buttons = type === 'pointerdown' ? 1 : 0;
+    document
+      .elementFromPoint(x, y)
+      ?.dispatchEvent(
+        type === 'click'
+          ? new MouseEvent(type, init)
+          : new PointerEvent(type, { ...init, buttons, pointerId: 1, pointerType: 'mouse', isPrimary: true }),
+      );
+  };
+
+  it.each([
+    ['after the edge has got its element', true],
+    ['in the frame the pointer arrives in', false],
+  ])('is a click of the edge %s', async (_, waits) => {
+    const { settle, selected, events } = await open();
+    const log = events();
+    await userEvent.keyboard('{Shift>}');
+    await settle();
+    mouse('pointermove', 160, 122);
+    if (waits) await settle();
+    for (const type of ['pointerdown', 'pointerup', 'click']) mouse(type, 160, 122);
+    await settle();
+    await userEvent.keyboard('{/Shift}');
+    expect(log.filter((entry) => entry.includes('lick'))).toEqual(['edgeClick ab']);
+    expect(selected()).toEqual(['ab']);
+  });
+
+  it('draws a rectangle when it moves', async () => {
+    const { flow, root, selected, events } = await open();
+    const log = events();
+    let started = 0;
+    flow.runtime.events.on('selectionStart', () => started++);
+    const pane = root.querySelector('.angular-flow__pane');
+    if (!pane) throw new Error('No pane.');
+    await userEvent.keyboard('{Shift>}');
+    await userEvent.dragAndDrop(pane, pane, {
+      sourcePosition: { x: 160, y: 122 },
+      targetPosition: { x: 240, y: 60 },
+      force: true,
+    });
+    await userEvent.keyboard('{/Shift}');
+    expect(started).toBe(1);
+    expect(log.filter((entry) => entry.includes('lick'))).toEqual([]);
+    expect(selected()).toEqual([]);
+  });
 });
 
 it('has no element for an edge that goes while the pointer is on it', async () => {

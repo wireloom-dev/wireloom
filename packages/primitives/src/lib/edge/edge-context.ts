@@ -1,8 +1,9 @@
 import { Injectable, Injector, computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
 import { Position, getMarkerId, type Edge, type EdgeEndpoints, type EdgeMarkerType } from '@wireloom/kernel';
 import { EdgesState, FlowOptions } from '../contracts';
-import type { EdgeContext, EdgeProps } from '../types';
+import type { EdgeContext } from '../types';
 import { FLOW_SERVICES } from '../utils/flow-services';
+import { lazyContext } from '../utils/lazy-context';
 
 /** What the properties are read from. */
 interface EdgeSource {
@@ -26,7 +27,7 @@ const nowhere: EdgeEndpoints = {
 const markerUrl = (marker: EdgeMarkerType | undefined, flowId: string): string | undefined =>
   marker ? `url('#${getMarkerId(marker, flowId)}')` : undefined;
 
-const readers: { readonly [Key in keyof EdgeProps]-?: (source: EdgeSource) => EdgeProps[Key] } = {
+const contextOf = /* @__PURE__ */ lazyContext<EdgeSource, EdgeContext>({
   id: ({ edge }) => edge().id,
   type: ({ edge }) => {
     const { type = '' } = edge();
@@ -58,22 +59,8 @@ const readers: { readonly [Key in keyof EdgeProps]-?: (source: EdgeSource) => Ed
   markerEnd: ({ edge, flowId }) => markerUrl(edge().markerEnd, flowId()),
   pathOptions: ({ edge }) => edge().pathOptions,
   interactionWidth: ({ edge }) => edge().interactionWidth,
-};
-
-/** The getters are shared by all contexts, so an edge pays only for the properties somebody reads. */
-class LazyEdgeContext {
-  readonly signals = new Map<string, Signal<unknown>>();
-  constructor(readonly read: EdgeSource) {}
-}
-for (const [name, reader] of Object.entries(readers) as [string, (source: EdgeSource) => unknown][]) {
-  Object.defineProperty(LazyEdgeContext.prototype, name, {
-    get(this: LazyEdgeContext): Signal<unknown> {
-      let value = this.signals.get(name);
-      if (!value) this.signals.set(name, (value = computed(() => reader(this.read))));
-      return value;
-    },
-  });
-}
+  endpoints: ({ endpoints }) => endpoints(),
+});
 
 /**
  * The context of an edge. Each property is made when it is first read. After the edge is gone the
@@ -95,8 +82,12 @@ export function createEdgeContext(
     source: () => edges.endpoints(id()),
     computation: (now, last) => now ?? last?.value ?? nowhere,
   });
-  const read = { edge, endpoints, flowId: options.get('id'), elementsSelectable: options.get('elementsSelectable') };
-  return new LazyEdgeContext(read) as unknown as EdgeContext;
+  return contextOf({
+    edge,
+    endpoints,
+    flowId: options.get('id'),
+    elementsSelectable: options.get('elementsSelectable'),
+  });
 }
 
 /**

@@ -131,6 +131,7 @@ export class RunningConnection implements GestureSession {
   private readonly from: HandleRef | undefined;
   /** Whether it is made with two clicks. */
   private readonly clicked: boolean;
+  private moved = false;
   private over = false;
   declare isClick?: () => boolean;
   /** Keeps the end under the pointer while the viewport moves. */
@@ -163,6 +164,7 @@ export class RunningConnection implements GestureSession {
   }
 
   move(sample: PointerSample): void {
+    this.moved = true;
     this.autoPan?.catchUp();
     this.step((state, context) => connectSession.move(state, sample, context));
   }
@@ -173,10 +175,10 @@ export class RunningConnection implements GestureSession {
     const { drag } = this.state;
     const { handle } = sample.target;
     this.step((state, context) => connectSession.end(state, sample, context), this.clicked ? handle : undefined);
-    // For the browser that is a click, however far the pointer has been. As upstream it counts as one too.
+    // For the browser that is a click, however far the pointer has been. It starts no connection if it was a drag.
     if (!drag || drag.reconnecting || !isSame(drag.from, handle)) return;
     this.isClick = () => true;
-    this.flow.clicked?.(sample);
+    if (!this.moved) this.flow.clicked?.(sample);
   }
 
   cancel(): void {

@@ -232,7 +232,9 @@ export { EdgeChange }
 export { EdgeChangeset }
 
 // @public
-export type EdgeContext<EdgeType extends Edge = Edge> = EdgeType extends unknown ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]>; } : never;
+export type EdgeContext<EdgeType extends Edge = Edge> = EdgeType extends unknown ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]>; } & {
+    readonly endpoints: Signal<EdgeEndpoints>;
+} : never;
 
 // @public
 export type EdgeDataView<EdgeType extends Edge = Edge> = EdgeType extends unknown ? Pick<EdgeType, 'id' | 'type' | 'source' | 'target' | 'data'> : never;
@@ -1140,7 +1142,7 @@ export interface FocusSample {
 // @public
 export interface GestureClaim {
     readonly adopt?: readonly number[];
-    click?(sample: PointerSample): void;
+    click?(sample: PointerSample): unknown;
     pressed?(): void;
     start?(sample: PointerSample): GestureSession;
     readonly threshold?: {

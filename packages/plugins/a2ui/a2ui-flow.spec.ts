@@ -240,7 +240,7 @@ describe('the flow of an agent', () => {
     const spoken = () => root.querySelector('[wlkitdescriptions]')?.textContent;
     expect(spoken()).toContain('arrow keys');
     expect(spoken()).not.toContain('delete');
-    page.settings.set({ ariaLabelConfig: { 'node.a11yDescription.keyboardDisabled': 'Eingabe wählt aus.' } });
+    page.settings.set({ ariaLabelConfig: { 'node.a11yDescription.default': 'Eingabe wählt aus.' } });
     await harness().settle();
     expect(spoken()).toContain('Eingabe wählt aus.');
   });

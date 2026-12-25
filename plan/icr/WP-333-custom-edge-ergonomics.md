@@ -27,4 +27,4 @@ The examples write the six fields out.
 
 Accepted 2026-12-24. The context of an edge gets the signal `endpoints`, which the path functions take as it is, after the branch `perf/react-level`, which works in the same files. `FlowHarness.connect()` falls back to a handle of the other type in the loose mode, on the branch `chore/examples-suite`.
 
-Done, checked in the review of WP-310: see `packages/primitives/testing/harnesses.spec.ts`.
+Done: the signal `endpoints` came with the last part of WP-310, and for the harness see `packages/primitives/testing/harnesses.spec.ts`.

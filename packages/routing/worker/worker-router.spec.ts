@@ -1,7 +1,6 @@
 import { Position } from '@wireloom/kernel';
-import type { EdgeRouter, RouteRequest } from './edge-router';
-import { orthogonalRouter } from './orthogonal-router';
-import { serveRouter, workerRouter, type RouterPort } from './worker-router';
+import { orthogonalRouter, type EdgeRouter, type RouteRequest } from '@wireloom/routing';
+import { serveRouter, workerRouter, type RouterPort } from './public-api';
 
 type Listener = (event: MessageEvent<unknown>) => void;
 

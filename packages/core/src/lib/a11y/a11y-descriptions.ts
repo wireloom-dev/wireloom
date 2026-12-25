@@ -11,9 +11,8 @@ import { followChanges } from './follow-changes';
 @Component({
   selector: 'div[wlKitDescriptions]',
   template: `
-    <!-- Upstream has the two texts under each other's key, and swaps them back like this. -->
     <div [id]="'angular-flow__node-desc-' + flowId()" hidden>
-      {{ messages()[silent() ? 'node.a11yDescription.default' : 'node.a11yDescription.keyboardDisabled'] }}
+      {{ messages()[silent() ? 'node.a11yDescription.keyboardDisabled' : 'node.a11yDescription.default'] }}
     </div>
     <div [id]="'angular-flow__edge-desc-' + flowId()" hidden>
       {{ messages()['edge.a11yDescription.default'] }}

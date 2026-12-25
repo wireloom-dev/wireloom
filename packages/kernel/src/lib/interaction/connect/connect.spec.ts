@@ -612,7 +612,7 @@ describe('getHandleConnectionFlags', () => {
     return Object.entries(names).flatMap(([name, isOn]) => (isOn ? [name] : []));
   };
 
-  // The expected classes follow from the class list of upstream's Handle at the pinned commit.
+  // The expected classes follow from the class list of upstream's Handle, after a first click from the one of 13.1.0.
   it.each<[string, ConnectionProgress, ConnectHandle, string[]]>([
     ['idle', idle, ref('a', 'source'), ['connectionindicator']],
     ['idle, not connectable', idle, { ...ref('a', 'source'), connectable: false }, []],
@@ -629,12 +629,22 @@ describe('getHandleConnectionFlags', () => {
     ['the start, loose', looseAtPane, ref('a', 'source'), ['connectingfrom']],
     ['another id on the node of the start, loose', looseAtPane, ref('a', 'source', 'x'), ['connectionindicator']],
     ['the first click', clicked, ref('a', 'source'), ['clickconnecting', 'connectionindicator']],
-    ['the first click, no end', clicked, { ...ref('a', 'source'), connectableEnd: false }, ['clickconnecting']],
+    [
+      'the first click, no end',
+      clicked,
+      { ...ref('a', 'source'), connectableEnd: false },
+      ['clickconnecting', 'connectionindicator'],
+    ],
     ['the other type beside the first click', clicked, ref('a', 'target'), ['connectionindicator']],
     ['another id beside the first click', clicked, ref('a', 'source', 'x'), ['connectionindicator']],
     ['another handle after the first click', clicked, ref('b', 'target'), ['connectionindicator']],
-    // Upstream asks for a start here, also for the handle the second click is for.
-    ['no start after the first click', clicked, { ...ref('b', 'target'), connectableStart: false }, []],
+    [
+      'no start after the first click',
+      clicked,
+      { ...ref('b', 'target'), connectableStart: false },
+      ['connectionindicator'],
+    ],
+    ['no end after the first click', clicked, { ...ref('b', 'target'), connectableEnd: false }, []],
   ])('%s', (_, progress, handle, classes) => {
     expect(classesOf(progress, handle)).toEqual(classes);
   });

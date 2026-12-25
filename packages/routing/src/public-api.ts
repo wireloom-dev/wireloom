@@ -6,4 +6,3 @@ export { orthogonalRouter, type OrthogonalRouterOptions } from './orthogonal-rou
 export { withEdgeRouting, type EdgeRoutingOptions } from './flow-routing';
 export { routedEdgePath } from './routed-edge-path';
 export type { RoutePoint } from './bridges';
-export { serveRouter, workerRouter, type RouterPort } from './worker-router';

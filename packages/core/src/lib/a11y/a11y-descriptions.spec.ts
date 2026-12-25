@@ -61,8 +61,8 @@ describe('the descriptions of a flow', () => {
   it('have the keys of an ariaLabelConfig written for React Flow', async () => {
     const { component, fixture, text } = await open();
     component.labels.set({
-      'node.a11yDescription.keyboardDisabled': 'with arrows',
-      'node.a11yDescription.default': 'without arrows',
+      'node.a11yDescription.default': 'with arrows',
+      'node.a11yDescription.keyboardDisabled': 'without arrows',
       'edge.a11yDescription.default': 'an edge',
     });
     await fixture.whenStable();

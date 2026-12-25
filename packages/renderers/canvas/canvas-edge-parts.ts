@@ -80,7 +80,7 @@ function anchorAt(type: HandleType, x: number, y: number, side: Position, radius
             @for (anchor of edge.anchors; track anchor.type) {
               <circle
                 wlReconnectAnchor
-                fill="transparent"
+                fill="none"
                 style="cursor: move"
                 [type]="anchor.type"
                 (reconnectingChange)="cursor.reconnects(edge.id, $event)"

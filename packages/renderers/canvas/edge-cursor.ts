@@ -1,6 +1,12 @@
 import { Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { isSelectable, rectToRendererRect, selectOnClick, type Edge } from '@wireloom/kernel';
-import { injectFlowRuntime, type FlowTarget, type FocusSample, type Unregister } from '@wireloom/primitives';
+import {
+  injectFlowRuntime,
+  type FlowTarget,
+  type FocusSample,
+  type PointerSample,
+  type Unregister,
+} from '@wireloom/primitives';
 import { defaultMessages, type CanvasEdgeLayerMessages } from './canvas-edge-layer-options';
 import type { CanvasFlow } from './canvas-flow';
 
@@ -118,12 +124,18 @@ export class EdgeCursor {
     });
   }
 
-  /** Does what a click on the element of an edge does. */
-  click(id: string, event: MouseEvent): void {
-    untracked(() => {
+  /**
+   * Does what a click on the element of an edge does.
+   *
+   * @param id - the edge
+   * @param sample - where the pointer came up
+   * @returns whether that is on the edge
+   */
+  click(id: string, { flow, event }: PointerSample): boolean {
+    return untracked(() => {
       const { edges, events, keymap, nodes, options, selection, transactions } = this.runtime;
       const edge = edges.edge(id);
-      if (!edge) return;
+      if (!edge || this.flow.edgeAt(flow) !== id) return false;
       const elementsSelectable = options.get('elementsSelectable')();
       if (isSelectable(edge, elementsSelectable)) selection.setBoxActive(false);
       transactions.commit(
@@ -142,6 +154,7 @@ export class EdgeCursor {
       );
       events.emit('edgeClick', { event, edge: edges.edge(id) ?? edge });
       if (this.isFocusable(edge)) this.focus(id);
+      return true;
     });
   }
 

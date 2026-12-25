@@ -1,6 +1,7 @@
 import { DestroyRef, Directive, ElementRef, afterRenderEffect, computed, inject, type Signal } from '@angular/core';
 import { getSelectionBounds, type Rect } from '@wireloom/kernel';
 import { ElementRegistry, FlowOptions, NodesState, SelectionState, ViewportState } from '../contracts';
+import { translate, viewportTransform } from '../utils/transform';
 
 /**
  * The box around the selected nodes. Dragging it drags them. It places itself; the template shows it when
@@ -51,9 +52,6 @@ export class WlNodesSelection {
   /** Where the box is: the viewport, and then the place in the flow. */
   protected transform(): string | null {
     const bounds = this.bounds();
-    if (!bounds) return null;
-    const { x, y, zoom } = this.viewport();
-    const move = (to: { x: number; y: number }): string => `translate(${to.x.toString()}px, ${to.y.toString()}px)`;
-    return `${move({ x, y })} scale(${zoom.toString()}) ${move(bounds)}`;
+    return bounds && `${viewportTransform(this.viewport())} ${translate(bounds)}`;
   }
 }

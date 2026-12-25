@@ -1,11 +1,11 @@
 import type { XYPosition } from './geometry.js';
 
-// system:utils/constants.ts:45
+// system:utils/constants.ts:45, with the texts of a node under the keys they have since @xyflow/react 13.1.0
 /** Every text a screen reader hears, with the upstream keys. */
 export const defaultAriaLabelConfig = {
-  'node.a11yDescription.default':
-    'Press enter or space to select a node. Press delete to remove it and escape to cancel.',
   'node.a11yDescription.keyboardDisabled':
+    'Press enter or space to select a node. Press delete to remove it and escape to cancel.',
+  'node.a11yDescription.default':
     'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press delete to remove it and escape to cancel.',
   'node.a11yDescription.ariaLiveMessage': ({ direction, x, y }: { direction: string; x: number; y: number }): string =>
     `Moved selected node ${direction}. New position, x: ${String(x)}, y: ${String(y)}`,

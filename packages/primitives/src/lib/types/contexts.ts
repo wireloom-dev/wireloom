@@ -45,7 +45,10 @@ export type NodeContext<NodeType extends Node = Node> = NodeType extends unknown
 
 /** The edge the caller is inside, with one signal per property. A signal changes only when its property does. */
 export type EdgeContext<EdgeType extends Edge = Edge> = EdgeType extends unknown
-  ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]> }
+  ? { readonly [Key in keyof EdgeProps<EdgeType>]-?: Signal<EdgeProps<EdgeType>[Key]> } & {
+      /** Where the edge starts and ends, all six values at once, as `getBezierPath()` and the other path functions take them. */
+      readonly endpoints: Signal<EdgeEndpoints>;
+    }
   : never;
 
 /** The context of `<ng-template wlNodeType="task" let-node>`; `let-data="data"` works too. */

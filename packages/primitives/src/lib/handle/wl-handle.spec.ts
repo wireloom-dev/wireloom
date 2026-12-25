@@ -269,7 +269,8 @@ describe('the connection of a handle', () => {
     expect(both()).toEqual([['connectingFrom'], ['connectingTo', 'valid', 'connectionIndicator']]);
     connection.set(initialConnection);
     clickStart.set({ nodeId: 'a', handleId: 'out', type: 'source' });
-    expect(both()).toEqual([['clickConnecting', 'connectionIndicator'], []]);
+    // The target starts no connection, but it can end this one (React Flow 13.1.0).
+    expect(both()).toEqual([['clickConnecting', 'connectionIndicator'], ['connectionIndicator']]);
   });
 
   it('follows the mode of the flow and what the handle allows', async () => {

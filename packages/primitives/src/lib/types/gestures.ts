@@ -103,8 +103,9 @@ export interface GestureClaim {
    * The pointer came up before a threshold was crossed.
    *
    * @param sample - where it came up
+   * @returns `true` when that was all of the click: the browser's own is then reported for no part
    */
-  click?(sample: PointerSample): void;
+  click?(sample: PointerSample): unknown;
 }
 
 /**

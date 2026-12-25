@@ -19,6 +19,11 @@ const RENDERING = 101;
  * Angular takes 100 renders in a row for an endless loop.
  */
 const MAX_RENDERS = 40;
+/**
+ * How many arrays are written back in one render. Each of them makes a round of it, because whoever hears of one may
+ * write the next one, and after ten rounds Angular takes the render for an endless loop.
+ */
+const MAX_ROUNDS = 4;
 
 /**
  * Decides when arrays are written back to the application, so that none of its own writes is lost.
@@ -46,6 +51,8 @@ export class WriteBack {
   private settling = false;
   private rendering = false;
   private renders = 0;
+  /** The arrays the render that runs has written back; infinite until the next one that may. */
+  private rounds = 0;
 
   constructor() {
     // The server renders once, and no hook runs there. So nothing is ever counted.
@@ -158,7 +165,7 @@ export class WriteBack {
     if (this.held > 0) return;
     for (const write of this.due) {
       if (!arrived && !this.arrive()) {
-        this.askForRender();
+        this.goOn();
         return;
       }
       // Whoever hears of the first array may write the second one.
@@ -166,6 +173,24 @@ export class WriteBack {
       // While the arrays came in, somebody else may have written this one.
       if (this.due.delete(write)) write();
     }
+    this.rounds = 0;
+  }
+
+  /** Writes the rest later: in the next round of this render, or in another one when it has had enough of them. */
+  private goOn(): void {
+    if (this.rounds !== MAX_ROUNDS) {
+      this.askForRender();
+      return;
+    }
+    this.rounds = Infinity;
+    const done = this.tasks.add();
+    queueMicrotask(() => {
+      this.rounds = 0;
+      // Without it a render in which nothing has changed runs no hook.
+      this.askForRender();
+      this.arrive();
+      done();
+    });
   }
 
   /** Asks for a render of the browser. */
@@ -178,7 +203,10 @@ export class WriteBack {
   /** After a render everything the application has written is there. */
   private rendered(): void {
     this.waiting = false;
-    this.deliver(true);
+    if (this.rounds < MAX_ROUNDS) {
+      this.rounds += 1;
+      this.deliver(true);
+    }
     if (this.rendering) return;
     // This one was not asked for here: the browser has had a task since.
     this.renders = 0;

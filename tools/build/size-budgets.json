@@ -38,6 +38,7 @@
   "layout-d3-hierarchy": 4000,
   "layout-d3-force": 4000,
   "routing": 10000,
+  "routing-worker": 2000,
   "renderers": 200,
   "renderers-canvas": 10000,
   "renderers-webgl": 16000,

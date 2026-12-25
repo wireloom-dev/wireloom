@@ -1,6 +1,7 @@
 // Adapted from xyflow, packages/react/src/hooks/useKeyPress.ts, pinned at 510a0c407862.
 import { computed, linkedSignal, untracked, type Signal } from '@angular/core';
 import { matchKeyCode, type ParsedKeyCode, type PressedKey } from '@wireloom/kernel';
+import { modifiers } from './chords';
 
 /** What a press or a release tells about the keys. */
 export interface KeyStroke extends PressedKey {
@@ -29,7 +30,7 @@ export function isSameKey(one: PressedKey, other: PressedKey, named: readonly st
 
 /**
  * Whether a key code is held, by the rules of upstream's `useKeyPress`. It has a memory of its own
- * for each key code, as the hook has: a release that ends a match forgets every key.
+ * for each key code, as the hook has: a release that ends a match forgets every key but the modifiers.
  */
 export class KeyPress {
   private readonly state: ReturnType<typeof linkedSignal<ParsedKeyCode, KeyPressState>>;
@@ -61,9 +62,12 @@ export class KeyPress {
       const others = pressed.filter((key) => !isSameKey(key, stroke, parsed.flat()));
 
       if (!stroke.down) {
+        const ends = parsed.some(
+          (keys) => matchKeyCode([keys], pressed, false) && !matchKeyCode([keys], others, false),
+        );
         // While Meta is held, macOS does not tell when another key comes up.
-        const forget = stroke.key === 'Meta';
-        this.state.set(matchKeyCode(parsed, pressed, false) ? idle : { pressed: forget ? [] : others, held });
+        const left = ends || stroke.key === 'Meta' ? others.filter(({ key }) => key in modifiers) : others;
+        this.state.set({ pressed: left, held: left === others ? held : matchKeyCode(parsed, left, true) });
         return false;
       }
       if (stroke.inInput && !(stroke.modified && this.actInsideInputWithModifier)) return false;

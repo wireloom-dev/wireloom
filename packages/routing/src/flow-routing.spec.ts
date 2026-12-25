@@ -17,7 +17,7 @@ import { FlowHarness, provideWireloomTesting } from '@wireloom/primitives/testin
 import type { EdgeRoute, EdgeRouter, RouteRequest } from './edge-router';
 import { withEdgeRouting, type EdgeRoutingOptions } from './flow-routing';
 import { orthogonalRouter } from './orthogonal-router';
-import { workerRouter } from './worker-router';
+import { workerRouter } from '@wireloom/routing/worker';
 
 /** The shipped router with a list of what it was asked. With `hold` the answers wait until they are let go. */
 class Counting implements EdgeRouter {

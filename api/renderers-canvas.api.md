@@ -11,6 +11,7 @@ import { EdgeRenderer } from '@wireloom/primitives';
 import { EdgeScene } from '@wireloom/primitives';
 import { EdgesState } from '@wireloom/primitives';
 import { FlowClock } from '@wireloom/primitives';
+import { PointerSample } from '@wireloom/primitives';
 import { Provider } from '@angular/core';
 import { Signal } from '@angular/core';
 import { Unregister } from '@wireloom/primitives';

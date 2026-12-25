@@ -4,7 +4,6 @@
 
 ```ts
 
-import { CommittedTransaction } from '@wireloom/kernel';
 import { FieldTree } from '@angular/forms/signals';
 import { FormGroup } from '@angular/forms';
 import { SchemaOrSchemaFn } from '@angular/forms/signals';
@@ -14,9 +13,6 @@ export function bindNodeForm<Group extends FormGroup>(group: Group, options?: No
 
 // @public
 export function injectNodeForm<Data extends object>(schema?: SchemaOrSchemaFn<Data>, options?: NodeSignalFormOptions<Data>): FieldTree<Data>;
-
-// @public
-export function joinFieldEdits(previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean;
 
 // @public
 export interface NodeFormOptions {

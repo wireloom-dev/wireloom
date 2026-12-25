@@ -399,8 +399,8 @@ export function dataChange<Data = Record<string, unknown>>(id: string, data: Par
 
 // @public
 export const defaultAriaLabelConfig: {
-    'node.a11yDescription.default': string;
     'node.a11yDescription.keyboardDisabled': string;
+    'node.a11yDescription.default': string;
     'node.a11yDescription.ariaLiveMessage': (input: {
         direction: string;
         x: number;

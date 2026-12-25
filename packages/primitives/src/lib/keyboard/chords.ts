@@ -51,7 +51,7 @@ export interface ResolvedBindings {
 export const sameKeyCode = (one: ParsedKeyCode, other: ParsedKeyCode): boolean =>
   one === other || JSON.stringify(one) === JSON.stringify(other);
 
-const modifiers: Readonly<Record<string, keyof ModifierKeys>> = {
+export const modifiers: Readonly<Record<string, keyof ModifierKeys>> = {
   Shift: 'shift',
   Control: 'control',
   Alt: 'alt',

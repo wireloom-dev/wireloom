@@ -12,7 +12,7 @@ type Case = readonly [name: string, keyCode: KeyCode | null, steps: string, opti
 // Each step is a key that goes down (`+`) or comes up (`-`), named `key/code`, or something that
 // happens to the window. `=1` and `=0` say whether the key code is held after it. `in:` is typed in a
 // text field, `nokey:` in an area with that class.
-// Upstream's `useKeyPress` (React Flow at the pin, in jsdom) gives the same answers.
+// Upstream's `useKeyPress` (React Flow at the pin, in jsdom) gives the same answers, but for the rows from 13.1.0.
 const cases: readonly Case[] = [
   // table:start
   ['a single key', 'a', '+a/KeyA =1 -a/KeyA =0'],
@@ -22,7 +22,7 @@ const cases: readonly Case[] = [
   ['a key by its code', 'KeyA', '+q/KeyA =1 -q/KeyA =0 +a/KeyQ =0'],
   ['the space bar', 'Space', '+ /Space =1 - /Space =0'],
   ['a key while another one is held', 'a', '+b/KeyB =0 +a/KeyA =0 -b/KeyB =0 +a/KeyA =1'],
-  ['another key while the key is held', 'a', '+a/KeyA =1 +b/KeyB =1 -b/KeyB =0'],
+  ['another key while the key is held', 'a', '+a/KeyA =1 +b/KeyB =1 -b/KeyB =1 -a/KeyA =0'],
   ['a combination', 'a+d', '+a/KeyA =0 +d/KeyD =1 -a/KeyA =0 -d/KeyD =0'],
   ['a combination in another order', 'a+d', '+d/KeyD =0 +a/KeyA =1 -d/KeyD =0'],
   ['a combination with one key too many', 'a+d', '+s/KeyS =0 +a/KeyA =0 +d/KeyD =0'],
@@ -53,6 +53,31 @@ const cases: readonly Case[] = [
   ],
   ['a key released in a text field', 'a', '+a/KeyA =1 in:-a/KeyA =0'],
   // table:end
+  // What React Flow 13.1.0 repaired, from its tests/playwright/e2e/keyboard.spec.ts.
+  [
+    'a chord again while its modifier stays down',
+    'Control+z',
+    '+Control/ControlLeft =0 +z/KeyZ =1 -z/KeyZ =0 +z/KeyZ =1 -Control/ControlLeft =0 -z/KeyZ =0',
+  ],
+  // Upstream waits for the next `Z`. Here the case of a letter does not matter beside a modifier.
+  [
+    'a chord again when its modifier is pressed again',
+    'Shift+Z',
+    '+Shift/ShiftLeft =0 +Z/KeyZ =1 -Shift/ShiftLeft =0 +z/KeyZ =0 +Shift/ShiftLeft =1 +Z/KeyZ =1 -Z/KeyZ =0',
+  ],
+  ['a key while another one comes up', 'Shift', '+Shift/ShiftLeft =1 +Meta/MetaLeft =1 -Meta/MetaLeft =1'],
+  ['a chord while another key comes up', 'Shift+Z', '+Shift/ShiftLeft =0 +Z/KeyZ =1 +X/KeyX =1 -X/KeyX =1 -Z/KeyZ =0'],
+  [
+    'one of two keys while the other one comes up',
+    ['Shift', 'Space'],
+    '+Shift/ShiftLeft =1 + /Space =1 - /Space =1 -Shift/ShiftLeft =0',
+  ],
+  ['a key whose release Meta has hidden', 'Space', '+ /Space =1 +Meta/MetaLeft =1 -Meta/MetaLeft =0 - /Space =0'],
+  [
+    'a chord of three keys',
+    'Control+Shift+z',
+    '+Control/ControlLeft =0 +Shift/ShiftLeft =0 +Z/KeyZ =1 -Z/KeyZ =0 -Shift/ShiftLeft =0',
+  ],
 ];
 
 const flagOf: Readonly<Record<string, 'shiftKey' | 'ctrlKey' | 'altKey' | 'metaKey'>> = {

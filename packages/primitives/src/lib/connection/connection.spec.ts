@@ -274,13 +274,20 @@ describe('two clicks', () => {
     expect(off.names()).toEqual(['connectStart', 'connectEnd']);
   });
 
-  it('are what a drag that comes back to its handle is, as the browser makes a click of it', () => {
+  it('are not begun by a drag that comes back to its handle, although the browser makes a click of it', () => {
     const flow = createConnectFlow();
     flow.driver.down(at(0, 0), onHandle('a', 'source'));
     flow.driver.move(at(100, 0), paneTarget);
     flow.driver.move(at(1, 0), onHandle('a', 'source'));
     flow.driver.up();
-    expect(flow.names()).toEqual(['connectStart', 'connectEnd', 'clickConnectStart']);
+    expect(flow.names()).toEqual(['connectStart', 'connectEnd']);
+  });
+
+  it('begin at a handle that is no end, and a second click there gives them up', () => {
+    const flow = createConnectFlow({ handles: { 'a.source': { connectableEnd: () => false } } });
+    for (let click = 0; click < 3; click++) flow.click('a', 'source');
+    expect(flow.names()).toEqual(['clickConnectStart', 'clickConnectEnd', 'clickConnectStart']);
+    expect(flow.connected()).toEqual([]);
   });
 
   it('are given up by a click on the pane, and not by one on a node, on a panel or by a pan', () => {

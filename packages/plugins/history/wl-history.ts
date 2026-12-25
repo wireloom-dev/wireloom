@@ -23,6 +23,7 @@ import { injectFlowEvent, injectFlowRuntime } from '@wireloom/primitives';
 import type { FlowHistory, HistoryFilter, HistoryGroup } from './flow-history';
 import { Histories } from './histories';
 import { historyKeys } from './history-keys';
+import { joinFieldEdits } from './join-field-edits';
 import { joinKeyMoves } from './join-key-moves';
 import { orphans } from './orphans';
 import { ownPart } from './own-part';
@@ -39,6 +40,8 @@ declare module '@wireloom/primitives' {
 /** The transactions one undo takes back, in the order they were committed. */
 type Step = readonly CommittedTransaction[];
 type Stack = WritableSignal<readonly Step[]>;
+
+const joinEdits: HistoryGroup = (...step) => joinKeyMoves(...step) || joinFieldEdits(...step);
 
 const noInput: JsonSchema = { type: 'object', additionalProperties: false };
 
@@ -107,9 +110,9 @@ export class WlHistory implements FlowHistory {
   /**
    * Which transactions belong to the step before them.
    *
-   * @default joinKeyMoves
+   * @default what `joinKeyMoves` or `joinFieldEdits` joins
    */
-  readonly historyGroup = input<HistoryGroup>(joinKeyMoves);
+  readonly historyGroup = input<HistoryGroup>(joinEdits);
 
   private readonly runtime = injectFlowRuntime();
   private readonly done: Stack = signal([]);

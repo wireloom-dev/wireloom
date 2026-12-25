@@ -14,17 +14,7 @@ import { WlAlongPath } from '@wireloom/plugins/animation';
 export class TrafficEdge {
   private readonly edge = injectEdgeContext();
 
-  protected readonly path = computed(
-    () =>
-      getBezierPath({
-        sourceX: this.edge.sourceX(),
-        sourceY: this.edge.sourceY(),
-        sourcePosition: this.edge.sourcePosition(),
-        targetX: this.edge.targetX(),
-        targetY: this.edge.targetY(),
-        targetPosition: this.edge.targetPosition(),
-      })[0],
-  );
+  protected readonly path = computed(() => getBezierPath(this.edge.endpoints())[0]);
 }
 
 @Component({

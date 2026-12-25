@@ -115,6 +115,19 @@ describe('who may ask for a press', () => {
     expect(rules.filter((rule) => !tested.has(rule ?? ''))).toEqual([]);
   });
 
+  it('decides the same in a production build, which has no text of a rule', async () => {
+    vi.resetModules();
+    vi.stubGlobal('ngDevMode', false);
+    try {
+      const production = await import('./rules');
+      for (const [gesture, press, , accept] of cases) {
+        expect(production.decidePress(gesture, press)).toMatchObject({ id: '', accept });
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('never gives a pan and a marquee the same press, and pans exactly when the kernel would', () => {
     for (const button of [0, 1, 2])
       for (const pointerType of ['mouse', 'touch', 'pen'] as const)

@@ -1,4 +1,4 @@
-import type { EdgeRoute, EdgeRouter, RouteRequest } from './edge-router';
+import type { EdgeRoute, EdgeRouter, RouteRequest } from '@wireloom/routing';
 
 /** What goes to the worker: the edges of one moment together. */
 interface RouterQuestion {

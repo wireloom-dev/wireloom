@@ -11,6 +11,8 @@
  */
 import type { BuiltInGesture, FlowOptionValues, PointerSample } from '../types';
 
+declare const ngDevMode: unknown;
+
 /** What a rule can look at. */
 export interface PressInput {
   readonly sample: PointerSample;
@@ -23,6 +25,7 @@ export interface PressInput {
 
 /** One rule. */
 export interface PressRule {
+  /** What decides, for the trace of a press. Only a development build has a trace, so only that has the texts. */
   readonly id: string;
   readonly accept: boolean;
   readonly when: (input: PressInput) => boolean;
@@ -45,45 +48,53 @@ const drawsOnDrag = (input: PressInput): boolean =>
 const otherwise = (): boolean => true;
 
 const touchPans: Omit<PressRule, 'accept'> = {
-  id: 'touch-pans-while-the-primary-button-is-reserved-for-the-marquee',
+  id: ngDevMode ? 'touch-pans-while-the-primary-button-is-reserved-for-the-marquee' : '',
   when: (input) => isTouch(input) && panOnDrag(input) !== false && !input.selectionKey,
 };
 const primaryButton: PressRule = {
-  id: 'primary-button-only',
+  id: ngDevMode ? 'primary-button-only' : '',
   accept: false,
   when: ({ sample }) => sample.button !== 0,
 };
 
 const panRules: readonly PressRule[] = [
-  { id: 'selection-key-reserves-the-drag', accept: false, when: ({ selectionKey }) => selectionKey },
+  { id: ngDevMode ? 'selection-key-reserves-the-drag' : '', accept: false, when: ({ selectionKey }) => selectionKey },
   {
-    id: 'middle-button-pans-over-an-element',
+    id: ngDevMode ? 'middle-button-pans-over-an-element' : '',
     accept: true,
     when: (input) => !isTouch(input) && input.sample.button === 1 && panButton(input) && onElement(input),
   },
-  { id: 'nopan-boundary', accept: false, when: ({ sample }) => sample.target.boundaries.has('nopan') },
+  { id: ngDevMode ? 'nopan-boundary' : '', accept: false, when: ({ sample }) => sample.target.boundaries.has('nopan') },
   {
-    id: 'control-drag-is-not-a-pan',
+    id: ngDevMode ? 'control-drag-is-not-a-pan' : '',
     accept: false,
     when: ({ sample, panKey }) => sample.modifiers.control && !panKey,
   },
   { ...touchPans, accept: true },
   {
-    id: 'selection-on-drag-reserves-the-primary-button',
+    id: ngDevMode ? 'selection-on-drag-reserves-the-primary-button' : '',
     accept: false,
     when: (input) => input.sample.button === 0 && drawsOnDrag(input),
   },
-  { id: 'a-configured-button-pans', accept: true, when: (input) => !isTouch(input) && panButton(input) },
+  {
+    id: ngDevMode ? 'a-configured-button-pans' : '',
+    accept: true,
+    when: (input) => !isTouch(input) && panButton(input),
+  },
 ];
 
 const marqueeRules: readonly PressRule[] = [
   primaryButton,
-  { id: 'primary-pointer-only', accept: false, when: ({ sample }) => !sample.isPrimary },
-  { id: 'nokey-boundary', accept: false, when: ({ sample }) => sample.target.boundaries.has('nokey') },
+  { id: ngDevMode ? 'primary-pointer-only' : '', accept: false, when: ({ sample }) => !sample.isPrimary },
+  { id: ngDevMode ? 'nokey-boundary' : '', accept: false, when: ({ sample }) => sample.target.boundaries.has('nokey') },
   { ...touchPans, accept: false },
-  { id: 'selection-key-draws-a-marquee-anywhere', accept: true, when: ({ selectionKey }) => selectionKey },
   {
-    id: 'selection-on-drag-draws-a-marquee-on-the-pane',
+    id: ngDevMode ? 'selection-key-draws-a-marquee-anywhere' : '',
+    accept: true,
+    when: ({ selectionKey }) => selectionKey,
+  },
+  {
+    id: ngDevMode ? 'selection-on-drag-draws-a-marquee-on-the-pane' : '',
     accept: true,
     when: drawsOnDrag,
   },
@@ -91,10 +102,18 @@ const marqueeRules: readonly PressRule[] = [
 
 const nodeDragRules: readonly PressRule[] = [
   primaryButton,
-  { id: 'nodrag-boundary', accept: false, when: ({ sample }) => sample.target.boundaries.has('nodrag') },
+  {
+    id: ngDevMode ? 'nodrag-boundary' : '',
+    accept: false,
+    when: ({ sample }) => sample.target.boundaries.has('nodrag'),
+  },
   // As upstream. The pointer is captured when the drag starts, so a click still focuses the input.
-  { id: 'an-input-without-nodrag-drags-its-node', accept: true, when: ({ sample }) => sample.target.editable },
-  { id: 'a-node-is-dragged', accept: true, when: otherwise },
+  {
+    id: ngDevMode ? 'an-input-without-nodrag-drags-its-node' : '',
+    accept: true,
+    when: ({ sample }) => sample.target.editable,
+  },
+  { id: ngDevMode ? 'a-node-is-dragged' : '', accept: true, when: otherwise },
 ];
 
 /** The table of each gesture that has one. */
@@ -105,8 +124,8 @@ export const pressRules: Readonly<Partial<Record<BuiltInGesture, readonly PressR
   'selection-drag': nodeDragRules,
 };
 
-const refused: PressRule = { id: 'nothing-allows-it', accept: false, when: otherwise };
-const free: PressRule = { id: 'no-table', accept: true, when: otherwise };
+const refused: PressRule = { id: ngDevMode ? 'nothing-allows-it' : '', accept: false, when: otherwise };
+const free: PressRule = { id: ngDevMode ? 'no-table' : '', accept: true, when: otherwise };
 
 /** The rule that decides whether a gesture is asked for a press. */
 export function decidePress(gesture: string, input: PressInput): PressRule {

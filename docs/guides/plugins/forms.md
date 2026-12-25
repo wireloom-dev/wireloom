@@ -43,7 +43,7 @@ Only the view of the node with the form runs while you type.
 
 ## Undo while typing
 
-Every key is a transaction, so that everybody sees the text grow. For the [history](/guides/plugins-history) join them: `joinFieldEdits` makes one step of what is typed into one field with less than a second in between.
+Every key is a transaction, so that everybody sees the text grow. The [history](/guides/plugins-history) joins them: what is typed into one field with less than a second in between is one step.
 
 ::sample plugins/forms/with-history.ts
 

@@ -18,14 +18,7 @@ function injectCurve() {
   const source = injectNode(edge.source);
   const target = injectNode(edge.target);
   const curve = computed(() => {
-    const [path, x, y] = getBezierPath({
-      sourceX: edge.sourceX(),
-      sourceY: edge.sourceY(),
-      sourcePosition: edge.sourcePosition(),
-      targetX: edge.targetX(),
-      targetY: edge.targetY(),
-      targetPosition: edge.targetPosition(),
-    });
+    const [path, x, y] = getBezierPath(edge.endpoints());
     return { path, place: `translate(-50%, -50%) translate(${String(x)}px, ${String(y)}px)` };
   });
   const dragging = computed(() => source()?.dragging === true || target()?.dragging === true);

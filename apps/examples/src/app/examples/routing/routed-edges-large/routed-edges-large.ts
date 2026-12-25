@@ -1,6 +1,7 @@
 import { Component, ViewEncapsulation, computed, signal } from '@angular/core';
 import { Panel, Wireloom, provideWireloom, type Edge, type EdgeChangeset, type Node } from '@wireloom/core';
-import { orthogonalRouter, withEdgeRouting, workerRouter } from '@wireloom/routing';
+import { orthogonalRouter, withEdgeRouting } from '@wireloom/routing';
+import { workerRouter } from '@wireloom/routing/worker';
 import { graphOf } from './graph';
 
 const start = graphOf(25, 'page');

@@ -62,14 +62,7 @@ export class RgbEdge {
   protected readonly color = computed(() => this.edge.data()?.color ?? 'red');
   protected readonly value = computed(() => this.channels.values()[this.color()]);
   protected readonly curve = computed(() => {
-    const [path, x, y] = getBezierPath({
-      sourceX: this.edge.sourceX(),
-      sourceY: this.edge.sourceY(),
-      sourcePosition: this.edge.sourcePosition(),
-      targetX: this.edge.targetX(),
-      targetY: this.edge.targetY(),
-      targetPosition: this.edge.targetPosition(),
-    });
+    const [path, x, y] = getBezierPath(this.edge.endpoints());
     return { path, x, y };
   });
 }

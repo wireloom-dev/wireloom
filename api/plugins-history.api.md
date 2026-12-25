@@ -29,6 +29,9 @@ export type HistoryGroup = (previous: CommittedTransaction, next: CommittedTrans
 export function injectHistory(): FlowHistory;
 
 // @public
+export function joinFieldEdits(previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean;
+
+// @public
 export function joinKeyMoves(previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean;
 
 // @public

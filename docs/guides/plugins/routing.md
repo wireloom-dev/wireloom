@@ -74,7 +74,7 @@ A router gets one edge with the nodes around it as plain data, and returns the c
 - Return an `area` of your own when the way depends on less than you were given. Then fewer moves ask you again.
 - Return a promise when the answer comes later.
 
-It runs in a worker with [`serveRouter()`](/reference/routing#serveRouter) unchanged. Slanting lines are fine; they are neither moved apart nor bridged.
+It runs in a worker with [`serveRouter()`](/reference/routing-worker#serveRouter) unchanged. Slanting lines are fine; they are neither moved apart nor bridged.
 
 If the points come from somewhere else, such as a layout engine, register the path function alone: `withEdgePaths({ routed: routedEdgePath })`.
 

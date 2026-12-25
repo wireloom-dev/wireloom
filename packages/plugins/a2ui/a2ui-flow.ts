@@ -81,8 +81,8 @@ const patience = 1000;
 
 /** The texts of the kit, without the key that deletes. */
 const spoken: Partial<AriaLabelConfig> = {
-  'node.a11yDescription.default': 'Press enter or space to select a node, and escape to cancel.',
-  'node.a11yDescription.keyboardDisabled':
+  'node.a11yDescription.keyboardDisabled': 'Press enter or space to select a node, and escape to cancel.',
+  'node.a11yDescription.default':
     'Press enter or space to select a node. You can then use the arrow keys to move the node around. Press escape to cancel.',
   'edge.a11yDescription.default': 'Press enter or space to select an edge, and escape to cancel.',
 };

@@ -1,6 +1,7 @@
 import { Directive, inject, type Signal } from '@angular/core';
 import type { SelectionRect } from '@wireloom/kernel';
 import { SelectionState } from '../contracts';
+import { translate } from '../utils/transform';
 
 /**
  * The rectangle the user draws to select nodes. It places itself; the template shows it when `rect()` is set.
@@ -28,6 +29,6 @@ export class WlSelectionBox {
   /** Where the rectangle is. */
   protected transform(): string | null {
     const rect = this.rect();
-    return rect && `translate(${rect.x.toString()}px, ${rect.y.toString()}px)`;
+    return rect && translate(rect);
   }
 }

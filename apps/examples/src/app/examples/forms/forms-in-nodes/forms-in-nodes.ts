@@ -1,8 +1,7 @@
 import { Component, ViewEncapsulation, computed, signal } from '@angular/core';
-import { Panel, Wireloom, type CommittedTransaction, type Edge, type Node, type NodeTypes } from '@wireloom/core';
+import { Panel, Wireloom, type Edge, type Node, type NodeTypes } from '@wireloom/core';
 import { Background } from '@wireloom/core/background';
-import { joinFieldEdits } from '@wireloom/plugins/forms';
-import { WlHistory, joinKeyMoves } from '@wireloom/plugins/history';
+import { WlHistory } from '@wireloom/plugins/history';
 import { ReactiveTaskNode } from './reactive-task-node';
 import { SignalTaskNode } from './signal-task-node';
 import { TaskPanel } from './task-panel';
@@ -17,7 +16,6 @@ import { TaskPanel } from './task-panel';
   template: `
     <wire-loom
       wlHistory
-      [historyGroup]="group"
       fitView
       [fitViewOptions]="{ maxZoom: 1 }"
       [nodeTypes]="nodeTypes"
@@ -45,7 +43,4 @@ export default class FormsInNodes {
   protected readonly selected = computed(() => this.nodes().find((node) => node.selected)?.id ?? null);
   /** What the diagram has, which is not always what the fields show. */
   protected readonly saved = computed(() => JSON.stringify(this.nodes().map(({ data }) => data)));
-
-  protected readonly group = (previous: CommittedTransaction, next: CommittedTransaction, elapsed: number): boolean =>
-    joinKeyMoves(previous, next, elapsed) || joinFieldEdits(previous, next, elapsed);
 }

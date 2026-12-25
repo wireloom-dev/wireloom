@@ -405,6 +405,8 @@
     background: var(--xy-attribution-background-color, var(--xy-attribution-background-color-default));
     padding: 2px 3px;
     margin: 0;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   .angular-flow__attribution a {

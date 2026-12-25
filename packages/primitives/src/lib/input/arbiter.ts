@@ -177,7 +177,7 @@ export class GestureArbiter {
       }
     } else {
       this.afterGesture ||= tracked.used;
-      clicked?.claim.click?.(sample);
+      if (clicked?.claim.click?.(sample) === true) this.afterGesture = true;
     }
     this.host.released(sample.pointerId);
     this.publish();

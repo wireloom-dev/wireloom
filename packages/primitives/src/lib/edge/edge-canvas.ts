@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewEncapsulation, computed, inject, output } from '@angular/core';
 import { ViewportState } from '../contracts';
+import { translate } from '../utils/transform';
 
 /**
  * What a renderer draws on. It is inside the element that has the transform of the viewport, below
@@ -29,6 +30,6 @@ export class EdgeCanvas {
   protected readonly size = this.viewport.size;
   protected readonly transform = computed(() => {
     const { x, y, zoom } = this.viewport.viewport();
-    return `scale(${String(1 / zoom)}) translate(${String(-x)}px, ${String(-y)}px)`;
+    return `scale(${String(1 / zoom)}) ${translate({ x: -x, y: -y })}`;
   });
 }

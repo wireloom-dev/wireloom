@@ -1,6 +1,7 @@
 /*
  * What a handle shows while a connection is made. Ported from `deriveHandleState` and the class list
- * in xyflow packages/react/src/components/Handle/index.tsx at 510a0c407862637b4ee4e8c43ef17174e770fce0.
+ * in xyflow packages/react/src/components/Handle/index.tsx at 510a0c407862637b4ee4e8c43ef17174e770fce0,
+ * with the fix of @xyflow/react 13.1.0 for a connection of two clicks.
  */
 import {
   ConnectionMode,
@@ -63,6 +64,6 @@ export function getHandleConnectionFlags(progress: ConnectionProgress, handle: C
     valid: connectingTo && connection.isValid === true,
     clickConnecting,
     connectionIndicator:
-      connectable && canEndHere && (inProgress || clickConnecting ? connectableEnd : connectableStart),
+      connectable && canEndHere && (inProgress || clickStart ? connectableEnd || clickConnecting : connectableStart),
   };
 }

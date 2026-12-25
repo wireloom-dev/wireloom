@@ -43,6 +43,7 @@ import type { ScreenToFlowOptions, Unregister } from '../../types';
 import { sameViewport } from '../../utils/equality';
 import { injectLazy } from '../../utils/inject-lazy';
 import { injectIsBrowser } from '../../utils/is-browser';
+import { viewportTransform } from '../../utils/transform';
 import { getFirstFit } from './first-fit';
 import { Transitions, type Target, type TransitionOptions } from './transitions';
 
@@ -134,10 +135,7 @@ export class DefaultViewportState extends ViewportState {
     () => this.held() ?? this.own() ?? this.firstFit() ?? this.bound() ?? this.initial().viewport,
   );
   override readonly initialized = computed(() => isKnown(this.size()) && (this.fitted() || !this.fitView()));
-  private readonly transform = computed(() => {
-    const { x, y, zoom } = this.viewport();
-    return `translate(${x.toString()}px, ${y.toString()}px) scale(${zoom.toString()})`;
-  });
+  private readonly transform = computed(() => viewportTransform(this.viewport()));
 
   /** The elements that show the viewport, with the transform they were given. */
   private readonly elements = new Map<HTMLElement, string>();

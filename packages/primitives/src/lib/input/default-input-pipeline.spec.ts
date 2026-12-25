@@ -462,4 +462,50 @@ describe('the scope of the keys', () => {
     for (const element of [document.body, outer.root, inner.root]) press(element);
     expect(log).toEqual(expected);
   });
+
+  const pressWith = (pointerType: string) => new PointerEvent('pointerdown', { bubbles: true, pointerType });
+  // The flags of a finger cannot be relied on.
+  it.each<[string, () => Event, string[]]>([
+    ['a press of the mouse', () => pressWith('mouse'), ['Shift down', 'Shift up', 'press']],
+    ['a turn of the wheel', () => new WheelEvent('wheel', { bubbles: true }), ['Shift down', 'Shift up', 'wheel']],
+    ['a press of a finger', () => pressWith('touch'), ['Shift down', 'press']],
+  ])('compares the modifiers with the ones that are down, before a gesture sees %s', (_, make, expected) => {
+    TestBed.configureTestingModule({ providers: provideWireloom(withClock(new FakeClock())) });
+    const { root, pipeline } = flow();
+    document.body.append(root);
+    pipeline.onKey((sample) => log.push(`${sample?.key ?? ''} ${sample?.down ? 'down' : 'up'}`));
+    pipeline.addGesture({
+      name: 'probe',
+      priority: 1000,
+      alongside: [],
+      recognize: () => {
+        log.push('press');
+        return null;
+      },
+      wheel: () => {
+        log.push('wheel');
+        return false;
+      },
+    });
+    pipeline.attach(root);
+    document.body.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Shift', code: 'ShiftLeft', shiftKey: true }),
+    );
+    root.dispatchEvent(make());
+    expect(log).toEqual(expected);
+  });
+
+  it('hears a release outside of the element too, or the key would stay down', () => {
+    TestBed.configureTestingModule({
+      providers: provideWireloom(withClock(new FakeClock()), withDefaults({ keyScope: 'element' })),
+    });
+    const { root, pipeline } = flow();
+    document.body.append(root);
+    pipeline.onKey((sample) => log.push(`${sample?.key ?? ''} ${sample?.down ? 'down' : 'up'}`));
+    pipeline.attach(root);
+    press(root);
+    press(document.body);
+    document.body.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'a' }));
+    expect(log).toEqual(['a down', 'a up']);
+  });
 });

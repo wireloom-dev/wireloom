@@ -62,19 +62,7 @@ export interface RouteRequest extends Readonly<EdgeEndpoints> {
 }
 
 // @public
-export interface RouterPort {
-    addEventListener(type: 'message', listener: (event: MessageEvent<unknown>) => void): void;
-    postMessage(message: unknown): void;
-}
-
-// @public
-export function serveRouter(router: EdgeRouter, port?: RouterPort): void;
-
-// @public
 export function withEdgeRouting(types: Readonly<Record<string, EdgeRouter>>, options?: EdgeRoutingOptions): WireloomFeature;
-
-// @public
-export function workerRouter(create: () => Worker): EdgeRouter;
 
 // (No @packageDocumentation comment for this package)
 

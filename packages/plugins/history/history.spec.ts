@@ -317,6 +317,26 @@ describe('what is a step', () => {
     expect(stateOf(page)).toEqual(before);
   });
 
+  it('is one for what the user types into one field without a pause', async () => {
+    const { page, flow, undo, canUndo } = await open(OnFlow);
+    const type = (data: Record<string, unknown>) =>
+      flow.runtime.transactions.commit({ nodeChanges: [{ id: 'a', type: 'data', data }] }, { origin: 'user' });
+    for (const label of ['n', 'ne', 'new']) {
+      type({ label });
+      await flow.advance(30);
+    }
+    type({ size: 1 });
+    await flow.advance(1000);
+    type({ size: 12 });
+    await undo();
+    expect(page.nodes()[0]?.data).toEqual({ label: 'new', size: 1 });
+    await undo();
+    expect(page.nodes()[0]?.data).toEqual({ label: 'new' });
+    await undo();
+    expect(page.nodes()[0]?.data).toEqual({ label: 'A' });
+    expect(canUndo()).toBe(false);
+  });
+
   it('is one for an arrow key that is held', async () => {
     const { page, flow, undo, canUndo } = await open(OnFlow);
     await flow.node('a').click();

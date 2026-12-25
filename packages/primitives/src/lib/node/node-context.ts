@@ -1,7 +1,8 @@
-import { computed, linkedSignal, type Signal } from '@angular/core';
+import { linkedSignal, type Signal } from '@angular/core';
 import type { Node } from '@wireloom/kernel';
 import type { FlowOptions, NodesState } from '../contracts';
-import type { NodeContext, NodeProps } from '../types';
+import type { NodeContext } from '../types';
+import { lazyContext } from '../utils/lazy-context';
 
 /** What the properties of a node are read from. */
 interface Source {
@@ -12,7 +13,7 @@ interface Source {
 }
 
 /** How each property is found. A field of the node wins over the option of the flow, as upstream. */
-const properties: { readonly [Key in keyof NodeProps]-?: (source: Source) => NodeProps[Key] } = {
+const contextOf = /* @__PURE__ */ lazyContext<Source, NodeContext>({
   id: ({ id }) => id(),
   // As upstream, an empty name is no name.
   type: ({ node }) => (node().type ? String(node().type) : 'default'),
@@ -32,25 +33,7 @@ const properties: { readonly [Key in keyof NodeProps]-?: (source: Source) => Nod
   sourcePosition: ({ node }) => node().sourcePosition,
   targetPosition: ({ node }) => node().targetPosition,
   dragHandle: ({ node }) => node().dragHandle,
-};
-
-/** One getter per property. The first read replaces it with the signal, on the context itself. */
-const prototype = /* @__PURE__ */ Object.defineProperties(
-  {},
-  Object.fromEntries(
-    Object.entries(properties).map(([name, read]) => [
-      name,
-      {
-        enumerable: true,
-        get(this: { readonly source: Source }): Signal<unknown> {
-          const value = computed(() => read(this.source));
-          Object.defineProperty(this, name, { value, enumerable: true });
-          return value;
-        },
-      },
-    ]),
-  ),
-);
+});
 
 /**
  * The context of a node. Each property is made when it is first read, so a node that uses two of
@@ -68,6 +51,5 @@ export function createNodeContext(id: Signal<string>, nodes: NodesState, options
     source: () => nodes.node(id()),
     computation: (now, before) => now ?? before?.value ?? { id: '', position: { x: 0, y: 0 }, data: {} },
   });
-  const source: Source = { id, node, nodes, options };
-  return Object.create(prototype, { source: { value: source } }) as NodeContext;
+  return contextOf({ id, node, nodes, options });
 }

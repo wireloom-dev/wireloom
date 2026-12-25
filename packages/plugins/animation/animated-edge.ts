@@ -78,12 +78,7 @@ export class AnimatedEdge {
   protected readonly line = computed(() =>
     edgePaths[this.edge.data()?.shape ?? 'default']({
       ...this.edge.pathOptions(),
-      sourceX: this.edge.sourceX(),
-      sourceY: this.edge.sourceY(),
-      targetX: this.edge.targetX(),
-      targetY: this.edge.targetY(),
-      sourcePosition: this.edge.sourcePosition(),
-      targetPosition: this.edge.targetPosition(),
+      ...this.edge.endpoints(),
     }),
   );
 }

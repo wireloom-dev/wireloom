@@ -1,6 +1,6 @@
 # WP-422: twenty flows created in one pass end in NG0103
 
-Status: accepted
+Status: done
 Requested by: agent-422 on 2026-12-25
 Blocks: nothing, the test of WP-422 adds its flows one after the other
 
@@ -43,3 +43,5 @@ Nothing waits for it.
 ## Outcome
 
 A fault of the library and not of the edge layer. It belongs to the last part of WP-310.
+
+Done there. Every flow writes the measured sizes of its nodes back into its array, all of them in the same render, and `WriteBack` needs a round of the render for each array (ADR-0031). So 20 flows need more than the ten rounds Angular allows. In a production build Angular says nothing and leaves the rest for later. Now one render writes four arrays back and the others follow in renders of their own, before the browser paints. The sizes were known at once in the test above; with a browser that measures it was the same. See `packages/core/src/lib/flow/many-flows.browser.spec.ts`, with up to 100 flows.
