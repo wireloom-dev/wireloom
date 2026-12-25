@@ -1,0 +1,1 @@
+var c=Math.PI*(3-Math.sqrt(5));function s(o=globalThis){let n=async({id:e,force:i})=>{try{let{runForce:t}=await import("./worker-chunk-E5TBUYEW.js"),r=await t(i),a={id:e,answer:r};o.postMessage(a,{transfer:[r.x.buffer,r.y.buffer]})}catch(t){let r={id:e,error:t instanceof Error?t.message:String(t)};o.postMessage(r)}};o.addEventListener("message",({data:e})=>{n(e)})}s();
