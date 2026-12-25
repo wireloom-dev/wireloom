@@ -1,6 +1,6 @@
 # WP-100: the fixture applications load the stylesheet of the headless flow
 
-Status: accepted
+Status: done
 Requested by: agent-100 on 2026-12-23
 Blocks: `pnpm verify` of WP-100. `e2e/ssr/hydration.spec.ts › the empty flows hydrate in place and print nothing` fails until this is made; nothing else does.
 
@@ -47,3 +47,5 @@ Accepted 2026-12-23 with two changes.
 - `apps/examples` stays as it is: its pages are compared with upstream and load what an application of the kit loads.
 
 The message of 013 names the headless stylesheet too.
+
+Closed 2026-12-24 (WP-310). `apps/ssr-fixture/src/styles.css` imports both in this order, and the message of 013 names the headless stylesheet. Nothing to add to `apps/examples/src/styles.css`: the stylesheet of the kit does not contain the headless rules, the example pages with a headless flow import `primitives.css` themselves (`examples/declarative/declarative.css`), and `/empty` stays as it is for the reason above.

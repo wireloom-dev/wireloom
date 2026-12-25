@@ -1,6 +1,6 @@
 # WP-420: names of the spatial indexes, and two links to their guide
 
-Status: accepted
+Status: done
 Requested by: agent-420 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -31,3 +31,5 @@ The names are in use on the branch and in `api/plugins-spatial-index.api.md`.
 ## Outcome
 
 Accepted as proposed and applied.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

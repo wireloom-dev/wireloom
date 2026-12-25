@@ -1,7 +1,7 @@
 import type { Connection, Edge, IsValidConnection, Node, TransactionChanges, TransactionMeta } from '@wireloom/kernel';
 import type { MaybePromise } from './common';
 
-export type { DragModifier, EdgePathFn } from '@wireloom/kernel';
+export type { DragModifier, EdgePathFn, ResizeModifier } from '@wireloom/kernel';
 
 /**
  * Asked before a new edge is added. `true` accepts, `false`, `null` or nothing refuses, and an edge

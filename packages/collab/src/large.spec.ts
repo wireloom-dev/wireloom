@@ -51,4 +51,5 @@ it('loads 5,000 nodes in one transaction, and does not walk them for the move of
   for (const list of lists) expect(list).not.toHaveBeenCalled();
   vi.restoreAllMocks();
   expect(inDoc(map, 'n:43')).toMatchObject({ position: { x: 3, y: 4 } });
-}, 30_000);
+  // It takes about 5 s alone, and much longer beside other suites on a busy machine.
+}, 120_000);

@@ -1,6 +1,7 @@
 import { inject, untracked } from '@angular/core';
 import { resizeSession, type ResizeEffect, type ResizeState } from '@wireloom/kernel';
 import { FlowClock, FlowEvents, FlowTransactions, NodesState, ViewportState } from '../contracts';
+import { RESIZE_MODIFIERS } from '../tokens';
 import {
   gesturePriorities,
   type FlowGesture,
@@ -8,6 +9,7 @@ import {
   type GestureSession,
   type PointerSample,
 } from '../types';
+import { injectModifiers } from '../utils/extensions';
 import { injectOptionReader } from '../utils/option-reader';
 import { controlOf } from './control-part';
 import type { WlResizeControl } from './wl-resize-control';
@@ -30,6 +32,7 @@ export class Resize implements FlowGesture {
   private readonly events = inject(FlowEvents);
   private readonly clock = inject(FlowClock);
   private readonly options = injectOptionReader('snapToGrid', 'snapGrid', 'nodeOrigin');
+  private readonly modifiers = injectModifiers(RESIZE_MODIFIERS);
 
   recognize(down: PointerSample): GestureClaim | null {
     const { part } = down.target;
@@ -112,6 +115,7 @@ export class Resize implements FlowGesture {
           resizeDirection: control.resizeDirection(),
           shouldResize: shouldResize && sample && ((params) => shouldResize(sample.event, params)),
           ...this.options(),
+          modifiers: this.modifiers,
         },
       };
     });

@@ -1,6 +1,6 @@
 # WP-025: the viewport helpers in the glossary, and what a padding number means
 
-Status: accepted
+Status: done
 Requested by: agent-025 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -30,3 +30,5 @@ Everything is implemented as described here.
 ## Outcome
 
 Accepted 2026-12-23: 1 and 2 are done; 3 lands with WP-001, which accepts the ADR.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

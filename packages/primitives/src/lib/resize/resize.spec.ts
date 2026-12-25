@@ -1,7 +1,7 @@
 // The gesture `resize` and `wlResizeControl`, with samples instead of a browser.
-import { Component, Injector, signal, viewChild } from '@angular/core';
+import { Component, Injector, inject, signal, viewChild } from '@angular/core';
 import type { CommittedTransaction, ControlPosition, Node, NodeChange } from '@wireloom/kernel';
-import { provideWireloom, withGestures } from '../config';
+import { provideWireloom, withGestures, withResizeModifiers } from '../config';
 import {
   ElementRegistry,
   FlowEvents,
@@ -160,6 +160,21 @@ describe('a resize', () => {
     );
     expect(resizing).toEqual([[true], [true], [false]]);
     expect(component.nodes()[0]).toMatchObject({ position: { x: 80, y: 100 }, width: 120, height: 40 });
+  });
+
+  it('goes through the modifiers of the flow, which may inject, before the limits of the control', async () => {
+    const snap = withResizeModifiers((rect) => {
+      const isThere = inject(NodesState).node('free') !== undefined;
+      return { ...rect, width: isThere && rect.width > 115 ? 133 : rect.width };
+    });
+    const { component, drag, fixture, rect } = await page(undefined, [provideWireloom(snap)]);
+    drag('free right', 20, 0);
+    expect(rect('free')).toEqual([100, 100, 133, 40]);
+    expect(component.log.slice(-2)).toEqual(['resize 100 100 133 40 1,0', 'end 100 100 133 40']);
+    component.maxWidth.set(130);
+    await fixture.whenStable();
+    drag('free right', 20, 0);
+    expect(component.log.at(-1)).toBe('end 100 100 130 40');
   });
 
   it('is one transaction of the user, and its inverse restores everything', async () => {

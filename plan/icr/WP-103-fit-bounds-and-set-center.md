@@ -1,6 +1,6 @@
 # WP-103: WP-160 needs to write two methods in a file of WP-103
 
-Status: accepted
+Status: done
 Requested by: agent-103 on 2026-12-23
 Blocks: the gate `contracts` of this branch; `fitBounds` and `setCenter` of WP-160
 
@@ -39,3 +39,5 @@ The two methods throw. Nothing in WP-103 calls them.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/state/viewport/default-viewport-state.ts`.

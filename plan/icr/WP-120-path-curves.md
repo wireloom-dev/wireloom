@@ -1,6 +1,6 @@
 # WP-120: a path as cubic curves, for the scene of an edge layer
 
-Status: accepted
+Status: done
 Requested by: agent-120 on 2026-12-23
 Blocks: nothing of WP-120; the quality and the speed of WP-421 and WP-422
 
@@ -44,3 +44,5 @@ Then `pathCurves` in `packages/primitives/src/lib/edge/edge-scene.ts` goes away 
 ## Outcome
 
 Accepted 2026-12-23 as proposed. `pathCurves` is gone.
+
+Done, checked in the review of WP-310: see `packages/kernel/src/lib/edges/path-geometry.ts`.

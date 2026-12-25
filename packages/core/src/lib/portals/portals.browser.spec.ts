@@ -2,8 +2,8 @@ import { Component, ViewEncapsulation, signal, viewChild } from '@angular/core';
 import {
   EdgesState,
   FLOW_OVERRIDES,
+  FlowTransactions,
   InputPipeline,
-  SelectionState,
   EDGE_CONTEXT,
   WlEdgeView,
   WlFlow,
@@ -24,7 +24,7 @@ const styles = `
     transform: translate(100px, 50px) scale(2) !important; transform-origin: 0 0 !important;
   }
   .page .box { width: 40px; height: 20px; }
-  .page .angular-flow__edge-label { background: rgb(255, 0, 0); }
+  .page .angular-flow__edge-label { position: absolute; pointer-events: all; background: rgb(255, 0, 0); }
 `;
 
 /** Another component of an application, with nothing but the public API. */
@@ -111,11 +111,16 @@ describe('<wl-edge-label>', () => {
   it('selects its edge with a real click, which is not a click on the pane behind it', async () => {
     const written: unknown[] = [];
     const services = [
-      provideFake(EdgesState, { zIndex: () => 0, edge: (id) => ({ id, source: 's', target: 't' }) }),
-      provideFake(SelectionState, {
-        rect: signal(null),
-        setBoxActive: () => undefined,
-        replace: (elements) => written.push(elements),
+      provideFake(EdgesState, {
+        zIndex: () => 0,
+        edge: (id) => ({ id, source: 's', target: 't' }),
+        selectedIds: signal([]),
+      }),
+      provideFake(FlowTransactions, {
+        commit: ({ edgeChanges = [] }) => {
+          written.push(...edgeChanges);
+          return undefined;
+        },
       }),
     ];
     const { component, element, host } = await render(LabelPage, [{ provide: FLOW_OVERRIDES, useValue: services }]);
@@ -127,6 +132,6 @@ describe('<wl-edge-label>', () => {
     expect(written).toEqual([]);
     sized.style.pointerEvents = 'none';
     await userEvent.click(element('.centred'));
-    expect(written).toEqual([{ edges: ['e'] }]);
+    expect(written).toEqual([{ id: 'e', type: 'select', selected: true }]);
   });
 });

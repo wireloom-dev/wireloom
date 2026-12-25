@@ -51,7 +51,10 @@ import { FLOW_OVERRIDES } from '../tokens';
         </svg>
         @for (node of nodes(); track node.id) {
           <article wlNodeView [id]="node.id" [attr.id]="node.id" tabindex="0">
-            <input /><button>go</button>
+            <input /><button>go</button
+            ><select></select
+            ><textarea></textarea>
+            <div contenteditable="true"></div>
             <p wlNoKey tabindex="0"></p>
           </article>
         }
@@ -266,6 +269,19 @@ describe('Enter, Space and Escape', () => {
     expect(position('a')).toEqual({ x: 0, y: 0 });
   });
 
+  it.each(['select', 'textarea', '[contenteditable]'])('belong to a %s inside of the node', async (field) => {
+    const { page, focus, focused, press, selected, position } = await open();
+    await focus(`#a ${field}`);
+    expect(document.activeElement?.matches(field)).toBe(true);
+    expect(focused()).toBe('');
+    for (const key of ['Enter', ' ']) expect(await press(key)).toBe(false);
+    expect(selected()).toEqual([[], []]);
+    page.selection().select({ nodes: ['a'] });
+    for (const key of ['Escape', 'ArrowRight', 'Shift+ArrowRight']) expect(await press(key)).toBe(false);
+    expect(selected()).toEqual([['a'], []]);
+    expect(position('a')).toEqual({ x: 0, y: 0 });
+  });
+
   it('can be bound to something else', async () => {
     const { page, focus, press, selected, position } = await open([
       provideWireloom(withKeymap({ Enter: null, ArrowLeft: 'selection.clear' })),
@@ -336,6 +352,28 @@ describe('the arrow keys', () => {
     expect(said().trim()).toBe(first);
     await press('ArrowRight');
     expect(said()).toBe(first);
+  });
+
+  it('keep a node inside of its parent', async () => {
+    const { page, fixture, focus, press, position } = await open();
+    page.nodes.set([testNode('b', 200, 0), testNode('child', 2, 58, { parentId: 'b', extent: 'parent' })]);
+    await fixture.whenStable();
+    page.state().setMeasurements([
+      { id: 'b', dimensions: { width: 100, height: 80 } },
+      { id: 'child', dimensions: { width: 40, height: 20 } },
+    ]);
+    page.selection().replace({ nodes: ['child'] });
+    await fixture.whenStable();
+    await focus('#child');
+    await press('ArrowLeft');
+    expect(position('child')).toEqual({ x: 0, y: 58 });
+    await press('Shift+ArrowDown');
+    expect(position('child')).toEqual({ x: 0, y: 60 });
+    await press('Shift+ArrowRight');
+    await press('Shift+ArrowRight');
+    await press('Shift+ArrowRight');
+    await press('Shift+ArrowRight');
+    expect(position('child')).toEqual({ x: 60, y: 60 });
   });
 
   it('say the absolute position in whole numbers', async () => {

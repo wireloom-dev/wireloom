@@ -1,6 +1,6 @@
 # WP-301: a page with content in a portal does not hydrate
 
-Status: accepted
+Status: done
 Requested by: agent-301 on 2026-12-24
 Blocks: US-301-02 and US-301-03 for toolbars, edge labels and viewport portals; US-311-01, US-311-02
 
@@ -53,3 +53,5 @@ It is also worth a report to Angular. That is for the owner to send.
 ## Outcome
 
 Accepted 2026-12-24, in `WlPortal` and not in `WlFlow`, so a page without a portal records events from the start of its HTML. It works for server-rendered and prerendered pages and for a flow in a `@defer (hydrate on viewport)`. `hydration.browser.spec.ts` of the kit puts the script into the document. The report for Angular is `docs/architecture/angular-issue-projected-content.md`; it was not sent.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/portal/wl-portal.spec.ts`.

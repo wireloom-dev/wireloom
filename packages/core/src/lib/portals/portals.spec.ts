@@ -1,14 +1,10 @@
 import { Component, Directive, inject, input, signal, type Provider } from '@angular/core';
-import type { Edge } from '@wireloom/kernel';
 import {
   EDGE_CONTEXT,
   EdgesState,
   ElementRegistry,
   FLOW_OVERRIDES,
   FlowProvider,
-  InputPipeline,
-  Keymap,
-  SelectionState,
   WlEdgeView,
   WlFlow,
   WlPortal,
@@ -16,9 +12,8 @@ import {
   injectEdgeContext,
   type EdgeContext,
   type FlowPart,
-  type TargetEvent,
 } from '@wireloom/primitives';
-import { fake, provideFake, render, renderOnServer } from '../../../../primitives/src/lib/testing-internal';
+import { provideFake, render, renderOnServer } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
 import { EdgeLabel, EdgeLabelRenderer, ViewportPortal } from './index';
 
@@ -156,6 +151,27 @@ describe('<wl-viewport-portal>', () => {
     expect(element('.angular-flow__viewport-back').childElementCount).toBe(0);
   });
 
+  it('works from a custom node', async () => {
+    @Component({
+      selector: 'app-node',
+      imports: [ViewportPortal],
+      template: `<wl-viewport-portal><i class="from-node">of a node</i></wl-viewport-portal>`,
+    })
+    class Portaling {}
+    @Component({
+      imports: [Wireloom],
+      template: '<wire-loom [nodes]="nodes" [nodeTypes]="types" />',
+    })
+    class Host {
+      protected readonly nodes = [{ id: 'a', type: 'portaling', position: { x: 0, y: 0 }, data: {} }];
+      protected readonly types = { portaling: Portaling };
+    }
+    const { element, fixture } = await render(Host);
+    await fixture.whenStable();
+    expect(layerOf(element('.from-node'))).toBe('angular-flow__viewport-portal');
+    expect(element('.from-node').closest('.angular-flow__node')).toBeNull();
+  });
+
   it('works next to the flow, inside a provider', async () => {
     @Component({
       imports: [FlowProvider, ViewportPortal, Wireloom],
@@ -211,98 +227,32 @@ describe('<wl-edge-label>', () => {
     expect(labels(host).map((label) => label.style.zIndex)).toEqual(['5', '0']);
   });
 
-  describe('selects its edge', () => {
-    /** Renders the page with one edge in the state and returns what a click writes to the selection. */
-    async function setup(edge: Partial<Edge>, adding = false) {
-      const written: string[] = [];
-      const clicks = new Set<(event: TargetEvent) => void>();
-      const parts = new Map<Element, () => FlowPart>();
-      const write = (name: string) => (ids: object) => written.push(`${name} ${JSON.stringify(ids)}`);
-      const page = await render(
-        LabelPage,
-        overrides([
-          provideFake(EdgesState, {
-            zIndex: () => 0,
-            edge: (id) => ({ id, source: 's', target: 't', ...edge }),
-          }),
-          provideFake(SelectionState, {
-            select: write('select'),
-            deselect: write('deselect'),
-            replace: write('replace'),
-            setBoxActive: (active) => written.push(`box ${String(active)}`),
-          }),
-          provideFake(Keymap, { isActive: (key) => signal(key === 'multi-selection' && adding) }),
-          provideFake(ElementRegistry, {
-            register: (element, part) => {
-              parts.set(element, typeof part === 'function' ? part : () => part);
-              return () => parts.delete(element);
-            },
-          }),
-          {
-            provide: InputPipeline,
-            useValue: fake(InputPipeline, {
-              attach: () => () => undefined,
-              onFocus: () => () => undefined,
-              onTarget: (kind, type, handler) => {
-                if (kind === 'custom' && type === 'click') clicks.add(handler);
-                return () => clicks.delete(handler);
-              },
-            }),
+  it('is a part of the flow that selects its edge when selectEdgeOnClick is set, until it goes', async () => {
+    const parts = new Map<Element, () => FlowPart>();
+    const { component, fixture, host } = await render(
+      LabelPage,
+      overrides([
+        provideFake(EdgesState, { selectedIds: signal([]), zIndex: () => 0 }),
+        provideFake(ElementRegistry, {
+          register: (element, part) => {
+            parts.set(element, typeof part === 'function' ? part : () => part);
+            return () => parts.delete(element);
           },
-        ]),
-      );
-      const click = (index = 0) => {
-        written.length = 0;
-        const label = labels(page.host)[index];
-        const part = label && parts.get(label)?.();
-        if (!part) throw new Error('The label is not a part of the flow.');
-        const event = { target: label.firstElementChild } as unknown as MouseEvent;
-        for (const handler of [...clicks]) handler({ type: 'click', part, event } as TargetEvent);
-        return [...written];
-      };
-      return { ...page, click, clicks, parts };
-    }
-
-    it('and only that, on a click', async () => {
-      const { click } = await setup({});
-      expect(click()).toEqual(['box false', 'replace {"edges":["a"]}']);
-    });
-
-    it('only when selectEdgeOnClick is set', async () => {
-      const { click, component, fixture, host } = await setup({});
-      expect(click(1)).toEqual([]);
-      expect(labels(host).map((label) => label.style.cursor)).toEqual(['pointer', '']);
-      component.select.set(false);
-      await fixture.whenStable();
-      expect(click()).toEqual([]);
-    });
-
-    it('keeps an edge that is selected already', async () => {
-      const { click } = await setup({ selected: true });
-      expect(click()).toEqual(['box false']);
-    });
-
-    it('adds to and takes from the selection with the multi-selection key', async () => {
-      const { click } = await setup({}, true);
-      expect(click()).toEqual(['box false', 'select {"edges":["a"]}']);
-    });
-
-    it('takes from the selection with the multi-selection key', async () => {
-      const { click } = await setup({ selected: true }, true);
-      expect(click()).toEqual(['box false', 'deselect {"edges":["a"]}']);
-    });
-
-    it('not when the edge cannot be selected', async () => {
-      const { click } = await setup({ selectable: false });
-      expect(click()).toEqual([]);
-    });
-
-    it('and leaves the input of the flow when it goes', async () => {
-      const { clicks, fixture, parts } = await setup({});
-      expect(parts.size).toBe(2);
-      fixture.destroy();
-      expect([clicks.size, parts.size]).toEqual([0, 0]);
-    });
+        }),
+      ]),
+    );
+    const partOf = (label: Element) => parts.get(label)?.();
+    const label = { kind: 'custom', name: 'wireloom:edge-label' };
+    expect(labels(host).map(partOf)).toEqual([
+      { ...label, id: 'a', selectsEdge: true },
+      { ...label, id: 'b', selectsEdge: false },
+    ]);
+    expect(labels(host).map(({ style }) => style.cursor)).toEqual(['pointer', '']);
+    component.select.set(false);
+    await fixture.whenStable();
+    expect(labels(host).map(partOf)).toMatchObject([{ selectsEdge: false }, { selectsEdge: false }]);
+    fixture.destroy();
+    expect(parts.size).toBe(0);
   });
 });
 

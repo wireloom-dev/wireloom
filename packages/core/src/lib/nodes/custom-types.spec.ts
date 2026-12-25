@@ -20,7 +20,7 @@ import {
   testNode,
 } from '../../../../primitives/src/lib/testing-internal';
 import { Wireloom } from '../flow';
-import { NodeTypeRegistry, type NodeTypes } from '../types/type-registry';
+import { NodeTypeRegistry, provideNodeTypes, type NodeTypes } from '../types/type-registry';
 import { NodeRenderer } from './node-renderer';
 import { NodeWrapper } from './node-wrapper';
 import { WlNodeType } from './index';
@@ -225,6 +225,33 @@ describe('a template as a node type', () => {
     await fixture.whenStable();
     expect(text('n')).toBe('n note false 0 true unset');
     expect(registry.resolve('note')).toBe(Wide);
+  });
+});
+
+/** A plugin that brings its node types. */
+@Directive({ selector: '[appPlugin]', providers: [provideNodeTypes({ note: Wide, task: Wide })] })
+class Plugin {}
+
+@Component({
+  imports: [Plugin, Wireloom],
+  template: '<wire-loom appPlugin [(nodes)]="nodes" [nodeTypes]="types()" />',
+  providers: [provideNodeTypes({ note: Task, other: Task })],
+})
+class WithPlugin extends Page {}
+
+describe('node types that are provided', () => {
+  it('are there for the first render, behind the input, the nearest first', async () => {
+    const said = vi.spyOn(console, 'warn');
+    const { component, element, fixture, host } = await render(WithPlugin);
+    const of = (id: string) => element(`[data-id="${id}"]`).firstElementChild?.localName;
+    component.nodes.set(['note', 'task', 'other'].map((type, i) => testNode(type, i * 200, 0, { type })));
+    await fixture.whenStable();
+    expect(['note', 'task', 'other'].map(of)).toEqual(['app-wide', 'app-task', 'app-task']);
+    component.types.set({ other: Wide });
+    await fixture.whenStable();
+    expect(['note', 'task', 'other'].map(of)).toEqual(['app-wide', 'app-wide', 'app-wide']);
+    expect(host.querySelectorAll('.angular-flow__node-default')).toHaveLength(0);
+    expect(said.mock.calls.flat().filter((line) => String(line).includes('not found'))).toEqual([]);
   });
 });
 

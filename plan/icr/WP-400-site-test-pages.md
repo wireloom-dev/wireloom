@@ -1,6 +1,6 @@
 # WP-400: the site test finds its guides on the disk
 
-Status: accepted
+Status: done
 Requested by: agent-400 on 2026-12-24
 Blocks: nothing
 
@@ -67,4 +67,7 @@ index 9a98820..21a1dc8 100644
  }
 ```
 ## Outcome
+
 Accepted 2026-12-24, both patches: an extension that is not written yet has no page.
+
+Done, checked in the review of WP-310: see `apps/docs/src/e2e/site.spec.ts`.

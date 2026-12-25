@@ -18,7 +18,7 @@ The ways are computed in the step that moves the node, in every frame of a drag.
 
 The corners are in `pathOptions.points` of the edge. They are part of your data, and are saved with it. In a flow with `controlled` they come with `(edgeChanges)` at the same time as the positions; if you do not take them over, the edge stays where it was.
 
-When you write an array yourself, the ways follow after the next render, in a transaction of their own with the label `route`. Undo does not count it.
+When you write an array yourself, the ways follow after the next render, in a transaction of their own with the origin `derived` and the label `route`. Undo does not count it.
 
 ## Options
 

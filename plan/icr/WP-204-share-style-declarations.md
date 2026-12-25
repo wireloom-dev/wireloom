@@ -1,6 +1,6 @@
 # WP-204: one function that turns `StyleDeclarations` into CSS
 
-Status: declined
+Status: done
 Requested by: agent-204 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -29,3 +29,5 @@ The third copy is in use and tested.
 ## Outcome
 
 Declined 2026-12-23 for now: a public name for a helper is a high price before 1.0. WP-310 brings the three copies together, with the two attribute writers of the kit (`nodes/node-attributes.ts` and `edges/element-attributes.ts`), and decides where the shared one lives.
+
+Done 2026-12-24 in WP-310: `toDeclarations()` of the primitives is exported for the kit, marked `@internal`, and the two copies are gone. The edges write their attributes with the writer of the nodes and handles.

@@ -1,6 +1,6 @@
 # WP-401: one more test when the branch is merged
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: nothing in the brief; the undo half of the lost-write fix is not guarded until then
 
@@ -39,3 +39,5 @@ Writes that have been rendered before the undo are tested with `[(nodes)]`, with
 ## Outcome
 
 Accepted 2026-12-24. `main` with the lost-write fix is merged into the branch, and the test is in `history-with-others.spec.ts`, "keeps what the application wrote right before the undo".
+
+Done, checked in the review of WP-310: see `packages/plugins/history/history-with-others.spec.ts`.

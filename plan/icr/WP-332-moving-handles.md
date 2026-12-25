@@ -1,6 +1,6 @@
 # WP-332: a handle moved by a transform is not measured again
 
-Status: accepted
+Status: done
 Requested by: agent-332 on 2026-12-24
 Blocks: "MovingHandles changes handles in the template without calling `injectUpdateNodeInternals()`" (US-332-04), in part
 Concerns: WP-125 (measurement of nodes and handles)
@@ -30,3 +30,5 @@ Calling `injectUpdateNodeInternals()` in the example: the story asks for the pag
 2026-12-24: the second option. A handle moved by a `transform` needs `injectUpdateNodeInternals()`, as in React Flow;
 measuring by itself would cost every handle of every flow. Written in `docs/architecture/public-api.md`; the example calls
 it on `transitionend`.
+
+Done, checked in the review of WP-310: see `docs/architecture/public-api.md`.

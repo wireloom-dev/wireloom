@@ -1,6 +1,6 @@
 # WP-031: names of the kernel tools directory for the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-031 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -26,3 +26,5 @@ Everything is implemented with these names. Nothing waits.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

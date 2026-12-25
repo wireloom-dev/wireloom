@@ -32,6 +32,7 @@ import {
   type ResizeLimits,
   type ResizeStart,
 } from './dimensions.js';
+import type { ResizeModifier } from './resize-modifier.js';
 
 /** What starts a resize session: a press on a control of a node. */
 export type ResizeInput = Readonly<{ sample: PointerSample; nodeId: string; control: ControlPosition }>;
@@ -65,6 +66,8 @@ export type ResizeOptions = ResizeLimits &
     snapToGrid: boolean;
     snapGrid: Readonly<SnapGrid>;
     nodeOrigin: Readonly<NodeOrigin>;
+    /** Run on every frame, before the limits. */
+    modifiers?: readonly ResizeModifier[] | undefined;
   }>;
 
 /** The part of a resize state that exists while the node changes. Plain data, for the session only. */
@@ -256,6 +259,55 @@ function remember(
   return { before: nextBefore, changes: nextChanges };
 }
 
+/** What the modifiers make of a frame, inside every limit. */
+function modify(
+  wanted: Readonly<Rect>,
+  modifiers: readonly ResizeModifier[],
+  input: Parameters<typeof getDimensionsAfterResize>[0],
+  node: InternalNode,
+  sample: Sample,
+  context: Context,
+): Readonly<Rect> {
+  const { start, direction, pointer, keepAspectRatio, nodeOrigin } = input;
+  const { geometry, options, viewport } = context;
+  const corner = parentOf(node, context)?.internals.positionAbsolute ?? { x: 0, y: 0 };
+  const onCanvas = ({ x, y, width, height }: Readonly<Rect>): Rect => ({
+    x: corner.x + x - nodeOrigin[0] * width,
+    y: corner.y + y - nodeOrigin[1] * height,
+    width,
+    height,
+  });
+  const { affectsX, affectsY } = direction;
+  const { resizeDirection } = options;
+  const first = onCanvas(start);
+  // An axis that may not change is not offered as changed.
+  const before = onCanvas({
+    ...wanted,
+    ...(resizeDirection === 'vertical' && { x: start.x, width: start.width }),
+    ...(resizeDirection === 'horizontal' && { y: start.y, height: start.height }),
+  });
+  const about = {
+    nodeId: node.id,
+    nodes: geometry.nodes,
+    start: first,
+    keepAspectRatio,
+    pointer: sample?.kind === 'pointer' ? pointer : null,
+    viewport,
+  };
+  const after = modifiers.reduce<Readonly<Rect>>((rect, modifier) => modifier(rect, about), before);
+  if (after === before) return wanted;
+  // The control goes to where the modifiers have put its sides, and everything that limits it counts again.
+  return getDimensionsAfterResize({
+    ...input,
+    start: { ...start, pointerX: 0, pointerY: 0 },
+    pointer: {
+      x: after.x - first.x + (affectsX ? 0 : after.width - first.width),
+      y: after.y - first.y + (affectsY ? 0 : after.height - first.height),
+    },
+    isExact: true,
+  });
+}
+
 /** One frame: the node with its control at a point of the flow. */
 function resizeTo(state: Active, pointer: Readonly<XYPosition>, sample: Sample, context: Context): Step {
   const { geometry, options } = context;
@@ -265,7 +317,7 @@ function resizeTo(state: Active, pointer: Readonly<XYPosition>, sample: Sample, 
   if (!node) return rest(over(state, 'ended'));
   const origin = node.origin ?? options.nodeOrigin;
   const direction = getControlDirection(state.control);
-  const wanted = getDimensionsAfterResize({
+  const input = {
     start,
     direction,
     pointer,
@@ -275,7 +327,9 @@ function resizeTo(state: Active, pointer: Readonly<XYPosition>, sample: Sample, 
     nodeOrigin: origin,
     extent: resize.extent,
     childExtent: resize.childExtent,
-  });
+  };
+  let wanted = getDimensionsAfterResize(input);
+  if (options.modifiers?.length) wanted = modify(wanted, options.modifiers, input, node, sample, context);
   // An axis that may not change keeps its size and its position.
   const { resizeDirection } = options;
   const isWidthChange = resizeDirection !== 'vertical' && wanted.width !== previous.width;

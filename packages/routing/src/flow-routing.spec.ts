@@ -230,7 +230,7 @@ describe('withEdgeRouting', () => {
     page.nodes.update((all) => all.map((one) => (one.id === 'o' ? { ...one, position: { x: 0, y: 200 } } : one)));
     await flow.settle();
     expect(points()).toEqual(around);
-    expect(steps.map(({ meta }) => meta)).toEqual([expect.objectContaining({ origin: 'history', label: 'route' })]);
+    expect(steps.map(({ meta }) => meta)).toEqual([expect.objectContaining({ origin: 'derived', label: 'route' })]);
     page.edges.set([routed('ab', 'a', 'b')]);
     await flow.settle();
     expect(points()).toEqual(around);
@@ -244,7 +244,7 @@ describe('withEdgeRouting', () => {
     live.rollback();
     await flow.settle();
     expect(points()).toEqual([]);
-    expect(steps.filter(({ meta }) => meta.origin !== 'history')).toEqual([]);
+    expect(steps.filter(({ meta }) => meta.origin !== 'derived')).toEqual([]);
   });
 
   it('emits the points with the positions when the application applies the changes itself', async () => {
@@ -461,7 +461,7 @@ describe('a router that answers later', () => {
       { x: 75, y: 220 },
       { x: 375, y: 220 },
     ]);
-    expect(steps.every(({ meta }) => meta.origin === 'history')).toBe(true);
+    expect(steps.every(({ meta }) => meta.origin === 'derived')).toBe(true);
   });
 
   it('is asked again when an obstacle comes meanwhile', async () => {

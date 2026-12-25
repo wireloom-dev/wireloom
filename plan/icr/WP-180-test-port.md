@@ -1,6 +1,6 @@
 # WP-180: the parity port of worktree WP-180 is 6000, which browsers refuse
 
-Status: accepted
+Status: done
 Requested by: agent-180 on 2026-12-23
 Blocks: the end-to-end step of `pnpm verify` in the worktree of WP-180 only
 
@@ -35,3 +35,5 @@ The end-to-end suites were run with the diff applied.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `tools/build/playwright.base.ts`.

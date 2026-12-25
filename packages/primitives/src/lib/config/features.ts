@@ -14,6 +14,7 @@ import {
   FLOW_MESSAGES,
   ID_FACTORY,
   NODE_BEHAVIORS,
+  RESIZE_MODIFIERS,
   SPATIAL_INDEX_FACTORY,
 } from '../tokens';
 import type { FlowClock } from '../contracts';
@@ -31,6 +32,7 @@ import type {
   IdFactory,
   KeyBinding,
   KeyBindings,
+  ResizeModifier,
   SpatialIndexFactory,
 } from '../types';
 import type { Provider } from '@angular/core';
@@ -137,6 +139,15 @@ export function withChangeInterceptors(...interceptors: readonly ChangeIntercept
  */
 export function withDragModifiers(...modifiers: readonly DragModifier[]): WireloomFeature {
   return { providers: each(DRAG_MODIFIERS, modifiers) };
+}
+
+/**
+ * Adds steps to a resize, behind the grid and before the limits of the control and the extents.
+ *
+ * @param modifiers - each returns the rectangle to use
+ */
+export function withResizeModifiers(...modifiers: readonly ResizeModifier[]): WireloomFeature {
+  return { providers: each(RESIZE_MODIFIERS, modifiers) };
 }
 
 /**

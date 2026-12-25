@@ -11,8 +11,6 @@ import { WlPane } from '@wireloom/primitives';
     class: 'angular-flow__pane',
     '[class.draggable]': 'pane.draggable()',
     '[class.dragging]': 'pane.dragging()',
-    // The box is inline, as upstream's `containerStyle`: the stylesheet has no rule for it.
-    style: 'position: absolute; width: 100%; height: 100%; top: 0; left: 0',
   },
 })
 export class Pane {

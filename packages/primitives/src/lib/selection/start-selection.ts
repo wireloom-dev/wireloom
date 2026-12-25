@@ -41,13 +41,14 @@ export function startClickSelection(): void {
     if (target.kind === 'node') blurDeselected(elements, changes, 'node', target.node.id);
     else if (target.kind === 'edge') blurDeselected(elements, changes, 'edge', target.edge.id);
   };
-  for (const kind of ['node', 'edge'] as const) {
+  for (const kind of ['node', 'edge', 'custom'] as const) {
     destroyRef.onDestroy(
       input.onTarget(kind, 'click', ({ part }) => {
         untracked(() => {
           const node = part.kind === 'node' && nodes.node(part.id);
           if (node) click({ kind: 'node', node }, isSelectable(node, elementsSelectable()));
-          const edge = part.kind === 'edge' && edges.edge(part.id);
+          const isEdge = part.kind === 'edge' || (part.kind === 'custom' && part.selectsEdge);
+          const edge = isEdge && edges.edge(part.id ?? '');
           if (edge) click({ kind: 'edge', edge }, isSelectable(edge, elementsSelectable()));
         });
       }),

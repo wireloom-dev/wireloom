@@ -50,7 +50,7 @@ describe('the descriptions of a flow', () => {
     expect(element('.angular-flow__node').getAttribute('aria-describedby')).toBe('angular-flow__node-desc-one');
     expect(element('.angular-flow__edge').getAttribute('aria-describedby')).toBe('angular-flow__edge-desc-one');
     for (const kind of ['node-desc', 'edge-desc']) {
-      expect(element(`#angular-flow__${kind}-one`).style.display).toBe('none');
+      expect(element(`#angular-flow__${kind}-one`).hidden).toBe(true);
       expect(text(kind, 'two')).toBe(text(kind));
     }
     component.silent.set(true);
@@ -78,7 +78,6 @@ describe('the live region of a flow', () => {
     const { component, fixture, element, text } = await open();
     const region = element('#angular-flow__aria-live-one');
     expect([region.getAttribute('aria-live'), region.getAttribute('aria-atomic')]).toEqual(['assertive', 'true']);
-    expect([region.style.position, region.style.width, region.style.overflow]).toEqual(['absolute', '1px', 'hidden']);
     expect(text('aria-live')).toBe('');
     component.announcers()[0]?.announce('Saved');
     await fixture.whenStable();

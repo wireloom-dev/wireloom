@@ -175,7 +175,7 @@ describe('a freehand stroke', () => {
   it('has the pointer of a press that the lasso would take as well', async () => {
     @Component({
       imports: [WlFreehand, WlLasso, Wireloom],
-      template: `<wire-loom wlFreehand wlLasso lassoMode="complement" [nodeTypes]="types" [(nodes)]="nodes" />`,
+      template: `<wire-loom wlFreehand wlLasso lassoMode="complement" [(nodes)]="nodes" />`,
     })
     class Both extends Drawing {}
     const opened = await open(Both);

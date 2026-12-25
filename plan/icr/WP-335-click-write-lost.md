@@ -1,6 +1,6 @@
 # WP-335: a write from a click inside a node is lost to the selection of the same click
 
-Status: accepted
+Status: done
 Requested by: agent-335 on 2026-12-24
 Blocks: nothing; the example writes through `injectFlow()`
 Concerns: WP-101 (nodes state), WP-110 (nodes)
@@ -34,3 +34,5 @@ Tell applications to write only through `injectFlow()`: `[(nodes)]` invites the 
 ## Outcome
 
 Accepted 2026-12-24 as a fault that has to be repaired before 1.0. The model of the flow has the old array too until the next change detection, so reading it is not enough; the design is worked out on the branch `fix/lost-write`.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/flow/written-by-both.spec.ts`.

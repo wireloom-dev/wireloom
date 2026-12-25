@@ -1,4 +1,13 @@
-import { Component, ViewEncapsulation, computed, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  Directive,
+  ViewEncapsulation,
+  computed,
+  model,
+  signal,
+  viewChild,
+  type OnChanges,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   FlowProvider,
@@ -15,7 +24,7 @@ import {
   type Node,
   type NodeChangeset,
 } from '@wireloom/core';
-import { WlFlow, WlNode } from '@wireloom/primitives';
+import { WlFlow, WlNode, WlNodeView, injectFlowRuntime } from '@wireloom/primitives';
 import { injectFlowTools, withAgentTools } from '@wireloom/primitives/agent-tools';
 import { FlowHarness, provideWireloomTesting } from '@wireloom/primitives/testing';
 import { Editor, Page, diagram, open } from './grouping-page.test-d';
@@ -300,6 +309,89 @@ describe('a controlled flow', () => {
 });
 
 describe('nodes in a template', () => {
+  /** Gives a headless flow the nodes of an array, as the kit does. */
+  @Directive({ selector: '[wlFlow][appNodes]' })
+  class ArrayNodes implements OnChanges {
+    readonly appNodes = model.required<readonly Node[]>();
+    private readonly binding = injectFlowRuntime().nodes.connectArray({
+      value: this.appNodes,
+      initial: signal(undefined),
+      write: (nodes) => {
+        this.appNodes.set(nodes);
+      },
+    });
+
+    ngOnChanges(): void {
+      this.binding.sync();
+    }
+  }
+
+  @Component({
+    selector: 'app-mixed',
+    imports: [ArrayNodes, WlFlow, WlGrouping, WlNode, WlNodeView],
+    template: `<div wlFlow wlGrouping #grouping="wlGrouping" [(appNodes)]="nodes">
+      @for (node of nodes(); track node.id) {
+        <div wlNodeView [id]="node.id"></div>
+      }
+      <div wlNode id="declared" [(position)]="at" [width]="100" [height]="40"></div>
+      <div wlNode id="frame" type="group" [position]="{ x: 0, y: 400 }" [width]="300" [height]="200"></div>
+      <div wlNode id="child" parentId="g" [(position)]="childAt" [width]="50" [height]="20"></div>
+      <div wlNode id="inside" parentId="frame" [position]="{ x: 20, y: 20 }" [width]="50" [height]="20"></div>
+    </div>`,
+  })
+  class Mixed {
+    readonly at = signal({ x: 0, y: 0 });
+    readonly childAt = signal({ x: 20, y: 20 });
+    readonly nodes = signal<readonly Node[]>([
+      { id: 'g', type: 'group', position: { x: 200, y: 0 }, width: 300, height: 200, data: {} },
+      { id: 'own', position: { x: 0, y: 100 }, width: 100, height: 40, data: {} },
+    ]);
+    readonly grouping = viewChild.required(WlGrouping);
+  }
+
+  it('are left alone beside the nodes of an array', async () => {
+    TestBed.configureTestingModule({ providers: [provideWireloomTesting()] });
+    const fixture = TestBed.createComponent(Mixed);
+    const flow = FlowHarness.find(fixture);
+    await flow.settle();
+    const { nodes, selection } = flow.runtime;
+    const { at, grouping: ref } = fixture.componentInstance;
+    const grouping = ref();
+    const before = nodes.list();
+
+    await flow.node('declared').drag({ x: 250, y: 50 });
+    expect([at(), nodes.geometry('declared')?.positionAbsolute]).toEqual([
+      { x: 250, y: 50 },
+      { x: 250, y: 50 },
+    ]);
+    await flow.node('own').drag({ x: 250, y: 0 });
+    expect(nodes.node('own')).toMatchObject({ parentId: 'g', position: { x: 50, y: 100 } });
+    await flow.node('own').drag({ x: -250, y: 0 });
+
+    selection.replace({ nodes: ['declared', 'frame'] });
+    await flow.settle();
+    expect([grouping.canCreate(), grouping.canDissolve(), grouping.canCollapse()]).toEqual([false, false, false]);
+    expect([grouping.create(), grouping.collapse(), await grouping.dissolve()]).toEqual([null, [], []]);
+    selection.replace({ nodes: [] });
+    await flow.settle();
+    expect(nodes.list().map(({ id, parentId }) => [id, parentId])).toEqual(
+      before.map(({ id, parentId }) => [id, parentId]),
+    );
+
+    // What is in a group that goes keeps the position of the template.
+    expect(await grouping.dissolve({ nodes: ['g'] })).toEqual(['g']);
+    expect(fixture.componentInstance.childAt()).toEqual({ x: 20, y: 20 });
+
+    // A group is made of the others.
+    const id = grouping.create({ nodes: ['declared', 'own'] });
+    await flow.settle();
+    expect(nodes.node('own')?.parentId).toBe(id);
+    expect([at(), nodes.geometry('declared')?.positionAbsolute]).toEqual([
+      { x: 250, y: 50 },
+      { x: 250, y: 50 },
+    ]);
+  });
+
   @Component({
     selector: 'app-declared',
     imports: [WlFlow, WlGrouping, WlNode],

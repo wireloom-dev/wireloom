@@ -35,7 +35,7 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | `HandleBounds`, `NodeHandle` | Measured handles and declared handles (upstream names). |
 | **change** | One of upstream's change objects: add, remove, replace, position, dimensions, select. |
 | `NodeChangeset`, `EdgeChangeset` | The object the `(nodeChanges)` and `(edgeChanges)` outputs carry: the changes of one transaction, which the handler may filter, rewrite and extend before they are applied. |
-| **transaction** | A group of changes with **meta**: `origin` (`user`, `api`, `remote`, `history`, `agent`), a `label`, the `gesture` that produced it and whether it is `live`. Plain data. A new order of the elements is part of it (`nodeOrder`, `edgeOrder`, applied by `orderElements`), not a change. An update may remove fields (`unset`). |
+| **transaction** | A group of changes with **meta**: `origin` (`user`, `api`, `remote`, `history`, `agent`, `derived` for what a plugin computes from the state), a `label`, the `gesture` that produced it and whether it is `live`. Plain data. A new order of the elements is part of it (`nodeOrder`, `edgeOrder`, applied by `orderElements`), not a change. An update may remove fields (`unset`). |
 | **live transaction** | A transaction that is still running: a drag, a resize, a marquee. It emits frames and commits once. |
 | **committed transaction** | A finished transaction with its changes and its **inverse**: the changes that undo it. |
 | **interaction session** | A pure state machine for one kind of interaction (drag, connect, select, resize, pan-zoom): `start`, `move`, `end`, `cancel`, `tick` take samples, geometry and options as values and return the next state and a list of **effects** (changes, a viewport, an auto-pan request, connection state, event descriptions). |
@@ -45,6 +45,7 @@ The decisions behind the names are in the ADRs: layers [0012](../adr/0012-three-
 | **select session** | `selectSession`, the marquee. Its state holds the `Marquee` with the rectangle to show. `selectOnClick`, `selectOnDragStart`, `selectAll`, `clearSelection` and `replaceSelection` are the other rules: functions from the `SelectedIds` to `SelectionChanges`. `getSelectionBounds` is the rectangle of the nodes-selection box. |
 | **pan and zoom rules** | `canPanZoom(sample, target, options, state)` answers with a `PanZoomVerdict`: `accept`, `prevent` (do nothing, but keep the page still) or `ignore`. |
 | `DragModifier` | A function in the position pipeline of a drag, `(positions, context) => positions` over the absolute positions of all moved nodes (snap to grid is the built-in one). |
+| `ResizeModifier` | The same for a resize, `(rect, context) => rect` over the absolute rectangle of the node. The limits of the control and the extents hold for the result. |
 | `EdgePathFn` | A function from end points to an SVG path and label position. The built-ins are registered as `default`, `straight`, `step`, `smoothstep`, `simplebezier`. |
 | `SpatialIndex` | The interface behind "what is here?": `LinearIndex` is the reference, `GridIndex` the default. |
 | **spatial queries** | `getNodeEntry(node)` makes the entry of a node (`always`: in every rectangle, for a node that is unmeasured or dragged); `getNodesInViewport`, `getIntersectingNodes`, `isNodeIntersecting`, `getEdgesInRect` and `getClosestHandle` ask any index. |
@@ -67,7 +68,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `FlowTransactions` | The write path: `transact`, live transactions, guards, interceptors, apply, inverse. `openMeta()` is the meta of the transaction that is open around the caller, for a write that comes after a wait. |
 | `FlowCommands` | Named commands: `execute(id, args)` and `canExecute(id)`. |
 | `Keymap` | Key bindings to commands, activation keys, key state. |
-| `NodesState`, `EdgesState` | The entity stores. Nodes: `ids`, `node(id)`, `geometry(id)`, `handles(id)`, `measured(id)`, `children(id)` and the signal `nodesInitialized`. Edges: `ids`, `edge(id)`, `endpoints(id)`, `zIndex(id)`, `connections(query)`. Both: `selectedIds`, `list()`, and `arrayConnected`, whether an array defines the elements or directives do. |
+| `NodesState`, `EdgesState` | The entity stores. Nodes: `ids`, `node(id)`, `geometry(id)`, `handles(id)`, `measured(id)`, `children(id)`, `isDeclared(id)` for a node a directive in a template defines, and the signal `nodesInitialized`. Edges: `ids`, `edge(id)`, `endpoints(id)`, `zIndex(id)`, `connections(query)`. Both: `selectedIds`, `list()`, and `arrayConnected`, whether an array defines the elements or directives do. |
 | `ViewportState` | The viewport signal and the container size. |
 | `ConnectionState` | The connection in progress, in upstream's shape. |
 | `SelectionState` | Selecting and clearing, the marquee and the nodes-selection box. |
@@ -93,7 +94,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 
 **scope**: the set of these services for one flow, bound by `provideFlowScope()`. A flow adopts the nearest unclaimed `<wl-flow-provider>` or creates its own; nested flows are isolated. **runtime**: the scope seen as one object, `FlowRuntime`, from `injectFlowRuntime()`. **override**: a provider in `FLOW_OVERRIDES` that replaces a contract in every scope below it, for tests and for services without a feature of their own. **flow instance**: `WireloomInstance`, what `injectFlow()` returns.
 
-**extension point**: a token whose values add up over the injector levels, from the outside in; `injectExtensions(token)` reads one, and the kit reads `withEdgePaths()` with it.
+**extension point**: a token whose values add up over the injector levels, from the outside in; `provideExtension(token, factory)` adds to one and `injectExtensions(token)` reads it, as the kit does for `withEdgePaths()` and `provideNodeTypes()`.
 
 Supporting types: `FlowGesture` with its claim and session types, `FlowCommand`, the sample types, the guard and interceptor function types, `DragModifier`, `EdgePathFn`. `testing-internal/` is the directory of the primitives that holds render helpers, the sample driver, graph fixtures, fakes of every contract and render counters for the library's own tests.
 
@@ -147,6 +148,7 @@ Selectors are attributes; classes carry the `Wl` prefix (`WlNode`); `exportAs` e
 | `<svg:g wlBaseEdge>`, `<svg:g wlEdgeText>` | `BaseEdge`, `EdgeText` |
 | `<ng-template wlNodeType="name" let-node>`, `<ng-template wlEdgeType="name" let-edge>`, `<ng-template wlConnectionLine let-connection>`, `<ng-template wlMiniMapNode let-node>` | type maps, slots and custom components |
 | `<wl-background>`, `<wl-controls>`, `<wl-control-button>`, `<wl-minimap>`, `<wl-node-resizer>`, `<wl-node-resize-control>`, `<wl-node-toolbar>`, `<wl-edge-toolbar>` | the additional components, each a secondary entry point |
+| `wlControlsBefore` on content of `<wl-controls>` | Svelte's `before`. All other content is its `after`. |
 
 The structural parts of the shell are internal and use attribute selectors with the prefix `wlKit` (`div[wlKitPane]`, `g[wlKitEdge]`). The classes behind the public names: `FlowProvider` for `<wl-flow-provider>`; `ConnectionLineTemplate` and `MiniMapNodeTemplate` for the two templates; `BuiltInEdge`, the base of the five built-in edge types. `wlNodeTypeOf` and `wlEdgeTypeOf` on the type templates take the array the data is typed from and are never read. `<wire-loom>` hands its arrays to `wlFlow` as `nodesOf` and `edgesOf`.
 
@@ -173,7 +175,9 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `withGuards({ canConnect, beforeConnect, beforeReconnect, beforeDelete })` | Guards. |
 | `withChangeInterceptors(…)` | Change interceptors. |
 | `withDragModifiers(…)` | Drag modifiers. |
+| `withResizeModifiers(…)` | Resize modifiers. |
 | `withEdgePaths({ … })` | Edge types as path functions. |
+| `provideNodeTypes({ … })` from `@wireloom/core` | The node types of a plugin. `[nodeTypes]` and `wlNodeType` win over them. |
 | `withIdFactory(fn)` | Generated ids. |
 | `withMessages({ … })` | Labels and announcements. |
 | `withSpatialIndex(factory)` | The spatial index implementation. |
@@ -204,7 +208,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `WlLasso`, `[wlLasso]` | The directive that selects with a free shape, in place of the marquee or beside it. Input `lassoMode`. |
 | `LassoMode` | `replace` or `complement`. |
 | `WlFreehand`, `[wlFreehand]` | The directive that draws freehand annotations. Inputs `freehandColor`, `freehandWidth`. |
-| `FreehandNode`, `freehandNodeTypes` | The component of the node type `freehand`, and the map for `[nodeTypes]`. |
+| `FreehandNode`, `freehandNodeTypes` | The component of the node type `freehand`, and the map for a flow without `wlFreehand`, which provides it. |
 | `FreehandData`, `FreehandNodeType` | The data of a stroke node, and the node. |
 | `WlGrouping`, `[wlGrouping]`, `#x="wlGrouping"` | The directive that gives a flow groups and collapsing. Inputs `groupType`, `groupPadding`, `groupOnDrop`, `collapsedSize`, `collapsedType`. |
 | `injectGrouping()`, `FlowGrouping` | `create`, `dissolve`, `collapse`, `expand`, `toggle`, `isCollapsed`, `canCreate`, `canDissolve`, `canCollapse`, `canExpand`. |
@@ -392,6 +396,8 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | `injectConnection(selector?)`, `injectOnSelectionChange(handler)`, `injectInteraction()` | What the user is doing. |
 | `injectKeyPress(keyCode, options)`, `injectFlowCommands()` | Keys and commands. |
 | `injectFlowTools()` from `@wireloom/primitives/agent-tools` | The tool catalogue and `call()`: what an agent may do, usable from application code and tests. |
+| `toDeclarations()`, `Declarations` | A `style` of data as CSS names with units. `@internal`: for the kit, not for applications. |
+| `handleOf()`, `injectMoveOf()` from `@wireloom/primitives/agent-tools` | The rules for an edit of an agent: which handle an edge gets, and how far a node moves. `@internal`: for `@wireloom/plugins/ag-ui`, not for applications. |
 | `injectFlowEvent(name, handler)`, `injectChangeInterceptor(fn)` | Events and interceptors with automatic clean-up. |
 | `injectUpdateNodeInternals()` | A request to re-measure nodes. |
 | `nodesState(initial)`, `edgesState(initial)` | An `ElementsSignal`: a writable signal with `apply(changeset)`, for application code outside a flow. |

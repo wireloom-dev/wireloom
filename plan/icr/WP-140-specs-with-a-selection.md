@@ -1,6 +1,6 @@
 # WP-140: six specs expect a flow in which a click selects nothing
 
-Status: accepted
+Status: done
 Requested by: agent-140 on 2026-12-23
 Blocks: the gate `tests and coverage` of this branch
 
@@ -150,3 +150,5 @@ These tests fail on this branch, and no others.
 ## Outcome
 
 Accepted 2026-12-23, as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/flow/wireloom.spec.ts`.

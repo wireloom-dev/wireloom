@@ -18,7 +18,6 @@ import { ElementRegistry, FlowOptions, NodesState, SelectionState, ViewportState
   exportAs: 'wlNodesSelection',
   host: {
     class: 'wl-nodes-selection',
-    style: 'position: absolute; top: 0; left: 0; transform-origin: 0 0',
     '[style.width.px]': 'bounds()?.width',
     '[style.height.px]': 'bounds()?.height',
     '[style.transform]': 'transform()',

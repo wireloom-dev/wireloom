@@ -1,6 +1,6 @@
 # WP-304: the browser drags the selected text and takes the pointer from a gesture
 
-Status: accepted
+Status: done
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -40,3 +40,5 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 ## Outcome
 
 Accepted 2026-12-24. Applied as proposed. Test: `drag.browser.spec.ts`, keeps the browser from dragging selected text, and leaves it what is draggable in "nodrag".
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/input/default-input-pipeline.ts`.

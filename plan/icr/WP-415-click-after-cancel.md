@@ -1,6 +1,6 @@
 # WP-415: a gesture that is cancelled while the pointer is down is followed by a click
 
-Status: accepted
+Status: done
 Requested by: agent-415 on 2026-12-24
 Blocks: nothing
 
@@ -30,3 +30,5 @@ Nothing waits. The gesture of the editable edges takes its transaction back and 
 ## Outcome
 
 Accepted. WP-310 applies it with a failing test first, because the line has not been run and the lasso and the pen cancel in the same way.
+
+Done 2026-12-24 in WP-310 with the proposed line. The tests are in `default-input-pipeline.browser.spec.ts` and, for the lasso and the pen in three browsers, in `e2e/examples/lasso.spec.ts`.

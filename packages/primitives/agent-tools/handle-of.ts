@@ -1,15 +1,27 @@
 import { ConnectionMode, type ConnectHandle, type IsValidConnection } from '@wireloom/kernel';
 import type { FlowOptions, HandleRegistry, NodesState } from '@wireloom/primitives';
 
-/** What decides whether an edge may end at a node. */
+/**
+ * What decides whether an edge may end at a node.
+ *
+ * @internal
+ */
 export interface HandleSources {
+  /** The nodes. */
   readonly nodes: NodesState;
+  /** The handles on the screen. */
   readonly handles: HandleRegistry;
+  /** The options, for what holds for every node. */
   readonly options: FlowOptions;
 }
 
-/** A handle an edge may be attached to, with the check the application has put on it. */
+/**
+ * A handle an edge may be attached to, with the check the application has put on it.
+ *
+ * @internal
+ */
 export interface UsableHandle extends ConnectHandle {
+  /** The check of the handle. */
   readonly isValidConnection?: IsValidConnection | undefined;
 }
 
@@ -24,6 +36,7 @@ interface KnownHandle {
 /**
  * The handle an end of a new edge is attached to, by the rules for a person who drags a connection.
  *
+ * @internal
  * @param end - the node, the handle the agent has named, and whether the edge starts or ends there
  * @param sources - the flow
  * @returns the handle, or the reason why there is none, written for a model. Without a name it is the first one

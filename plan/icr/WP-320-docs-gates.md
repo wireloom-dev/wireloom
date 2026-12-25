@@ -1,6 +1,6 @@
 # WP-320: run the tests of the documentation site in verify
 
-Status: accepted
+Status: done
 Requested by: agent-320 on 2026-12-24
 Blocks: nothing. The build already fails on a broken guide or sample and on an undocumented export; this adds the tests of that and the browser check of US-320-08.
 
@@ -28,4 +28,7 @@ Move the suite to `e2e/docs/`: the path is not owned by WP-320. Do nothing: a pa
 Run them by hand; the commands are at the top of `apps/docs/src/e2e/playwright.config.ts`.
 
 ## Outcome
+
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `package.json`.

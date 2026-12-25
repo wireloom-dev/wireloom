@@ -230,8 +230,8 @@ class FlowRouting {
     this.isWriting = true;
     this.expected = { nodeIds: new Set(), edgeIds: new Set(edgeChanges.map(({ id }) => id)) };
     try {
-      // Nothing a person would undo. A history leaves out what has the origin of its own steps.
-      transactions.commit({ edgeChanges }, { origin: 'history', label: 'route' });
+      // Nothing a person would undo.
+      transactions.commit({ edgeChanges }, { origin: 'derived', label: 'route' });
     } finally {
       this.isWriting = false;
     }

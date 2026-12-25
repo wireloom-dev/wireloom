@@ -74,6 +74,8 @@ Upstream test that proves it: `nodes.spec.ts › Nodes › dragging › touch �
 
 Upstream tests that prove it: `nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging`, `nodes.spec.ts › Nodes › dragging › custom drag handle works`.
 
+Note: Against the third criterion for an input: a press on an input drags its node, as upstream, unless it carries `wlNoDrag` or `nodrag` (ADR-0025, point 7).
+
 <a id="US-111-05"></a>
 
 ### US-111-05 · Snap to a grid
@@ -128,6 +130,8 @@ Upstream tests that prove it: `pane.spec.ts › Pane default › autoPan › aut
 - When the drag starts on the nodes-selection box, `(selectionDragStart)`, `(selectionDrag)` and `(selectionDragStop)` fire as well, with the dragged nodes; the node drag outputs still fire, with the first dragged node as their node, as upstream.
 - A drag that starts on a node never fires the selection drag outputs, even when it moves a whole selection.
 - Start fires once after the threshold is crossed, and stop fires once however the gesture ends.
+
+Note: Against the last criterion for a drag that ends by a cancel or by the removal of the node: no stop event fires, as upstream. `InteractionState.dragging` tells when the drag is over.
 
 <a id="US-111-10"></a>
 

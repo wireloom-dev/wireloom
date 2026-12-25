@@ -1,6 +1,6 @@
 # WP-021: error codes 104 and 105, two names, and in-place updates of an index
 
-Status: accepted
+Status: done
 Requested by: agent-021 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -35,3 +35,5 @@ Everything is implemented with these codes and names. Nothing waits.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/kernel/src/lib/model/errors.ts`.

@@ -4,13 +4,42 @@
 
 ```ts
 
+import { AriaLabelConfig } from '@wireloom/kernel';
+import { ColorMode } from '@wireloom/kernel';
+import { ConnectHandle } from '@wireloom/kernel';
+import { Connection } from '@wireloom/kernel';
+import { ConnectionLineType } from '@wireloom/kernel';
+import { ConnectionMode } from '@wireloom/kernel';
+import { CoordinateExtent } from '@wireloom/kernel';
+import { DefaultEdgeOptions } from '@wireloom/kernel';
+import { Dimensions } from '@wireloom/kernel';
 import { Edge } from '@wireloom/kernel';
+import { EdgeMarkerType } from '@wireloom/kernel';
+import { FitViewOptions } from '@wireloom/kernel';
 import { FlowToolResult } from '@wireloom/kernel';
+import { HandleRef } from '@wireloom/kernel';
 import { InjectionToken } from '@angular/core';
+import { InternalNode } from '@wireloom/kernel';
+import { IsValidConnection } from '@wireloom/kernel';
 import { JsonSchema } from '@wireloom/kernel';
+import { KeyCode } from '@wireloom/kernel';
 import { Node as Node_2 } from '@wireloom/kernel';
+import { NodeChange } from '@wireloom/kernel';
+import { NodeGeometry } from '@wireloom/kernel';
+import { NodeHandleBounds } from '@wireloom/kernel';
+import { NodeOrigin } from '@wireloom/kernel';
+import { PanelPosition } from '@wireloom/kernel';
+import { PanOnScrollMode } from '@wireloom/kernel';
+import { Position } from '@wireloom/kernel';
 import { Provider } from '@angular/core';
+import { Rect } from '@wireloom/kernel';
+import { SelectionMode as SelectionMode_2 } from '@wireloom/kernel';
 import { Signal } from '@angular/core';
+import { SnapGrid } from '@wireloom/kernel';
+import { StyleDeclarations } from '@wireloom/kernel';
+import { Viewport } from '@wireloom/kernel';
+import { XYPosition } from '@wireloom/kernel';
+import { ZIndexMode } from '@wireloom/kernel';
 
 // @public
 export const AGENT_TOOL_OPTIONS: InjectionToken<AgentToolOptions>;
@@ -38,8 +67,30 @@ export interface FlowToolCall {
     readonly title?: string;
 }
 
+// @internal
+export function handleOf(end: {
+    readonly nodeId: string;
+    readonly handleId: string | null;
+    readonly type: 'source' | 'target';
+}, input: HandleSources): UsableHandle | string;
+
+// @internal
+export interface HandleSources {
+    readonly handles: HandleRegistry;
+    readonly nodes: NodesState;
+    readonly options: FlowOptions;
+}
+
 // @public
 export function injectFlowTools(): FlowTools;
+
+// @internal
+export function injectMoveOf(): (id: string, position: XYPosition) => readonly NodeChange[] | undefined;
+
+// @internal
+export interface UsableHandle extends ConnectHandle {
+    readonly isValidConnection?: IsValidConnection | undefined;
+}
 
 // @public
 export function withAgentTools(options?: AgentToolOptions): WireloomFeature;

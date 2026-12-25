@@ -10,6 +10,8 @@ import * as i0 from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
 import { KeyCode } from '@wireloom/kernel';
+import { Rect } from '@wireloom/kernel';
+import { ResizeModifierContext } from '@wireloom/kernel';
 
 // @public
 export class WlHelperLines {
@@ -19,6 +21,8 @@ export class WlHelperLines {
     readonly helperLinesOffKey: InputSignal<KeyCode | null>;
     readonly helperLinesReach: InputSignalWithTransform<number, unknown>;
     readonly helperLinesTolerance: InputSignalWithTransform<number, unknown>;
+    // @internal
+    resize(rect: Readonly<Rect>, context: ResizeModifierContext): Readonly<Rect>;
     readonly wlHelperLines: InputSignalWithTransform<boolean, unknown>;
     // (undocumented)
     static ɵdir: i0.ɵɵDirectiveDeclaration<WlHelperLines, "wire-loom[wlHelperLines], [wlFlow][wlHelperLines], wl-flow-provider[wlHelperLines]", ["wlHelperLines"], {

@@ -1,6 +1,6 @@
 # WP-400: the arbiter tells the diagnostics who asked, who won and why
 
-Status: accepted
+Status: done
 Requested by: agent-400 on 2026-12-24
 Blocks: WP-409: the arbitration trace of the developer tools
 
@@ -172,4 +172,7 @@ index 99f018a..70913a7 100644
 WP-409 can build everything else. Its brief says that the trace waits for this request.
 
 ## Outcome
+
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/input/arbiter.ts`.

@@ -1,6 +1,6 @@
 # WP-022: accept that a merged transaction can lose the array order in two cases
 
-Status: accepted
+Status: done
 Requested by: agent-022 on 2026-12-23
 Blocks: part of US-022-05, "applying the result of `mergeTransactions` equals applying the merged transactions one after another", and the same property of `coalesce`
 
@@ -30,3 +30,5 @@ Implemented and documented as described; the property tests compare the values a
 ## Outcome
 
 Accepted 2026-12-23: the criterion now names the two cases. Values are always right.
+
+Done, checked in the review of WP-310: see `plan/manifest/stories/engine-kernel.mjs`.

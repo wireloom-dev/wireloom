@@ -1,6 +1,6 @@
 # WP-003: hand the examples application to the generated routes, and name the parity command
 
-Status: accepted
+Status: done
 Requested by: agent-003 on 2026-12-23
 Blocks: US-003-03, last criterion ("no hand-edited route file exists"), and the command name of US-003-06
 
@@ -37,3 +37,5 @@ Nothing waits. No spec opens `/` any more, so the change cannot break one.
 ## Outcome
 
 Accepted 2026-12-23. `Empty` keeps its route beside the generated ones; no page is added to that file by hand.
+
+Done, checked in the review of WP-310: see `apps/examples/src/app/app.routes.ts`.

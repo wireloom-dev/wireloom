@@ -55,8 +55,9 @@ export interface MiniMapClickEvent {
 /**
  * A small picture of the flow with the part that is visible.
  *
- * With `pannable` a drag on it moves the viewport, and with `zoomable` the wheel zooms. Both are gestures of the
- * flow, `minimap-pan` and `minimap-zoom`, which `withGestures()` can replace or remove. For a gesture the minimap
+ * With `pannable` a drag on it moves the viewport, and with `zoomable` the wheel zooms. Without it the wheel does
+ * nothing, and the page does not scroll. Both are gestures of the flow, `minimap-pan` and `minimap-zoom`, which
+ * `withGestures()` can replace or remove. For a gesture the minimap
  * is the part `minimap`, and each node on it the part `custom` with the name `wl-minimap-node` and the id of the
  * node.
  *
@@ -300,6 +301,7 @@ export class MiniMap<NodeType extends Node = Node> {
 
     const control: MiniMapControl = {
       owns: (event) => this.owns(event),
+      zoomable: () => untracked(this.zoomable),
       moveOptions: () => untracked(() => this.moveOptions()),
     };
     // None of this runs on the server.
@@ -309,11 +311,10 @@ export class MiniMap<NodeType extends Node = Node> {
         addMiniMapGesture(input, 'minimap-pan', control, (minimaps) => new MiniMapPan(this.viewport, minimaps)),
       );
     });
-    afterRenderEffect((onCleanup) => {
-      if (!this.zoomable()) return;
+    afterNextRender(() => {
       // By the test of upstream.
       const isMac = document.defaultView?.navigator.userAgent.includes('Mac') ?? false;
-      onCleanup(
+      destroyRef.onDestroy(
         addMiniMapGesture(
           input,
           'minimap-zoom',
@@ -321,8 +322,6 @@ export class MiniMap<NodeType extends Node = Node> {
           (minimaps) => new MiniMapZoom(this.viewport, minimaps, isMac),
         ),
       );
-    });
-    afterNextRender(() => {
       for (const stop of this.listen(input)) destroyRef.onDestroy(stop);
     });
   }

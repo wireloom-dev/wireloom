@@ -1,6 +1,6 @@
 # WP-101: the example `data-updates` takes `null` from `injectNodesData`
 
-Status: accepted
+Status: done
 Requested by: agent-101 on 2026-12-23
 Blocks: a green `pnpm verify` of WP-101: `ng build examples` fails on this one line
 
@@ -36,3 +36,5 @@ Everything else of WP-101 is done. The branch has the behaviour the brief asks f
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `apps/examples/src/app/generic-tests/nodes/data-updates/data-updates-node.ts`.

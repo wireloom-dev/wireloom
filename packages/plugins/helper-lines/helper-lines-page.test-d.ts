@@ -45,6 +45,8 @@ export abstract class Page {
   readonly control = signal<ControlPosition>('bottom-right');
   readonly keepAspectRatio = signal(false);
   readonly direction = signal<'horizontal' | undefined>(undefined);
+  readonly maxWidth = signal(1000);
+  readonly sizes: string[] = [];
   readonly shown = signal(true);
   readonly culling = signal(false);
 }
@@ -70,6 +72,9 @@ export abstract class Page {
         [position]="control()"
         [keepAspectRatio]="keepAspectRatio()"
         [resizeDirection]="direction()"
+        [maxWidth]="maxWidth()"
+        (resize)="sizes.push('to ' + $event.params.width)"
+        (resizeEnd)="sizes.push('end ' + $event.params.width)"
     /></wire-loom>
   }`,
   encapsulation: ViewEncapsulation.None,

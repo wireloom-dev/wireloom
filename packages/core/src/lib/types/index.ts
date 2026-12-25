@@ -1,1 +1,1 @@
-export type { EdgeTypes, NodeTypes } from './type-registry';
+export { provideNodeTypes, type EdgeTypes, type NodeTypes } from './type-registry';

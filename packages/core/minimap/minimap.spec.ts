@@ -1,4 +1,13 @@
-import { Component, input, signal, viewChild, type EnvironmentProviders, type Provider } from '@angular/core';
+import {
+  Component,
+  InjectionToken,
+  inject,
+  input,
+  signal,
+  viewChild,
+  type EnvironmentProviders,
+  type Provider,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideCssVarNamespacing } from '@angular/platform-browser';
 import type { CoordinateExtent, Node, PanelPosition, Viewport } from '@wireloom/kernel';
@@ -137,8 +146,8 @@ async function setup(providers: (Provider | EnvironmentProviders)[] = []) {
     fire('pointerup', on, 100 + x, 100 + y, init);
     fire('click', on, 100 + x, 100 + y, { ...init, detail: 1 });
   };
-  const wheel = (on: Element, deltaY: number) => {
-    const event = new WheelEvent('wheel', { bubbles: true, composed: true, cancelable: true, deltaY });
+  const wheel = (on: Element, deltaY: number, init: WheelEventInit = {}) => {
+    const event = new WheelEvent('wheel', { bubbles: true, composed: true, cancelable: true, deltaY, ...init });
     on.dispatchEvent(event);
     return event;
   };
@@ -282,7 +291,9 @@ describe('panning on <wl-minimap>', () => {
     const { drag, minimap, shapes, viewport, wheel } = await setup();
     drag(minimap(), [[10, 10]]);
     drag(shapes()[0] as Element, [[10, 10]]);
-    expect(wheel(minimap(), 100).defaultPrevented).toBe(false);
+    // The page does not scroll or zoom under the pointer, as upstream.
+    expect(wheel(minimap(), 100).defaultPrevented).toBe(true);
+    expect(wheel(shapes()[0] as Element, 100, { ctrlKey: true }).defaultPrevented).toBe(true);
     expect(viewport()).toEqual({ x: 0, y: 0, zoom: 1 });
   });
 
@@ -398,7 +409,7 @@ describe('zooming on <wl-minimap>', () => {
     await set(() => {
       component.zoomable.set(false);
     });
-    expect(wheel(minimap(), 100).defaultPrevented).toBe(false);
+    expect(wheel(minimap(), 100).defaultPrevented).toBe(true);
     expect(viewport().zoom).toBe(2);
   });
 });
@@ -418,17 +429,25 @@ describe('the gestures of <wl-minimap>', () => {
       };
     });
     await set(() => {
+      component.shown.set(false);
+    });
+    await set(() => {
+      component.shown.set(true);
+    });
+    // The wheel is taken in any case.
+    expect(names).toEqual(['minimap-zoom']);
+    await set(() => {
       component.pannable.set(true);
     });
-    expect(names).toEqual(['minimap-pan']);
+    expect(names).toEqual(['minimap-zoom', 'minimap-pan']);
     await set(() => {
       component.second.set(true);
     });
-    expect(names).toEqual(['minimap-pan', 'minimap-zoom']);
+    expect(names).toEqual(['minimap-zoom', 'minimap-pan']);
     await set(() => {
       component.shown.set(false);
     });
-    expect(names).toEqual(['minimap-pan', 'minimap-zoom']);
+    expect(names).toEqual(['minimap-zoom', 'minimap-pan']);
     await set(() => {
       component.second.set(false);
     });
@@ -634,37 +653,102 @@ describe('what runs again', () => {
 });
 
 describe('<wl-minimap> on the server', () => {
+  const HAS_MAP = new InjectionToken<boolean>('has map');
+
   @Component({
     selector: 'app-root',
     imports: [MiniMap, Wireloom],
-    template: `<wire-loom id="s" [nodes]="nodes" width="800" height="600"><wl-minimap pannable zoomable /></wire-loom>`,
+    template: `<wire-loom id="s" [nodes]="nodes" width="800" height="600">
+      @if (hasMap) {
+        <wl-minimap pannable zoomable />
+      }
+    </wire-loom>`,
   })
   class ServerPage {
     protected readonly nodes = [testNode('a', 0, 0), testNode('b', 300, 200, { selected: true })];
+    protected readonly hasMap = inject(HAS_MAP);
   }
 
-  it('is in the HTML and attaches nothing', async () => {
+  /** The page, and what listeners it asks for. */
+  async function page(hasMap: boolean) {
     const asked: string[] = [];
     const nothing = () => undefined;
     const input = fake(InputPipeline, {
       attach: () => nothing,
-      onTarget: (kind) => {
-        asked.push(kind);
+      onTarget: (kind, type) => {
+        asked.push(`${kind} ${type}`);
         return nothing;
       },
       onKey: () => nothing,
       onFocus: () => nothing,
     });
     const html = await renderOnServer(ServerPage, [
+      { provide: HAS_MAP, useValue: hasMap },
       { provide: FLOW_OVERRIDES, useValue: [{ provide: InputPipeline, useValue: input }] },
     ]);
-    // The features of the flow listen to its nodes and edges. A gesture would fail: the fake has none.
-    expect(asked).toContain('node');
-    expect(asked.filter((kind) => ['minimap', 'custom'].includes(kind))).toEqual([]);
+    return { html, asked: asked.sort() };
+  }
+
+  it('is in the HTML and attaches nothing', async () => {
+    // The features of the flow listen without it too. A gesture would fail: the fake has none.
+    const { html, asked } = await page(true);
+    expect(asked).toContain('node click');
+    expect(asked).toEqual((await page(false)).asked);
     expect(html).toContain('<title id="angular-flow__minimap-desc-s">Mini Map</title>');
     expect(html.match(/<rect/g)).toHaveLength(2);
     expect(html).toMatch(/<rect[^>]* shape-rendering="crispEdges"/);
     expect(html).toMatch(/viewBox="-?[\d.]+ -?[\d.]+ [\d.]+ [\d.]+"/);
     expect(html).toMatch(/angular-flow__minimap-mask"[^>]* d="M/);
+  });
+
+  it('schedules nothing: a flow with it asks for as many timers and listeners as one without', async () => {
+    const asked = async (hasMap: boolean): Promise<Record<string, number>> => {
+      const names = ['setTimeout', 'setInterval', 'queueMicrotask', 'requestAnimationFrame'] as const;
+      const spies = [
+        ...names.map((name) => vi.spyOn(globalThis, name)),
+        vi.spyOn(EventTarget.prototype, 'addEventListener'),
+      ];
+      try {
+        await renderOnServer(ServerPage, [{ provide: HAS_MAP, useValue: hasMap }]);
+        return Object.fromEntries(
+          [...names, 'addEventListener'].map((name, i) => [name, spies[i]?.mock.calls.length ?? 0]),
+        );
+      } finally {
+        vi.restoreAllMocks();
+      }
+    };
+    // The first render of the process sets up what every later one finds.
+    await asked(false);
+    expect(await asked(true)).toEqual(await asked(false));
+  });
+});
+
+describe('the corners of <wl-minimap>', () => {
+  @Component({
+    selector: 'app-root',
+    imports: [MiniMap, Wireloom],
+    template: `<wire-loom [nodes]="nodes" width="800" height="600">
+      <wl-minimap [nodeBorderRadius]="nodeRadius()" [maskBorderRadius]="maskRadius()" />
+    </wire-loom>`,
+  })
+  class Corners {
+    protected readonly nodes = [testNode('a', 0, 0), testNode('b', 1900, 260)];
+    readonly nodeRadius = signal(5);
+    readonly maskRadius = signal(0);
+  }
+
+  it('rounds the nodes by nodeBorderRadius and the hole of the mask by maskBorderRadius', async () => {
+    const { component, fixture, host, element } = await render(Corners);
+    await fixture.whenStable();
+    const radii = () =>
+      [...host.querySelectorAll('.angular-flow__minimap-node')].map((node) => node.getAttribute('rx'));
+    const mask = () => element('.angular-flow__minimap-mask').getAttribute('d') ?? '';
+    expect(radii()).toEqual(['5', '5']);
+    expect(mask()).not.toMatch(/a[\d.]+,/);
+    component.nodeRadius.set(12);
+    component.maskRadius.set(20);
+    await fixture.whenStable();
+    expect(radii()).toEqual(['12', '12']);
+    expect(mask().match(/a20,20 0 0 1 /g)).toHaveLength(4);
   });
 });

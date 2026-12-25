@@ -126,6 +126,7 @@ function getRatioClamp(axis: Axis, other: Axis, isDiagonal: boolean, { toOther, 
  * @param input.nodeOrigin - the origin of the node
  * @param input.extent - the area the node must stay in, relative to its parent
  * @param input.childExtent - the area the node must keep covering, measured from its position
+ * @param input.isExact - whether the pointer may move a side by a part of a flow unit
  */
 export function getDimensionsAfterResize(
   input: Readonly<{
@@ -137,15 +138,17 @@ export function getDimensionsAfterResize(
     nodeOrigin: Readonly<NodeOrigin>;
     extent?: CoordinateExtent | undefined;
     childExtent?: CoordinateExtent | undefined;
+    isExact?: boolean | undefined;
   }>,
 ): Rect {
-  const { start, direction, pointer, limits, keepAspectRatio, nodeOrigin, extent, childExtent } = input;
+  const { start, direction, pointer, limits, keepAspectRatio, nodeOrigin, extent, childExtent, isExact } = input;
   const { isHorizontal, isVertical } = direction;
   const { aspectRatio } = start;
   const isDiagonal = isHorizontal && isVertical;
   let { affectsX, affectsY } = direction;
-  let distX = isHorizontal ? Math.floor(pointer.x - start.pointerX) : 0;
-  let distY = isVertical ? Math.floor(pointer.y - start.pointerY) : 0;
+  const whole = isExact ? Number : Math.floor;
+  let distX = isHorizontal ? whole(pointer.x - start.pointerX) : 0;
+  let distY = isVertical ? whole(pointer.y - start.pointerY) : 0;
 
   const x: Axis = {
     start: start.x,

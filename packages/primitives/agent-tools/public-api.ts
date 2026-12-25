@@ -9,3 +9,6 @@ export {
   type AgentToolOptions,
   type FlowToolCall,
 } from './agent-tool-options';
+// The rules for an edit of an agent. For `@wireloom/plugins/ag-ui` and not for applications: they may change at any time.
+export { handleOf, type HandleSources, type UsableHandle } from './handle-of';
+export { injectMoveOf } from './move-of';

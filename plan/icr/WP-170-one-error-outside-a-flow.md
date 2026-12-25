@@ -1,6 +1,6 @@
 # WP-170: every inject function fails outside a flow with error 001
 
-Status: accepted
+Status: done
 Requested by: agent-170 on 2026-12-24
 Blocks: US-170-04, "called outside a flow, each function fails with the same clear error"
 
@@ -275,3 +275,5 @@ The suite asserts that each function throws outside a flow, and the message for 
 ## Outcome
 
 Accepted 2026-12-24 as proposed. `injectFlow()` uses the helper too, and the conformance suite asserts the message for every function.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/utils/inject-in-flow.ts`.

@@ -1,6 +1,10 @@
 import type { StyleDeclarations } from '@wireloom/kernel';
 
-/** CSS declarations by the name of the property as a stylesheet writes it. */
+/**
+ * CSS declarations by the name of the property as a stylesheet writes it.
+ *
+ * @internal
+ */
 export type Declarations = Readonly<Record<string, string>>;
 
 /** The properties whose numbers are not pixels, as in React, which wrote many of the documents this library reads. */
@@ -17,6 +21,7 @@ const cssName = (name: string): string =>
  * The style of a node or an edge, whichever way the application wrote it: as a string, or as an object with
  * names in camel case or in kebab case. A number is in pixels unless the property takes a plain number.
  *
+ * @internal
  * @param style - the style
  */
 export function toDeclarations(style: StyleDeclarations | undefined): Declarations {

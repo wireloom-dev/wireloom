@@ -1,6 +1,6 @@
 # WP-107: built-in bindings with a condition or an input, and the names of the activation keys
 
-Status: accepted
+Status: done
 Requested by: agent-107 on 2026-12-23
 Blocks: nothing in WP-107. WP-150 needs point 1 for the arrow keys, Enter, Space and Escape; WP-103 and WP-140 have stories that point 2 answers.
 
@@ -47,3 +47,5 @@ Nothing waits in WP-107.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/tokens/extension-points.ts`.

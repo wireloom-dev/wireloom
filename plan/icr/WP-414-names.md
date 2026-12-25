@@ -1,6 +1,6 @@
 # WP-414: the names of the custom element in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-414 on 2026-12-24
 Blocks: nothing
 
@@ -34,3 +34,5 @@ Everything is implemented under these names.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. The element is built with `createApplication()` and `createComponent()` and not with `@angular/elements`: accepted too, the reasons are in `plan/reports/WP-414.md`.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

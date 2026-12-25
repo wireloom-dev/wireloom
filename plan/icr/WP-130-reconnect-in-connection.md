@@ -1,6 +1,6 @@
 # WP-130: WP-131 may put its gesture into the directory `connection/`
 
-Status: accepted
+Status: done
 Requested by: agent-130 on 2026-12-23
 Blocks: nothing here; WP-131 before it starts
 
@@ -33,3 +33,5 @@ Nothing waits here.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `plan/manifest/features.mjs`.

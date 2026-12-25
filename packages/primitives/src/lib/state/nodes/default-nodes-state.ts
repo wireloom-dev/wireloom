@@ -50,6 +50,9 @@ import { Lookup } from './lookup';
 import { changeBetween, changesBetween, writtenFields } from './node-changes';
 import { NodeEntities } from './node-entities';
 
+/** Set by Angular: `false` in a production build, where everything behind it is left out. */
+declare const ngDevMode: unknown;
+
 /** An array that is connected, and what is known of it. */
 interface Binding {
   readonly source: ArraySource<Node>;
@@ -161,6 +164,10 @@ export class DefaultNodesState extends NodesState {
     this.takePending();
     return this.nodes.internalNode(id);
   }
+  override isDeclared(id: string): boolean {
+    this.takePending();
+    return this.nodes.isDeclared(id);
+  }
   override list(): readonly Node[] {
     this.takePending();
     return this.nodes.list();
@@ -221,6 +228,15 @@ export class DefaultNodesState extends NodesState {
     const node = this.current(id);
     if (!node) {
       this.diagnostics().report('012', errorMessages.error012(id));
+      return;
+    }
+    if (untracked(() => this.isDeclared(id))) {
+      if (ngDevMode) {
+        this.diagnostics().report(
+          'template-node',
+          `Node "${id}" is defined in a template, so changeParent() leaves it alone. Set its [parentId] there.`,
+        );
+      }
       return;
     }
     if (parentId !== null) {

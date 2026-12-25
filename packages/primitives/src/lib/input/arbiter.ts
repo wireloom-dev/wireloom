@@ -188,6 +188,8 @@ export class GestureArbiter {
     const tracked = this.tracked.get(pointerId);
     if (!tracked) return;
     if (tracked.running) this.cancel(tracked.running, pointerId);
+    // The browser still makes a click of the release.
+    this.afterGesture ||= tracked.used;
     this.forget(pointerId);
     this.host.released(pointerId);
     this.publish();

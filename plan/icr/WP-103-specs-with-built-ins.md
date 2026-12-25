@@ -1,6 +1,6 @@
 # WP-103: three specs expect a flow without gestures and commands
 
-Status: accepted
+Status: done
 Requested by: agent-103 on 2026-12-23
 Blocks: the gate `tests and coverage` of this branch
 
@@ -101,3 +101,5 @@ These twelve tests fail on this branch, and no others.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/input/default-input-pipeline.spec.ts`.

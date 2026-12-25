@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { drag, expect, node, nodes, open, pages, selected, test, viewport, type Point } from './support';
+import { drag, expect, node, nodes, open, pages, painted, selected, test, viewport, type Point } from './support';
 
 pages('lasso');
 
@@ -126,3 +126,27 @@ test('a click draws nothing, and Escape gives a drawing up', async ({ page }) =>
   await expect(nodes(page)).toHaveCount(4);
   await expect(button(page, 'undo')).toBeDisabled();
 });
+
+for (const { tool, line } of [
+  { tool: 'lasso', line: '.wl-lasso-line' },
+  { tool: 'pen', line: '.wl-freehand-preview' },
+]) {
+  test(`the release after Escape is no click on the pane with the ${tool}`, async ({ page }) => {
+    await open(page, name);
+    await button(page, 'move').click();
+    const four = await box(page, '4');
+    await page.mouse.click((four.left + four.right) / 2, (four.top + four.bottom) / 2);
+    await expect.poll(() => ids(page)).toEqual(['4']);
+    await button(page, tool).click();
+    await expect.poll(() => ids(page)).toEqual(['4']);
+    const from = { x: four.left - 40, y: four.bottom + 30 };
+    await draw(page, [from, { x: from.x + 100, y: from.y + 30 }], { hold: true });
+    await expect(page.locator(line)).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator(line)).toHaveCount(0);
+    await page.mouse.move(from.x + 110, from.y + 30);
+    await page.mouse.up();
+    await painted(page);
+    expect(await ids(page)).toEqual(['4']);
+  });
+}

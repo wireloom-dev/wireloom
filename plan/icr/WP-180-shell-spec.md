@@ -1,6 +1,6 @@
 # WP-180: the shell spec describes the attribution of the stub
 
-Status: accepted
+Status: done
 Requested by: agent-180 on 2026-12-23
 Blocks: a green `pnpm verify` on this branch
 
@@ -36,3 +36,5 @@ Nothing waits. The one test fails on the branch.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/flow/wireloom.spec.ts`.

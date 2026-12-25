@@ -1,6 +1,6 @@
 # WP-002: run the stylesheet gates in `pnpm verify`, and lint component encapsulation
 
-Status: accepted
+Status: done
 Requested by: agent-002 on 2026-12-23
 Blocks: nothing today; without it the gates of WP-002 are not enforced by CI
 
@@ -28,3 +28,5 @@ encapsulation, so one command, `node --test "tools/styles/*.test.mjs"`, checks e
 ## Outcome
 
 Accepted 2026-12-23, all three parts as proposed.
+
+Done, checked in the review of WP-310: see `package.json`.

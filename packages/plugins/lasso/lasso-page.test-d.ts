@@ -2,7 +2,7 @@ import { Component, ViewEncapsulation, signal, type Provider, type Type } from '
 import { TestBed } from '@angular/core/testing';
 import { FlowProvider, SelectionMode, Wireloom, type CommittedTransaction, type Edge, type Node } from '@wireloom/core';
 import { FlowHarness, provideWireloomTesting } from '@wireloom/primitives/testing';
-import { WlFreehand, WlLasso, freehandNodeTypes, type LassoMode } from './public-api';
+import { WlFreehand, WlLasso, type LassoMode } from './public-api';
 
 export interface Point {
   readonly x: number;
@@ -27,10 +27,9 @@ export class Page {
   readonly zoomOnPinch = signal(true);
   readonly shown = signal(true);
   readonly heard: string[] = [];
-  readonly types = freehandNodeTypes;
 }
 
-export const bound = `[(nodes)]="nodes" [(edges)]="edges" [nodeTypes]="types" [selectionMode]="selectionMode()"
+export const bound = `[(nodes)]="nodes" [(edges)]="edges" [selectionMode]="selectionMode()"
   [selectionOnDrag]="selectionOnDrag()" [panOnDrag]="panOnDrag()" [zoomOnPinch]="zoomOnPinch()"
   (selectionStart)="heard.push('start')" (selectionEnd)="heard.push('end')"`;
 

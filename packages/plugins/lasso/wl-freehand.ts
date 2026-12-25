@@ -1,4 +1,5 @@
 import { DestroyRef, Directive, booleanAttribute, inject, input, numberAttribute, untracked } from '@angular/core';
+import { provideNodeTypes } from '@wireloom/core';
 import {
   ID_FACTORY,
   gesturePriorities,
@@ -9,6 +10,7 @@ import {
   type PointerSample,
 } from '@wireloom/primitives';
 import { injectPreview } from './drawn-line';
+import { freehandNodeTypes } from './freehand-node';
 import { pathThrough, simplify } from './geometry';
 import { freehandType, strokeNode } from './stroke';
 import { alongside, registerTool, yieldsTo } from './tool';
@@ -18,18 +20,21 @@ const paper: ReadonlySet<string> = new Set(['pane', 'root', 'node', 'edge', 'nod
 
 /**
  * Freehand annotations. While it is on, a drag draws a stroke, over nodes and edges too, and the stroke becomes a
- * node of the type `freehand` in one step: it is saved, moved, deleted and undone like any node. Give the flow
- * `freehandNodeTypes` as `[nodeTypes]`, so it can draw them.
+ * node of the type `freehand` in one step: it is saved, moved, deleted and undone like any node. The directive brings
+ * the look of the type.
  *
  * A click draws nothing. Fields and buttons behind `nodrag`, handles and panels keep their presses, and so do the
  * selection key and the pan key.
  *
  * @example
  * ```html
- * <wire-loom [wlFreehand]="drawing()" freehandColor="#d33" [nodeTypes]="freehandNodeTypes" [(nodes)]="nodes" />
+ * <wire-loom [wlFreehand]="drawing()" freehandColor="#d33" [(nodes)]="nodes" />
  * ```
  */
-@Directive({ selector: 'wire-loom[wlFreehand], [wlFlow][wlFreehand], wl-flow-provider[wlFreehand]' })
+@Directive({
+  selector: 'wire-loom[wlFreehand], [wlFlow][wlFreehand], wl-flow-provider[wlFreehand]',
+  providers: [provideNodeTypes(freehandNodeTypes)],
+})
 export class WlFreehand {
   /**
    * Whether the pen is in the hand.

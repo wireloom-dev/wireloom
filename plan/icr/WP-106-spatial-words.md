@@ -1,6 +1,6 @@
 # WP-106: say in the shared files what the spatial service answers
 
-Status: accepted
+Status: done
 Requested by: agent-106 on 2026-12-23
 Blocks: nothing. US-106-01 asks that the documentation of culling states the rule for edges; it is on `DefaultSpatialService` and in the changeset, but not where an application developer looks
 
@@ -26,3 +26,5 @@ The implementation does what these sentences say, and its own documentation says
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/types/options.ts`.

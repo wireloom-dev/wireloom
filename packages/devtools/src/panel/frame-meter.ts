@@ -1,6 +1,6 @@
 import { signal, type Signal } from '@angular/core';
-import type { FlowRuntime, NodeChange, Transaction, Unregister } from '@wireloom/primitives';
-import { REFRESH } from './flow-recorder';
+import type { FlowRuntime, Transaction, Unregister } from '@wireloom/primitives';
+import { REFRESH, type FlowRecorder } from './flow-recorder';
 import { keyOf, type Counts } from './transaction-parts';
 
 /** A node or an edge and how often it was written. */
@@ -41,11 +41,8 @@ const SLOW = 50;
 const WINDOW = 1000;
 const BUSIEST = 5;
 
-/** Whether the edges and the children of a node look different after a change of it. */
-const movesOthers = ({ type }: NodeChange): boolean => type !== 'select' && type !== 'data';
-
 /**
- * Measures the time between frames, and counts what the transactions write. It asks for every frame, so it runs only
+ * Measures the time between frames, and counts what is written in them. It asks for every frame, so it runs only
  * while its numbers are shown.
  */
 export class FrameMeter {
@@ -56,15 +53,22 @@ export class FrameMeter {
   private frames: number[] = [];
   private slow = 0;
   private steps = 0;
-  private step: Transaction[] = [];
-  private lastStep: readonly Transaction[] = [];
+  private last = nothing.last;
+  /** What was written until the frame before. */
+  private before = nothing.last;
   /** How many steps the numbers about them are from. */
   private seen = 0;
   private readonly live = new Set<string>();
   private readonly times = new Map<string, number>();
 
-  /** @param runtime - the flow */
-  constructor(private readonly runtime: FlowRuntime) {}
+  /**
+   * @param runtime - the flow
+   * @param recorder - hears how much is written
+   */
+  constructor(
+    private readonly runtime: FlowRuntime,
+    private readonly recorder: Pick<FlowRecorder, 'written'>,
+  ) {}
 
   /** Starts from zero. */
   start(): Unregister {
@@ -111,8 +115,8 @@ export class FrameMeter {
     this.slow = 0;
     this.steps = 0;
     this.seen = 0;
-    this.step = [];
-    this.lastStep = [];
+    this.last = nothing.last;
+    this.before = this.recorder.written;
     this.live.clear();
     this.times.clear();
     this.shown.set(nothing);
@@ -120,7 +124,6 @@ export class FrameMeter {
 
   private count(transaction: Transaction): void {
     this.steps += 1;
-    this.step.push(transaction);
     for (const { id } of transaction.nodeChanges) this.add(`node ${id}`);
     for (const { id } of transaction.edgeChanges) this.add(`edge ${id}`);
   }
@@ -132,9 +135,10 @@ export class FrameMeter {
   private frame(duration: number): void {
     this.frames.push(duration);
     if (duration > SLOW) this.slow += 1;
-    if (this.step.length === 0) return;
-    this.lastStep = this.step;
-    this.step = [];
+    const { written } = this.recorder;
+    if (written === this.before) return;
+    this.last = { nodes: written.nodes - this.before.nodes, edges: written.edges - this.before.edges };
+    this.before = written;
   }
 
   private show(): void {
@@ -144,7 +148,7 @@ export class FrameMeter {
     while (first > 0 && sum < WINDOW) sum += this.frames[(first -= 1)] ?? 0;
     this.frames = this.frames.slice(first);
     const average = sum / this.frames.length;
-    const { last, busiest } = this.shown();
+    const { busiest } = this.shown();
     const isNew = this.seen !== this.steps;
     this.seen = this.steps;
     this.shown.set({
@@ -153,7 +157,7 @@ export class FrameMeter {
       longest: Math.max(...this.frames),
       slow: this.slow,
       steps: this.steps,
-      last: isNew ? this.written() : last,
+      last: this.last,
       busiest: isNew ? this.mostWritten() : busiest,
     });
   }
@@ -163,33 +167,5 @@ export class FrameMeter {
       .sort(([, a], [, b]) => b - a)
       .slice(0, BUSIEST)
       .map(([name, times]) => ({ name, times }));
-  }
-
-  /**
-   * The elements the last frame has written, as far as transactions tell: a node that moves takes its children along,
-   * and the edges of all of them.
-   */
-  private written(): Counts {
-    const { nodes, edges } = this.runtime;
-    const [only] = this.lastStep;
-    if (!only) return nothing.last;
-    const all = new Set<string>();
-    const moved = new Set<string>();
-    const move = (id: string): void => {
-      if (moved.has(id)) return;
-      moved.add(id);
-      all.add(id);
-      nodes.children(id).forEach(move);
-    };
-    const written = new Set<string>();
-    for (const { nodeChanges, edgeChanges } of this.lastStep) {
-      for (const change of nodeChanges) {
-        if (movesOthers(change)) move(change.id);
-        else all.add(change.id);
-      }
-      for (const { id } of edgeChanges) written.add(id);
-    }
-    for (const nodeId of moved) for (const { edgeId } of edges.connections({ nodeId })) written.add(edgeId);
-    return { nodes: all.size, edges: written.size };
   }
 }

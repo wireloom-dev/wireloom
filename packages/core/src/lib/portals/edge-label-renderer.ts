@@ -25,6 +25,6 @@ import { WlPortal } from '@wireloom/primitives';
   template: `<ng-container *wlPortal="'edge-labels'"><ng-content /></ng-container>`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class EdgeLabelRenderer {}

@@ -6,8 +6,7 @@ import {
   type ConnectionInProgress,
   type EdgeMarkerType,
 } from '@wireloom/kernel';
-import { FLOW_ID, FlowOptions, ViewportState, WlConnectionLine } from '@wireloom/primitives';
-import { toCssDeclarations } from '../edges/edge-inputs';
+import { FLOW_ID, FlowOptions, ViewportState, WlConnectionLine, toDeclarations } from '@wireloom/primitives';
 import { ConnectionLineRegistry } from '../types/connection-line-registry';
 import type { ConnectionLineProps } from './connection-line-template';
 import { ConnectionLineView, type ConnectionLineSignals } from './connection-line-view';
@@ -46,7 +45,7 @@ export class ConnectionLine {
   private readonly idPrefix = computed(() => `${this.flowId()}__connectionline`);
 
   protected readonly size = inject(ViewportState).size;
-  protected readonly containerStyle = computed(() => toCssDeclarations(this.lineContainerStyle()));
+  protected readonly containerStyle = computed(() => toDeclarations(this.lineContainerStyle()));
   /** Upstream draws no line in a flow whose nodes are not connectable, also from a handle that is. */
   protected readonly shown = computed(() => this.line.inProgress() && this.nodesConnectable());
   protected readonly status = computed((): ConnectionLineProps['connectionStatus'] => {
@@ -54,7 +53,7 @@ export class ConnectionLine {
     return isValid === null ? null : isValid ? 'valid' : 'invalid';
   });
   protected readonly path = this.line.path;
-  protected readonly style = computed(() => toCssDeclarations(this.lineStyle()));
+  protected readonly style = computed(() => toDeclarations(this.lineStyle()));
   protected readonly lineClass = this.options.get('connectionLineClass');
   protected readonly markerStart = computed(() => this.urlOf(this.start()));
   protected readonly markerEnd = computed(() => this.urlOf(this.end()));

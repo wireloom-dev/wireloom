@@ -1,6 +1,6 @@
 # WP-402: a test of the history plugin fails in WebKit
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: the end-to-end suite of the examples with `E2E_BROWSERS=chromium,firefox,webkit`, as CI runs it. `pnpm verify` runs Chromium only and is green.
 
@@ -25,3 +25,5 @@ The spec of the clipboard has the same helper and passes in all three browsers.
 ## Outcome
 
 The test asks the page which key it is. Applied on the branch of WP-402.
+
+Done, checked in the review of WP-310: see `e2e/examples/history.spec.ts`.

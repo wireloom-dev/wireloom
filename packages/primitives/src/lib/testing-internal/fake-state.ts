@@ -146,6 +146,9 @@ export class FakeNodesState extends NodesState {
       data: { ...node.data, ...(typeof update === 'function' ? update(node) : update) },
     }));
   }
+  override isDeclared(): boolean {
+    return false;
+  }
   override changeParent(id: string, parentId: string | null): void {
     this.updateNode(id, { parentId: parentId ?? undefined } as Partial<Node>);
   }

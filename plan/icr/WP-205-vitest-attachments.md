@@ -1,6 +1,6 @@
 # WP-205: the screenshots of failed browser tests are tracked
 
-Status: accepted
+Status: done
 Requested by: agent-205 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -20,3 +20,5 @@ Files are staged by name.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `.gitignore`.

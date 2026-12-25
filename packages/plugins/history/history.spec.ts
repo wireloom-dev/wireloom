@@ -156,6 +156,17 @@ describe('undo and redo', () => {
     expect(canUndo()).toBe(false);
   });
 
+  it('leave out what a plugin has derived, and keep what was taken back', async () => {
+    const { flow, undo, canUndo, canRedo } = await open(OnFlow);
+    await flow.node('a').drag({ x: 40, y: 30 });
+    await undo();
+    const move = { id: 'b', type: 'position', position: { x: 7, y: 7 } } as const;
+    flow.runtime.transactions.commit({ nodeChanges: [move] }, { origin: 'derived', label: 'route' });
+    await flow.settle();
+    expect(flow.runtime.nodes.node('b')?.position).toEqual({ x: 7, y: 7 });
+    expect([canUndo(), canRedo()]).toEqual([false, true]);
+  });
+
   it('leave a step alone that changes what is being dragged', async () => {
     const { flow, undo, canUndo } = await open(OnFlow);
     await flow.node('a').drag({ x: 40, y: 0 });

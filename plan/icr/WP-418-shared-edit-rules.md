@@ -1,6 +1,6 @@
 # WP-418: the rules for an agent's edits, once
 
-Status: accepted
+Status: done
 Requested by: agent-418 on 2026-12-24
 Blocks: nothing, nice to have
 
@@ -29,3 +29,5 @@ The copies work and are tested.
 ## Outcome
 
 Accepted for later, as a note of WP-310: the rules move to one place, marked `@internal`.
+
+Done 2026-12-24 in WP-310. `@wireloom/primitives/agent-tools` exports `handleOf()` as it was and `injectMoveOf()`, which moves one node; both are `@internal`. The order by levels stays in the plugin, because the tool moves one node at a time.

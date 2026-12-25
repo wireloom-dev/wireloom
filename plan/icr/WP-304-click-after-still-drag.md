@@ -1,6 +1,6 @@
 # WP-304: a drag that moved nothing is still a click
 
-Status: accepted
+Status: done
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -86,3 +86,5 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 ## Outcome
 
 Accepted 2026-12-24. Applied as proposed. Only the drag of a node answers `isClick`: a marquee, a pan and the box around a selection swallow their click as before. Tests: `drag.spec.ts`, is still a click when it moved nothing; `selection.spec.ts`, with the multi-selection key after a drag that moved nothing; `drag.browser.spec.ts` and `selection.browser.spec.ts` for the clicks of the browser.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/types/gestures.ts`.

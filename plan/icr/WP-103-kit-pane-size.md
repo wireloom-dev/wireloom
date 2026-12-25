@@ -1,6 +1,6 @@
 # WP-103: the pane of the kit needs a size
 
-Status: accepted
+Status: done
 Requested by: agent-103 on 2026-12-23
 Blocks: every upstream test this package has to pass (`pane.spec.ts`), beside the edges they wait for (WP-120)
 
@@ -33,3 +33,5 @@ Nothing waits. The tests are reported as pending.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/pane/pane.ts`.

@@ -1,6 +1,6 @@
 # WP-412: a way for a plugin to register a node type
 
-Status: accepted
+Status: done
 Requested by: agent-412 on 2026-12-24
 Blocks: nothing, nice to have. Without it the application writes one input for the freehand strokes.
 
@@ -40,3 +40,5 @@ The plugin exports `FreehandNode` and `freehandNodeTypes`. Nothing waits.
 ## Outcome
 
 Accepted, through `provideExtension` as the request says. WP-310 applies it, because another branch is changing the same files of the kit and the size of an application is close to its limit. Until then the application passes `[nodeTypes]`.
+
+Done 2026-12-24 in WP-310 as proposed. `provideExtension()` of the primitives is public for it. `shapes` has no directive that could bring its types, so its map stays an input.

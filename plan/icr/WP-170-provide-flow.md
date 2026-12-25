@@ -1,6 +1,6 @@
 # WP-170: a public `provideFlow()`, so the component around a flow can call `injectFlow()`
 
-Status: accepted
+Status: done
 Requested by: agent-170 on 2026-12-24
 Blocks: `injectFlow()` in the component whose template contains the flow, with public API; the identity test of `#flow="wireloom"` and of a panel in US-170-02 and US-170-04
 
@@ -110,3 +110,5 @@ Everything else is done. The report names the parts that wait.
 ## Outcome
 
 Accepted 2026-12-24 as proposed, with the core spec, a line in the glossary and the API golden.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md` and `packages/core/src/lib/flow/instance.spec.ts`.

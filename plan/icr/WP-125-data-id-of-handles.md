@@ -1,6 +1,6 @@
 # WP-125: a spec of the nodes takes handles for nodes, since handles have a data-id
 
-Status: accepted
+Status: done
 Requested by: agent-125 on 2026-12-23
 Blocks: `pnpm verify` (browser specs of the kit)
 
@@ -33,3 +33,5 @@ The one spec fails on this branch. Nothing else waits.
 ## Outcome
 
 Accepted 2026-12-23, as proposed, with the words of ADR-0022.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/nodes/nodes.browser.spec.ts`.

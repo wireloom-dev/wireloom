@@ -52,7 +52,9 @@ interface Placement {
       [wlKitEdgeToolbar]="at.id"
       [selects]="selectEdgeOnClick()"
       class="angular-flow__edge-toolbar"
-      style="position: absolute; pointer-events: all; transform-origin: 0 0"
+      [style.position]="'absolute'"
+      [style.pointer-events]="'all'"
+      [style.transform-origin]="'0 0'"
       [style.transform]="at.transform"
       [style.z-index]="at.zIndex"
       [attr.data-id]="at.id"
@@ -62,7 +64,7 @@ interface Placement {
   }`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class EdgeToolbar {
   /** The edge. The edge around the toolbar by default. */

@@ -1,6 +1,6 @@
 # WP-403: an interceptor of a resize should know the limits of the control
 
-Status: accepted
+Status: done
 Requested by: agent-403 on 2026-12-24
 Blocks: nothing. A known gap of the helper lines: a snap can pass a limit of the control by up to the tolerance
 
@@ -45,3 +45,5 @@ Everything else is done. Extents, parents, children bound to the node and the de
 ## Outcome
 
 Accepted in the better form: resize modifiers, which run before the limits of the control. WP-310 decides on the contract in its API review and applies it, because the primitives are close to their size limit. If the bytes do not allow it, the limits go into the meta as proposed. Until then the guide names the gap.
+
+Done 2026-12-24 in WP-310 with `withResizeModifiers()`. A modifier gets the absolute rectangle and returns another one; the control then goes to its sides and every limit counts again. The helper lines still leave out lines behind an extent, or one of them would hide a line before it.

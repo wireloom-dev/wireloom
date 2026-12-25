@@ -1,6 +1,6 @@
 # WP-196: a lint rule that keeps the names of WebMCP in one file
 
-Status: accepted
+Status: done
 Requested by: agent-195 on 2026-12-24
 Blocks: "no file outside the binding names a symbol of the browser API or of the Angular WebMCP API (lint)" (brief, US-196-07)
 
@@ -106,3 +106,5 @@ The branch keeps the rule by hand: a search for these names finds the binding, t
 ## Outcome
 
 Accepted 2026-12-24 as proposed, with its fixtures.
+
+Done, checked in the review of WP-310: see `tools/lint/config.mjs`.

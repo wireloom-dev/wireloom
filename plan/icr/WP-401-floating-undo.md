@@ -1,6 +1,6 @@
 # WP-401: `void` in front of two calls in a spec of the primitives
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: `pnpm lint`, and with it `pnpm verify`, once the branch and the current `main` are together
 
@@ -30,3 +30,5 @@ The file is not changed. The other gates run on the merged tree.
 ## Outcome
 
 Accepted 2026-12-24 as proposed, and done on this branch.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/api/extensions.spec.ts`.

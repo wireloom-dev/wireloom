@@ -1,6 +1,6 @@
 # WP-407: names of the export and the persistence plugin
 
-Status: accepted
+Status: done
 Requested by: agent-407 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -40,3 +40,5 @@ Accepted as proposed; the names are in the glossary. Decided with it:
 - Loading at the start is not a step of the history, and a `restore()` somebody asks for is one.
 - After a load that failed the autosave stops until `save()`, `remove()` or a restore that works. Losing what an older version of an application would overwrite is worse than a save that somebody has to ask for, and `error()` says so.
 - The limit of the export stays at 8,000 B. What the next change needs is decided with that change.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

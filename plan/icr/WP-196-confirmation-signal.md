@@ -1,6 +1,6 @@
 # WP-196: `confirm` hears that the agent does not wait any more
 
-Status: accepted
+Status: done
 Requested by: agent-195 on 2026-12-24
 Blocks: "When the agent cancels the call, the pending confirmation is closed" (US-196-06), in part
 
@@ -123,3 +123,5 @@ The rest of the criterion is met and tested: the wait ends, nothing changes, and
 ## Outcome
 
 Accepted 2026-12-24 as proposed, with the example and its test.
+
+Done, checked in the review of WP-310: see `api/primitives-agent-tools.api.md`.

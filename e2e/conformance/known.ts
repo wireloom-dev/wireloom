@@ -46,7 +46,7 @@ export interface Moment {
 }
 
 const decisions = 'docs/adr/0030-conformance-deviations.md';
-const table = 'docs/architecture/public-api.md, deviations from upstream';
+const record = 'docs/adr/0033-deviations-from-upstream.md';
 
 const hover = /^events\.(node|edge|pane)Mouse(Enter|Move|Leave)(\.id)?$/;
 const selecting =
@@ -131,7 +131,7 @@ export const known: readonly Known[] = [
   {
     id: 'second-marquee-over-the-same',
     kind: 'deviation',
-    source: table,
+    source: `${record}, 33`,
     what: 'Every marquee starts from an empty selection. React Flow compares with the marquee before.',
     diverges: true,
     explains: ({ path }, { react, ours, input, earlier, before }) =>
@@ -144,7 +144,7 @@ export const known: readonly Known[] = [
   {
     id: 'pan-to-a-child-that-gets-the-focus',
     kind: 'deviation',
-    source: table,
+    source: `${record}, 46`,
     what: 'The viewport moves to where a child is. React Flow takes its position relative to the parent.',
     diverges: true,
     explains: ({ path }, { ours, input, nodes }) =>
@@ -155,7 +155,7 @@ export const known: readonly Known[] = [
   {
     id: 'the-flow-writes-the-edges',
     kind: 'deviation',
-    source: table,
+    source: `${record}, 7`,
     what: 'The flow adds a new edge to a bound array and moves its end itself. In React the application does.',
     explains: ({ path, react }, frame) =>
       /^changes\.edge\.(add|remove)$/.test(path) &&

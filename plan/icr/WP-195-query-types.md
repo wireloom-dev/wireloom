@@ -1,6 +1,6 @@
 # WP-195: the types of the read commands say what the schemas allow
 
-Status: accepted
+Status: done
 Requested by: agent-195 on 2026-12-24
 Blocks: nothing
 
@@ -38,3 +38,5 @@ In `packages/primitives/src/lib/types/commands.ts`:
 ## Outcome
 
 Accepted 2026-12-24 as proposed. The types of `graph-read.ts` are gone.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/types/commands.ts`.

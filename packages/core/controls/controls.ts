@@ -1,6 +1,7 @@
 import {
   Component,
   DestroyRef,
+  Directive,
   ElementRef,
   ViewEncapsulation,
   booleanAttribute,
@@ -20,6 +21,17 @@ import {
   type FlowMessages,
 } from '@wireloom/primitives';
 
+/**
+ * Puts content of `<wl-controls>` before the built-in buttons.
+ *
+ * @example
+ * ```html
+ * <wl-controls><wl-control-button wlControlsBefore command="history.undo">u</wl-control-button></wl-controls>
+ * ```
+ */
+@Directive({ selector: '[wlControlsBefore]' })
+export class WlControlsBefore {}
+
 /*
  * The buttons, their classes and their icons are those of React Flow,
  * packages/react/src/additional-components/Controls at 510a0c407862637b4ee4e8c43ef17174e770fce0.
@@ -27,7 +39,7 @@ import {
 
 /**
  * Buttons to zoom, to fit the view and to lock the flow, each of which runs a command. Content follows
- * the buttons.
+ * the buttons; what has `wlControlsBefore` comes before them.
  *
  * The button that locks turns `nodesDraggable`, `nodesConnectable` and `elementsSelectable` on or off
  * together.
@@ -40,6 +52,7 @@ import {
 @Component({
   selector: 'wl-controls',
   template: `
+    <ng-content select="[wlControlsBefore]" />
     @if (showZoom()) {
       <button
         type="button"

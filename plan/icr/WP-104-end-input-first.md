@@ -1,6 +1,6 @@
 # WP-104: end the input of a flow before its services
 
-Status: accepted
+Status: done
 Requested by: agent-104 on 2026-12-23
 Blocks: US-104-09 for gestures that look a service up lazily: "a gesture is cancelled when the flow is destroyed" and "a cancelled gesture rolls back its live transaction"
 
@@ -47,3 +47,5 @@ The pipeline cancels its sessions when the scope ends, which is tested. Gestures
 ## Outcome
 
 Accepted 2026-12-23, as `FlowScope.beforeRelease`. It runs in `release()`, so it also holds for a flow under a `<wl-flow-provider>`, whose services stay. Tested in `default-input-pipeline.browser.spec.ts`.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/scope/flow-scope.ts`.

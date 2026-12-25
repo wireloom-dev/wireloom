@@ -1,6 +1,6 @@
 # WP-104: `recognize` is asked for a press only
 
-Status: accepted
+Status: done
 Requested by: agent-104 on 2026-12-23
 Blocks: nothing; the text of a contract and the pipeline differ until it is answered
 
@@ -37,3 +37,5 @@ The arbiter asks for `down` samples only.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/types/gestures.ts`.

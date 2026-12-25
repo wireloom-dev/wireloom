@@ -1,6 +1,6 @@
 # WP-131: `provideReconnect()` has nothing to provide
 
-Status: accepted
+Status: done
 Requested by: agent-131 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -31,3 +31,5 @@ The function stays, and its comment says where the gesture is.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/scope/feature-providers.ts`.

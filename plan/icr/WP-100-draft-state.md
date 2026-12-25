@@ -1,6 +1,6 @@
 # WP-100: a draft of the entity state for `transact`, and four sentences the contracts leave open
 
-Status: accepted
+Status: done
 Requested by: agent-100 on 2026-12-23
 Blocks: nothing in WP-100 (it works on the contracts as they are, see Meanwhile). WP-101 and WP-102 should have points 1 and 3 before they write `apply`.
 
@@ -71,3 +71,5 @@ WP-100 writes a draft with `apply` and takes it back with `apply` of the inverse
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/contracts/nodes-state.ts`.

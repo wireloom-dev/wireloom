@@ -516,6 +516,32 @@ describe('a gesture that is cut short', () => {
     expect(state.active()).toEqual([]);
   });
 
+  it('is followed by no click when it is taken out while the pointer is down', async () => {
+    const { root, pipeline } = await show(Plain);
+    pipeline.onTarget('pane', 'click', () => log.push('click'));
+    const remove = pipeline.addGesture({
+      name: 'tool',
+      priority: gesturePriorities['pane-pan'] + 1,
+      recognize: () => ({ threshold: { distance: 1 }, start: () => session('tool') }),
+    });
+    const mouse = hand(root);
+    await mouse.move(150, 200);
+    await mouse.down();
+    await mouse.move(190, 220);
+    // The browser captures the pointer with the event after the one that asks for it.
+    await mouse.move(195, 220);
+    remove();
+    expect(log.at(-1)).toBe('tool cancel');
+    log = [];
+    await mouse.move(200, 220);
+    await mouse.up();
+    expect(log).toEqual([]);
+    // Only the press it was cut short in.
+    await mouse.down();
+    await mouse.up();
+    expect(log).toEqual(['click']);
+  });
+
   it('is cancelled when the flow is destroyed, and every listener goes', async () => {
     const { fixture, state, listeners } = await dragging();
     fixture.destroy();

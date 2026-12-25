@@ -2,7 +2,7 @@ import { Component, ViewEncapsulation, signal } from '@angular/core';
 import { Panel, SelectionMode, Wireloom, type Edge, type Node } from '@wireloom/core';
 import { Background } from '@wireloom/core/background';
 import { WlHistory } from '@wireloom/plugins/history';
-import { WlFreehand, WlLasso, freehandNodeTypes } from '@wireloom/plugins/lasso';
+import { WlFreehand, WlLasso } from '@wireloom/plugins/lasso';
 
 type Tool = 'move' | 'lasso' | 'pen';
 
@@ -25,7 +25,6 @@ type Tool = 'move' | 'lasso' | 'pen';
       [selectionMode]="partial() ? modes.Partial : modes.Full"
       fitView
       [fitViewOptions]="{ maxZoom: 1, padding: 0.4 }"
-      [nodeTypes]="nodeTypes"
       [(nodes)]="nodes"
       [(edges)]="edges"
     >
@@ -53,7 +52,6 @@ type Tool = 'move' | 'lasso' | 'pen';
 })
 export default class LassoSelection {
   protected readonly modes = SelectionMode;
-  protected readonly nodeTypes = freehandNodeTypes;
   protected readonly tools: readonly Tool[] = ['move', 'lasso', 'pen'];
   protected readonly tool = signal<Tool>('lasso');
   protected readonly partial = signal(false);

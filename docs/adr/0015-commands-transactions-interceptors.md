@@ -23,7 +23,7 @@ flowchart LR
   X --> C["committed transaction<br/>changes, inverse, meta"]
 ```
 
-- A transaction carries **changes** (the xyflow change types: add, remove, replace, position, dimensions, select) and **meta**: an origin (`user`, `api`, `remote`, `history`, `agent`), a label, the gesture that produced it, and whether it is still **live**.
+- A transaction carries **changes** (the xyflow change types: add, remove, replace, position, dimensions, select) and **meta**: an origin (`user`, `api`, `remote`, `history`, `agent`, `derived`), a label, the gesture that produced it, and whether it is still **live**.
 - A drag, a resize or a marquee is one **live transaction**: it emits changes while it runs and commits once. One user action is one unit for undo, collaboration and audit, with no reconstruction.
 - A bare instance call (`updateNode`, `setNodes`, `addEdges`) is its own transaction and commits synchronously, so the next line reads what the previous line wrote. `flow.transact(fn, meta)` groups several calls into one.
 - The order of the elements is part of a transaction (`nodeOrder`, `edgeOrder`), not of a changeset ([ADR-0021](0021-entity-store-rules.md)).

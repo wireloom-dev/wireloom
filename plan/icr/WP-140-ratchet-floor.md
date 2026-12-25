@@ -1,6 +1,6 @@
 # WP-140: the ratchet test wants more than 50 pending upstream tests
 
-Status: accepted
+Status: done
 Requested by: agent-140 on 2026-12-23
 Blocks: the gate `end to end` of this branch
 
@@ -41,3 +41,5 @@ This one test fails on this branch.
 ## Outcome
 
 Accepted 2026-12-23, with the listed and the pending tests counted together: their number is the one of the vendored suite, so the check keeps its strength and never has to be lowered.
+
+Done, checked in the review of WP-310: see `e2e/parity/ratchet/ratchet.spec.ts`.

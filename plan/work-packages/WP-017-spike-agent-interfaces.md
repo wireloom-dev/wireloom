@@ -66,6 +66,8 @@ Note: docs/research/agent-interfaces.md was written from documentation, not from
 - The report gives the size of the description for graphs of 10, 100 and 1,000 nodes, in characters and in tokens, with and without paging and filters.
 - The report decides which results are marked as untrusted content, with the reason.
 
+Note: The token counts are a lower bound: the request for a tokenizer (`WP-017-tokenizer`) was declined, so no dependency counts them exactly.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.

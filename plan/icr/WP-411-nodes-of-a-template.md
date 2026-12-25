@@ -1,6 +1,6 @@
 # WP-411: tell a node of a template from one of the array
 
-Status: accepted
+Status: done
 Requested by: agent-411 on 2026-12-24
 Blocks: nothing, the guide names the limit
 
@@ -33,3 +33,5 @@ The store behind `DefaultNodesState` gets these nodes through `attach()`, so it 
 ## Outcome
 
 Accepted. WP-310 applies it, because the primitives are close to their size limit and another branch is changing the same state. Until then the guide names the limit.
+
+Done 2026-12-24 in WP-310. `changeParent()` moved the node without giving it the parent, as the request says; now it leaves it alone and reports `template-node` in development. `wlGrouping` leaves these nodes out of new groups, collapsing, dissolving and dropping.

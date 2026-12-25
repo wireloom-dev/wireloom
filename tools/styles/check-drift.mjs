@@ -19,6 +19,10 @@ export const FILES = ['style.css', 'base.css', 'xy-theme.css'];
 /** Selectors of the kit that upstream's React stylesheets do not have, on purpose. */
 const OWN = [
   '.angular-flow__edge-label',
+  // Inline styles upstream.
+  ".angular-flow [wlPortalOutlet='root']",
+  '.angular-flow [wlKitDescriptions]',
+  '.angular-flow [wlKitDescriptions] > [aria-live]',
   // base.css has no look for a node that can be selected.
   '.angular-flow__node.selectable:focus-visible',
   '@media (prefers-reduced-motion: reduce) .angular-flow__edge.animated path',

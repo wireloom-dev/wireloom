@@ -1,11 +1,36 @@
-import { computed, signal, type Signal, type TemplateRef, type Type } from '@angular/core';
-import type { Unregister } from '@wireloom/primitives';
+import {
+  InjectionToken,
+  computed,
+  signal,
+  type Provider,
+  type Signal,
+  type TemplateRef,
+  type Type,
+} from '@angular/core';
+import { provideExtension, type ExtensionToken, type Unregister } from '@wireloom/primitives';
 
 /** The component of each node type. */
 export type NodeTypes = Readonly<Record<string, Type<unknown>>>;
 
 /** The component of each edge type. Its selector is a `g` element with an attribute: `g[appButtonEdge]`. */
 export type EdgeTypes = Readonly<Record<string, Type<unknown>>>;
+
+/** The node types that are provided. */
+export const NODE_TYPES: ExtensionToken<NodeTypes> = new InjectionToken('wireloom node types');
+
+/**
+ * Registers node types for the flows below, for a plugin that brings its own. The input `nodeTypes` and the templates
+ * `wlNodeType` win over them, and the nearest of several providers wins.
+ *
+ * @example
+ * ```ts
+ * @Directive({ selector: 'wire-loom[appStickers]', providers: [provideNodeTypes({ sticker: StickerNode })] })
+ * ```
+ * @param types - the component of each type
+ */
+export function provideNodeTypes(types: NodeTypes): Provider[] {
+  return provideExtension(NODE_TYPES, () => types);
+}
 
 /**
  * The looks of an application, by type. A template wins over a component, and the built-in looks are
@@ -62,7 +87,7 @@ abstract class TypeRegistry {
   }
 }
 
-/** The node types of a flow: the input `nodeTypes` and the templates `wlNodeType`. */
+/** The node types of a flow: the input `nodeTypes`, what is provided behind it, and the templates `wlNodeType`. */
 export class NodeTypeRegistry extends TypeRegistry {}
 
 /** The edge types of a flow: the input `edgeTypes` and the templates `wlEdgeType`. */

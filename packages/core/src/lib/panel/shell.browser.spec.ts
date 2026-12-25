@@ -118,6 +118,18 @@ async function show() {
 
 const start = { x: 0, y: 0, zoom: 1 };
 
+describe('what is only read aloud', () => {
+  it('takes no place and is not seen, without a style attribute a strict policy would refuse', async () => {
+    const { element } = await show();
+    const region = element('[aria-live]');
+    expect([region.offsetWidth, region.offsetHeight, getComputedStyle(region).clipPath]).toEqual([1, 1, 'inset(100%)']);
+    const description = element('[id^="angular-flow__node-desc"]');
+    expect(description.textContent.trim()).not.toBe('');
+    expect(description.getClientRects()).toHaveLength(0);
+    expect([region, description].map((each) => each.hasAttribute('style'))).toEqual([false, false]);
+  });
+});
+
 describe('a panel in a browser', () => {
   afterEach(async () => {
     await protocol().send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 0, y: 0, button: 'left' });

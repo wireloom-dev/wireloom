@@ -223,7 +223,7 @@ export class WlGrouping implements FlowGrouping {
     this.write(
       this.meta('group'),
       (graph) => {
-        const members = membersOf(graph, wanted ?? nodes.selectedIds());
+        const members = membersOf(graph, this.ownOf(wanted ?? nodes.selectedIds()));
         if (members.length === 0) return undefined;
         id = this.newId(data);
         const shape = { id, type: this.types()[0] ?? 'group', data, padding: this.groupPadding() };
@@ -246,7 +246,7 @@ export class WlGrouping implements FlowGrouping {
     const meta = this.meta('ungroup');
     const asked = untracked(() =>
       getElementsToRemove({
-        nodesToRemove: (wanted ?? nodes.selectedIds()).map((id) => ({ id })),
+        nodesToRemove: this.ownOf(wanted ?? nodes.selectedIds()).map((id) => ({ id })),
         // Only the groups, so that their children are not among what is removed.
         nodes: this.graph().nodes.filter((node) => this.isGroup(node) && !node.hidden),
         edges: edges.ids().flatMap((id) => edges.edge(id) ?? []),
@@ -325,7 +325,7 @@ export class WlGrouping implements FlowGrouping {
   ): string[] {
     const done: string[] = [];
     this.write(this.meta(label), (graph) => {
-      const chosen = new Set(wanted ?? this.runtime.nodes.selectedIds());
+      const chosen = new Set(this.ownOf(wanted ?? this.runtime.nodes.selectedIds()));
       let next = graph;
       for (const { id } of parentsFirst(graph.nodes)) {
         const changed = chosen.has(id) ? change(next, id) : undefined;
@@ -350,7 +350,7 @@ export class WlGrouping implements FlowGrouping {
       untracked(() => {
         const before = this.graph();
         const after = plan(before);
-        if (after) transactions.commit(changesBetween(before, after));
+        if (after) transactions.commit(this.changes(before, after));
         then?.();
       });
     }, meta);
@@ -365,7 +365,7 @@ export class WlGrouping implements FlowGrouping {
   private follow(changes: TransactionChanges, { origin, gesture }: TransactionMeta): TransactionChanges {
     // What is undone, redone or comes from another participant has been through here once.
     if (origin === 'history' || origin === 'remote' || !this.runtime.nodes.arrayConnected()) return changes;
-    const dropped = this.groupOnDrop() && drags.has(gesture) ? droppedNodes(changes) : [];
+    const dropped = this.groupOnDrop() && drags.has(gesture) ? this.ownOf(droppedNodes(changes)) : [];
     if (dropped.length === 0 && !touchesGroups(changes)) return changes;
 
     const before = this.graph();
@@ -378,7 +378,7 @@ export class WlGrouping implements FlowGrouping {
     const placed = dropNodes(after, dropped, (node) => this.isGroup(node), this.placement());
     const settled = settle(placed, (id) => this.runtime.nodes.node(id) !== undefined);
     if (settled === after) return changes;
-    const more = changesBetween(after, settled);
+    const more = this.changes(after, settled);
     return {
       ...changes,
       ...more,
@@ -409,6 +409,17 @@ export class WlGrouping implements FlowGrouping {
     return { nodes: nodes.arrayConnected() ? nodes.list() : [], edges: edges.list() };
   }
 
+  /** Without the nodes of a template, for a flow that has both kinds. */
+  private ownOf(ids: readonly string[]): readonly string[] {
+    return ids.filter((id) => !this.runtime.nodes.isDeclared(id));
+  }
+
+  /** What to write. A node of a template takes its position only, and would jump with half of a change. */
+  private changes(before: Graph, after: Graph): TransactionChanges {
+    const { nodeChanges, ...rest } = changesBetween(before, after);
+    return { ...rest, nodeChanges: nodeChanges.filter(({ id }) => !this.runtime.nodes.isDeclared(id)) };
+  }
+
   private placement(): PlacementOptions {
     const { nodes, options } = this.runtime;
     return {
@@ -431,7 +442,7 @@ export class WlGrouping implements FlowGrouping {
     const { nodes } = this.runtime;
     return (
       nodes.arrayConnected() &&
-      nodes.selectedIds().some((id) => {
+      this.ownOf(nodes.selectedIds()).some((id) => {
         const node = nodes.node(id);
         return node !== undefined && !node.hidden && test(node);
       })

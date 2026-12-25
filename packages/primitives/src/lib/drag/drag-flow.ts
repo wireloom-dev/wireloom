@@ -1,5 +1,5 @@
-import { DestroyRef, Injector, inject, runInInjectionContext, untracked } from '@angular/core';
-import { getAncestorIds, type DragModifier, type InternalNode, type dragSession } from '@wireloom/kernel';
+import { DestroyRef, Injector, inject, untracked } from '@angular/core';
+import { getAncestorIds, type InternalNode, type dragSession } from '@wireloom/kernel';
 import {
   EdgesState,
   ElementRegistry,
@@ -14,7 +14,7 @@ import {
   ViewportState,
 } from '../contracts';
 import { DRAG_MODIFIERS } from '../tokens';
-import { injectExtensions } from '../utils/extensions';
+import { injectModifiers } from '../utils/extensions';
 import { inOrder } from '../utils/in-order';
 import { injectOptionReader } from '../utils/option-reader';
 
@@ -50,11 +50,7 @@ export class DragFlow {
   private readonly startOptions = injectOptionReader('elementsSelectable', 'selectNodesOnDrag');
 
   /** What `withDragModifiers()` has registered, to be run in the injection context of the flow. */
-  private readonly modifiers = injectExtensions(DRAG_MODIFIERS).map(
-    (modifier): DragModifier =>
-      (positions, context) =>
-        runInInjectionContext(this.injector, () => modifier(positions, context)),
-  );
+  private readonly modifiers = injectModifiers(DRAG_MODIFIERS);
 
   /** How many pixels a press moves before it drags. */
   threshold(): number {

@@ -1,6 +1,6 @@
 # WP-030: the pan and zoom names in the glossary, and d3-zoom's four numbers in the defaults
 
-Status: accepted
+Status: done
 Requested by: agent-030 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -28,3 +28,5 @@ Everything is implemented as described here. Nothing waits.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

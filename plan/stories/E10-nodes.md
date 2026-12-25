@@ -119,6 +119,8 @@ Note: Hosting follows the WP-010 ADR. Data reaches a component through signals r
 - Changing one node re-executes one node view; adding a node creates one view; removing a node destroys one (render counters).
 - The id list keeps its identity while no node is added, removed or reordered, so a moving node does not re-diff the loop.
 
+Note: The one view holds for the flow. A component that binds `[(nodes)]` gets a new array, so its own template runs again for every node it lists (ADR-0028).
+
 <a id="US-110-10"></a>
 
 ### US-110-10 · Nodes are in the server HTML

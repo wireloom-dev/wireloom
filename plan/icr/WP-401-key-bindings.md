@@ -1,6 +1,6 @@
 # WP-401: a function that provides keys an application can rebind
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: nothing, nice to have
 
@@ -37,3 +37,5 @@ The history plugin writes the providers itself, with public API.
 ## Outcome
 
 Accepted 2026-12-24. `provideFlowKeys(bindings)` stands beside `withKeymap()` in `packages/primitives/src/lib/config/features.ts`, with a test that `withKeymap()` wins over it from the application, a route and a component. The history plugin and `writing-a-plugin.md` use it.
+
+Done, checked in the review of WP-310: see `api/primitives.api.md`.

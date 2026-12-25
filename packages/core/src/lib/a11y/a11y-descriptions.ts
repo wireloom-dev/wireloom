@@ -11,25 +11,19 @@ import { FLOW_ID, FlowAnnouncer, FlowOptions } from '@wireloom/primitives';
   selector: 'div[wlKitDescriptions]',
   template: `
     <!-- Upstream has the two texts under each other's key, and swaps them back like this. -->
-    <div [id]="'angular-flow__node-desc-' + flowId()" style="display: none">
+    <div [id]="'angular-flow__node-desc-' + flowId()" hidden>
       {{ messages()[silent() ? 'node.a11yDescription.default' : 'node.a11yDescription.keyboardDisabled'] }}
     </div>
-    <div [id]="'angular-flow__edge-desc-' + flowId()" style="display: none">
+    <div [id]="'angular-flow__edge-desc-' + flowId()" hidden>
       {{ messages()['edge.a11yDescription.default'] }}
     </div>
     @if (!silent()) {
-      <div
-        [id]="'angular-flow__aria-live-' + flowId()"
-        aria-live="assertive"
-        aria-atomic="true"
-        style="position: absolute; width: 1px; height: 1px; margin: -1px; border: 0; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(100%)"
-      >
+      <div [id]="'angular-flow__aria-live-' + flowId()" aria-live="assertive" aria-atomic="true">
         {{ message() }}
       </div>
     }
   `,
   encapsulation: ViewEncapsulation.None,
-  host: { style: 'display: contents' },
 })
 export class A11yDescriptions {
   private readonly announcer = inject(FlowAnnouncer);

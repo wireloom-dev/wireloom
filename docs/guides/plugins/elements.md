@@ -122,12 +122,12 @@ On a server the import and `defineWireloomElement()` do nothing, and the element
 The editor works with this policy, in addition to what your page needs:
 
 ```text
-script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'
+script-src 'self'; style-src 'self'
 ```
 
-The last part is for style attributes in the templates of the kit. Without it the browser drops them and reports each one. It does not allow `<style>` elements or scripts.
+The kit has no style attributes in its templates and adds no `<style>` element, so it needs neither `'unsafe-inline'` nor a nonce. A `style="..."` in a template of yours is refused: use a class, or a binding such as `[style.width.px]="80"`. Some plugins still have style attributes: the shapes, the lasso and the pen, the helper lines, the editable edges, the animated edge, the preview of a dragged node, the presence of others and the canvas renderer. With one of them add `style-src-attr 'unsafe-inline'`.
 
-The kit adds no `<style>` element, so it needs no nonce. An Angular component of yours with `styles` does. Pass it on in the options:
+An Angular component of yours with `styles` needs a nonce. Pass it on in the options:
 
 ```text
 providers: [{ provide: CSP_NONCE, useValue: nonce }]

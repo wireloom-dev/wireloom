@@ -93,6 +93,8 @@ Note: The modes are those of ADR-0006. The same four modes apply to edges (WP-10
 - The same holds when the parent component wrote its bound signal and change detection has not run yet: a programmatic read reconciles the pending array input on demand.
 - No signal is written inside a `computed` or while a template executes; the transaction is the only writer of node state.
 
+Note: Against the second criterion in part: a `[(nodes)]` binding reaches the state in change detection, so a programmatic read between the write of the parent and that pass sees the older array (ADR-0021).
+
 <a id="US-101-07"></a>
 
 ### US-101-07 · Measured sizes survive a replaced array

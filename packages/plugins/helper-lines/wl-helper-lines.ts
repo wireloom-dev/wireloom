@@ -1,5 +1,4 @@
 import {
-  DestroyRef,
   Directive,
   Injector,
   ViewContainerRef,
@@ -18,16 +17,16 @@ import {
   type DragModifierContext,
   type KeyCode,
   type Rect,
-  type TransactionChanges,
-  type TransactionMeta,
+  type ResizeModifier,
+  type ResizeModifierContext,
   type XYPosition,
 } from '@wireloom/kernel';
-import { injectFlowRuntime, provideWireloom, withDragModifiers } from '@wireloom/primitives';
+import { injectFlowRuntime, provideWireloom, withDragModifiers, withResizeModifiers } from '@wireloom/primitives';
 import { EPSILON, findGuides, findOffset, type Guide, type Scene } from './align';
 import { HelperLinesView } from './helper-lines-view';
 import { neighboursOf } from './neighbours';
+import { boundsOf, isBelow, isGrowing, movingSides } from './resize-bounds';
 import { snapResize } from './resize-box';
-import { ResizeFrames, isBelow, type PlaceResized } from './resize-frames';
 
 interface Placed {
   readonly id: string;
@@ -42,8 +41,9 @@ interface Frame {
 
 const both = { start: true, end: true };
 
-/** The modifier of every flow with the directive. It finds the directive of the flow it runs in. */
+/** The modifiers of every flow with the directive. They find the directive of the flow they run in. */
 const snapDrag: DragModifier = (positions, context) => inject(WlHelperLines).drag(positions, context);
+const snapResizing: ResizeModifier = (rect, context) => inject(WlHelperLines).resize(rect, context);
 
 /**
  * Lines a node up with the nodes around it while it is dragged or resized: an edge or the centre that comes near
@@ -60,7 +60,7 @@ const snapDrag: DragModifier = (positions, context) => inject(WlHelperLines).dra
 @Directive({
   selector: 'wire-loom[wlHelperLines], [wlFlow][wlHelperLines], wl-flow-provider[wlHelperLines]',
   exportAs: 'wlHelperLines',
-  providers: [provideWireloom(withDragModifiers(snapDrag))],
+  providers: [provideWireloom(withDragModifiers(snapDrag), withResizeModifiers(snapResizing))],
 })
 export class WlHelperLines {
   /**
@@ -109,19 +109,12 @@ export class WlHelperLines {
     return box ? [...findGuides(frame.scene, 'x', box), ...findGuides(frame.scene, 'y', box)] : [];
   });
 
-  /** The resizes that run, by the meta all frames of one share. */
-  private readonly resizes = new WeakMap<TransactionMeta, ResizeFrames>();
-
   constructor() {
-    const { transactions, viewport } = this.runtime;
+    const { viewport } = this.runtime;
     inject(ViewContainerRef).createComponent(HelperLinesView, {
       injector: inject(Injector),
       bindings: [inputBinding('guides', this.guides), inputBinding('zoom', () => viewport.viewport().zoom)],
     });
-    const end = transactions.intercept((changes, next, meta) => {
-      next(meta.gesture === 'resize' && meta.live ? untracked(() => this.resize(changes, meta)) : changes);
-    });
-    inject(DestroyRef).onDestroy(end);
   }
 
   /**
@@ -161,30 +154,35 @@ export class WlHelperLines {
     });
   }
 
-  private resize(changes: TransactionChanges, meta: TransactionMeta): TransactionChanges {
-    const change = changes.nodeChanges.find((each) => each.type === 'dimensions' && each.resizing !== undefined);
-    if (change?.type !== 'dimensions' || !change.dimensions) return changes;
-    let frames = this.resizes.get(meta);
-    if (!change.resizing) return frames?.end(changes) ?? changes;
-    if (!frames) {
-      const node = this.runtime.nodes.internalNode(change.id);
-      if (!node) return changes;
-      this.resizes.set(meta, (frames = new ResizeFrames(this.runtime, node)));
-    }
-    return frames.next(changes, change.dimensions, this.placeResized);
+  /**
+   * One step of a resize.
+   *
+   * @internal
+   */
+  resize(rect: Readonly<Rect>, context: ResizeModifierContext): Readonly<Rect> {
+    const { runtime } = this;
+    const { nodes } = runtime;
+    // A flow inside a node of this one runs the modifiers of both.
+    const isOther = injectFlowRuntime().nodes !== nodes;
+    return untracked(() => {
+      const node = nodes.internalNode(context.nodeId);
+      if (isOther || !node || !context.pointer || !this.isOn()) return rect;
+      const { id } = node;
+      const growing = this.growingParent(id);
+      const parent = growing[0] === undefined ? undefined : nodes.internalNode(growing[0]);
+      if (isGrowing(rect, parent)) return rect;
+      const own = new Set([id]);
+      const isOut = (other: string): boolean => other === id || growing.includes(other) || isBelow(other, own, nodes);
+      const scene = {
+        box: rect,
+        neighbours: this.neighbours(rect, isOut),
+        moving: movingSides(rect, context.start),
+      };
+      const placed = snapResize(scene, this.tolerance(), boundsOf(node, parent, context, runtime));
+      this.frame.set({ scene, nodes: [{ id, rect: placed }] });
+      return placed;
+    });
   }
-
-  private readonly placeResized: PlaceResized = (id, { box, moving }, bounds) => {
-    if (!this.isOn()) return box;
-    const own = new Set([id]);
-    const growing = this.growingParent(id);
-    const isOut = (other: string): boolean =>
-      other === id || growing.includes(other) || isBelow(other, own, this.runtime.nodes);
-    const scene = { box, neighbours: this.neighbours(box, isOut), moving };
-    const placed = snapResize(scene, this.tolerance(), bounds);
-    this.frame.set({ scene, nodes: [{ id, rect: placed }] });
-    return placed;
-  };
 
   private rectNow({ id, rect }: Placed): Rect | undefined {
     const { positionAbsolute: at, dimensions } = this.runtime.nodes.geometry(id) ?? {};

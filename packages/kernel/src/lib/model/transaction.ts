@@ -4,9 +4,10 @@ import type { Edge } from './edge.js';
 
 /**
  * Who asked for a transaction: a person at the canvas (`user`), application code (`api`), another
- * participant (`remote`), undo and redo (`history`), or software that acts through tools (`agent`).
+ * participant (`remote`), undo and redo (`history`), software that acts through tools (`agent`), or a plugin that
+ * computes something from the rest of the state, such as the ways of edges (`derived`).
  */
-export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent';
+export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent' | 'derived';
 
 /** What is known about a transaction besides its changes. */
 export type TransactionMeta = Readonly<{

@@ -1,11 +1,9 @@
 import { Injector, computed, inject, runInInjectionContext, untracked, type Signal } from '@angular/core';
 import {
   arrayOf,
-  calculateNodePosition,
   getAncestorIds,
   getElementsToRemove,
   isConnectionValid,
-  moveNodes,
   toolRefusal,
   validateInput,
   type Connection,
@@ -19,16 +17,13 @@ import {
   type TransactionChanges,
 } from '@wireloom/kernel';
 import {
-  DRAG_MODIFIERS,
-  injectExtensions,
   injectFlowRuntime,
   type FlowElements,
   type FlowTool,
   type MaybePromise,
   type TransactionMeta,
 } from '@wireloom/primitives';
-import { AGENT_TOOL_OPTIONS } from '@wireloom/primitives/agent-tools';
-import { endOfEdge } from './end-of-edge';
+import { AGENT_TOOL_OPTIONS, handleOf, injectMoveOf } from '@wireloom/primitives/agent-tools';
 import { Refused, toPointer, type JsonObject } from './json';
 import { applyPatch, parsePointer, type PatchOperation } from './json-patch';
 import { StateViews, planState, toChanges, type Elements, type StatePlan } from './plan-state';
@@ -92,7 +87,7 @@ export class SharedState {
   private readonly runtime = injectFlowRuntime();
   private readonly injector = inject(Injector);
   private readonly options = inject(AGENT_TOOL_OPTIONS, { optional: true });
-  private readonly dragModifiers = injectExtensions(DRAG_MODIFIERS);
+  private readonly moveOf = injectMoveOf();
   private readonly views = new StateViews(this.options?.project);
 
   /** The document, for the run input. */
@@ -386,9 +381,11 @@ export class SharedState {
 
   private askToConnect(edge: Edge, before: Edge | undefined): MaybePromise<Edge | Connection | null> {
     const { transactions, options } = this.runtime;
-    const from = endOfEdge('source', edge.source, edge.sourceHandle ?? null, this.runtime);
-    const to = endOfEdge('target', edge.target, edge.targetHandle ?? null, this.runtime);
-    if (!from || !to) return null;
+    const { source, target, sourceHandle = null, targetHandle = null } = edge;
+    const from = handleOf({ type: 'source', nodeId: source, handleId: sourceHandle }, this.runtime);
+    const to = handleOf({ type: 'target', nodeId: target, handleId: targetHandle }, this.runtime);
+    // A text says why there is none.
+    if (typeof from === 'string' || typeof to === 'string') return null;
     const connection: Connection = {
       source: from.nodeId,
       sourceHandle: from.handleId,
@@ -504,35 +501,7 @@ export class SharedState {
 
   /** The changes that move nodes as far as the grid, the modifiers of a drag and their extents allow. */
   private moved(moves: StatePlan['moves']): NodeChange[] {
-    const { nodes, options, viewport } = this.runtime;
-    const lookup = nodes.lookup();
-    const context = {
-      viewport: viewport.viewport(),
-      geometry: { nodes: lookup, children: (parentId: string) => nodes.children(parentId) },
-      options: {
-        nodesDraggable: options.get('nodesDraggable')(),
-        nodeOrigin: options.get('nodeOrigin')(),
-        nodeExtent: options.get('nodeExtent')(),
-        snapToGrid: options.get('snapToGrid')(),
-        snapGrid: options.get('snapGrid')(),
-        modifiers: this.dragModifiers,
-      },
-    };
-    return runInInjectionContext(this.injector, () =>
-      moves.flatMap(({ id, position }): NodeChange[] => {
-        const node = lookup.get(id);
-        if (!node) return [];
-        // Where it is shown, which is not its `position` when that is outside of its extent.
-        const { position: from } = calculateNodePosition({
-          nodeId: id,
-          nextPosition: node.internals.positionAbsolute,
-          nodeLookup: lookup,
-          nodeOrigin: context.options.nodeOrigin,
-          nodeExtent: context.options.nodeExtent,
-        });
-        return moveNodes([id], { x: position.x - from.x, y: position.y - from.y }, context);
-      }),
-    );
+    return moves.flatMap(({ id, position }) => this.moveOf(id, position) ?? []);
   }
 }
 

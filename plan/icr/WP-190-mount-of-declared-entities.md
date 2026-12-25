@@ -1,6 +1,6 @@
 # WP-190: a declared node or edge that comes may not cost a look at all the others
 
-Status: accepted
+Status: done
 Requested by: agent-190 on 2026-12-24
 Blocks: US-190-10 for flows with thousands of declared entities. Everything is correct without it, only slow.
 
@@ -112,3 +112,5 @@ Nothing waits.
 ## Outcome
 
 Accepted 2026-12-24 as proposed. Applied on the branch of WP-190, with two tests that count: `directive-source.spec.ts` › a hundred nodes that come together are told once to those who wait for an id, and `declared-edges.spec.ts` › an edge that comes or goes does not look at the ones that are there. Both fail without the change.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/state/edges/declared-edges.spec.ts`.

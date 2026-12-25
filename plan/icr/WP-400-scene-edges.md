@@ -1,6 +1,6 @@
 # WP-400: a renderer gets the edges of the scene
 
-Status: accepted
+Status: done
 Requested by: agent-400 on 2026-12-24
 Blocks: WP-421 and WP-422: markers, labels, colours, animated state
 
@@ -68,4 +68,7 @@ index 72f47a4..a7fc616 100644
 WP-421 has no need to wait to be claimed: geometry, flags and the whole of the hybrid mode work without it. Markers come first in its brief, so apply this before it starts if you can.
 
 ## Outcome
+
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/contracts/edge-layer.ts`.

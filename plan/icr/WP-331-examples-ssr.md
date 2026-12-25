@@ -1,6 +1,6 @@
 # WP-331: serve the example galleries through the SSR fixture, in an end-to-end suite
 
-Status: accepted
+Status: done
 Requested by: agent-331 on 2026-12-24
 Blocks: "without hydration errors when served through the SSR fixture" (US-331-04), in part
 
@@ -29,3 +29,5 @@ It turns incremental hydration off, because event replay needs a script that the
 ## Outcome
 
 Accepted 2026-12-24. The suite `e2e/examples` comes from the branch `chore/examples-suite`; the server for the examples is asked of WP-301, which builds the fixture.
+
+Done, checked in the review of WP-310: see `e2e/examples/playwright.config.ts`.

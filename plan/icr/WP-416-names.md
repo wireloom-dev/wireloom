@@ -1,6 +1,6 @@
 # WP-416: the names of the shapes package in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-416 on 2026-12-24
 Blocks: nothing
 
@@ -30,3 +30,5 @@ Nothing waits.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. Enter edits the text of a shape and Space selects it: right for a node whose main purpose is its text, and the guide says so.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

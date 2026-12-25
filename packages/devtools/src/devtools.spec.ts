@@ -413,19 +413,30 @@ describe('the performance', () => {
     expect(panel.cell('Transactions and their frames')).toBe('0');
     expect(panel.text()).toContain('Nothing was written yet.');
     await flow.node('group').drag({ x: 40, y: 0 });
-    flow.runtime.nodes.updateNodeData('b', { done: true });
-    flow.runtime.edges.updateEdge('ab', { animated: true });
+    await panel.refresh();
+    flow.runtime.nodes.updateNode('group', { position: { x: 90, y: 0 } });
     await panel.refresh();
     await panel.refresh();
-    // The group, its child and `b`; the edge of the child and `ab`.
-    expect(panel.cell('Nodes written in the last one')).toBe('3');
-    expect(panel.cell('Edges written in the last one')).toBe('2');
+    // The group and its child, and the edge of the child.
+    expect(panel.cell('Nodes written in the last one')).toBe('2');
+    expect(panel.cell('Edges written in the last one')).toBe('1');
     expect(Number(panel.cell('Transactions and their frames'))).toBeGreaterThan(2);
     expect(panel.rows()[0]).toMatch(/^node group: \d+$/);
     expect(panel.cell('Time of a frame')).toMatch(/^1\d\.\d ms, at most 16\.0 ms$/);
     expect(panel.cell('Frames of more than 50 ms')).toBe('0');
     await panel.click('Reset');
     expect(panel.cell('Transactions and their frames')).toBe('0');
+  });
+
+  it('counts what is written without a transaction, and a frame that wrote less again', async () => {
+    const { page, panel } = await openPage(OnePage);
+    await panel.click('Performance');
+    page.nodes.update((nodes) => nodes.map((node) => (node.id === 'a' ? { ...node, data: { label: 'new' } } : node)));
+    await panel.refresh();
+    await panel.refresh();
+    expect(panel.cell('Transactions and their frames')).toBe('0');
+    expect(panel.cell('Nodes written in the last one')).toBe('1');
+    expect(panel.cell('Edges written in the last one')).toBe('0');
   });
 
   it('counts a rollback, and the commit of a drag not again', async () => {

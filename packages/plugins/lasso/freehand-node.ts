@@ -52,11 +52,12 @@ export class FreehandNode {
 }
 
 /**
- * The node type of the strokes, for `[nodeTypes]` of the flow. Spread it into the types of the application.
+ * The node type of the strokes, for a flow that shows them and has no `wlFreehand`, which brings it along. Spread it
+ * into the types of the application.
  *
  * @example
  * ```html
- * <wire-loom wlFreehand [nodeTypes]="freehandNodeTypes" [(nodes)]="nodes" />
+ * <wire-loom [nodeTypes]="freehandNodeTypes" [(nodes)]="nodes" />
  * ```
  */
 export const freehandNodeTypes = { [freehandType]: FreehandNode } as const;

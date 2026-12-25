@@ -1,6 +1,6 @@
 # WP-107: one rule for "the user is typing", for every flow and without one
 
-Status: accepted
+Status: done
 Requested by: agent-107 on 2026-12-23
 Blocks: US-107-05 "keys pressed inside a `wlNoKey` boundary run no command" for a second flow on the page
 
@@ -33,3 +33,5 @@ The copy, and the gap in point 1.
 ## Outcome
 
 Accepted 2026-12-23. `utils/is-typing.ts` has `isTyping()`, `takesText()` and `addKeyBoundary()`, which `registerBoundary()` calls for `nokey`, so every flow of the page sees the area. A test with two flows is in `element-registry.spec.ts`.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/utils/is-typing.ts`.

@@ -237,7 +237,7 @@ flowchart LR
   C --> E["Event hub: outputs, injectFlowEvent, plugins"]
 ```
 
-- A **transaction** is plain data: changes plus meta (`origin`: `user`, `api`, `remote`, `history`, `agent`; a label; the gesture; whether it is live). `flow.transact(fn, meta)` groups several writes into one.
+- A **transaction** is plain data: changes plus meta (`origin`: `user`, `api`, `remote`, `history`, `agent`, `derived`; a label; the gesture; whether it is live). `flow.transact(fn, meta)` groups several writes into one.
 - A **command** is a named action with `execute` and `canExecute`: `viewport.zoomIn`, `selection.delete`, `connection.cancel`, ... Keys, toolbar buttons, menus and plugins run the same command. The `Keymap` binds key chords to commands; upstream's key options (`deleteKeyCode` and the others) are bindings in it.
 - There is **no implicit batching** of programmatic calls. Ten `setNodes` calls are ten transactions unless they are wrapped in `transact`. This is a documented [deviation](public-api.md#deviations-from-upstream).
 
@@ -408,8 +408,9 @@ Everything below is public API, and the kit and the built-in behaviour use the s
 | `withCommands()`, `provideFlowCommand()`, `withKeymap()` | Actions and shortcuts |
 | `withGuards()`, `[isValidConnection]`, `[beforeConnect]`, `[beforeReconnect]`, `[beforeDelete]` | Allowing, vetoing or rewriting user actions, with `inject()` available |
 | `withChangeInterceptors()`, `injectChangeInterceptor()` | Seeing and rewriting every transaction: rules, history, collaboration |
-| `withDragModifiers()` | Snapping, guides, constraints while dragging |
+| `withDragModifiers()`, `withResizeModifiers()` | Snapping, guides, constraints while dragging and resizing |
 | `withEdgePaths()` | Edge types as path functions; routing |
+| `provideNodeTypes()` | Node types a plugin brings; `[nodeTypes]` and `wlNodeType` win over them |
 | `withIdFactory()`, `withMessages()`, `withClock()`, `withSpatialIndex()` | Ids, labels and announcements, time, query acceleration |
 | `[nodeTypes]`, `[edgeTypes]`, `wlNodeType`, `wlEdgeType`, `wlConnectionLine`, `wlMiniMapNode` | Custom rendering in the data-driven mode |
 | The headless directives, `hostDirectives` | Custom rendering in the declarative mode; a design-system flavour of the kit |

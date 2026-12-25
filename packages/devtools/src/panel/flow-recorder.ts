@@ -8,7 +8,7 @@ import type {
   Transaction,
   Unregister,
 } from '@wireloom/primitives';
-import { keyOf } from './transaction-parts';
+import { keyOf, type Counts } from './transaction-parts';
 
 /** What became of a transaction. */
 export type LogState = 'running' | 'committed' | 'taken back' | 'proposed';
@@ -70,6 +70,7 @@ export class FlowRecorder {
   private readonly started: number;
   private refresh: Unregister | undefined;
   private keys = 0;
+  private writes: Counts = { nodes: 0, edges: 0 };
 
   /** The transactions, the newest first. */
   readonly entries: Signal<readonly LogEntry[]> = this.shownLog.asReadonly();
@@ -103,6 +104,11 @@ export class FlowRecorder {
       this.trace(),
       () => this.refresh?.(),
     ];
+  }
+
+  /** What the flow has written to its elements since the panel was opened. */
+  get written(): Counts {
+    return this.writes;
   }
 
   /** Forgets the transactions and the presses. */
@@ -216,7 +222,7 @@ export class FlowRecorder {
     this.shownPresses.update((presses) => [press, ...presses.slice(0, PRESS_LIMIT - 1)]);
   }
 
-  /** Hears the debug log, where the arbiter tells in development what it decides. */
+  /** Hears the debug log, where the arbiter tells in development what it decides, and the writer what it has written. */
   private trace(): Unregister {
     const { diagnostics } = this.runtime;
     const before = Object.getOwnPropertyDescriptor(diagnostics, 'log');
@@ -224,7 +230,9 @@ export class FlowRecorder {
     let listening = true;
     const listen: typeof log = (topic, ...details) => {
       log(topic, ...details);
-      if (listening && topic === 'gesture') this.decided(details);
+      if (!listening) return;
+      if (topic === 'gesture') this.decided(details);
+      else if (topic === 'written') this.wrote(details);
     };
     diagnostics.log = listen;
     return () => {
@@ -234,6 +242,11 @@ export class FlowRecorder {
       if (before) Object.defineProperty(diagnostics, 'log', before);
       else Reflect.deleteProperty(diagnostics, 'log');
     };
+  }
+
+  private wrote([nodes, edges]: readonly unknown[]): void {
+    if (typeof nodes !== 'number' || typeof edges !== 'number' || nodes + edges === 0) return;
+    this.writes = { nodes: this.writes.nodes + nodes, edges: this.writes.edges + edges };
   }
 
   private decided([gesture, what, pointerId]: readonly unknown[]): void {

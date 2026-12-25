@@ -26,6 +26,7 @@ import {
   resizeSession,
   type ResizeEffect,
   type ResizeGeometry,
+  type ResizeModifier,
   type ResizeOptions,
   type ResizeState,
 } from './index.js';
@@ -476,6 +477,67 @@ describe('events and the veto', () => {
         live: false,
       },
     ]);
+  });
+
+  describe('with modifiers', () => {
+    /** Moves every side that has moved on by this much. */
+    const further =
+      (by: number): ResizeModifier =>
+      ({ x, y, width, height }, { start: first }) => {
+        const left = x === first.x ? 0 : by;
+        const top = y === first.y ? 0 : by;
+        const right = x + width === first.x + first.width ? 0 : by;
+        const bottom = y + height === first.y + first.height ? 0 : by;
+        return { x: x - left, y: y - top, width: width + left + right, height: height + top + bottom };
+      };
+
+    it.each([
+      ['right', { x: 50, y: 40, width: 123.5, height: 60 }],
+      ['bottom', { x: 50, y: 40, width: 100, height: 73.5 }],
+      ['top-left', { x: 26.5, y: 26.5, width: 123.5, height: 73.5 }],
+    ] as const)('puts the %s side where they say, in order, and tells the outputs', (control, expected) => {
+      const distance = control === 'top-left' ? { x: -20, y: -10 } : { x: 20, y: 10 };
+      const modifiers = [further(1), further(2.5)];
+      const { nodes, state, effects } = resize([nodeAt('n', 50, 40)], control, [{ x: 5, y: 5 }, distance], {
+        modifiers,
+      });
+      expect(rectOf(nodes)).toEqual(expected);
+      expect(eventsOf(effects)[0]?.[1]).toMatchObject(expected);
+      const ended = resizeSession.end(state, at(0, 0), contextOf(nodes, { modifiers }));
+      expect(eventsOf(ended.effects)).toEqual([['resizeEnd', expected]]);
+    });
+
+    it('keeps the limits, the extents, the ratio and the place of the children', () => {
+      const modifiers = [further(8)];
+      const limited = resize([nodeAt('n', 0, 0)], 'right', [{ x: 18, y: 0 }], { modifiers, maxWidth: 120 });
+      expect(rectOf(limited.nodes).width).toBe(120);
+      const parent = nodeAt('p', 0, 0, { measured: { width: 130, height: 90 } });
+      const inside = nodeAt('n', 10, 0, { parentId: 'p', extent: 'parent' });
+      expect(rectOf(resize([parent, inside], 'right', [{ x: 18, y: 0 }], { modifiers }).nodes).width).toBe(120);
+      const ratio = resize([nodeAt('n', 0, 0)], 'right', [{ x: 12, y: 0 }], { modifiers, keepAspectRatio: true });
+      expect(rectOf(ratio.nodes)).toEqual({ x: 0, y: 0, width: 120, height: 72 });
+      const family = [nodeAt('n', 50, 40), nodeAt('a', 5, 6, { parentId: 'n' })];
+      const moved = resize(family, 'left', [{ x: -12, y: 0 }], { modifiers }).nodes;
+      expect(boxOf(moved, 'n')).toMatchObject({ x: 30, width: 120 });
+      expect(boxOf(moved, 'a')).toMatchObject({ x: 55, y: 46 });
+    });
+
+    it('offers them the node on the canvas, without an axis that may not change, and who moves it', () => {
+      const asked: unknown[] = [];
+      const look: ResizeModifier = (rect, { nodeId, start: first, pointer, keepAspectRatio }) => {
+        asked.push({ rect, nodeId, first, pointer, keepAspectRatio });
+        return rect;
+      };
+      const options = { modifiers: [look], nodeOrigin: [0.5, 0.5] as const, resizeDirection: 'horizontal' as const };
+      const nodes = [nodeAt('p', 100, 100), nodeAt('n', 0, 0, { parentId: 'p' })];
+      const plain = resize(nodes, 'bottom-right', [{ x: 20, y: 10 }], { ...options, modifiers: [] });
+      expect(resize(nodes, 'bottom-right', [{ x: 20, y: 10 }], options).nodes).toEqual(plain.nodes);
+      const first = { x: 0, y: 40, width: 100, height: 60 };
+      const offered = { rect: { ...first, width: 120 }, nodeId: 'n', first, keepAspectRatio: false };
+      expect(asked.splice(0)).toEqual([{ ...offered, pointer: { x: 20, y: 10 } }]);
+      resizeNode({ nodeId: 'n', control: 'right', delta: { x: 20, y: 0 }, sample: arrow }, contextOf(nodes, options));
+      expect(asked).toEqual([{ ...offered, pointer: null }]);
+    });
   });
 
   it('asks the veto for every frame, and a refused frame changes nothing', () => {

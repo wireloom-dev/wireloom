@@ -1,6 +1,6 @@
 # WP-400: say when a flow does not see an extension
 
-Status: accepted
+Status: done
 Requested by: agent-400 on 2026-12-24
 Blocks: nothing; it saves every plugin user an hour
 
@@ -139,4 +139,7 @@ index 7982bb9..55a824e 100644
 The plugin guide has the rule: a plugin names `wl-flow-provider` in its selector beside `wire-loom` and `[wlFlow]`, and its user puts it on the outermost of the two.
 
 ## Outcome
+
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/scope/ignored-extensions.ts`.

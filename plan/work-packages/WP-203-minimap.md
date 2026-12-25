@@ -75,7 +75,7 @@ Note: Svelte Flow makes the minimap pannable and zoomable by default; React Flow
 
 - The kernel `minimap` functions return the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap.
 - They agree with the arithmetic of upstream `XYMinimap` on generated input.
-- The minimap pan and zoom gestures are registered with the `InputPipeline` only while a pannable or zoomable minimap exists.
+- The minimap gestures are registered with the `InputPipeline`: the pan only while a pannable minimap exists, and the one of the wheel while there is a minimap, because the page does not scroll under it either way.
 - They take part in arbitration like every other gesture and can be replaced or removed with `withGestures()`.
 
 <a id="US-203-06"></a>

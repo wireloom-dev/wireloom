@@ -391,6 +391,23 @@ describe('a resize', () => {
     expect(flow.node('child').bounds()).toMatchObject({ x: 470, y: 530 });
   });
 
+  it('tells the outputs of the control the size with the snap, and does not pass its limits', async () => {
+    const { flow, page, pull, drop, guides } = await open(OnFlow, ({ control }) => {
+      control.set('right');
+    });
+    await pull({ x: 58, y: 0 });
+    await drop();
+    expect(page.sizes.splice(0)).toEqual(['to 211', 'end 211']);
+    page.nodes.set([node('a', 0, 0), node('b', 211, 207)]);
+    page.maxWidth.set(209);
+    await flow.settle();
+    await pull({ x: 58, y: 0 });
+    expect(flow.node('a').bounds().width).toBe(209);
+    expect(guides()).toEqual([]);
+    await drop();
+    expect(page.sizes).toEqual(['to 209', 'end 209']);
+  });
+
   it('works with another origin', async () => {
     const { flow, pull, drop } = await open(OnFlow, ({ nodes, nodeOrigin, control }) => {
       nodeOrigin.set([0.5, 0.5]);

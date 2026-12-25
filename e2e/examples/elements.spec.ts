@@ -260,11 +260,11 @@ test.describe('under a Content-Security-Policy', () => {
   const strict = "default-src 'none'; img-src 'self'; script-src 'self'; style-src 'self'";
 
   test('it works in silence with the policy of the guide', async ({ page }) => {
-    await visit(page, 'plain-host.html', { 'content-security-policy': `${strict}; style-src-attr 'unsafe-inline'` });
+    await visit(page, 'plain-host.html', { 'content-security-policy': strict });
     await edit(page);
   });
 
-  test('without its last part, the style attributes of the kit are refused and nothing else', async ({ browser }) => {
+  test('a style attribute of the page is refused, and the kit has none', async ({ browser }) => {
     // Not the page of the test, which has to be silent.
     const page = await browser.newPage();
     const refused: string[] = [];
@@ -276,6 +276,7 @@ test.describe('under a Content-Security-Policy', () => {
     });
     await visit(page, 'plain-host.html', { 'content-security-policy': strict });
     await edit(page);
+    expect(refused).toEqual([]);
     // The policy is in force in this browser.
     await page.evaluate(() => {
       document.body.setAttribute('style', 'color: red');

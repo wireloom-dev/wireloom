@@ -4,6 +4,7 @@ import type { FlowGestureClass } from '../types';
 import {
   CHANGE_INTERCEPTORS,
   DRAG_MODIFIERS,
+  RESIZE_MODIFIERS,
   EDGE_BEHAVIORS,
   EDGE_PATHS,
   FLOW_BEHAVIORS,
@@ -31,6 +32,7 @@ import {
   withCommands,
   withDefaults,
   withDragModifiers,
+  withResizeModifiers,
   withEdgePaths,
   withGestures,
   withGuards,
@@ -65,6 +67,7 @@ describe('provideWireloom', () => {
       withGuards(guards),
       withChangeInterceptors(step),
       withDragModifiers(step as never, step as never),
+      withResizeModifiers(step as never),
       withEdgePaths({ wave: step as never }),
       withMessages({ 'controls.zoomIn.ariaLabel': 'Closer' }),
     );
@@ -75,6 +78,7 @@ describe('provideWireloom', () => {
     expect(added(FLOW_GUARDS, providers)).toEqual([guards]);
     expect(added(CHANGE_INTERCEPTORS, providers)).toEqual([step]);
     expect(added(DRAG_MODIFIERS, providers)).toEqual([step, step]);
+    expect(added(RESIZE_MODIFIERS, providers)).toEqual([step]);
     expect(added(EDGE_PATHS, providers)).toEqual([{ wave: step }]);
     expect(added(FLOW_MESSAGES, providers)).toEqual([{ 'controls.zoomIn.ariaLabel': 'Closer' }]);
   });

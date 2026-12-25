@@ -29,7 +29,7 @@ A flow with `controlled` writes nothing itself. The log shows what it proposes t
 
 What you write to your own array is no transaction, so it is in the inspector and not in the log.
 
-"Written" is counted from the transactions: what they change, the children of a moved node, and the edges of both. The time between frames is that of the whole page.
+"Written" is what the flow wrote to its elements in the last frame that changed something, whether a transaction, an array of yours or an option of a node was the reason. The time between frames is that of the whole page.
 
 Functions, getters and cycles in your data are named, not run or followed, and long values are cut.
 

@@ -6,9 +6,8 @@ import {
   type ResizeParamsWithDirection,
   type StyleDeclarations,
 } from '@wireloom/kernel';
-import type { ResizeControlDirection, ResizeEvent, ShouldResize } from '@wireloom/primitives';
+import { toDeclarations, type ResizeControlDirection, type ResizeEvent, type ShouldResize } from '@wireloom/primitives';
 import { NodeResizeControl } from './node-resize-control';
-import { toCssDeclarations } from './css-declarations';
 import { maxSize, minSize, onByDefault } from './defaults';
 
 /*
@@ -61,7 +60,7 @@ const controls: readonly Readonly<{ position: ControlPosition; variant: ResizeCo
   }`,
   encapsulation: ViewEncapsulation.None,
   // The colours are bound here and not passed on, because as upstream they win over the styles.
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class NodeResizer {
   /** The node. The node around the resizer by default. */
@@ -151,8 +150,8 @@ export class NodeResizer {
   protected readonly controls = controls;
 
   /** The styles of the handles, as Angular takes them. */
-  protected readonly handleDeclarations = computed(() => toCssDeclarations(this.handleStyle()));
+  protected readonly handleDeclarations = computed(() => toDeclarations(this.handleStyle()));
 
   /** The styles of the lines, as Angular takes them. */
-  protected readonly lineDeclarations = computed(() => toCssDeclarations(this.lineStyle()));
+  protected readonly lineDeclarations = computed(() => toDeclarations(this.lineStyle()));
 }

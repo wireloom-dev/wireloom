@@ -1,6 +1,6 @@
 # WP-414: the kit without style attributes, for a strict Content-Security-Policy
 
-Status: accepted
+Status: done
 Requested by: agent-414 on 2026-12-24
 Blocks: nothing
 
@@ -21,3 +21,5 @@ Documented in `docs/guides/plugins/elements.md`.
 ## Outcome
 
 Accepted for later, as a note of WP-310 together with WP-312. Until then the guide documents what a policy has to allow.
+
+Done 2026-12-24 in WP-310: rules in the stylesheets of the kit and in `primitives.css`, bindings in the additional components, and `hidden` on the elements that stay empty. `edge-canvas` still has a static style, because another branch changes that directory; it is only on the page with a renderer for the edges, and no test of a strict policy has one. HTML from a server has the places of the nodes in style attributes, whatever the templates say, so such a page needs `style-src-attr` as before.

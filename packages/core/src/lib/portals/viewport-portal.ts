@@ -23,7 +23,7 @@ import { WlPortal } from '@wireloom/primitives';
   /></ng-container>`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class ViewportPortal {
   /**

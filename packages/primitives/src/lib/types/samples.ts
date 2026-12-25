@@ -56,6 +56,8 @@ export type FlowPart =
       readonly name: string;
       /** The node or edge it belongs to, if any. */
       readonly id?: string | undefined;
+      /** Whether `id` is an edge that a click on the part selects, as a click on the edge does. `false` by default. */
+      readonly selectsEdge?: boolean | undefined;
     };
 
 /** The kinds of {@link FlowPart}. */

@@ -1,6 +1,6 @@
 # WP-401: names of the history plugin, and four lines in shared files
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -42,3 +42,5 @@ The names are in use on the branch and in the golden `api/plugins-history.api.md
 ## Outcome
 
 Accepted 2026-12-24. The names stand as they are and are in the glossary, and both guides are corrected. Instead of a line in `examples.ts` for each plugin, `pnpm examples:generate` now writes the list from the `::example` lines of the guides (`apps/docs/tools/examples.mjs`, output ignored by git), and `examples.ts` is gone.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

@@ -1,6 +1,6 @@
 # WP-020: put the names of the new geometry helpers in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-020 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -31,3 +31,5 @@ Everything is implemented under these names.
 ## Outcome
 
 Accepted 2026-12-23 as proposed: glossary and quality standard updated.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

@@ -1970,6 +1970,19 @@ export type ResizeLimits = Readonly<{
 }>;
 
 // @public
+export type ResizeModifier = (rect: Readonly<Rect>, context: ResizeModifierContext) => Readonly<Rect>;
+
+// @public
+export type ResizeModifierContext = Readonly<{
+    nodeId: string;
+    nodes: ReadonlyMap<string, InternalNode>;
+    start: Readonly<Rect>;
+    keepAspectRatio: boolean;
+    pointer: Readonly<XYPosition> | null;
+    viewport: Readonly<Viewport>;
+}>;
+
+// @public
 export function resizeNode(input: ResizeStepInput, context: SessionContext<ResizeGeometry, ResizeOptions>): readonly ResizeEffect[];
 
 // @public
@@ -1980,6 +1993,7 @@ export type ResizeOptions = ResizeLimits & Readonly<{
     snapToGrid: boolean;
     snapGrid: Readonly<SnapGrid>;
     nodeOrigin: Readonly<NodeOrigin>;
+    modifiers?: readonly ResizeModifier[] | undefined;
 }>;
 
 // @public
@@ -2318,7 +2332,7 @@ export type TransactionMeta = Readonly<{
 }>;
 
 // @public
-export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent';
+export type TransactionOrigin = 'user' | 'api' | 'remote' | 'history' | 'agent' | 'derived';
 
 // @public
 export type Transform = [number, number, number];

@@ -1,5 +1,5 @@
 import { DestroyRef, inject, untracked } from '@angular/core';
-import type { ConnectInput, Edge, HandleRef } from '@wireloom/kernel';
+import type { ConnectInput, Edge } from '@wireloom/kernel';
 import { ConnectionState, EdgesState, FlowEvents, FlowOptions, InputPipeline } from '../contracts';
 import {
   gesturePriorities,
@@ -9,7 +9,7 @@ import {
   type PointerSample,
 } from '../types';
 import { noop } from '../utils/noop';
-import { Connecting, type ConnectReport, type RunningConnection } from './connecting';
+import { Connecting, isSame, type ConnectReport, type RunningConnection } from './connecting';
 import { MadeConnections } from './made-connections';
 
 /** What starts a connection at the handle under a pointer. */
@@ -57,9 +57,6 @@ function injectReport(): (edge?: Edge) => ConnectReport {
       }
     };
 }
-
-const isSame = (a: HandleRef, b: HandleRef | undefined): boolean =>
-  a.nodeId === b?.nodeId && a.handleId === b.handleId && a.type === b.type;
 
 const ended: GestureSession = { move: noop, end: noop, cancel: noop };
 
@@ -127,6 +124,9 @@ export class ClickConnect implements FlowGesture {
   private pending: { readonly first: PointerSample; readonly connection: RunningConnection } | null = null;
 
   constructor() {
+    this.connecting.clicked = (sample) => {
+      if (untracked(this.connectOnClick)) this.click(sample);
+    };
     // A click on the pane is no press of this gesture: the pane pans and selects as always.
     const pipeline = inject(InputPipeline);
     const destroyRef = inject(DestroyRef);

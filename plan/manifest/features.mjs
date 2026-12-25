@@ -311,7 +311,8 @@ export const features = [
       row('vue: Background: x, y', '[offset]', 'WP-201'),
       row('Controls: showZoom, showFitView, showInteractive, fitViewOptions, position, orientation, ariaLabel', 'inputs of the same name', 'WP-202'),
       row('Controls: onZoomIn, onZoomOut, onFitView, onInteractiveChange', '(zoomIn), (zoomOut), (fitView), (interactiveChange)', 'WP-202'),
-      row('svelte: Controls: before, after', 'projected content', 'WP-202'),
+      row('svelte: Controls: before', '[wlControlsBefore]', 'WP-202'),
+      row('svelte: Controls: after', 'projected content', 'WP-202'),
       row('svelte: Controls: buttonBgColor, buttonBgColorHover, buttonColor, buttonColorHover, buttonBorderColor', 'the `--xy-controls-button-*` properties', 'WP-202'),
       row('svelte: ControlButton: bgColor, bgColorHover, color, colorHover, borderColor', 'the `--xy-controls-button-*` properties', 'WP-202'),
       row('vue: ControlButton: disabled, label, click', '[disabled], [ariaLabel], (click)', 'WP-202'),
@@ -385,3 +386,36 @@ export const features = [
     ],
   },
 ];
+
+// Where a row differs from upstream on purpose: the points of ADR-0033.
+const deviations = {
+  onError: '1',
+  onNodesChange: '3',
+  edgesReconnectable: '5',
+  onSelectionChange: '11, 35',
+  'vue: isConnectable as a number or function on a handle': '12',
+  'vue: updateConnection / cancelConnection': '13',
+  'vue: setState / reset': '14',
+  'MiniMapNode: id, x, y, width, height, color, borderRadius, strokeColor, strokeWidth, shapeRendering, selected, onClick': '15, 64',
+  domAttributes: '17, 18',
+  changeParent: '20',
+  'Handle: onConnect': '26',
+  fitView: '49, 50, 53',
+  'svelte: EdgeLabel': '57, 58',
+  NodeToolbar: '58, 59',
+  EdgeToolbar: '58, 59',
+  Background: '60, 61',
+  'Controls, ControlButton': '62, 63',
+  'MiniMap: nodeColor, nodeStrokeColor, nodeBorderRadius, nodeStrokeWidth, nodeComponent, bgColor, maskColor, maskStrokeColor, maskStrokeWidth, position, pannable, zoomable, inversePan, zoomStep, offsetScale, width, height, ariaLabel': '65',
+  attributionPosition: '66',
+  experimental_useOnNodesChangeMiddleware: '8',
+  experimental_useOnEdgesChangeMiddleware: '8',
+  useReactFlowStoreApi: '9',
+};
+
+for (const { rows } of features) {
+  for (const entry of rows) {
+    if (!Object.hasOwn(deviations, entry.upstream)) continue;
+    entry.note = `${entry.note} Deviates: ADR-0033, ${deviations[entry.upstream]}.`.trim();
+  }
+}

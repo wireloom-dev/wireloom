@@ -1,6 +1,6 @@
 # Transactions and guards
 
-Every change of nodes and edges is a transaction, whether it comes from a drag, a key, your code or an agent. A transaction has an origin: `user`, `api`, `remote`, `history` or `agent`.
+Every change of nodes and edges is a transaction, whether it comes from a drag, a key, your code or an agent. A transaction has an origin: `user`, `api`, `remote`, `history`, `agent` or `derived`.
 
 ## Group changes
 

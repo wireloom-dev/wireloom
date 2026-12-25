@@ -1,6 +1,6 @@
 # WP-304: the context menu of the pane while the pan key is held
 
-Status: accepted
+Status: done
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -35,3 +35,5 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 ## Outcome
 
 Accepted 2026-12-24. Applied as proposed. Test: `default-input-pipeline.browser.spec.ts`, opens no menu when the right button pans.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/input/default-input-pipeline.ts`.

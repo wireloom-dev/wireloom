@@ -25,14 +25,13 @@ import { EdgeLabelBox } from './edge-label-box';
     [style.width.px]="width()"
     [style.height.px]="height()"
     [style.transform]="transform()"
-    style="position: absolute; pointer-events: all"
     tabindex="-1"
   >
     <ng-content />
   </div>`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class EdgeLabel {
   private readonly edge = inject(WlEdgeView);

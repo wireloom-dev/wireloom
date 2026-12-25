@@ -1,6 +1,6 @@
 # WP-205: a property test of the spatial service times out on a busy machine
 
-Status: accepted
+Status: done
 Requested by: agent-205 on 2026-12-23
 Blocks: nothing; `pnpm verify` needed its test stage run again
 
@@ -21,3 +21,5 @@ The stage was run again.
 ## Outcome
 
 Accepted 2026-12-23 as proposed. The number of runs stays.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/spatial/linear-reference.spec.ts`.

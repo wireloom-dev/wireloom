@@ -1,6 +1,6 @@
 # WP-406: the names of the drag and drop plugin in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-406 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -31,3 +31,5 @@ The names are in use on the branch and in the golden `api/plugins-dnd.api.md`.
 ## Outcome
 
 Accepted as proposed and applied, with `dnd.insert` in the list of commands. The host listeners of the palette item are accepted too: it lies outside of every flow, where no input pipeline listens.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

@@ -63,6 +63,7 @@ export const epic = {
         'With `wlDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.',
         'A press inside an `wlNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag.',
       ],
+      notes: 'Against the third criterion for an input: a press on an input drags its node, as upstream, unless it carries `wlNoDrag` or `nodrag` (ADR-0025, point 7).',
       parity: ['nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging', 'nodes.spec.ts › Nodes › dragging › custom drag handle works'],
     },
     {
@@ -137,6 +138,7 @@ export const epic = {
         'A drag that starts on a node never fires the selection drag outputs, even when it moves a whole selection.',
         'Start fires once after the threshold is crossed, and stop fires once however the gesture ends.',
       ],
+      notes: 'Against the last criterion for a drag that ends by a cancel or by the removal of the node: no stop event fires, as upstream. `InteractionState.dragging` tells when the drag is over.',
     },
     {
       id: 'US-111-10',

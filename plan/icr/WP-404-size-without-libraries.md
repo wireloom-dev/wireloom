@@ -1,6 +1,6 @@
 # WP-404: the size gate leaves the libraries of an extension out, as it says it does
 
-Status: accepted
+Status: done
 Requested by: agent-404 on 2026-12-24
 Blocks: the gate `size budget` of `pnpm verify` for `@wireloom/layout/dagre` and `@wireloom/layout/d3-force`
 
@@ -66,3 +66,5 @@ Everything else goes on. `pnpm run size` was run once with the patch, for the ta
 ## Outcome
 
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `tools/build/size.mjs`.

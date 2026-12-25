@@ -1,6 +1,6 @@
 # WP-410: the names of the forms and of the ports in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-410 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -37,3 +37,5 @@ The names are in use on the branch and in the goldens `api/plugins-forms.api.md`
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. An invalid value stays in its field and is not written: right, the data of a diagram should be valid at any time.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

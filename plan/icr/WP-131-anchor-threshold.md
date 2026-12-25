@@ -1,6 +1,6 @@
 # WP-131: the part `reconnect-anchor` names its drag threshold
 
-Status: accepted
+Status: done
 Requested by: agent-131 on 2026-12-23
 Blocks: nothing; it replaces a workaround
 
@@ -35,3 +35,5 @@ The directive puts the number into the part without a declared field, and the ge
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/types/samples.ts`.

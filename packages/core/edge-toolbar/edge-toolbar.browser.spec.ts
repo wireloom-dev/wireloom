@@ -2,16 +2,9 @@ import { Component, ViewEncapsulation, computed, inject, signal } from '@angular
 import { bootstrapApplication, provideClientHydration, type BootstrapContext } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import type { Edge } from '@wireloom/kernel';
-import {
-  FLOW_OVERRIDES,
-  FlowMeasurer,
-  InputPipeline,
-  SelectionState,
-  injectEdgeContext,
-  type ElementIds,
-} from '@wireloom/primitives';
+import { FLOW_OVERRIDES, FlowMeasurer, InputPipeline, injectEdgeContext } from '@wireloom/primitives';
 import { userEvent } from 'vitest/browser';
-import { fake, provideFake, render, testNode } from '../../primitives/src/lib/testing-internal';
+import { fake, render, testNode } from '../../primitives/src/lib/testing-internal';
 import { Wireloom } from '@wireloom/core';
 import { EdgeToolbar } from './public-api';
 
@@ -110,19 +103,7 @@ function check({ x, y, zoom }: { x: number; y: number; zoom: number }): void {
 }
 
 describe('<wl-edge-toolbar> in a browser', () => {
-  const written: ElementIds[] = [];
-  const services = [
-    unmeasured,
-    // The selection is not built yet (WP-140).
-    provideFake(SelectionState, {
-      rect: signal(null),
-      boxActive: signal(false),
-      setBoxActive: () => undefined,
-      replace: (elements) => written.push(elements),
-    }),
-  ];
-  const page = () => render(Page, [{ provide: FLOW_OVERRIDES, useValue: services }]);
-  beforeEach(() => written.splice(0));
+  const page = () => render(Page, [{ provide: FLOW_OVERRIDES, useValue: [unmeasured] }]);
 
   it('has the nine alignments at its point at every zoom, and keeps its size', async () => {
     const { component, fixture } = await page();
@@ -133,7 +114,8 @@ describe('<wl-edge-toolbar> in a browser', () => {
   });
 
   it('selects its edge on a click only with selectEdgeOnClick, and is not the pane', async () => {
-    const { fixture, element } = await page();
+    const { component, fixture, element } = await page();
+    const selected = () => component.edges().flatMap((edge) => (edge.selected ? [edge.id] : []));
     const pipeline = fixture.debugElement.query((found) => found.name === 'app-probe').injector.get(Probe).pipeline;
     const root: unknown[] = [];
     pipeline.onTarget('root', 'click', () => root.push('root'));
@@ -142,9 +124,9 @@ describe('<wl-edge-toolbar> in a browser', () => {
     element('.selects').addEventListener('click', (event) => clicks.push(event));
 
     await userEvent.click(element('[data-point="center-center"]'));
-    expect(written).toEqual([]);
+    expect(selected()).toEqual(['custom']);
     await userEvent.click(element('.selects'));
-    expect(written).toEqual([{ edges: ['plain'] }]);
+    expect(selected()).toEqual(['plain']);
     expect(clicks.length).toBe(1);
     expect(root).toEqual([]);
   });

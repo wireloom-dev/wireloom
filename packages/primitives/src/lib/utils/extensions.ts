@@ -1,4 +1,4 @@
-import { InjectionToken, inject, type Provider } from '@angular/core';
+import { InjectionToken, Injector, inject, runInInjectionContext, type Provider } from '@angular/core';
 
 /** One registration for an extension point. Made by `with…()` and `provideFlow…()` functions. */
 export type Extension<T> =
@@ -68,6 +68,22 @@ export function provideBuiltIns<T>(token: ExtensionToken<T>, ...values: readonly
 export function injectExtensions<T>(token: ExtensionToken<T>): T[] {
   const { builtIn, added } = injectRegistered(token);
   return [...builtIn, ...added];
+}
+
+/**
+ * The functions registered for an extension point, each of which runs in the injection context of the flow.
+ *
+ * @param token - the extension point
+ */
+export function injectModifiers<Input extends unknown[], Output>(
+  token: ExtensionToken<(...input: Input) => Output>,
+): ((...input: Input) => Output)[] {
+  const injector = inject(Injector);
+  return injectExtensions(token).map(
+    (modifier) =>
+      (...input) =>
+        runInInjectionContext(injector, () => modifier(...input)),
+  );
 }
 
 /**

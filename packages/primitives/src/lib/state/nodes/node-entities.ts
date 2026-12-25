@@ -287,6 +287,11 @@ export class NodeEntities {
     return typeof value === 'function' ? value() : value;
   }
 
+  isDeclared(id: string): boolean {
+    this.claimed();
+    return this.slots.get(id)?.source !== undefined;
+  }
+
   geometry(id: string): NodeGeometry | undefined {
     const slot = this.follow(id);
     if (!slot) return undefined;

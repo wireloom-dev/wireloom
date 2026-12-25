@@ -16,7 +16,6 @@ import { SelectionState } from '../contracts';
   exportAs: 'wlSelectionBox',
   host: {
     class: 'wl-selection-box',
-    style: 'position: absolute; top: 0; left: 0',
     '[style.width.px]': 'rect()?.width',
     '[style.height.px]': 'rect()?.height',
     '[style.transform]': 'transform()',

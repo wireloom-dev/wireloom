@@ -58,6 +58,8 @@ Note: ADR-0016 names four models: `position`, `selected`, `width` and `height`. 
 - Render order follows template order: reordering the list reorders the nodes.
 - A declared node with `parentId` is positioned relative to its parent and moves with it, as on the sub-flow example page.
 
+Note: The second criterion holds for the order on the page. `NodesState.ids()` keeps the order in which the nodes arrived.
+
 <a id="US-190-05"></a>
 
 ### US-190-05 · Edges I draw myself from `edge.path()`

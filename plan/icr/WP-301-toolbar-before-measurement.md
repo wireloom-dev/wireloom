@@ -1,6 +1,6 @@
 # WP-301: the toolbar of a node that is not measured yet is shown in the wrong place
 
-Status: accepted
+Status: done
 Requested by: agent-301 on 2026-12-24
 Blocks: US-301-02 (nothing jumps on the client-measured route) for toolbars
 
@@ -39,3 +39,5 @@ content in the HTML that nobody sees.
 ## Outcome
 
 Accepted 2026-12-24, as proposed. A hidden node is never measured and still counts with its position, as before. `wl-edge-toolbar` had the same fault inside a headless edge, and now waits for the end points of the edge around it. `docs/architecture/public-api.md` has the sentence about `@if (edge.path())`, and the example uses it.
+
+Done, checked in the review of WP-310: see `packages/core/node-toolbar/node-toolbar.ts`.

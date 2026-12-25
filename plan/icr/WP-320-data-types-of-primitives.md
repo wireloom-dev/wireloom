@@ -1,6 +1,6 @@
 # WP-320: export the data types from `@wireloom/primitives`
 
-Status: accepted
+Status: done
 Requested by: agent-320 on 2026-12-24
 Blocks: nothing. The guides tell a headless application to import these from `@wireloom/kernel`.
 
@@ -23,4 +23,7 @@ Document the second dependency (done for now).
 The guide of the authoring modes says where the types come from.
 
 ## Outcome
+
 Accepted 2026-12-24. The five options that are values (`ConnectionMode` and the like) are exported as values.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/public-api.ts`.

@@ -1,6 +1,7 @@
 import { Component, ViewEncapsulation, computed, input } from '@angular/core';
 import { defaults, type StyleDeclarations } from '@wireloom/kernel';
-import { borderRadius, interactionWidthOf, paddingOf, toCssDeclarations, trueByDefault } from './edge-inputs';
+import { toDeclarations } from '@wireloom/primitives';
+import { borderRadius, interactionWidthOf, paddingOf, trueByDefault } from './edge-inputs';
 import { EdgeText } from './edge-text';
 
 /**
@@ -109,7 +110,7 @@ export class BaseEdge {
   readonly interactionWidth = input(defaults.edgeInteractionWidth, { transform: interactionWidthOf });
 
   /** `pathStyle` as CSS declarations. */
-  protected readonly style = computed(() => toCssDeclarations(this.pathStyle()));
+  protected readonly style = computed(() => toDeclarations(this.pathStyle()));
 
   /** Where the label goes. There is none without a text and a place. */
   protected readonly labelAt = computed(() => {

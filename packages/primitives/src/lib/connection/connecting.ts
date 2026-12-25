@@ -26,6 +26,10 @@ import { injectOptionReader } from '../utils/option-reader';
 type Step = SessionStep<ConnectState, ConnectEffect>;
 type Context = Parameters<typeof connectSession.start>[1];
 
+/** Whether two handles are one. */
+export const isSame = (a: HandleRef, b: HandleRef | undefined): boolean =>
+  a.nodeId === b?.nodeId && a.handleId === b.handleId && a.type === b.type;
+
 /** Hears what happens to a connection, in the order it happens. */
 export type ConnectReport = (event: ConnectEvent) => void;
 
@@ -48,6 +52,9 @@ export class Connecting {
     'autoPanOnConnect',
     'autoPanSpeed',
   );
+
+  /** Hears of a click on a handle that has begun and ended a connection first. */
+  clicked?: (sample: PointerSample) => void;
 
   /** What goes on: at most one that is dragged and one that waits for its second click. */
   readonly running = new Set<RunningConnection>();
@@ -125,6 +132,7 @@ export class RunningConnection implements GestureSession {
   /** Whether it is made with two clicks. */
   private readonly clicked: boolean;
   private over = false;
+  declare isClick?: () => boolean;
   /** Keeps the end under the pointer while the viewport moves. */
   private readonly autoPan: AutoPan | undefined;
 
@@ -162,8 +170,13 @@ export class RunningConnection implements GestureSession {
   /** The pointer came up, or something was clicked while the connection waits for its second click. */
   end(sample: PointerSample): void {
     this.autoPan?.catchUp();
-    const { handle } = this.clicked ? sample.target : {};
-    this.step((state, context) => connectSession.end(state, sample, context), handle);
+    const { drag } = this.state;
+    const { handle } = sample.target;
+    this.step((state, context) => connectSession.end(state, sample, context), this.clicked ? handle : undefined);
+    // For the browser that is a click, however far the pointer has been. As upstream it counts as one too.
+    if (!drag || drag.reconnecting || !isSame(drag.from, handle)) return;
+    this.isClick = () => true;
+    this.flow.clicked?.(sample);
   }
 
   cancel(): void {

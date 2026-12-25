@@ -19,9 +19,12 @@ describe('toAttributes', () => {
       title: 'A task',
       tabindex: '-1',
       inert: '',
+      spellcheck: null,
       'aria-hidden': 'false',
       'data-row': '3',
       'data-on': 'true',
+      lang: null,
+      dir: null,
     });
   });
 

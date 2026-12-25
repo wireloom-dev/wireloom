@@ -2,12 +2,10 @@ import { Injector, inject, runInInjectionContext } from '@angular/core';
 import {
   addChange,
   addEdge,
-  calculateNodePosition,
   dataChange,
   getEdgeId,
   getElementsToRemove,
   isConnectionValid,
-  moveNodes,
   removeChange,
   updateChange,
   type Connection,
@@ -16,7 +14,6 @@ import {
   type XYPosition,
 } from '@wireloom/kernel';
 import {
-  DRAG_MODIFIERS,
   EdgesState,
   FlowEvents,
   FlowOptions,
@@ -24,14 +21,13 @@ import {
   HandleRegistry,
   ID_FACTORY,
   NodesState,
-  ViewportState,
-  injectExtensions,
   type FlowElements,
   type MaybePromise,
   type SkippedElement,
 } from '@wireloom/primitives';
 import { flowEnd } from './flow-end';
 import { handleOf } from './handle-of';
+import { injectMoveOf } from './move-of';
 import { placeNodes } from './place-nodes';
 
 /** A node as an agent adds it. */
@@ -124,9 +120,8 @@ export class GraphEdit {
   private readonly nodes = inject(NodesState);
   private readonly edges = inject(EdgesState);
   private readonly options = inject(FlowOptions);
-  private readonly viewport = inject(ViewportState);
   private readonly idFactory = inject(ID_FACTORY, { optional: true });
-  private readonly dragModifiers = injectExtensions(DRAG_MODIFIERS);
+  private readonly moveOf = injectMoveOf();
   private readonly end = flowEnd(this.transactions);
   private readonly handleSources = { nodes: this.nodes, options: this.options, handles: inject(HandleRegistry) };
 
@@ -377,35 +372,8 @@ export class GraphEdit {
 
   /** Moves a node as far as its flags, the grid and its extent allow. Returns the reason when it stays. */
   private move(id: string, position: XYPosition): string | undefined {
-    const lookup = this.nodes.lookup();
-    const node = lookup.get(id);
-    const nodesDraggable = this.options.get('nodesDraggable')();
-    if (!node || !(node.draggable ?? nodesDraggable)) return 'The node cannot be moved.';
-    const options = {
-      nodesDraggable,
-      nodeOrigin: this.options.get('nodeOrigin')(),
-      nodeExtent: this.options.get('nodeExtent')(),
-      snapToGrid: this.options.get('snapToGrid')(),
-      snapGrid: this.options.get('snapGrid')(),
-      modifiers: this.dragModifiers,
-    };
-    // Where it is shown, which is not its `position` when that is outside of its extent.
-    const { position: from } = calculateNodePosition({
-      nodeId: id,
-      nextPosition: node.internals.positionAbsolute,
-      nodeLookup: lookup,
-      nodeOrigin: options.nodeOrigin,
-      nodeExtent: options.nodeExtent,
-    });
-    const nodeChanges = moveNodes(
-      [id],
-      { x: position.x - from.x, y: position.y - from.y },
-      {
-        viewport: this.viewport.viewport(),
-        geometry: { nodes: lookup, children: (parentId) => this.nodes.children(parentId) },
-        options,
-      },
-    );
+    const nodeChanges = this.moveOf(id, position);
+    if (!nodeChanges) return 'The node cannot be moved.';
     if (nodeChanges.length === 0) return 'The node cannot go there: it is as near as its area or the grid allows.';
     this.transactions.commit({ nodeChanges });
     return undefined;

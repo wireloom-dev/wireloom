@@ -1,6 +1,6 @@
 # WP-415: the names of the editable edges in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-415 on 2026-12-24
 Blocks: nothing
 
@@ -32,3 +32,5 @@ Nothing waits.
 ## Outcome
 
 Accepted as proposed and applied. That `edgePoint.focus` is no tool stands until the API review of WP-310, which decides whether ADR-0017 names the exception.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

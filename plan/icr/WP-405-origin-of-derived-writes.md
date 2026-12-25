@@ -1,6 +1,6 @@
 # WP-405: a transaction origin for what a plugin derives
 
-Status: accepted
+Status: done
 Requested by: agent-405 on 2026-12-24
 Blocks: nothing, nice to have
 
@@ -35,3 +35,5 @@ The routing commits with the origin `history` and the label `route`. A test with
 ## Outcome
 
 Accepted as proposed. It changes a type of the kernel, the history and the routing, so WP-310 applies it in its API review. Until then the label `route` tells these writes apart.
+
+Done 2026-12-24 in WP-310 as proposed. The automatic layout does not treat `derived` as it does `history`: ways of edges bring no positions with them, so a layout that is due still runs.

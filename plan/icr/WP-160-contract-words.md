@@ -1,6 +1,6 @@
 # WP-160: the words of `FitViewController` say when a fit is done
 
-Status: accepted
+Status: done
 Requested by: agent-160 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -33,3 +33,5 @@ Nothing waits. The diff was not applied locally; it changes comments only.
 ## Outcome
 
 Accepted 2026-12-23, as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/contracts/fit-view-controller.ts`.

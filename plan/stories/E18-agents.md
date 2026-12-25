@@ -61,6 +61,8 @@ Note: docs/research/agent-interfaces.md was written from documentation, not from
 - The report gives the size of the description for graphs of 10, 100 and 1,000 nodes, in characters and in tokens, with and without paging and filters.
 - The report decides which results are marked as untrusted content, with the reason.
 
+Note: The token counts are a lower bound: the request for a tokenizer (`WP-017-tokenizer`) was declined, so no dependency counts them exactly.
+
 ## WP-031 · Kernel: tool schemas, input validation and flow description
 
 <a id="US-031-01"></a>
@@ -248,6 +250,8 @@ Note: WebMCP has a hint that asks the agent to confirm with the user. It is a hi
 - In controlled state mode a call emits the changeset and applies nothing, like any other source of changes.
 - Constructing the service on the server platform touches no browser global and registers nothing.
 - The descriptions and schemas of the built-in tools are part of the API golden, so changing one is a visible API change.
+
+Note: The texts and schemas have a golden of their own, `packages/primitives/agent-tools/catalogue.snap.txt`, and not one in `api/`, which records types only.
 
 ## WP-196 · WebMCP adapter
 

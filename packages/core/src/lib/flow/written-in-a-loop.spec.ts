@@ -54,7 +54,8 @@ const turns: Record<string, (page: Loading, name: string) => void> = {
   },
 };
 
-describe.each(pauses)('with %s in between, %i times', (_, times, pause) => {
+// Hundreds of renders take a second alone, and much longer beside other suites on a busy machine.
+describe.each(pauses)('with %s in between, %i times', { timeout: 30_000 }, (_, times, pause) => {
   let fixture: ComponentFixture<Loading>;
   let page: Loading;
 

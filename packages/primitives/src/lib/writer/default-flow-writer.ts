@@ -1,8 +1,10 @@
 import { ErrorHandler, Injector, afterNextRender, effect, inject, untracked, type Signal } from '@angular/core';
-import { EdgesState, FlowWriter, NodesState } from '../contracts';
+import { EdgesState, FlowDiagnostics, FlowWriter, NodesState } from '../contracts';
 import type { Unregister } from '../types';
 import { onServer } from '../utils/is-browser';
 import { keepFollowed } from '../utils/is-followed';
+
+declare const ngDevMode: unknown;
 
 type Kind = 'node' | 'edge' | 'handle';
 type Write = () => void;
@@ -24,8 +26,17 @@ export class DefaultFlowWriter extends FlowWriter {
   };
   private started = false;
 
+  /** Development only: tells the developer tools how much a pass has written. */
+  declare told?: (topic: string, nodes: number, edges: number) => void;
+
   constructor() {
     super();
+    if (ngDevMode) {
+      const diagnostics = inject(FlowDiagnostics);
+      this.told = (...what) => {
+        diagnostics.log(...what);
+      };
+    }
     // No render hook runs there.
     onServer(() => {
       this.afterTemplates = (write) => {
@@ -86,7 +97,9 @@ export class DefaultFlowWriter extends FlowWriter {
         untracked(() => {
           const nodes = this.nodes.takeWrites();
           this.again('node', nodes.keys());
-          this.again('edge', this.edges.takeWrites(nodes));
+          const edges = this.edges.takeWrites(nodes);
+          this.again('edge', edges);
+          if (ngDevMode) this.told?.('written', nodes.size, Array.from(edges).length);
         });
       },
       { injector: this.injector },

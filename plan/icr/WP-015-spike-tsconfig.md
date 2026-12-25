@@ -1,6 +1,6 @@
 # WP-015: keep spikes with their own dependencies out of `tsconfig.spike.json`
 
-Status: accepted
+Status: done
 Requested by: agent-015 on 2026-12-23
 Blocks: nothing
 
@@ -32,3 +32,5 @@ Doing nothing: anyone rerunning an older spike has to add a tsconfig first.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `tsconfig.spike.json`.

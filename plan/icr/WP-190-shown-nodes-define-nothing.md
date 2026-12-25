@@ -1,6 +1,6 @@
 # WP-190: the nodes of the test helper `ShownNodes` are defined twice
 
-Status: accepted
+Status: done
 Requested by: agent-190 on 2026-12-24
 Blocks: a green `pnpm verify`. **It has to land with this branch.**
 
@@ -71,3 +71,5 @@ The branch is red in that one test.
 ## Outcome
 
 Accepted 2026-12-24 as proposed. Applied on the branch of WP-190.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/node/shown-nodes.test-d.ts`.

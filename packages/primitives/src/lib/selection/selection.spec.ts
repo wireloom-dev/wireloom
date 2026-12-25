@@ -30,6 +30,24 @@ describe('a click', () => {
     expect(click(targetOf({ kind: 'handle', nodeId: 'c', handleId: null, type: 'source' }))).toEqual([['c'], []]);
   });
 
+  it('on a part that stands for an edge selects the edge, by the same rules', () => {
+    const { driver, ids, keys } = createSelectionFlow();
+    const label = (id: string | undefined, selectsEdge?: boolean) =>
+      targetOf({ kind: 'custom', name: 'label', id, selectsEdge });
+    const click = (target: ReturnType<typeof onEdge>) => {
+      driver.down(at(5, 5), target);
+      driver.up();
+      return ids();
+    };
+    click(onNode('a'));
+    expect(click(label('ab'))).toEqual([['a'], []]);
+    expect(click(label(undefined, true))).toEqual([['a'], []]);
+    expect(click(label('ab', true))).toEqual([[], ['ab']]);
+    keys.set(['multi-selection']);
+    expect(click(label('bc', true))).toEqual([[], ['ab', 'bc']]);
+    expect(click(label('ab', true))).toEqual([[], ['bc']]);
+  });
+
   it('on a selected node keeps the others', () => {
     const { driver, ids } = createSelectionFlow({
       nodes: [testNode('a', 0, 0, selected), testNode('b', 200, 0, selected)],

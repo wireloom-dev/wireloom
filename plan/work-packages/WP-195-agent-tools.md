@@ -150,6 +150,8 @@ Note: WebMCP has a hint that asks the agent to confirm with the user. It is a hi
 - Constructing the service on the server platform touches no browser global and registers nothing.
 - The descriptions and schemas of the built-in tools are part of the API golden, so changing one is a visible API change.
 
+Note: The texts and schemas have a golden of their own, `packages/primitives/agent-tools/catalogue.snap.txt`, and not one in `api/`, which records types only.
+
 ## Paths you own
 
 You may create, change and delete files **only** here. Everything else is read-only for you.

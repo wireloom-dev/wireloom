@@ -249,6 +249,40 @@ describe('two clicks', () => {
     expect([flow.connected(), flow.state.clickStart()]).toEqual([['a>b'], null]);
   });
 
+  it('work when the press begins a connection, which every click then starts and ends first', () => {
+    const flow = createConnectFlow({ options: { connectionDragThreshold: 0 } });
+    const clicks: string[] = [];
+    flow.pipeline.onTarget('handle', 'click', ({ type }) => clicks.push(type));
+    flow.click('a', 'source');
+    expect(flow.names()).toEqual(['connectStart', 'connectEnd', 'clickConnectStart']);
+    expect(flow.state.clickStart()?.nodeId).toBe('a');
+    flow.click('b', 'target');
+    expect(flow.names()).toEqual(['connectStart', 'connectEnd', 'connect', 'clickConnectEnd']);
+    expect([flow.connected(), flow.state.clickStart()]).toEqual([['a>b'], null]);
+    expect(clicks).toEqual(['click', 'click']);
+
+    // A drag to another handle is no click, and neither is one that is cancelled.
+    flow.driver.down(at(0, 0), onHandle('a', 'source'));
+    flow.driver.move(source(200, 200), onHandle('b', 'source'));
+    flow.driver.up();
+    flow.driver.down(at(0, 0), onHandle('a', 'source'));
+    flow.driver.cancel();
+    expect(flow.names().filter((name) => name.startsWith('click'))).toEqual([]);
+
+    const off = createConnectFlow({ options: { connectionDragThreshold: 0, connectOnClick: false } });
+    off.click('a', 'source');
+    expect(off.names()).toEqual(['connectStart', 'connectEnd']);
+  });
+
+  it('are what a drag that comes back to its handle is, as the browser makes a click of it', () => {
+    const flow = createConnectFlow();
+    flow.driver.down(at(0, 0), onHandle('a', 'source'));
+    flow.driver.move(at(100, 0), paneTarget);
+    flow.driver.move(at(1, 0), onHandle('a', 'source'));
+    flow.driver.up();
+    expect(flow.names()).toEqual(['connectStart', 'connectEnd', 'clickConnectStart']);
+  });
+
   it('are given up by a click on the pane, and not by one on a node, on a panel or by a pan', () => {
     const flow = createConnectFlow();
     const click = (target = paneTarget): void => {

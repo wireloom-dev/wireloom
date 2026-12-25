@@ -1,6 +1,6 @@
 # WP-303: a focus indicator that selection and forced colours do not remove
 
-Status: accepted
+Status: done
 Requested by: agent-303 on 2026-12-24
 Blocks: US-303-03, "the focused element has a visible focus indicator" (gaps G2, G3)
 
@@ -44,3 +44,5 @@ the walkthroughs fail for "gone", and the entries have to be removed in the same
 ## Outcome
 
 Accepted 2026-12-24 as proposed, in all three stylesheets. It shows for the keyboard only (`:focus-visible`), so the look with a pointer stays the one of React Flow.
+
+Done, checked in the review of WP-310: see `packages/core/styles/base.css`.

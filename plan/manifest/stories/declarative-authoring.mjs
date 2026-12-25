@@ -61,6 +61,7 @@ export const epic = {
         'Render order follows template order: reordering the list reorders the nodes.',
         'A declared node with `parentId` is positioned relative to its parent and moves with it, as on the sub-flow example page.',
       ],
+      notes: 'The second criterion holds for the order on the page. `NodesState.ids()` keeps the order in which the nodes arrived.',
     },
     {
       id: 'US-190-05',

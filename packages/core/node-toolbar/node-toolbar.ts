@@ -47,7 +47,7 @@ interface Placement {
       *wlPortal="'root'"
       wlNoPan
       class="angular-flow__node-toolbar"
-      style="position: absolute"
+      [style.position]="'absolute'"
       [style.transform]="at.transform"
       [style.z-index]="at.zIndex"
       [attr.data-id]="at.ids"
@@ -57,7 +57,7 @@ interface Placement {
   }`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class NodeToolbar {
   /** The node or the nodes. The node around the toolbar by default. */

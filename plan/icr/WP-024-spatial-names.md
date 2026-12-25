@@ -1,6 +1,6 @@
 # WP-024: record the names of the spatial index, and correct one criterion of US-024-05
 
-Status: accepted
+Status: done
 Requested by: agent-024 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -30,3 +30,5 @@ Everything is implemented under these names, and the third point is left to WP-0
 ## Outcome
 
 Accepted 2026-12-23. US-027-02 already held the moved half of the criterion.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

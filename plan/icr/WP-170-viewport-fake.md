@@ -1,6 +1,6 @@
 # WP-170: the fake viewport of `flow/wl-flow.spec.ts` needs `initialized`
 
-Status: accepted
+Status: done
 Requested by: agent-170 on 2026-12-24
 Blocks: nothing; the tests pass
 
@@ -32,3 +32,5 @@ Nothing waits.
 ## Outcome
 
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/flow/wl-flow.spec.ts`.

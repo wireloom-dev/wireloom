@@ -1,6 +1,6 @@
 # WP-301: panels jump to a corner and a dark flow is light for a moment during hydration
 
-Status: accepted
+Status: done
 Requested by: agent-301 on 2026-12-24
 Blocks: US-301-02 (no layout shift) on `/components` and `/headless-components`; US-311-01
 
@@ -49,3 +49,5 @@ left: a panel to which the application adds a static class of its own still jump
 ## Outcome
 
 Accepted 2026-12-24, as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/panel/panel.ts`.

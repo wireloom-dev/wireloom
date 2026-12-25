@@ -1,6 +1,6 @@
 # WP-195: a larger size budget for the agent tools
 
-Status: accepted
+Status: done
 Requested by: agent-195 on 2026-12-24
 Blocks: the gate `size budget` of `pnpm verify`
 
@@ -33,3 +33,5 @@ Nothing was changed outside the paths of the work package. The change was not ma
 ## Outcome
 
 Accepted 2026-12-24: 13,000 B. The old number was set when the entry was a stub. An application without agents loads none of it.
+
+Done, checked in the review of WP-310: see `tools/build/size-budgets.json`.

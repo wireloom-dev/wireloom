@@ -1,6 +1,6 @@
 # WP-031: a larger size budget for the kernel
 
-Status: accepted
+Status: done
 Requested by: agent-031 on 2026-12-23
 Blocks: the gate `size budget` of `pnpm verify`, and with it the Definition of Done
 
@@ -22,3 +22,5 @@ Nothing was changed outside the paths of the work package. Every other gate was 
 ## Outcome
 
 Accepted 2026-12-23 with a second budget. `kernel` is 42000. `kernel-without-tools` is new, 34000: the entry point without what `lib/tools` exports, 29.0 KB today, so the tools cannot leak into an application that uses none. The room is for the stubs that are still open. No entry point of its own: the measurement shows that an application pays only for what it imports.
+
+Done, checked in the review of WP-310: see `tools/build/size-budgets.json`.

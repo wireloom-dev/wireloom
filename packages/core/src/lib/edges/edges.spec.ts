@@ -241,7 +241,7 @@ describe('the path of an edge', () => {
       style: { stroke: 'red', strokeWidth: 2, opacity: 0.5, '--mine': 3, 'stroke-dasharray': '5' },
     });
     const style = () => element('.angular-flow__edge-path').getAttribute('style') ?? '';
-    for (const part of ['stroke: red', 'stroke-width: 2px', 'opacity: 0.5', '--mine: 3', 'stroke-dasharray: 5'])
+    for (const part of ['stroke: red', 'stroke-width: 2;', 'opacity: 0.5', '--mine: 3', 'stroke-dasharray: 5'])
       expect(style()).toContain(part);
     await show({ id: 'e', style: 'stroke: blue' });
     expect(style()).toBe('stroke: blue;');

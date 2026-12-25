@@ -83,7 +83,7 @@ What is collapsed is a part of your nodes and edges, under the key `wlGrouping` 
 
 If you write nodes to your own signal instead of calling the flow, the plugin does not see it. It hides and connects them with the next change of the structure that goes through the flow.
 
-**Nodes in a template** (`wlNode`) get their parent, their `data` and whether they are hidden from the template, so the plugin cannot change them. Where all nodes are in a template it does nothing. Where a flow has both kinds, do not group the ones from the template, and set `[groupOnDrop]="false"`.
+**Nodes in a template** (`wlNode`) get their parent, their `data` and whether they are hidden from the template, so the plugin cannot change them. It leaves them alone: they are not part of a new group, they are not collapsed or dissolved, and dropping one on a group does not change its parent. Nodes of your array can be dropped on a group from a template.
 
 ## Controlled flows
 

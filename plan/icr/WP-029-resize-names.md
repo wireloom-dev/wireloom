@@ -1,6 +1,6 @@
 # WP-029: names of the resize session, and its differences from upstream
 
-Status: accepted
+Status: done
 Requested by: agent-029 on 2026-12-23
 Blocks: nothing, nice to have
 
@@ -27,3 +27,5 @@ Everything is implemented under these names and with these differences.
 ## Outcome
 
 Accepted 2026-12-23. The proposed decision is ADR-0027.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

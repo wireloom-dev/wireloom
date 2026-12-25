@@ -82,12 +82,12 @@ export class NodeResizer {
         variant: ResizeControlVariant;
     }>[];
     readonly handleClass: InputSignal<string | undefined>;
-    protected readonly handleDeclarations: Signal<StyleDeclarations | undefined>;
+    protected readonly handleDeclarations: Signal<Readonly<Record<string, string>>>;
     readonly handleStyle: InputSignal<StyleDeclarations | undefined>;
     readonly isVisible: InputSignalWithTransform<boolean, unknown>;
     readonly keepAspectRatio: InputSignalWithTransform<boolean, unknown>;
     readonly lineClass: InputSignal<string | undefined>;
-    protected readonly lineDeclarations: Signal<StyleDeclarations | undefined>;
+    protected readonly lineDeclarations: Signal<Readonly<Record<string, string>>>;
     readonly lineStyle: InputSignal<StyleDeclarations | undefined>;
     readonly maxHeight: InputSignalWithTransform<number, unknown>;
     readonly maxWidth: InputSignalWithTransform<number, unknown>;

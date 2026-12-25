@@ -37,7 +37,7 @@ import {
     [style.height.px]="size()"
     [style.transform]="transform()"
     [style.z-index]="zIndex()"
-    style="position: absolute; pointer-events: all; background: transparent"
+    [style.background]="'transparent'"
   >
     @if (!reconnecting()) {
       <ng-content />
@@ -45,7 +45,7 @@ import {
   </div>`,
   encapsulation: ViewEncapsulation.None,
   // The element stays where it is written and is empty.
-  host: { style: 'display: none' },
+  host: { hidden: '' },
 })
 export class EdgeReconnectAnchor {
   private readonly edge = injectEdgeContext();

@@ -1,6 +1,6 @@
 # WP-418: names of the AG-UI bridge
 
-Status: accepted
+Status: done
 Requested by: agent-418 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -31,3 +31,5 @@ The names are in use on the branch and in the golden `api/plugins-ag-ui.api.md`.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. Accepted as well: types of our own instead of an optional peer, the viewport in `context` only, no answer to a call of an unknown tool. ADR-0017 says now how a change of the state is confirmed.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

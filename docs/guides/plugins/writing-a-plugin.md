@@ -24,7 +24,7 @@ What a directive only registers with `injectFlowRuntime()` works in both places.
 
 ## React to committed transactions
 
-The event `transaction` comes once for each finished step: a whole drag is one. It has the changes, an `inverse` that takes them back, and in `meta` the origin and the label. Undo needs no more than that. Commit what you undo with the origin `history`, so that neither you nor a collaboration plugin records it again.
+The event `transaction` comes once for each finished step: a whole drag is one. It has the changes, an `inverse` that takes them back, and in `meta` the origin and the label. Undo needs no more than that. Commit what you undo with the origin `history`, so that neither you nor a collaboration plugin records it again. What your plugin only computes from the rest of the state, such as the way of an edge around nodes, gets the origin `derived`: undo leaves it out, because it is computed again.
 
 ::sample plugins/history.ts
 
@@ -68,6 +68,8 @@ It gets the positions the dragged nodes would have and returns the ones they sha
 
 A resize has no modifiers. Change it in an interceptor, where `meta.gesture` is `resize`.
 
+`withResizeModifiers()` is the same for a resize: a function takes the rectangle a node would get and returns the one to use. The limits of the control and the extents hold for the result.
+
 ## An edge path function
 
 A path function draws an edge type without a component. The picture, the hit test and every edge layer call the same function and keep what it returned until its parameters change. So it must depend on its parameters alone, never on other nodes. What else has an influence goes into `pathOptions.points` of the edge, written by an interceptor in the step that causes it:
@@ -76,13 +78,17 @@ A path function draws an edge type without a component. The picture, the hit tes
 
 The built-in edge types ignore `points`.
 
+## A node type
+
+A plugin whose nodes have a look of their own puts it into the providers of its directive: `providers: [provideNodeTypes({ sticker: StickerNode })]`, from `@wireloom/core`. The nodes have it from the first render on, and an application can still replace it with `[nodeTypes]` or `wlNodeType`.
+
 ## A layer in the viewport
 
 `wlPortal` renders a template into a layer of the flow: `viewport-back`, `viewport-front`, `edge-labels`. It is there on the server and is taken over by hydration. A directive makes a component for it:
 
 ::sample plugins/selection-frame.ts
 
-Mark a part people can grab with `runtime.elements.register(element, { kind: 'custom', name, id })`; a gesture finds it in `sample.target.part`. For fields and buttons there are `wlNoDrag`, `wlNoPan`, `wlNoWheel` and `wlNoKey`.
+Mark a part people can grab with `runtime.elements.register(element, { kind: 'custom', name, id })`; a gesture finds it in `sample.target.part`. With `selectsEdge: true` and the id of an edge, a click on the part selects the edge. For fields and buttons there are `wlNoDrag`, `wlNoPan`, `wlNoWheel` and `wlNoKey`.
 
 ## An edge layer
 

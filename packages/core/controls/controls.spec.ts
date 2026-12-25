@@ -17,7 +17,7 @@ import {
 } from '@wireloom/primitives';
 import { render, renderOnServer, testNode } from '../../primitives/src/lib/testing-internal';
 import { Wireloom } from '@wireloom/core';
-import { ControlButton, Controls } from './public-api';
+import { ControlButton, Controls, WlControlsBefore } from './public-api';
 
 let parts: { viewport: ViewportState; options: FlowOptions; registry: ElementRegistry; nodes: NodesState };
 
@@ -35,7 +35,7 @@ class Parts {
 
 @Component({
   selector: 'app-root',
-  imports: [ControlButton, Controls, Parts, Wireloom],
+  imports: [ControlButton, Controls, Parts, WlControlsBefore, Wireloom],
   template: `
     <wire-loom [nodes]="nodes()" width="800" height="600" [minZoom]="0.5" [maxZoom]="2">
       <app-parts />
@@ -61,6 +61,9 @@ class Parts {
             >c</wl-control-button
           >
         }
+        @if (first()) {
+          <wl-control-button wlControlsBefore ariaLabel="First">f</wl-control-button>
+        }
       </wl-controls>
     </wire-loom>
   `,
@@ -75,6 +78,7 @@ class Page {
   readonly fitViewOptions = signal<FitViewOptions | undefined>(undefined);
   readonly ariaLabel = signal<string | undefined>(undefined);
   readonly extra = signal(false);
+  readonly first = signal(false);
   readonly disabled = signal(false);
   readonly events: (string | boolean)[] = [];
 }
@@ -211,6 +215,20 @@ describe('<wl-controls>', () => {
     expect(button('fitview').disabled).toBe(true);
   });
 
+  it('come between content with wlControlsBefore and all other content, wherever that is written', async () => {
+    const { component, buttons, set } = await page();
+    await set(() => {
+      component.extra.set(true);
+      component.first.set(true);
+    });
+    const texts = buttons().map((each) => each.textContent.trim());
+    expect(texts).toEqual(['f', '', '', '', '', 'a', 'b', 'c']);
+    await set(() => {
+      component.showZoom.set(false);
+    });
+    expect(buttons().map((each) => each.textContent.trim())).toEqual(['f', '', '', 'a', 'b', 'c']);
+  });
+
   it('locks and unlocks dragging, connecting and selecting together', async () => {
     const { component, button, press } = await page();
     const state = () =>
@@ -322,6 +340,28 @@ describe('<wl-control-button>', () => {
     });
     expect(zoom()).toBe(1.5);
     expect([first?.ariaLabel, first?.title]).toEqual(['Half again', 'Half again']);
+  });
+
+  it('puts its class and its style on the button', async () => {
+    @Component({
+      imports: [ControlButton],
+      template: `<wl-control-button class="mine" style="width: 40px">a</wl-control-button
+        ><wl-control-button class="mine" [class]="name()" [style]="{ backgroundColor: 'red', height: 30 }"
+          >b</wl-control-button
+        >`,
+    })
+    class Styled {
+      readonly name = signal('one');
+    }
+    const { component, fixture, host } = await render(Styled);
+    const [first, second] = host.querySelectorAll('button');
+    expect(first?.className).toBe('angular-flow__controls-button mine');
+    expect(first?.getAttribute('style')).toBe('width: 40px;');
+    expect(second?.className).toBe('angular-flow__controls-button mine one');
+    expect(second?.getAttribute('style')).toBe('background-color: red; height: 30px;');
+    component.name.set('two');
+    await fixture.whenStable();
+    expect(second?.className).toBe('angular-flow__controls-button mine two');
   });
 
   it('is disabled while its command cannot run, or when it is told to', async () => {

@@ -1,6 +1,6 @@
 # WP-336: the smoke tests of the examples render on the server in the spec, not in the SSR fixture
 
-Status: accepted
+Status: done
 Requested by: agent-336 on 2026-12-24
 Blocks: US-336-05 in part
 Concerns: `apps/ssr-fixture` (integrator)
@@ -27,3 +27,5 @@ The spec of the group: `renderApplication` and client hydration of that HTML in 
 ## Outcome
 
 Accepted 2026-12-24, together with `WP-331-examples-ssr`: the server suite of WP-301 opens every page of the registry.
+
+Done, checked in the review of WP-310: see `e2e/ssr/examples.spec.ts`.

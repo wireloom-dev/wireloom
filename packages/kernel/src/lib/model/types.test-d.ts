@@ -36,7 +36,7 @@ expectTypeOf<InternalNode<Count>['data']>().toEqualTypeOf<{ count: number }>();
 expectTypeOf<InternalNode['internals']['positionAbsolute']>().toEqualTypeOf<Readonly<XYPosition>>();
 
 expectTypeOf<Position>().toEqualTypeOf<'left' | 'top' | 'right' | 'bottom'>();
-expectTypeOf<TransactionOrigin>().toEqualTypeOf<'user' | 'api' | 'remote' | 'history' | 'agent'>();
+expectTypeOf<TransactionOrigin>().toEqualTypeOf<'user' | 'api' | 'remote' | 'history' | 'agent' | 'derived'>();
 expectTypeOf<keyof TransactionMeta>().toEqualTypeOf<'origin' | 'label' | 'gesture' | 'live'>();
 expectTypeOf<CommittedTransaction<Count, Weighted>['inverse']['nodeChanges'][number]>().toEqualTypeOf<
   NodeChange<Count>

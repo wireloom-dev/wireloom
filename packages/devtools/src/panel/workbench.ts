@@ -98,7 +98,7 @@ export class Workbench {
   protected readonly recorder = new FlowRecorder(this.runtime, (target) =>
     this.element.contains(target as Node | null),
   );
-  protected readonly meter = new FrameMeter(this.runtime);
+  protected readonly meter = new FrameMeter(this.runtime, this.recorder);
 
   protected readonly tab = signal<Tab>('Nodes');
   /** The id the log is about, empty for everything. */

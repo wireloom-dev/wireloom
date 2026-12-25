@@ -1,6 +1,6 @@
 # WP-207: a page of its own for every browser spec
 
-Status: accepted
+Status: done
 Requested by: agent-207 on 2026-12-23
 Blocks: a dependable `pnpm verify`. `core:test-browser` fails in some runs, also without the files of WP-207
 
@@ -54,3 +54,5 @@ specs are not mine and still fail in some runs.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `angular.json`.

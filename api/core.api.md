@@ -30,6 +30,7 @@ import { PanelPosition } from '@wireloom/kernel';
 import { PointerSample } from '@wireloom/primitives';
 import { Position } from '@wireloom/kernel';
 import { ProOptions } from '@wireloom/primitives';
+import { Provider } from '@angular/core';
 import { Signal } from '@angular/core';
 import { SmoothStepPathOptions } from '@wireloom/kernel';
 import { StepPathOptions } from '@wireloom/kernel';
@@ -61,7 +62,7 @@ export class BaseEdge {
     readonly markerStart: InputSignal<string | undefined>;
     readonly path: InputSignal<string>;
     readonly pathStyle: InputSignal<StyleDeclarations | undefined>;
-    protected readonly style: Signal<StyleDeclarations | undefined>;
+    protected readonly style: Signal<Readonly<Record<string, string>>>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<BaseEdge, "g[wlBaseEdge]", never, {
         "id": {
@@ -407,7 +408,7 @@ export class EdgeReconnectAnchor {
 // @public
 export class EdgeText {
     constructor();
-    protected readonly background: Signal<StyleDeclarations | undefined>;
+    protected readonly background: Signal<Readonly<Record<string, string>>>;
     readonly label: InputSignal<string | number | undefined>;
     readonly labelBgBorderRadius: InputSignalWithTransform<number, unknown>;
     readonly labelBgPadding: InputSignalWithTransform<[number, number], [number, number] | undefined>;
@@ -418,7 +419,7 @@ export class EdgeText {
     width: number;
     height: number;
     }>;
-    protected readonly textStyle: Signal<StyleDeclarations | undefined>;
+    protected readonly textStyle: Signal<Readonly<Record<string, string>>>;
     protected readonly transform: Signal<string>;
     readonly x: InputSignal<number>;
     readonly y: InputSignal<number>;
@@ -521,6 +522,9 @@ export class Panel {
 }
 
 export { PointerSample }
+
+// @public
+export function provideNodeTypes(types: NodeTypes): Provider[];
 
 // @public
 export class SimpleBezierEdge extends BuiltInEdge {

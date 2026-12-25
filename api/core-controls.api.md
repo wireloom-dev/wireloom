@@ -12,18 +12,33 @@ import { InputSignalWithTransform } from '@angular/core';
 import { OutputEmitterRef } from '@angular/core';
 import { PanelPosition } from '@wireloom/kernel';
 import { Signal } from '@angular/core';
+import { StyleDeclarations } from '@wireloom/kernel';
 
 // @public
 export class ControlButton {
     readonly ariaLabel: InputSignal<string | undefined>;
+    readonly class: InputSignal<string | undefined>;
+    protected readonly classes: Signal<string>;
     readonly command: InputSignal<string | undefined>;
     readonly commandInput: InputSignal<unknown>;
+    protected readonly declarations: Signal<Readonly<Record<string, string>>>;
     readonly disabled: InputSignalWithTransform<boolean, unknown>;
     protected readonly label: Signal<string | undefined>;
     protected run(): void;
+    readonly style: InputSignal<StyleDeclarations | undefined>;
     protected readonly unavailable: Signal<boolean>;
     // (undocumented)
     static ɵcmp: i0.ɵɵComponentDeclaration<ControlButton, "wl-control-button", never, {
+        "class": {
+            "alias": "class";
+            "required": false;
+            "isSignal": true;
+        };
+        "style": {
+            "alias": "style";
+            "required": false;
+            "isSignal": true;
+        };
         "command": {
             "alias": "command";
             "required": false;
@@ -116,9 +131,17 @@ export class Controls {
         "zoomOut": "zoomOut";
         "fitView": "fitView";
         "interactiveChange": "interactiveChange";
-    }, never, ["*"], true, never>;
+    }, never, ["[wlControlsBefore]", "*"], true, never>;
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<Controls, never>;
+}
+
+// @public
+export class WlControlsBefore {
+    // (undocumented)
+    static ɵdir: i0.ɵɵDirectiveDeclaration<WlControlsBefore, "[wlControlsBefore]", never, {}, {}, never, never, true, never>;
+    // (undocumented)
+    static ɵfac: i0.ɵɵFactoryDeclaration<WlControlsBefore, never>;
 }
 
 // (No @packageDocumentation comment for this package)

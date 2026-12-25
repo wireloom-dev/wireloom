@@ -1,6 +1,6 @@
 # WP-301: the server asks for a frame when an edge comes before its nodes
 
-Status: accepted
+Status: done
 Requested by: agent-301 on 2026-12-24
 Blocks: US-301-05 (nothing is scheduled) for flows written as directives
 
@@ -37,3 +37,5 @@ of the suite can stop recording `frame()`, and with it the check that nothing is
 ## Outcome
 
 Accepted 2026-12-24, as proposed, with `onServer()` of `utils/is-browser.ts`. The suite now checks every example for it too.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/state/edges/edge-problems.ts`.

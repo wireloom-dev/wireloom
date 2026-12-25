@@ -24,7 +24,7 @@ const offsetOf = (value: number | string | [number, number] | undefined): number
 @Component({
   selector: 'wl-background',
   template: `
-    <svg width="100%" height="100%" style="display: block">
+    <svg width="100%" height="100%" [style.display]="'block'">
       <pattern
         patternUnits="userSpaceOnUse"
         [attr.id]="patternId()"

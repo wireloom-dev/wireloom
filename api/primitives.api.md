@@ -63,6 +63,7 @@ import { PointerSample as PointerSample_2 } from '@wireloom/kernel';
 import { Position } from '@wireloom/kernel';
 import { Provider } from '@angular/core';
 import { Rect } from '@wireloom/kernel';
+import { ResizeModifier } from '@wireloom/kernel';
 import { ResizeParams } from '@wireloom/kernel';
 import { ResizeParamsWithDirection } from '@wireloom/kernel';
 import { SampleTarget } from '@wireloom/kernel';
@@ -180,6 +181,9 @@ export interface ConnectStartEvent extends OnConnectStartParams {
 export { ControlPosition }
 
 export { CoordinateExtent }
+
+// @internal
+export type Declarations = Readonly<Record<string, string>>;
 
 export { DefaultEdgeOptions }
 
@@ -970,6 +974,7 @@ export type FlowPart = {
     readonly kind: 'custom';
     readonly name: string;
     readonly id?: string | undefined;
+    readonly selectsEdge?: boolean | undefined;
 };
 
 // @public
@@ -1527,6 +1532,7 @@ export abstract class NodesState {
     abstract readonly hiddenIds: Signal<readonly string[]>;
     abstract readonly ids: Signal<readonly string[]>;
     abstract internalNode(id: string): InternalNode | undefined;
+    abstract isDeclared(id: string): boolean;
     abstract list(): readonly Node_2[];
     abstract lookup(): ReadonlyMap<string, InternalNode>;
     abstract measured(id: string): Dimensions | undefined;
@@ -1608,6 +1614,9 @@ export function provideEdgeBehavior(behavior: FlowBehavior): Provider[];
 export function provideEdgeLayer(create: () => EdgeLayer): Provider;
 
 // @public
+export function provideExtension<T>(token: ExtensionToken<T>, factory: () => T): Provider[];
+
+// @public
 export function provideFlow(): Provider[];
 
 // @public
@@ -1648,6 +1657,9 @@ export interface ReconnectStartEvent<EdgeType extends Edge = Edge> extends EdgeE
 export { Rect }
 
 // @public
+export const RESIZE_MODIFIERS: ExtensionToken<ResizeModifier>;
+
+// @public
 export type ResizeControlDirection = 'horizontal' | 'vertical';
 
 // @public
@@ -1655,6 +1667,8 @@ export interface ResizeEvent<Params extends ResizeParams = ResizeParams> {
     readonly event: MouseEvent;
     readonly params: Params;
 }
+
+export { ResizeModifier }
 
 export { ResizeParams }
 
@@ -1753,6 +1767,9 @@ export interface TargetEvent {
 
 // @public
 export type TargetEventType = 'click' | 'double-click' | 'context-menu' | 'enter' | 'move' | 'leave';
+
+// @internal
+export function toDeclarations(style: StyleDeclarations | undefined): Declarations;
 
 // @public
 export interface ToolMetadata<Input = unknown> {
@@ -1922,6 +1939,9 @@ export function withKeymap(bindings: KeyBindings): WireloomFeature;
 
 // @public
 export function withMessages(messages: Partial<FlowMessages>): WireloomFeature;
+
+// @public
+export function withResizeModifiers(...modifiers: readonly ResizeModifier[]): WireloomFeature;
 
 // @public
 export function withSpatialIndex(factory: SpatialIndexFactory): WireloomFeature;

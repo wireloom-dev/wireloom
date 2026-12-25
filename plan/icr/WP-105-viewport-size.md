@@ -1,6 +1,6 @@
 # WP-105: the stub of `ViewportState` should keep the size it is given
 
-Status: accepted
+Status: done
 Requested by: agent-105 on 2026-12-23
 Blocks: `pnpm verify` on `wp/105-clock-measurement` (the end-to-end step), so the merge of WP-105. WP-103 depends on WP-105 and cannot come first.
 
@@ -47,3 +47,5 @@ The measurer is written against the contract and tested with `FakeViewportState`
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/state/viewport/default-viewport-state.ts`.

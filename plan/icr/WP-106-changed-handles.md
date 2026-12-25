@@ -1,6 +1,6 @@
 # WP-106: the nodes state says when handles change and when a drag starts
 
-Status: accepted
+Status: done
 Requested by: agent-106 on 2026-12-23
 Blocks: nothing in the brief; two answers of the `SpatialService` stay old until this is there, see "Need"
 
@@ -56,3 +56,5 @@ The entry of a node looks up its handles and `dragging` when an index asks, so a
 ## Outcome
 
 Accepted 2026-12-23 as proposed. The property test covers both cases now.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/state/nodes/node-entities.ts`.

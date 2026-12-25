@@ -1,6 +1,6 @@
 # WP-417: the names of the animation helpers in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-417 on 2026-12-24
 Blocks: nothing
 
@@ -27,3 +27,5 @@ Nothing waits.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. The criterion of 60 fps with 1,000 moving nodes is not met and is passed on to WP-312; the shared mover of nodes is passed on to WP-310.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

@@ -1,6 +1,6 @@
 # WP-028: names of the select session, and two decisions about what it selects
 
-Status: accepted
+Status: done
 Requested by: agent-028 on 2026-12-23
 Blocks: nothing. WP-140 uses the names.
 
@@ -33,3 +33,5 @@ Everything is implemented under these names. `selectAll` follows the story as wr
 ## Outcome
 
 Accepted 2026-12-23. Point 3: select all leaves out hidden elements. The story says so now, and `selectAll` has the condition and a test.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

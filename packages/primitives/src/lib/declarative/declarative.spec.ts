@@ -7,10 +7,34 @@ import { WlEdge, WlEdgeLayer } from '../edge';
 import { WlFlow } from '../flow';
 import { WlHandle } from '../handle';
 import { WlNode, WlNodeView, injectNodeContext, injectNodeId } from '../node';
+import { ShownNodes } from '../node/shown-nodes.test-d';
 import { FlowProvider } from '../scope/flow-provider';
 import { render, renderOnServer, targetOf, testNode } from '../testing-internal';
 import { WlViewport } from '../viewport';
 import { Board, Probe, onNode, open, renders, task } from './template-page.test-d';
+
+/** Nodes of an array beside one of a template. */
+@Component({
+  imports: [Probe, ShownNodes, WlFlow, WlNode],
+  template: `<div wlFlow [(appNodes)]="nodes" (flowError)="errors.push($event.code)">
+    <app-probe />
+    <i wlNode id="declared" [(position)]="at" [width]="50" [height]="20"></i>
+  </div>`,
+})
+class Mixed {
+  readonly nodes = signal<readonly Node[]>([
+    { ...testNode('group', 200, 0), width: 300, height: 200 },
+    { ...testNode('own', 300, 80), width: 50, height: 20 },
+  ]);
+  readonly at = signal({ x: 250, y: 50 });
+  readonly errors: string[] = [];
+  readonly probe = viewChild.required(Probe);
+}
+async function openMixed() {
+  const page = await render(Mixed);
+  const { nodes } = page.component.probe();
+  return { ...page, nodes, place: (id: string) => nodes.geometry(id)?.positionAbsolute };
+}
 
 const transform = (element: Element | undefined): string | undefined =>
   (element as HTMLElement | undefined)?.style.transform;
@@ -26,6 +50,18 @@ describe('a flow written as a template (US-190-01)', () => {
     expect(paths()).toEqual([expect.stringMatching(/^M100,20 C.* 200,120$/)]);
     expect(edges.connections({ nodeId: 'b', type: 'target' })).toHaveLength(1);
     expect(component.errors).toEqual([]);
+  });
+
+  it('leaves the parent to the template, and does not move the node instead', async () => {
+    const { nodes, component, fixture, place } = await openMixed();
+    expect(['declared', 'own', 'gone'].map((id) => nodes.isDeclared(id))).toEqual([true, false, false]);
+    nodes.changeParent('declared', 'group');
+    nodes.changeParent('own', 'group');
+    await fixture.whenStable();
+    expect([place('declared'), nodes.node('declared')?.parentId]).toEqual([{ x: 250, y: 50 }, undefined]);
+    expect([place('own'), nodes.node('own')?.parentId]).toEqual([{ x: 300, y: 80 }, 'group']);
+    expect(component.at()).toEqual({ x: 250, y: 50 });
+    expect(component.errors).toEqual(['template-node']);
   });
 
   it('forgets what goes with its directive', async () => {

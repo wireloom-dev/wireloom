@@ -1,6 +1,6 @@
 # WP-100: measure the size of a production build
 
-Status: accepted
+Status: done
 Requested by: agent-100 on 2026-12-23
 Blocks: the automatic half of "diagnostics and the debug log add zero bytes to a production bundle (checked by the size budget)". WP-100 shows it by hand in its report.
 
@@ -42,3 +42,5 @@ Nothing waits.
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `tools/build/size.mjs`.

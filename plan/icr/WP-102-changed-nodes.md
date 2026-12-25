@@ -1,6 +1,6 @@
 # WP-102: tell the edges state which nodes have changed
 
-Status: accepted
+Status: done
 Requested by: agent-102 on 2026-12-23
 Blocks: nothing in WP-102; WP-106 needs it to update the spatial index in proportion to what moved
 
@@ -40,3 +40,5 @@ Nothing waits. Both ways work in `DefaultEdgesState`; the contract offers only t
 ## Outcome
 
 Accepted 2026-12-23 as proposed. WP-106 calls `edges.takeChangedIds(nodes.takeChangedIds())`, always with the list.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/contracts/edges-state.ts`.

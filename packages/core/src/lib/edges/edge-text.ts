@@ -9,7 +9,8 @@ import {
   viewChild,
 } from '@angular/core';
 import type { StyleDeclarations } from '@wireloom/kernel';
-import { borderRadius, paddingOf, toCssDeclarations, trueByDefault } from './edge-inputs';
+import { toDeclarations } from '@wireloom/primitives';
+import { borderRadius, paddingOf, trueByDefault } from './edge-inputs';
 
 /**
  * A text with a background, centred on a point. It is invisible until the browser has measured it.
@@ -90,9 +91,9 @@ export class EdgeText {
   /** The size of the text in flow coordinates, 0 until it is measured. */
   protected readonly size = signal({ width: 0, height: 0 }, { equal: sameSize });
   /** `labelStyle` as CSS declarations. */
-  protected readonly textStyle = computed(() => toCssDeclarations(this.labelStyle()));
+  protected readonly textStyle = computed(() => toDeclarations(this.labelStyle()));
   /** `labelBgStyle` as CSS declarations. */
-  protected readonly background = computed(() => toCssDeclarations(this.labelBgStyle()));
+  protected readonly background = computed(() => toDeclarations(this.labelBgStyle()));
   /** Puts the middle of the measured text at `x` and `y`. */
   protected readonly transform = computed(() => {
     const { width, height } = this.size();

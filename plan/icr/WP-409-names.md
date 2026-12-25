@@ -1,6 +1,6 @@
 # WP-409: the names of the developer tools in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-409 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -29,3 +29,5 @@ The names are in use on the branch and in the golden `api/devtools.api.md`.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

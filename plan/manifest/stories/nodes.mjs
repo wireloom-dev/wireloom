@@ -134,6 +134,7 @@ export const epic = {
         'Changing one node re-executes one node view; adding a node creates one view; removing a node destroys one (render counters).',
         'The id list keeps its identity while no node is added, removed or reordered, so a moving node does not re-diff the loop.',
       ],
+      notes: 'The one view holds for the flow. A component that binds `[(nodes)]` gets a new array, so its own template runs again for every node it lists (ADR-0028).',
     },
     {
       id: 'US-110-10',

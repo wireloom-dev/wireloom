@@ -1,6 +1,6 @@
 # WP-140: a click selects before `(nodeClick)` and `(edgeClick)` tell of it
 
-Status: accepted
+Status: done
 Requested by: agent-140 on 2026-12-23
 Blocks: nothing
 
@@ -49,3 +49,5 @@ index e0af6b6..f5f0b0c 100644
 ## Outcome
 
 Accepted 2026-12-23, as proposed.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/scope/feature-providers.ts`.

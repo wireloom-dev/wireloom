@@ -240,6 +240,13 @@ describe('delete()', () => {
   });
   let deletions: (() => void)[] = [];
 
+  it('deletes through the command of the library, a node with its edges', async () => {
+    const { flow } = openHeadlessPage();
+    const node = flow.node('a');
+    await node.delete();
+    expect([node.exists(), flow.nodeIds(), flow.edgeIds()]).toEqual([false, ['b', 'c'], []]);
+  });
+
   it('selects the element alone and runs the command', async () => {
     TestBed.configureTestingModule({ providers: [deleteSelection] });
     const { flow } = openHeadlessPage();

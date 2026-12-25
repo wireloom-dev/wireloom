@@ -1,6 +1,6 @@
 # WP-321: publish the schematics with @wireloom/core and run their tests in verify
 
-Status: accepted
+Status: done
 Requested by: agent-321 on 2026-12-24
 Blocks: US-321-01 "The schematics ship with the core package", US-321-05 "tested in CI"
 
@@ -44,3 +44,5 @@ Everything else is finished. The test `ships the schematics with the core packag
 ## Outcome
 
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/package.json`.

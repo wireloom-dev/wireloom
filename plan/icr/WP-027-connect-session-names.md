@@ -1,6 +1,6 @@
 # WP-027: names of the connect session, and the node index for gestures
 
-Status: accepted
+Status: done
 Requested by: agent-027 on 2026-12-23
 Blocks: nothing here. The second point is needed by WP-130 and WP-131.
 
@@ -32,3 +32,5 @@ Everything is implemented under these names, and the session takes the index as 
 ## Outcome
 
 Accepted 2026-12-23 as proposed.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

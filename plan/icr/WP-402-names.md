@@ -1,6 +1,6 @@
 # WP-402: names of the clipboard plugin
 
-Status: accepted
+Status: done
 Requested by: agent-401 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -31,3 +31,5 @@ The names are in use on the branch and in the golden `api/plugins-clipboard.api.
 ## Outcome
 
 Accepted as proposed. The names are in the glossary.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

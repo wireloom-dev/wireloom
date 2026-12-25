@@ -1,6 +1,6 @@
 # WP-026: names of the drag session, and the upstream drag in the oracle
 
-Status: accepted
+Status: done
 Requested by: agent-026 on 2026-12-23
 Blocks: nothing. The second point turns recorded fixtures into a live comparison.
 
@@ -108,3 +108,5 @@ export async function upstream(scenario) {
 ## Outcome
 
 Accepted 2026-12-23: the names. The recorder stays in this file and is not added to the oracle: the installed upstream version is pinned, so the recorded traces cannot go stale, and WP-304 compares both libraries live. Whoever moves the pin runs it again.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

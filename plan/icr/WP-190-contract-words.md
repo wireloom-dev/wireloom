@@ -1,6 +1,6 @@
 # WP-190: the contract of the directive source names the fields that have no input
 
-Status: accepted
+Status: done
 Requested by: agent-190 on 2026-12-24
 Blocks: nothing. The text is behind what the parts around it need.
 
@@ -33,3 +33,5 @@ Nothing waits; the behaviour is tested.
 ## Outcome
 
 Accepted 2026-12-24 as proposed. Applied on the branch of WP-190.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/contracts/directive-sources.ts`.

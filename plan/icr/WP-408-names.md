@@ -1,6 +1,6 @@
 # WP-408: names of the collaboration package
 
-Status: accepted
+Status: done
 Requested by: agent-408 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -33,3 +33,5 @@ The names are in use on the branch and in the golden `api/collab.api.md`.
 ## Outcome
 
 Accepted as proposed; the names are in the glossary. What hangs on a deleted node stays in the document, hidden, and returns with an undo: right, the other way loses work.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

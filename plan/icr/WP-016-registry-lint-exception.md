@@ -1,6 +1,6 @@
 # WP-016: let the element registry and the key source read the DOM
 
-Status: accepted
+Status: done
 Requested by: agent-016 on 2026-12-23
 Blocks: nothing for this spike (spikes are not linted); it blocks WP-104
 
@@ -23,3 +23,7 @@ Per-line suppressions with a reason: the same effect, spread out. Doing nothing:
 The spike reads the DOM in `spikes/016-input-pipeline/input/registry.ts` and `input/pipeline.ts`.
 
 Accepted 2026-12-23: exception added for `lib/input/element-registry.ts`; WP-001 keeps that file name.
+
+## Outcome
+
+Done, checked in the review of WP-310: see `tools/lint/config.mjs`.

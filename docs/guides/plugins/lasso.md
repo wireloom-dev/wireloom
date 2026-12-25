@@ -33,7 +33,7 @@ With `wlFreehand` on, a drag draws a stroke, over nodes and edges as well. A cli
 
 The stroke becomes a node of the type `freehand` in one step. So it is in your `nodes`, is saved and loaded with them, can be selected, moved and deleted, and one undo of `wlHistory` takes it back. Its `position`, `width` and `height` come from its points, and `data` is a [`FreehandData`](/reference/plugins-lasso#FreehandData). Only the line takes a click; what its box covers stays reachable.
 
-**Give the flow the node type**, or the stroke is drawn as an empty default node. `[nodeTypes]="freehandNodeTypes"`, or spread it into your own: `{ ...freehandNodeTypes, task: TaskNode }`. The server renders strokes like other nodes.
+`wlFreehand` brings the look of the strokes along. **A flow that shows strokes without it** needs the node type, or draws them as empty default nodes: `[nodeTypes]="freehandNodeTypes"`, or spread into your own, `{ ...freehandNodeTypes, task: TaskNode }`. The server renders strokes like other nodes.
 
 | Input | Does |
 |---|---|

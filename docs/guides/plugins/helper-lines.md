@@ -44,8 +44,7 @@ Some Linux desktops move the window with `Alt` and a drag. Choose another key fo
 
 A kept aspect ratio stays kept: one side snaps and the other one follows. When a left or upper side snaps, the children stay where they are.
 
-- The outputs `(resize)` and `(resizeEnd)` of a control tell the size the pointer asks for. The size after the snap is the one of the node, in `nodes` or `(nodesChange)`.
-- A side may pass the `minWidth`, `maxWidth`, `minHeight` or `maxHeight` of the control by up to the tolerance when a line is just behind it. Where the limit has to be exact, set the tolerance to 0.
+The outputs `(resize)` and `(resizeEnd)` of a control tell the size with the snap, and its `minWidth`, `maxWidth`, `minHeight` and `maxHeight` are not passed to reach a line.
 
 ## Assistive technology and the server
 

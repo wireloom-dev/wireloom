@@ -1,6 +1,6 @@
 # WP-334: a browser suite for the pages of the examples
 
-Status: accepted
+Status: done
 Requested by: agent-334 on 2026-12-24
 Blocks: "each example ... no hydration errors through the SSR fixture" as a test that runs in a browser (WP-334,
 US-334-05)
@@ -30,3 +30,5 @@ And no console output on any page.
 ## Outcome
 
 Accepted 2026-12-24, together with `WP-333-examples-smoke`.
+
+Done, checked in the review of WP-310: see `e2e/examples/interaction.spec.ts`.

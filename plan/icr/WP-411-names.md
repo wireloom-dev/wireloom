@@ -1,6 +1,6 @@
 # WP-411: names of the grouping plugin
 
-Status: accepted
+Status: done
 Requested by: agent-411 on 2026-12-24
 Blocks: nothing, the branch works without it
 
@@ -31,3 +31,5 @@ The names are in use on the branch and in the golden `api/plugins-grouping.api.m
 ## Outcome
 
 Accepted as proposed. The names are in the glossary. `parentsFirst` stays in the plugin until a second one needs it.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.

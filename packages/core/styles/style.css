@@ -124,6 +124,11 @@
   }
 
   .angular-flow__pane {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
     z-index: 1;
     touch-action: none;
   }
@@ -161,6 +166,9 @@
   }
 
   .angular-flow__selection {
+    position: absolute;
+    top: 0;
+    left: 0;
     z-index: 6;
   }
 
@@ -297,6 +305,9 @@
 
   .angular-flow__nodesselection-rect {
     position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
     pointer-events: all;
     cursor: grab;
   }
@@ -410,6 +421,7 @@
   .angular-flow__edge-label {
     text-align: center;
     position: absolute;
+    pointer-events: all;
     padding: 2px;
     font-size: 10px;
     color: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
@@ -776,6 +788,26 @@
 
   .angular-flow__edge-text {
     fill: var(--xy-edge-label-color, var(--xy-edge-label-color-default));
+  }
+}
+
+/* Not upstream's: a strict Content-Security-Policy refuses style attributes, so what upstream writes inline is here. */
+@layer xyflow {
+  .angular-flow [wlPortalOutlet='root'],
+  .angular-flow [wlKitDescriptions] {
+    display: contents;
+  }
+
+  /* Read aloud and not seen. */
+  .angular-flow [wlKitDescriptions] > [aria-live] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    border: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(100%);
   }
 }
 

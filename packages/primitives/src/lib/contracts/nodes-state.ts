@@ -98,6 +98,13 @@ export abstract class NodesState {
    * @param id - the node
    */
   abstract internalNode(id: string): InternalNode | undefined;
+  /**
+   * Whether a directive in a template defines the node. Only its position, its size and its selection can be
+   * written then: everything else is what the template says.
+   *
+   * @param id - the node
+   */
+  abstract isDeclared(id: string): boolean;
   /** All nodes in order. Follows every node; read single ones where you can. */
   abstract list(): readonly Node[];
   /** All nodes by id in upstream's shape, for functions of the kernel. Read it in handlers only. */
@@ -136,7 +143,8 @@ export abstract class NodesState {
     options?: UpdateOptions,
   ): void;
   /**
-   * Moves a node to another parent without moving it on the screen, as one transaction.
+   * Moves a node to another parent without moving it on the screen, as one transaction. A node of a template is
+   * left alone, because its parent is what the template says.
    *
    * @param id - the node
    * @param parentId - the new parent, `null` for none

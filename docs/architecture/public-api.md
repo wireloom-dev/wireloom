@@ -66,7 +66,7 @@ Data types (`Node`, `Edge`, `Connection`, `Viewport`, the change types) keep ups
 
 ## Deviations from upstream
 
-Deliberate differences. Each has a reason that comes from Angular or from the design, and each is tested.
+Deliberate differences. Each has a reason that comes from Angular or from the design, and each is tested. These are the ones an application meets first; [ADR-0033](../adr/0033-deviations-from-upstream.md) holds every one that has no decision of its own.
 
 | Upstream | Here | Why |
 |---|---|---|

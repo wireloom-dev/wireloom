@@ -5157,7 +5157,7 @@
         "Conformance: every difference reported by WP-304 is fixed or recorded as a deliberate deviation in an ADR; the conformance job becomes blocking with an empty \"difference\" list.",
         "All interface change requests in `plan/icr` resolved (implemented or rejected with a reason).",
         "API review: every row of plan/PARITY.md is implemented and tested, or is recorded as an intentional deviation in an ADR. Story review: every story of waves 0 to 4 is met with evidence in a report.",
-        "Cross-cutting clean-up that single work packages could not do: duplicated helpers merged into `utils/` (known: three functions that turn `StyleDeclarations` into CSS, see `plan/icr/WP-204-share-style-declarations.md`, two attribute writers of the kit, and the click that selects an edge in the edge label and the edge toolbar), inconsistent names fixed, dead stubs removed, layer rules re-checked.",
+        "Cross-cutting clean-up that single work packages could not do: duplicated helpers merged into `utils/` (the three that were known are done), inconsistent names fixed, dead stubs removed, layer rules re-checked.",
         "API goldens of the kernel, the primitives and the kit re-baselined and declared the 1.0 release candidate surface."
       ],
       "acceptance": [
@@ -5167,16 +5167,8 @@
       ],
       "notes": [
         "While this lane is open no agent work package may own a path inside its scope; plugin work in wave 7 goes through interface change requests.",
-        "Accepted and not applied yet: `plan/icr/WP-412-node-types-of-a-plugin.md` (a plugin brings its node types; then take `[nodeTypes]` out of the guide and the example of the freehand strokes). Report the bytes: `application` has almost none left.",
-        "Accepted and not applied yet: `plan/icr/WP-411-nodes-of-a-template.md`, `NodesState.isDeclared(id)`: `changeParent()` and `wlGrouping` leave a node of a template alone instead of moving it. Test `changeParent()` first, the request only read its code.",
-        "Accepted and not applied yet: `plan/icr/WP-403-resize-limits.md`, resize modifiers beside the drag modifiers, run before the limits of the control. Then `(resize)` and `(resizeEnd)` tell the snapped size, and most of `resize-frames.ts` of the helper lines goes. If the bytes do not allow it, the limits in the meta of the transaction.",
-        "Accepted and not applied yet: `plan/icr/WP-405-origin-of-derived-writes.md`, the transaction origin `derived` for what a plugin computes from the state. The history leaves it out, and the routing uses it instead of `history`.",
-        "Accepted and not applied yet: `plan/icr/WP-415-click-after-cancel.md`, no click after a gesture that was taken out while the pointer was down. The proposed line has not been run: write the failing test first, for the pane in Chromium and Firefox, and try the lasso and the pen, which cancel that way.",
-        "The developer tools estimate how much is written. `plan/icr/WP-409-writer-counts.md` is accepted: the writer logs its counts in development builds, and `packages/devtools/src/panel/frame-meter.ts` shows them where they come.",
         "With `wlHistory` alone each key typed into a field of a node is one step of the undo. `joinFieldEdits` of `@wireloom/plugins/forms` joins them, and has to be asked for with `[historyGroup]`. Consider it as part of the default of the history, whose own code is the better place for it then (`plan/reports/WP-410.md`).",
         "`packages/layout/src/journey.ts` and `packages/plugins/animation/node-animation.ts` do the same: a live transaction stepped by the clock, that others can take over. Let them share one internal mover of nodes; the differences to settle are in `plan/reports/WP-417.md`. Neither can finish when the flow is destroyed before its caller.",
-        "A page with a strict Content-Security-Policy refuses the static `style` attributes in the templates of the primitives and the kit; the list is in `plan/icr/WP-414-style-attributes.md`. Turn them into rules of `base.css` or style bindings, together with WP-312, because `application` is close to its size limit. Then `style-src-attr` can go from the test and from `docs/guides/plugins/elements.md`.",
-        "The rules for an edit of an agent (which handle an edge gets, how far a node moves) exist twice: in `packages/primitives/agent-tools` and in `packages/plugins/ag-ui`. Export them once, marked `@internal` (`plan/icr/WP-418-shared-edit-rules.md`).",
         "`edgePoint.focus` is a command without a tool, against the rule that every command is one: it moves the keyboard focus of the person at the page. Decide in the review whether ADR-0017 names that exception, or whether such a command gets a description and is never exposed.",
         "Decide before the first release whether `workerRouter()` and `serveRouter()` get an entry point of their own (about 420 B less for everybody else). The bundle of the routing has 15 B left (`plan/reports/WP-405.md`).",
         "`AutoPan` is not public, so a lasso that replaces the marquee does not pan at the edge (`plan/reports/WP-412.md`). Decide in the API review."
@@ -6751,7 +6743,7 @@
           "upstream": "onNodesChange",
           "angular": "(nodeChanges)",
           "wp": "WP-100",
-          "note": "Emits a mutable `NodeChangeset` before it is applied; `(nodesChange)` is the model output and carries the new array."
+          "note": "Emits a mutable `NodeChangeset` before it is applied; `(nodesChange)` is the model output and carries the new array. Deviates: ADR-0033, 3."
         },
         {
           "upstream": "onEdgesChange",
@@ -6763,7 +6755,7 @@
           "upstream": "onError",
           "angular": "(flowError)",
           "wp": "WP-100",
-          "note": "Renamed so it cannot shadow the native `error` event."
+          "note": "Renamed so it cannot shadow the native `error` event. Deviates: ADR-0033, 1."
         },
         {
           "upstream": "nodeOrigin",
@@ -7123,7 +7115,7 @@
           "upstream": "edgesReconnectable",
           "angular": "[edgesReconnectable]",
           "wp": "WP-131",
-          "note": "Defaults to `false` (upstream `true`): React enables reconnecting only when `onReconnect` is passed, and Angular cannot detect a listener."
+          "note": "Defaults to `false` (upstream `true`): React enables reconnecting only when `onReconnect` is passed, and Angular cannot detect a listener. Deviates: ADR-0033, 5."
         },
         {
           "upstream": "reconnectRadius",
@@ -7273,7 +7265,7 @@
           "upstream": "onSelectionChange",
           "angular": "(selectionChange)",
           "wp": "WP-140",
-          "note": ""
+          "note": "Deviates: ADR-0033, 11, 35."
         },
         {
           "upstream": "onSelectionStart",
@@ -7411,7 +7403,7 @@
           "upstream": "fitView",
           "angular": "[fitView]",
           "wp": "WP-160",
-          "note": ""
+          "note": "Deviates: ADR-0033, 49, 50, 53."
         },
         {
           "upstream": "fitViewOptions",
@@ -7429,7 +7421,7 @@
           "upstream": "attributionPosition",
           "angular": "[attributionPosition]",
           "wp": "WP-180",
-          "note": ""
+          "note": "Deviates: ADR-0033, 66."
         },
         {
           "upstream": "proOptions",
@@ -7549,7 +7541,7 @@
           "upstream": "vue: isConnectable as a number or function on a handle",
           "angular": "a `canConnect` guard",
           "wp": "WP-130",
-          "note": "Connection limits per port are the ports plugin (WP-410)."
+          "note": "Connection limits per port are the ports plugin (WP-410). Deviates: ADR-0033, 12."
         },
         {
           "upstream": "vue: viewportChangeStart / viewportChangeEnd events",
@@ -7711,7 +7703,7 @@
           "upstream": "domAttributes",
           "angular": "domAttributes",
           "wp": "WP-110",
-          "note": ""
+          "note": "Deviates: ADR-0033, 17, 18."
         },
         {
           "upstream": "className",
@@ -7873,7 +7865,7 @@
           "upstream": "domAttributes",
           "angular": "domAttributes",
           "wp": "WP-120",
-          "note": ""
+          "note": "Deviates: ADR-0033, 17, 18."
         },
         {
           "upstream": "pathOptions",
@@ -7964,7 +7956,7 @@
           "upstream": "changeParent",
           "angular": "changeParent",
           "wp": "WP-101",
-          "note": ""
+          "note": "Deviates: ADR-0033, 20."
         },
         {
           "upstream": "getNodesBounds",
@@ -8078,7 +8070,7 @@
           "upstream": "fitView",
           "angular": "fitView",
           "wp": "WP-160",
-          "note": ""
+          "note": "Deviates: ADR-0033, 49, 50, 53."
         },
         {
           "upstream": "fitBounds",
@@ -8162,7 +8154,7 @@
           "upstream": "vue: updateConnection / cancelConnection",
           "angular": "the connect gesture; its cancel",
           "wp": "WP-130",
-          "note": ""
+          "note": "Deviates: ADR-0033, 13."
         },
         {
           "upstream": "vue: panBy",
@@ -8186,7 +8178,7 @@
           "upstream": "vue: setState / reset",
           "angular": "inputs, and `inject(FlowOptions)`",
           "wp": "WP-100",
-          "note": ""
+          "note": "Deviates: ADR-0033, 14."
         },
         {
           "upstream": "vue: updateNodeInternals / updateNodeDimensions",
@@ -8337,19 +8329,19 @@
           "upstream": "experimental_useOnNodesChangeMiddleware",
           "angular": "injectChangeInterceptor(fn)",
           "wp": "WP-100",
-          "note": "One interceptor sees node and edge changes of a transaction together; also `withChangeInterceptors()`."
+          "note": "One interceptor sees node and edge changes of a transaction together; also `withChangeInterceptors()`. Deviates: ADR-0033, 8."
         },
         {
           "upstream": "experimental_useOnEdgesChangeMiddleware",
           "angular": "injectChangeInterceptor(fn)",
           "wp": "WP-100",
-          "note": "Same function as for nodes."
+          "note": "Same function as for nodes. Deviates: ADR-0033, 8."
         },
         {
           "upstream": "useReactFlowStoreApi",
           "angular": "injectFlowRuntime()",
           "wp": "WP-100",
-          "note": "Advanced: the runtime contracts as one object. Each is also injectable by its class."
+          "note": "Advanced: the runtime contracts as one object. Each is also injectable by its class. Deviates: ADR-0033, 9."
         },
         {
           "upstream": "useOptionsStore",
@@ -8523,7 +8515,7 @@
           "upstream": "svelte: EdgeLabel",
           "angular": "<wl-edge-label>",
           "wp": "WP-121",
-          "note": ""
+          "note": "Deviates: ADR-0033, 57, 58."
         },
         {
           "upstream": "svelte: EdgeReconnectAnchor",
@@ -8553,13 +8545,13 @@
           "upstream": "Background",
           "angular": "<wl-background>",
           "wp": "WP-201",
-          "note": "Entry point `@wireloom/core/background`."
+          "note": "Entry point `@wireloom/core/background`. Deviates: ADR-0033, 60, 61."
         },
         {
           "upstream": "Controls, ControlButton",
           "angular": "<wl-controls>, <wl-control-button>",
           "wp": "WP-202",
-          "note": "Entry point `@wireloom/core/controls`."
+          "note": "Entry point `@wireloom/core/controls`. Deviates: ADR-0033, 62, 63."
         },
         {
           "upstream": "MiniMap, MiniMapNode",
@@ -8577,13 +8569,13 @@
           "upstream": "NodeToolbar",
           "angular": "<wl-node-toolbar>",
           "wp": "WP-205",
-          "note": "Entry point `@wireloom/core/node-toolbar`."
+          "note": "Entry point `@wireloom/core/node-toolbar`. Deviates: ADR-0033, 58, 59."
         },
         {
           "upstream": "EdgeToolbar",
           "angular": "<wl-edge-toolbar>",
           "wp": "WP-206",
-          "note": "Entry point `@wireloom/core/edge-toolbar`."
+          "note": "Entry point `@wireloom/core/edge-toolbar`. Deviates: ADR-0033, 58, 59."
         }
       ]
     },
@@ -8607,7 +8599,7 @@
           "upstream": "Handle: onConnect",
           "angular": "(connect)",
           "wp": "WP-125",
-          "note": ""
+          "note": "Deviates: ADR-0033, 26."
         },
         {
           "upstream": "svelte: Handle: ondisconnect",
@@ -8736,7 +8728,13 @@
           "note": ""
         },
         {
-          "upstream": "svelte: Controls: before, after",
+          "upstream": "svelte: Controls: before",
+          "angular": "[wlControlsBefore]",
+          "wp": "WP-202",
+          "note": ""
+        },
+        {
+          "upstream": "svelte: Controls: after",
           "angular": "projected content",
           "wp": "WP-202",
           "note": ""
@@ -8763,7 +8761,7 @@
           "upstream": "MiniMap: nodeColor, nodeStrokeColor, nodeBorderRadius, nodeStrokeWidth, nodeComponent, bgColor, maskColor, maskStrokeColor, maskStrokeWidth, position, pannable, zoomable, inversePan, zoomStep, offsetScale, width, height, ariaLabel",
           "angular": "inputs of the same name",
           "wp": "WP-203",
-          "note": ""
+          "note": "Deviates: ADR-0033, 65."
         },
         {
           "upstream": "MiniMap: nodeClassName",
@@ -8793,7 +8791,7 @@
           "upstream": "MiniMapNode: id, x, y, width, height, color, borderRadius, strokeColor, strokeWidth, shapeRendering, selected, onClick",
           "angular": "the context of `wlMiniMapNode`",
           "wp": "WP-203",
-          "note": ""
+          "note": "Deviates: ADR-0033, 15, 64."
         },
         {
           "upstream": "svelte: MiniMapNode: nodeComponent",
@@ -11843,6 +11841,7 @@
             "The same holds when the parent component wrote its bound signal and change detection has not run yet: a programmatic read reconciles the pending array input on demand.",
             "No signal is written inside a `computed` or while a template executes; the transaction is the only writer of node state."
           ],
+          "notes": "Against the second criterion in part: a `[(nodes)]` binding reaches the state in change detection, so a programmatic read between the write of the parent and that pass sees the older array (ADR-0021).",
           "parity": [],
           "wp": "WP-101",
           "epic": "entity-state",
@@ -13121,6 +13120,7 @@
             "Changing one node re-executes one node view; adding a node creates one view; removing a node destroys one (render counters).",
             "The id list keeps its identity while no node is added, removed or reordered, so a moving node does not re-diff the loop."
           ],
+          "notes": "The one view holds for the flow. A component that binds `[(nodes)]` gets a new array, so its own template runs again for every node it lists (ADR-0028).",
           "parity": [],
           "wp": "WP-110",
           "epic": "nodes",
@@ -13245,6 +13245,7 @@
             "With `wlDragHandle` on an element inside a node, or a selector in the node field `dragHandle`, only a press on that element starts a drag.",
             "A press inside an `wlNoDrag` boundary, or on an input, a text area or an editable element, never starts a drag."
           ],
+          "notes": "Against the third criterion for an input: a press on an input drags its node, as upstream, unless it carries `wlNoDrag` or `nodrag` (ADR-0025, point 7).",
           "parity": [
             "nodes.spec.ts › Nodes › dragging › draggable=false prevents dragging",
             "nodes.spec.ts › Nodes › dragging › custom drag handle works"
@@ -13340,6 +13341,7 @@
             "A drag that starts on a node never fires the selection drag outputs, even when it moves a whole selection.",
             "Start fires once after the threshold is crossed, and stop fires once however the gesture ends."
           ],
+          "notes": "Against the last criterion for a drag that ends by a cancel or by the removal of the node: no stop event fires, as upstream. `InteractionState.dragging` tells when the drag is over.",
           "parity": [],
           "wp": "WP-111",
           "epic": "dragging",
@@ -15098,6 +15100,7 @@
             "Render order follows template order: reordering the list reorders the nodes.",
             "A declared node with `parentId` is positioned relative to its parent and moves with it, as on the sub-flow example page."
           ],
+          "notes": "The second criterion holds for the order on the page. `NodesState.ids()` keeps the order in which the nodes arrived.",
           "parity": [],
           "wp": "WP-190",
           "epic": "declarative-authoring",
@@ -15313,6 +15316,7 @@
             "The report gives the size of the description for graphs of 10, 100 and 1,000 nodes, in characters and in tokens, with and without paging and filters.",
             "The report decides which results are marked as untrusted content, with the reason."
           ],
+          "notes": "The token counts are a lower bound: the request for a tokenizer (`WP-017-tokenizer`) was declined, so no dependency counts them exactly.",
           "parity": [],
           "wp": "WP-017",
           "epic": "agents",
@@ -15614,6 +15618,7 @@
             "Constructing the service on the server platform touches no browser global and registers nothing.",
             "The descriptions and schemas of the built-in tools are part of the API golden, so changing one is a visible API change."
           ],
+          "notes": "The texts and schemas have a golden of their own, `packages/primitives/agent-tools/catalogue.snap.txt`, and not one in `api/`, which records types only.",
           "parity": [],
           "wp": "WP-195",
           "epic": "agents",
@@ -16291,7 +16296,7 @@
           "parity": [
             "background.spec.ts › Background"
           ],
-          "notes": "Upstream skips this spec for Svelte Flow, whose background has no offset yet; the Angular component follows React Flow. React Flow gives every flow without an `id` the id `1`, so two such flows share one pattern id.",
+          "notes": "Upstream skips this spec for Svelte Flow, whose background has no offset yet; the Angular component follows React Flow. React Flow gives every flow without an `id` the id `1`, so two such flows share one pattern id. The pattern id has the format of upstream, so a numbered flow and a background with a number as its id can still give the same one.",
           "wp": "WP-201",
           "epic": "additional-components",
           "sentence": "As an application developer, I want to stack backgrounds in one flow, and to have several flows on a page that each paint their own pattern, so that I can lay a fine grid over a coarse one, and no flow ever paints with the pattern of another."
@@ -16453,7 +16458,7 @@
           "acceptance": [
             "The kernel `minimap` functions return the view box from the node bounds and the viewport, the scale between minimap and flow, and the viewport that results from a pan or a zoom on the minimap.",
             "They agree with the arithmetic of upstream `XYMinimap` on generated input.",
-            "The minimap pan and zoom gestures are registered with the `InputPipeline` only while a pannable or zoomable minimap exists.",
+            "The minimap gestures are registered with the `InputPipeline`: the pan only while a pannable minimap exists, and the one of the wheel while there is a minimap, because the page does not scroll under it either way.",
             "They take part in arbitration like every other gesture and can be replaced or removed with `withGestures()`."
           ],
           "parity": [],

@@ -2,7 +2,7 @@ import { ApplicationRef, Component, ViewEncapsulation, signal } from '@angular/c
 import { bootstrapApplication, provideClientHydration, type BootstrapContext } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
 import { Wireloom, type Edge, type Node } from '@wireloom/core';
-import { WlFreehand, WlLasso, freehandNodeTypes } from './public-api';
+import { WlFreehand, WlLasso } from './public-api';
 import { strokeNode } from './stroke';
 
 const stroke = strokeNode(
@@ -23,7 +23,6 @@ const stroke = strokeNode(
     lassoMode="complement"
     [wlFreehand]="pen()"
     style="display: block; width: 400px; height: 600px"
-    [nodeTypes]="nodeTypes"
     [(nodes)]="nodes"
     [(edges)]="edges"
   />`,
@@ -32,7 +31,6 @@ const stroke = strokeNode(
 })
 class App {
   readonly pen = signal(false);
-  readonly nodeTypes = freehandNodeTypes;
   readonly nodes = signal<Node[]>([{ id: 'a', position: { x: 100, y: 100 }, data: { label: 'A' } }, stroke]);
   readonly edges = signal<Edge[]>([]);
 }

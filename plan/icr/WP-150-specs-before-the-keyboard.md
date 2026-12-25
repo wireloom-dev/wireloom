@@ -1,6 +1,6 @@
 # WP-150: three specs describe the flow before it had a keyboard
 
-Status: accepted
+Status: done
 Requested by: agent-150 on 2026-12-23
 Blocks: a green `pnpm verify` on this branch
 
@@ -52,3 +52,5 @@ Nothing waits. The eight tests fail on the branch.
 ## Outcome
 
 Accepted 2026-12-24 as proposed.
+
+Done, checked in the review of WP-310: see `packages/core/src/lib/portals/portals.spec.ts`.

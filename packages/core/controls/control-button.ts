@@ -1,11 +1,13 @@
 import { Component, ViewEncapsulation, booleanAttribute, computed, inject, input } from '@angular/core';
-import { FlowCommands } from '@wireloom/primitives';
+import type { StyleDeclarations } from '@wireloom/kernel';
+import { FlowCommands, toDeclarations } from '@wireloom/primitives';
 
 /**
  * A button that looks like the ones of the controls. With a command it runs it, and it is disabled
  * while the command cannot run. Without one it is a plain button: listen to `(click)`.
  *
- * Its element takes no room, so a class or a style for the button has no effect on it.
+ * `class` and `style` go to the button. Its own element takes no room, so `[class.name]` and `[style.name]`, which
+ * Angular writes there, have no effect.
  *
  * @example
  * ```html
@@ -16,7 +18,8 @@ import { FlowCommands } from '@wireloom/primitives';
   selector: 'wl-control-button',
   template: `<button
     type="button"
-    class="angular-flow__controls-button"
+    [class]="classes()"
+    [style]="declarations()"
     [disabled]="unavailable()"
     [attr.aria-label]="label()"
     [attr.title]="label()"
@@ -26,9 +29,15 @@ import { FlowCommands } from '@wireloom/primitives';
   </button>`,
   encapsulation: ViewEncapsulation.None,
   // The button is the flex item of the controls, as upstream.
-  host: { style: 'display: contents' },
+  host: { '[style.display]': '"contents"' },
 })
 export class ControlButton {
+  /** Classes for the button. */
+  readonly class = input<string>();
+
+  /** Styles of the button, as a string or by name. */
+  readonly style = input<StyleDeclarations>();
+
   /** The id of the command the button runs. */
   readonly command = input<string>();
 
@@ -47,6 +56,11 @@ export class ControlButton {
 
   // A button without a command works outside a flow too; one with a command is disabled there.
   private readonly commands = inject(FlowCommands, { optional: true });
+
+  /** `class` behind the class of upstream. */
+  protected readonly classes = computed(() => `angular-flow__controls-button ${this.class() ?? ''}`);
+  /** `style` as CSS declarations. */
+  protected readonly declarations = computed(() => toDeclarations(this.style()));
 
   /** Whether the button cannot be pressed. */
   protected readonly unavailable = computed(() => {

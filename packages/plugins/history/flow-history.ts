@@ -28,7 +28,7 @@ export interface FlowHistory {
  * Decides whether a transaction becomes a step.
  *
  * It is not asked about what is never a step: what undo and redo did themselves, what another participant did
- * (origin `remote`), and the sizes the browser has found out. For a transaction that only selects, the answer
+ * (origin `remote`), what a plugin has computed from the state (origin `derived`), and the sizes the browser has found out. For a transaction that only selects, the answer
  * says whether undo restores that selection together with the step around it.
  *
  * @param transaction - look at `meta.origin` and `meta.label`

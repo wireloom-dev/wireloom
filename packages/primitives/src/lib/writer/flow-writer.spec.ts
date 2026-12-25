@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Edge, Node } from '@wireloom/kernel';
-import { FlowTransactions, FlowWriter, NodesState, EdgesState, FlowOptions } from '../contracts';
+import { FlowDiagnostics, FlowTransactions, FlowWriter, NodesState, EdgesState, FlowOptions } from '../contracts';
 import { WlEdge, WlEdgeView } from '../edge';
 import { WlFlow } from '../flow';
 import { WlNode, WlNodeView } from '../node';
@@ -138,6 +138,7 @@ async function page() {
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   also = () => undefined;
   writes.take();
 });
@@ -167,6 +168,26 @@ describe('what a change writes (one writer per flow)', () => {
         edges.updateEdge('e7', { animated: true });
       }),
     ).toEqual({ e7: 1 });
+  });
+
+  it('is told to the debug log in development, as two numbers', async () => {
+    const { after, elements } = await page();
+    const log = vi.spyOn(elements().injector.get(FlowDiagnostics), 'log');
+    await after(({ nodes }) => {
+      nodes.updateNode('n5', { position: { x: 1, y: 2 } });
+    });
+    expect(log.mock.calls.filter(([topic]) => topic === 'written')).toEqual([['written', 1, 2]]);
+  });
+
+  it('is written and told to nobody in production', async () => {
+    vi.stubGlobal('ngDevMode', false);
+    const { after, elements, place } = await page();
+    const log = vi.spyOn(elements().injector.get(FlowDiagnostics), 'log');
+    await after(({ nodes }) => {
+      nodes.updateNode('n5', { position: { x: 1, y: 2 } });
+    });
+    expect(place('n5')).toBe('translate(1px, 2px)');
+    expect(log.mock.calls.filter(([topic]) => topic === 'written')).toEqual([]);
   });
 
   it('is what hangs below a parent too', async () => {

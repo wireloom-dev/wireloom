@@ -1,6 +1,6 @@
 # WP-304: `selectionChange` in the order of the arrays
 
-Status: accepted
+Status: done
 Requested by: agent-304 on 2026-12-24
 Blocks: nothing in WP-304: the difference is recorded with this request as its reference (US-304-08)
 
@@ -43,3 +43,5 @@ Tried here together with the other requests of WP-304 and taken back: `ng test p
 ## Outcome
 
 Accepted 2026-12-24. Applied with a pass over the ids only when more than one element is selected (`utils/in-order.ts`, which the start of a drag uses too). Measured at 5,000 nodes on a busy machine: a pass takes 0.2 to 0.6 ms, and a marquee step that changes the selection 11 to 26 ms with or without it. It does not show in the noise, so there is no sorting. Test: `selection.spec.ts`, tells of the elements in the order of the arrays.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/utils/in-order.ts`.

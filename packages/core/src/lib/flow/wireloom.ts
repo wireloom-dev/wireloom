@@ -17,6 +17,7 @@ import {
   WlFlow,
   WlPortalOutlet,
   injectConnection,
+  injectExtensions,
   type ProOptions,
   type WireloomInstance,
 } from '@wireloom/primitives';
@@ -30,7 +31,7 @@ import { Pane } from '../pane/pane';
 import { NodesSelection } from '../selection/nodes-selection';
 import { SelectionBox } from '../selection/selection-box';
 import { ConnectionLineRegistry } from '../types/connection-line-registry';
-import { EdgeTypeRegistry, NodeTypeRegistry, type EdgeTypes, type NodeTypes } from '../types/type-registry';
+import { EdgeTypeRegistry, NODE_TYPES, NodeTypeRegistry, type EdgeTypes, type NodeTypes } from '../types/type-registry';
 import { FlowRenderer } from '../viewport/flow-renderer';
 import { FlowViewport } from '../viewport/flow-viewport';
 
@@ -337,7 +338,8 @@ export class Wireloom<N extends Node = Node, E extends Edge = Edge> implements O
   }
 
   constructor() {
-    inject(NodeTypeRegistry).connect(this.nodeTypes);
+    const provided = injectExtensions(NODE_TYPES);
+    inject(NodeTypeRegistry).connect(computed(() => Object.assign({}, ...provided, this.nodeTypes()) as NodeTypes));
     inject(EdgeTypeRegistry).connect(this.edgeTypes);
     inject(ConnectionLineRegistry).connect(this.connectionLineComponent);
     const destroyRef = inject(DestroyRef);

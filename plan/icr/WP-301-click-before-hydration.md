@@ -1,6 +1,6 @@
 # WP-301: a click on a node before hydration is lost
 
-Status: accepted
+Status: done
 Requested by: agent-301 on 2026-12-24
 Blocks: US-301-04 (event replay), US-311-02
 
@@ -54,3 +54,5 @@ Dispatch a new click on the same element: every listener of the application woul
 ## Outcome
 
 Accepted 2026-12-24, as proposed. The check of the phase is in `InputPipeline.replay()`, which ignores every other click. ADR-0014 says why there is a second listener.
+
+Done, checked in the review of WP-310: see `packages/primitives/src/lib/input/default-input-pipeline.ts`.

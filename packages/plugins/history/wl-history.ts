@@ -183,7 +183,7 @@ export class WlHistory implements FlowHistory {
 
   private record(transaction: CommittedTransaction): void {
     const { origin } = transaction.meta;
-    if (origin === 'history' || origin === 'remote' || isMeasurement(transaction)) return;
+    if (['history', 'remote', 'derived'].includes(origin) || isMeasurement(transaction)) return;
     if (this.historyFilter()?.(transaction) === false) return;
 
     if (!isVisible(transaction)) {

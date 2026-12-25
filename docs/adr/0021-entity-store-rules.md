@@ -25,7 +25,7 @@ Also settled:
 
 - **Undo of a field that was not there** (found by WP-022). An `update` change can name fields to remove (`unset`), and the inverse of a write that added a field uses it. Undo no longer replaces the node, so a change somebody else made to another field in between survives.
 - **Write-back** happens at most once per frame while a transaction is live, and at its commit.
-- **Directive source.** An entity exists as long as its directive. `position`, `selected`, `width` and `height` of a node and `selected` of an edge are written to the directive; an `add`, a `remove` and every other change reach the application through the changeset only. `arrayConnected` tells which of the two a flow has.
+- **Directive source.** An entity exists as long as its directive. `position`, `selected`, `width` and `height` of a node and `selected` of an edge are written to the directive; an `add`, a `remove` and every other change reach the application through the changeset only. `arrayConnected` tells which of the two a flow has, and `NodesState.isDeclared(id)` which of the two a node is.
 
 ## Context
 

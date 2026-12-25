@@ -1,6 +1,6 @@
 # WP-333: a browser suite for the pages of the examples
 
-Status: accepted
+Status: done
 Requested by: agent-333 on 2026-12-24
 Blocks: "a smoke test per example ... without hydration errors when served through the SSR fixture. The smoke tests run in CI with the examples job" (WP-333, US-333-05; the same sentence is in the briefs of the other example groups)
 
@@ -227,3 +227,5 @@ browser, and against a development build of the page.
 ## Outcome
 
 Accepted 2026-12-24: one suite, `e2e/examples`, with a spec for each group of examples. It is set up on the branch `chore/examples-suite`; each group owns its own spec. Hydration behind a real server is for the fixture of WP-301.
+
+Done, checked in the review of WP-310: see `e2e/examples/playwright.config.ts`.

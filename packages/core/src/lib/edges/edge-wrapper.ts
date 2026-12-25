@@ -12,15 +12,22 @@ import {
 import {
   errorMessages,
   getMarkerId,
-  type DomAttributes,
   type Edge,
   type EdgeEndpoints,
   type EdgeMarkerType,
   type HandleType,
   type Position,
 } from '@wireloom/kernel';
-import { WlEdgeView, WlReconnectAnchor, type Unregister } from '@wireloom/primitives';
-import { interactionWidthOf, toCssDeclarations } from './edge-inputs';
+import {
+  WlEdgeView,
+  WlReconnectAnchor,
+  toDeclarations,
+  type Declarations,
+  type Unregister,
+} from '@wireloom/primitives';
+import type { AttributeValues } from '../handle/attribute-writer';
+import { toAttributes } from '../nodes/node-attributes';
+import { interactionWidthOf } from './edge-inputs';
 import { EdgeSurroundings, type EdgeLook } from './edge-surroundings';
 import { EdgeText } from './edge-text';
 import { EdgeView } from './edge-view';
@@ -45,8 +52,8 @@ interface Appearance {
   /** The ends that may be moved. */
   readonly ends: Edge['reconnectable'];
   readonly classes: string;
-  readonly attributes: DomAttributes;
-  readonly style: ReturnType<typeof toCssDeclarations>;
+  readonly attributes: AttributeValues;
+  readonly style: '' | Declarations | undefined;
   readonly markerStart: string | null;
   readonly markerEnd: string | null;
   /** The width of the invisible path. 0 for an edge that has none. */
@@ -81,7 +88,7 @@ function appearanceOf(edge: Edge, look: EdgeLook, settings: Settings): Appearanc
     ends,
     classes: classesOf(edge, look.type, false, settings),
     attributes: attributesOf(edge, settings),
-    style: toCssDeclarations(edge.style),
+    style: edge.style && toDeclarations(edge.style),
     markerStart: markerUrl(edge.markerStart, settings.flowId),
     markerEnd: markerUrl(edge.markerEnd, settings.flowId),
     width,
@@ -197,11 +204,11 @@ function classesOf(edge: Edge, type: string, isUpdating: boolean, { noPanClass, 
   return names;
 }
 
-function attributesOf(edge: Edge, settings: Settings): DomAttributes {
+function attributesOf(edge: Edge, settings: Settings): AttributeValues {
   const { id, source, target, ariaLabel, ariaRole, domAttributes } = edge;
   const focusable = edge.focusable ?? settings.focusable;
-  const attributes: DomAttributes = {
-    tabindex: focusable ? 0 : null,
+  const attributes: AttributeValues = {
+    tabindex: focusable ? '0' : null,
     role: ariaRole ?? (focusable ? 'group' : 'img'),
     'aria-roledescription': 'edge',
     'data-id': id,
@@ -210,5 +217,5 @@ function attributesOf(edge: Edge, settings: Settings): DomAttributes {
     'aria-label': ariaLabel === undefined || ariaLabel === '' ? `Edge from ${source} to ${target}` : ariaLabel,
     'aria-describedby': focusable ? `angular-flow__edge-desc-${settings.flowId}` : null,
   };
-  return domAttributes ? Object.assign(attributes, domAttributes) : attributes;
+  return domAttributes ? Object.assign(attributes, toAttributes(domAttributes)) : attributes;
 }

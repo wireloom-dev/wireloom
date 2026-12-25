@@ -1,6 +1,6 @@
 # WP-421: the benchmark runs with the canvas edge layer
 
-Status: accepted
+Status: done
 Requested by: agent-421 on 2026-12-24
 Blocks: US-421-01, "the benchmarks of WP-302 run with this layer"
 
@@ -20,4 +20,7 @@ A second name beside the stand-in: its numbers mean nothing, and somebody would 
 Done on this branch, as agreed in advance with the integrator. `check-ownership` names these three files.
 
 ## Outcome
+
 Accepted in advance by the integrator, in the task of WP-421.
+
+Done, checked in the review of WP-310: see `apps/bench/src/app/app.config.ts`.

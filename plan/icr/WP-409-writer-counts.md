@@ -1,6 +1,6 @@
 # WP-409: the writer says how much it has written
 
-Status: accepted
+Status: done
 Requested by: agent-409 on 2026-12-24
 Blocks: nothing. US-409-03 is met with numbers that are worked out from the transactions
 
@@ -39,3 +39,5 @@ The panel shows the numbers from the transactions.
 ## Outcome
 
 Accepted, for development builds only. It waits for the second round on speed, which changes the writer (`perf/second-round`), and is on the list of WP-310 with the line in the panel that uses it.
+
+Done 2026-12-24 in WP-310 as proposed. The diagnostics are injected where the line is written, so nothing of it is left in production, and the panel no longer works the numbers out.

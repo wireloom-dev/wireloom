@@ -30,6 +30,8 @@ export function minimapNodeOf(part: FlowPart): string | undefined {
 export interface MiniMapControl {
   /** Whether an event is about this minimap and not about another one of the flow. */
   owns(event: Event): boolean;
+  /** Whether the wheel zooms. */
+  zoomable(): boolean;
   /** Its scale and its options, and the limits of the flow. */
   moveOptions(): MiniMapMoveOptions;
 }
@@ -89,7 +91,7 @@ export class MiniMapPan implements FlowGesture {
   }
 }
 
-/** The wheel over a minimap zooms the viewport around its centre. */
+/** The wheel over a minimap zooms the viewport around its centre, or does nothing. The page never scrolls or zooms. */
 export class MiniMapZoom implements FlowGesture {
   readonly name = 'minimap-zoom';
   readonly priority = gesturePriorities['minimap-zoom'];
@@ -103,8 +105,9 @@ export class MiniMapZoom implements FlowGesture {
   wheel(sample: WheelSample): boolean {
     const minimap = minimapAt(this.minimaps, sample.target, sample.event);
     if (!minimap) return false;
-    // At the limit too: the page would start to scroll under the pointer.
+    // Whatever comes of it, as d3-zoom does upstream, which listens on the minimap in any case.
     sample.preventDefault();
+    if (!minimap.zoomable()) return true;
     const before = untracked(this.viewport.viewport);
     const next = zoomByMiniMap(before, sample, minimap.moveOptions(), this.isMac);
     if (next !== before) {

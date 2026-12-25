@@ -1,6 +1,6 @@
 # WP-412: the names of the lasso package in the glossary
 
-Status: accepted
+Status: done
 Requested by: agent-412 on 2026-12-24
 Blocks: nothing
 
@@ -29,3 +29,5 @@ Nothing waits.
 ## Outcome
 
 Accepted as proposed. The names are in the glossary.
+
+Done, checked in the review of WP-310: see `docs/architecture/glossary.md`.
