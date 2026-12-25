@@ -8,7 +8,7 @@ import {
   input,
   inputBinding,
   reflectComponentType,
-  type OnChanges,
+  type DoCheck,
   type Signal,
   type Type,
 } from '@angular/core';
@@ -85,13 +85,15 @@ for (const name of names) {
  * way hydration finds the elements of the server again (ADR-0019, finding 4).
  */
 @Directive({ selector: 'ng-container[wlKitNodeHost]' })
-export class NodeHost implements OnChanges {
+export class NodeHost implements DoCheck {
   private readonly container = inject(ViewContainerRef);
   private readonly injector = inject(Injector);
   private readonly view = inject(WlNodeView);
 
   /** What to show. */
   readonly wlKitNodeHost = input.required<TemplateRef<unknown> | Type<unknown>>();
+
+  private shown: TemplateRef<unknown> | Type<unknown> | undefined;
 
   constructor() {
     if (ngDevMode) {
@@ -109,10 +111,12 @@ export class NodeHost implements OnChanges {
     }
   }
 
-  /** Shows it, instead of what was here before. */
-  ngOnChanges(): void {
-    this.container.clear();
+  /** Shows it, instead of what was here before. Not `ngOnChanges`, for which Angular notes the input of every node. */
+  ngDoCheck(): void {
     const look = this.wlKitNodeHost();
+    if (look === this.shown) return;
+    this.shown = look;
+    this.container.clear();
     if (look instanceof TemplateRef) {
       this.container.createEmbeddedView(look, new TemplateContext(this.view.context), { injector: this.injector });
       return;

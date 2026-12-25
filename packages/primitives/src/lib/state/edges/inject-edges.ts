@@ -10,6 +10,7 @@ import { EdgesState } from '../../contracts';
 import { NODE_ID } from '../../tokens';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
+import { dataViews } from '../../utils/data-views';
 import { injectInFlow } from '../../utils/inject-in-flow';
 import { shallowEqual } from '../../utils/shallow-equal';
 import { sameItems } from '../../utils/equality';
@@ -68,22 +69,12 @@ export function injectEdgesData<EdgeType extends Edge = Edge>(
 /** Both forms. */
 export function injectEdgesData(ids: MaybeSignal<string | readonly string[]>): Signal<unknown> {
   const edges = injectInFlow(EdgesState);
-  const view = (id: string): EdgeDataView | undefined => {
+  return dataViews(ids, (id): EdgeDataView | undefined => {
     const edge = edges.edge(id);
     if (!edge) return undefined;
     const { source, target, type, data } = edge;
     return { id, ...(type !== undefined && { type }), source, target, ...(data && { data }) };
-  };
-  return computed(
-    () => {
-      const wanted = readMaybeSignal(ids);
-      return typeof wanted === 'string' ? view(wanted) : wanted.flatMap((id) => view(id) ?? []);
-    },
-    {
-      equal: (a: unknown, b: unknown) =>
-        Array.isArray(a) && Array.isArray(b) ? sameItems<unknown>(a, b, shallowEqual) : shallowEqual(a, b),
-    },
-  );
+  });
 }
 
 /**

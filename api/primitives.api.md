@@ -55,6 +55,7 @@ import { NodeHandleBounds } from '@wireloom/kernel';
 import { NodeOrigin } from '@wireloom/kernel';
 import { OnChanges } from '@angular/core';
 import { OnConnectStartParams } from '@wireloom/kernel';
+import { OnDestroy } from '@angular/core';
 import { OnInit } from '@angular/core';
 import { OutputEmitterRef } from '@angular/core';
 import { PanelPosition } from '@wireloom/kernel';
@@ -1750,6 +1751,7 @@ export abstract class SpatialService {
     abstract edgesAt(point: Readonly<XYPosition>, tolerance: number): readonly string[];
     abstract edgesIn(rect: Rect): readonly string[];
     abstract handlesNear(point: Readonly<XYPosition>, radius: number): readonly HandleBounds[];
+    abstract readonly nodeFilter: WritableSignal<(ids: Signal<readonly string[]>) => readonly string[]>;
     abstract readonly nodeIndex: SpatialIndex<InternalNode>;
     abstract nodesAt(point: Readonly<XYPosition>): readonly string[];
     abstract nodesIn(rect: Rect, partially?: boolean): readonly string[];
@@ -2668,7 +2670,7 @@ export class WlFlow<N extends Node_2 = Node_2, E extends Edge = Edge> {
 }
 
 // @public
-export class WlHandle implements OnInit, OnChanges {
+export class WlHandle implements DoCheck, OnDestroy {
     constructor();
     alsoWrite(write: (connection: HandleConnection) => void): void;
     readonly connectable: InputSignalWithTransform<boolean, unknown>;
@@ -2677,8 +2679,8 @@ export class WlHandle implements OnInit, OnChanges {
     get connection(): Signal<HandleConnection>;
     readonly id: InputSignalWithTransform<string | null, string | null | undefined>;
     readonly isValidConnection: InputSignal<IsValidConnection<Edge> | undefined>;
-    ngOnChanges(): void;
-    ngOnInit(): void;
+    ngDoCheck(): void;
+    ngOnDestroy(): void;
     readonly position: InputSignal<Position>;
     readonly type: InputSignal<HandleType>;
     // (undocumented)

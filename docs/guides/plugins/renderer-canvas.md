@@ -24,14 +24,14 @@ Measure your own flow before you decide. These are the milliseconds for one step
 
 And with as many nodes as edges, 5,000 of each, all of them in view:
 
-| Step | SVG | canvas | canvas, nodes as rectangles |
+| Step | SVG | canvas | canvas, nodes as pictures |
 |---|---|---|---|
 | Pan | 46 | 29 | 6.9 |
 | Zoom | 37 | 28 | 6.8 |
 | Drag a node with 20 edges | 46 | 31 | 15 |
 | Select everything | 228 | 153 | 194 |
 
-So it is worth it from about 1,000 edges. In a flow with thousands of nodes the nodes take most of the time, and there the rectangles described below help more than anything else. With a few hundred edges stay with SVG: nobody sees a difference, and there is nothing to load. Above about 20,000 edges, and in Firefox from about 5,000, look at [WebGL](/guides/plugins-renderer-webgl).
+So it is worth it from about 1,000 edges. In a flow with thousands of nodes the nodes take most of the time, and there the pictures described below help more than anything else. With a few hundred edges stay with SVG: nobody sees a difference, and there is nothing to load. Above about 20,000 edges, and in Firefox from about 5,000, look at [WebGL](/guides/plugins-renderer-webgl).
 
 The computer was a fast one (i9-10900KF, RTX 3080). Without a graphics card SVG can be the faster of the two, so measure there too. Take a difference of less than 20 % as none.
 
@@ -62,13 +62,49 @@ A canvas has nothing in it for a screen reader. So there is one tab stop in fron
 
 `messages` has the two texts of the tab stop, for another language.
 
-## Small nodes as rectangles
+## Small nodes as pictures
 
-Far away nobody can read a node, and thousands of them are what makes a large graph slow. With `levelOfDetail` a node below a zoom is a rectangle on the canvas:
+Far away nobody can read a node, and thousands of them are what makes a large graph slow. With `levelOfDetail` a node below a zoom is a picture on the canvas, a rectangle with a text, and its element is not in the page:
 
 ::sample plugins/renderer-canvas/app-config.ts
 
-It is off by itself, because a hidden node takes neither the pointer nor the focus: nobody can drag or select a node that far away. A selected node and the one with the focus stay as they are. The flow zooms out to 0.5 unless you give it another `minZoom`.
+The text is the `label` in the data of the node, unless you give a function for it. Below a zoom of 0.25 there is none.
+
+All nodes in view, with their edges, in milliseconds for one step of a pan. The memory is the one of the page's own objects:
+
+| | Pan before | Pan with pictures | Memory before | Memory with pictures |
+|---|---|---|---|---|
+| 10,000 nodes | 13 | 4 | 181 MB | 41 MB |
+| 10,000, `onlyRenderVisibleElements` | 84 | 42 | 193 MB | 57 MB |
+| 30,000 nodes | 42 | 11 | 537 MB | 117 MB |
+| 30,000, `onlyRenderVisibleElements` | 307 | 132 | 572 MB | 164 MB |
+
+Measured with Chromium on one fast computer (i9-10900KF, RTX 3080) that was limited to 14 of its 20 threads. Measure your own flow on the computers your users have.
+
+**This has a price, so it is off by itself.** Below the zoom you choose:
+
+- **A screen reader finds no nodes**, and the `Tab` key goes to none. If people need your diagram at that zoom without seeing it, do not use this.
+- **The search of the browser finds no text** in a node, and nobody can select or copy it.
+- **A picture takes no pointer.** A press on it moves the viewport, as beside it. Nobody can click it, drag it or start a connection at it.
+- **What is inside a node is destroyed** and made again when it comes back: the text in an input that is not in your data, the state of a component, a video. The toolbar of a node goes with it.
+- **An export of the whole diagram as an image** lacks the pictures. Zoom in before you call it.
+- The picture has the colours of the theme and nothing else of your own node: not its shape, its handles or its icons.
+
+What still works is everything that needs no element: the viewport, `fitView`, the minimap, the selection rectangle, moving a selection by its box, the keys for deleting, copying and undoing, changes of your data, and the edges.
+
+These nodes keep their elements at every zoom, and work as always:
+
+- the selected ones, up to 100. More than that are pictures with a wide border;
+- the one with the focus. Whoever types in a node goes on typing;
+- all of them while somebody drags a node. They go when the drag is over;
+- the ones at both ends of a connection somebody makes;
+- a node that has not been measured yet. It gets an element for a moment, and is a picture then.
+
+When the zoom goes above the limit again, eight nodes in a frame get their elements back, the ones in view first. The others follow in larger groups while nothing moves; 10,000 of them take about ten seconds. Until then the picture stays where the node will be, so there is no gap. Only edges that the canvas draws bring it into the page: a flow without one, or in a browser without a canvas, has its nodes as always.
+
+The flow zooms out to 0.5 unless you give it another `minZoom`. A good limit is the zoom at which nobody can read your nodes any more, for most 0.3 to 0.4. The first draw is no faster than without the option, because every node is measured once.
+
+`onlyRenderVisibleElements` works together with this, and it is a trade. With it only the nodes in view come back, and close up the page stays small, which a graph with tens of thousands of nodes needs. But as long as thousands of edges are in view, it looks up at every step of a pan which ones they are, and that is what the second and fourth row of the table show. Up to about 10,000 nodes the pictures alone are the better choice.
 
 ## On the server
 

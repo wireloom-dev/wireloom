@@ -25,6 +25,12 @@
       "max": 1
     },
     {
+      "scenario": "drag-culled",
+      "sizes": [1000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
       "scenario": "drag-parent",
       "sizes": [1000, 5000],
       "metric": "frame",
@@ -68,6 +74,12 @@
     },
     {
       "scenario": "select-all",
+      "sizes": [1000, 5000],
+      "metric": "frame",
+      "max": 1
+    },
+    {
+      "scenario": "animate",
       "sizes": [1000, 5000],
       "metric": "frame",
       "max": 1

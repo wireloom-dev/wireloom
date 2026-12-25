@@ -45,8 +45,9 @@ export async function runBenchmark(
   for (let round = 0; round < options.rounds; round++) {
     for (const { scenario, size } of cells) {
       for (const library of round % 2 === 0 ? LIBRARIES : [...LIBRARIES].reverse()) {
-        const { graph, view } = scenario;
-        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges: options.edges });
+        const { graph, view, culled = false } = scenario;
+        const { edges } = options;
+        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges, culled });
         const sample = await scenario.run(flow, options.steps);
         await flow.close();
         const key = [scenario.name, size, library].join();

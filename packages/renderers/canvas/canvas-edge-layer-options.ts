@@ -1,5 +1,7 @@
+import type { Node } from '@wireloom/kernel';
+
 /**
- * When nodes are too small to use and are drawn as plain rectangles.
+ * When nodes are too small to use and are drawn as plain pictures: a rectangle with a label.
  *
  * @example
  * ```ts
@@ -7,8 +9,15 @@
  * ```
  */
 export interface NodeLevelOfDetail {
-  /** The zoom below which the nodes are rectangles. At this zoom and above they are real. */
+  /** The zoom below which the nodes are pictures. At this zoom and above they have their elements. */
   readonly below: number;
+  /**
+   * The text on the picture of a node, `undefined` for none. It is asked for again when the node changes, and is
+   * left out below a zoom of 0.25, where nobody can read it.
+   *
+   * @default the `label` in the data of the node, if it is a string
+   */
+  readonly label?: (node: Node) => string | undefined;
 }
 
 /**
@@ -28,10 +37,12 @@ export interface CanvasEdgeLayerOptions {
    */
   readonly labelFontSize?: number;
   /**
-   * Draws the nodes as rectangles while they are too small to use, and hides their elements. A hidden node takes no
-   * pointer and no keyboard focus. A selected node and the one with the focus stay as they are.
+   * Draws the nodes as pictures while they are too small to use, and takes their elements out of the page. This makes
+   * thousands of nodes in view fast, and has a price: screen readers, the `Tab` key and the search of the browser do
+   * not find these nodes, and they take no pointer. Up to 100 selected nodes, the one with the focus, dragged nodes
+   * and the ends of a connection in progress keep their elements.
    *
-   * @default nodes are always real
+   * @default nodes always have their elements
    */
   readonly levelOfDetail?: NodeLevelOfDetail;
   /** Replaces the texts for assistive technology. */

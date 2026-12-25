@@ -1,4 +1,4 @@
-import { computed, inject } from '@angular/core';
+import { computed, inject, signal, type Signal } from '@angular/core';
 import {
   GridIndex,
   edgePaths,
@@ -47,6 +47,8 @@ const topmostFirst = (ids: readonly string[], z: (id: string) => number): string
  * What is in view follows the rules of xyflow:
  *
  * - A node is in view when any part of it is. One that has not been measured or is being dragged always is.
+ *   Unlike xyflow, a node that a drag only carries along gets an element in view only: the one under the pointer
+ *   must stay, and with a thousand others most of a drag was spent on elements that nobody sees.
  * - An edge is in view when the box around its two nodes is. The path does not count: an edge that swings
  *   out of this box is left out while a part of it could still be seen.
  * - Without `onlyRenderVisibleElements` the lists name everything, hidden elements included.
@@ -85,7 +87,9 @@ export class DefaultSpatialService extends SpatialService {
     equal: sameIds,
   });
 
-  override readonly visibleNodeIds = computed(() => (this.culling() ? this.nodesInView() : this.nodes.ids()));
+  private readonly renderable = computed(() => (this.culling() ? this.nodesInView() : this.nodes.ids()));
+  override readonly nodeFilter = signal((ids: Signal<readonly string[]>) => ids());
+  override readonly visibleNodeIds = computed(() => this.nodeFilter()(this.renderable));
   override readonly visibleEdgeIds = computed(() => (this.culling() ? this.edgesInView() : this.edges.ids()));
 
   override get nodeIndex(): SpatialIndex<InternalNode> {

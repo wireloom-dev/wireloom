@@ -48,7 +48,8 @@ export function readHandles(node: Element, handles: readonly HandleDescriptor[],
     });
   const ofType = (type: HandleBounds['type']): HandleBounds[] | null => {
     const found = bounds.filter((handle) => handle.type === type);
-    return found.length > 0 ? found : null;
+    // A copy, because a list that was filled one by one keeps room for more: it stays as long as the node.
+    return found.length > 0 ? found.slice() : null;
   };
   return { source: ofType('source'), target: ofType('target') };
 }

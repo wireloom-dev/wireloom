@@ -5,6 +5,8 @@ import {
   Wireloom,
   WlNodeType,
   provideEdgeLayer,
+  provideWireloom,
+  withMessages,
   type Edge,
   type EdgeRenderer,
   type Node,
@@ -107,6 +109,60 @@ it('never makes the SVG of an edge that it draws', async () => {
   expect([...new Set(made)]).toEqual(['ac']);
 });
 
+describe('edges that a selection raises', () => {
+  const many = 101;
+  /** So many edges at the node `a`, each to a node of its own. */
+  const raising = (page: CanvasPage, count: number) => {
+    const others = Array.from({ length: count }, (_, index) => node(String(index), index, 200));
+    page.raises.set(true);
+    page.nodes.set([node('a', 0, 0), node('b', 0, 100), node('c', 400, 0), ...others]);
+    page.edges.set([...others.map(({ id }) => line(id, 'a', id)), line('bc', 'b', 'c')]);
+  };
+  const select = (page: CanvasPage, id: string) => {
+    page.nodes.update((nodes) => nodes.map((one) => ({ ...one, selected: one.id === id })));
+  };
+
+  it.each([
+    ['are SVG', many - 1, many - 1],
+    ['stay on the canvas when there are more than anybody can follow', many, 0],
+  ])('%s at a selected node', async (_, count, inSvg) => {
+    fakeCanvas();
+    const { page, flow, root } = await openPage((view) => {
+      raising(view, count);
+    }, provideCanvasEdgeLayer());
+    expect(svgIds(root)).toEqual([]);
+    select(page, 'a');
+    await flow.settle();
+    expect(svgIds(root)).toHaveLength(inSvg);
+  });
+
+  it('are SVG inside a group, however many there are and whether it is selected or not', async () => {
+    fakeCanvas();
+    const { page, flow, root } = await openPage((view) => {
+      raising(view, many);
+      view.nodes.update((nodes) => [
+        node('group', 0, 0, { type: 'group', width: 300, height: 300 }),
+        ...nodes.map((one) => ({ ...one, parentId: 'group' })),
+      ]);
+    }, provideCanvasEdgeLayer());
+    expect(svgIds(root)).toHaveLength(many + 1);
+    select(page, 'group');
+    await flow.settle();
+    expect(svgIds(root)).toHaveLength(many + 1);
+  });
+
+  it('are counted without asking all edges', async () => {
+    fakeCanvas();
+    const { page, flow } = await openPage((view) => {
+      raising(view, 300);
+    }, provideCanvasEdgeLayer());
+    const asked = vi.spyOn(flow.runtime.edges, 'zIndex');
+    select(page, 'c');
+    await flow.settle();
+    expect(new Set(asked.mock.calls.map(([id]) => id)).size).toBeLessThan(200);
+  });
+});
+
 describe('without a canvas', () => {
   it('has every edge as SVG when the browser has no context', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -135,6 +191,42 @@ describe('without a canvas', () => {
     expect(root.querySelector<HTMLElement>('.angular-flow__node')?.style.visibility).not.toBe('hidden');
     await flow.settle();
   });
+});
+
+it('says what an edge is in the language of the application', async () => {
+  fakeCanvas();
+  const { flow, root } = await openPage(
+    (view) => {
+      graph(view);
+      view.edges.set([
+        line('ab', 'a', 'b'),
+        line('bc', 'b', 'c', { ariaLabel: '' }),
+        line('ca', 'c', 'a', { ariaLabel: 'Heimweg' }),
+      ]);
+    },
+    [
+      provideCanvasEdgeLayer(),
+      provideWireloom(
+        withMessages({
+          'edge.ariaLabel': ({ id, source, target }) => `Kante ${id} von ${source} nach ${target}`,
+          'edge.ariaRoleDescription': 'Kante',
+        }),
+      ),
+    ],
+  );
+  const names = [];
+  for (const goal of [{ to: 'first' }, { to: 'next', from: 'ab' }, { to: 'last' }] as const) {
+    expect(flow.runtime.commands.execute('canvas-edges.focus', goal)).toBe(true);
+    await flow.settle();
+    const edge = document.activeElement;
+    expect(root.contains(edge)).toBe(true);
+    names.push([edge?.getAttribute('aria-label'), edge?.getAttribute('aria-roledescription')]);
+  }
+  expect(names).toEqual([
+    ['Kante ab von a nach b', 'Kante'],
+    ['Kante bc von b nach c', 'Kante'],
+    ['Heimweg', 'Kante'],
+  ]);
 });
 
 it('goes to an edge when the application asks for it, and moves the viewport there', async () => {

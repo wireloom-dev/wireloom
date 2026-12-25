@@ -92,8 +92,8 @@ export class WlNodeView implements OnInit, DoCheck {
   readonly id = input.required<string>();
 
   private ownContext: NodeContext | undefined;
-  /** Everything that is written to the element, in order. */
-  private readonly writes: (() => void)[] = [];
+  /** Everything that is written to the element, in order. Not a list that grows, which takes room for 17. */
+  private writes: readonly (() => void)[] = [];
   private shown: { readonly id: string; readonly end: Unregister } | undefined;
 
   /** What the flow knows about the node, one signal per property. `injectNodeContext()` returns it inside the node. */
@@ -134,7 +134,7 @@ export class WlNodeView implements OnInit, DoCheck {
    * @param write - reads the node and writes to the element. It runs outside of a reactive context.
    */
   alsoWrite(write: () => void): void {
-    this.writes.push(write);
+    this.writes = this.writes.concat(write);
   }
 
   private show(): void {

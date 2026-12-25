@@ -4,8 +4,8 @@ import { provideCanvasEdgeLayer } from '@wireloom/renderers/canvas';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideCanvasEdgeLayer({
-      // Below this zoom a node is a rectangle.
-      levelOfDetail: { below: 0.4 },
+      // Below this zoom a node is a rectangle with a text.
+      levelOfDetail: { below: 0.4, label: ({ id }) => id },
       // As in the stylesheet of the application.
       labelFontSize: 12,
       messages: {

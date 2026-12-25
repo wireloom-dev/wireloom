@@ -430,7 +430,7 @@ describe('everything else is as on the canvas', () => {
     expect(await later()).toEqual([false, false]);
   });
 
-  it('small nodes are rectangles, and the theme is followed', async () => {
+  it('small nodes are pictures without an element, and the theme is followed', async () => {
     const { page, root, settle, flow } = await open(
       (view) => {
         view.edges.set([{ ...plain, style: { strokeWidth: 4 } }]);
@@ -445,8 +445,10 @@ describe('everything else is as on the canvas', () => {
     expect(await colour(250, 40)).toBe('177,177,183');
     page.scheme.set('dark');
     await expect.poll(() => colour(250, 40)).toBe('62,62,62');
+    expect(root.querySelectorAll('.angular-flow__node')).not.toHaveLength(0);
     page.viewport.set({ x: 0, y: 0, zoom: 0.2 });
     await settle();
+    expect(root.querySelectorAll('.angular-flow__node')).toHaveLength(0);
     await expect.poll(() => colour(90, 8)).toBe('30,30,30');
   });
 

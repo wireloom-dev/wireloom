@@ -40,7 +40,7 @@
   "routing": 10000,
   "routing-worker": 2000,
   "renderers": 200,
-  "renderers-canvas": 10000,
+  "renderers-canvas": 12000,
   "renderers-webgl": 16000,
   "compute": 6000,
   "compute-on-demand": 10000,

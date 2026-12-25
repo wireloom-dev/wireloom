@@ -1,6 +1,7 @@
-import { signal, untracked, type Signal, type WritableSignal } from '@angular/core';
+import { untracked, type Signal, type WritableSignal } from '@angular/core';
 import type { Dimensions, InternalNode, Node, NodeGeometry, NodeHandleBounds } from '@wireloom/kernel';
 import type { EntitySource } from '../../types';
+import { Cell } from '../../utils/cell';
 import { sameSize } from '../../utils/equality';
 
 /** The parts of a node that say where it hangs. */
@@ -36,12 +37,12 @@ export interface KnownGeometry {
 export interface NodeSlot {
   readonly id: string;
   /** The node, the signal of the directive that defines it, or nothing once it is gone. */
-  readonly cell: WritableSignal<Node | Signal<Node> | undefined>;
+  readonly cell: Cell<Node | Signal<Node> | undefined>;
   /** The directive that defines the node; none for a node of the array. */
   source: EntitySource<Node> | undefined;
   /** What the browser measured. It belongs to the id and survives a new object. */
-  size?: WritableSignal<Dimensions | undefined>;
-  bounds?: WritableSignal<NodeHandleBounds | undefined>;
+  size?: Cell<Dimensions | undefined>;
+  bounds?: Cell<NodeHandleBounds | undefined>;
   /** The children that come from the array. */
   children?: WritableSignal<readonly string[]>;
   geometry?: Signal<NodeGeometry | undefined>;
@@ -56,23 +57,23 @@ export interface NodeSlot {
 /** A slot for a node that is about to come. */
 export const createSlot = (id: string): NodeSlot => ({
   id,
-  cell: signal<Node | Signal<Node> | undefined>(undefined),
+  cell: new Cell<Node | Signal<Node> | undefined>(undefined),
   source: undefined,
 });
 
 /** The node now, without following it. */
 export function nodeIn(slot: NodeSlot | undefined): Node | undefined {
-  const value = slot && untracked(slot.cell);
+  const value = slot?.cell.peek();
   return typeof value === 'function' ? untracked(value) : value;
 }
 
 /** The size of a slot, to read or to write. */
-export const sizeOf = (slot: NodeSlot): WritableSignal<Dimensions | undefined> =>
-  (slot.size ??= signal<Dimensions | undefined>(undefined));
+export const sizeOf = (slot: NodeSlot): Cell<Dimensions | undefined> =>
+  (slot.size ??= new Cell<Dimensions | undefined>(undefined));
 
 /** The measured handles of a slot, to read or to write. */
-export const boundsOf = (slot: NodeSlot): WritableSignal<NodeHandleBounds | undefined> =>
-  (slot.bounds ??= signal<NodeHandleBounds | undefined>(undefined));
+export const boundsOf = (slot: NodeSlot): Cell<NodeHandleBounds | undefined> =>
+  (slot.bounds ??= new Cell<NodeHandleBounds | undefined>(undefined));
 
 /** The size a node carries itself, when it has both sides. */
 export function carriedSize({ measured }: Node): Dimensions | undefined {

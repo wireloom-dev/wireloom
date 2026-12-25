@@ -9,18 +9,20 @@ import {
   type Edge,
   type Node,
   type NodeProps,
+  type XYPosition,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { memo, useCallback, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/shared/bench.css';
 import type { BenchData } from '../src/shared/graph';
-import { createPage, pageOptions, selectAll, updateOne } from '../src/shared/page';
+import { JOURNEY, createPage, journeyFrom, pageOptions, selectAll, updateOne } from '../src/shared/page';
 import { installRecorder } from '../src/shared/recorder';
 
 installRecorder();
 
-const { documents, viewport } = createPage(pageOptions(location.search));
+const options = pageOptions(location.search);
+const { documents, viewport } = createPage(options);
 
 const BenchNode = memo(function BenchNode({ data }: NodeProps<Node<BenchData>>) {
   return (
@@ -42,6 +44,7 @@ function App() {
   const shown = useRef<0 | 1>(0);
   const step = useRef(0);
   const selected = useRef(false);
+  const away = useRef(false);
 
   const mount = useCallback(() => setMounted((now) => !now), []);
   const replace = useCallback(() => {
@@ -58,6 +61,29 @@ function App() {
     setNodes((nodes) => selectAll(nodes, all));
     setEdges((edges) => selectAll(edges, all));
   }, [setNodes, setEdges]);
+  // As the documentation of React Flow animates nodes: new positions for the array in every frame.
+  const animate = useCallback(() => {
+    const isBack = away.current;
+    away.current = !isBack;
+    let start: number | undefined;
+    let from: Map<string, XYPosition> | undefined;
+    const step = (time: number): void => {
+      start ??= time;
+      const share = Math.min((time - start) / JOURNEY, 1);
+      setNodes((all) => {
+        from ??= new Map(all.map(({ id, position }) => [id, position]));
+        const starts = from;
+        return all.map((node) => {
+          const at = starts.get(node.id) ?? node.position;
+          const to = journeyFrom(at, isBack);
+          const position = { x: at.x + (to.x - at.x) * share, y: at.y + (to.y - at.y) * share };
+          return { ...node, position };
+        });
+      });
+      if (share < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }, [setNodes]);
 
   return (
     <>
@@ -74,6 +100,9 @@ function App() {
         <button type="button" data-action="select" onClick={select}>
           Select
         </button>
+        <button type="button" data-action="animate" onClick={animate}>
+          Animate
+        </button>
       </div>
       <div className="bench-pane">
         {mounted && (
@@ -84,6 +113,7 @@ function App() {
             onEdgesChange={onEdgesChange}
             nodeTypes={nodeTypes}
             defaultViewport={viewport}
+            onlyRenderVisibleElements={options.culled}
             minZoom={0.01}
           />
         )}

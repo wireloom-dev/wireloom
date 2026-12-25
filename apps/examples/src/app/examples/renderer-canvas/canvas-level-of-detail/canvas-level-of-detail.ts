@@ -5,7 +5,7 @@ import { provideCanvasEdgeLayer } from '@wireloom/renderers/canvas';
 const columns = 20;
 const count = 240;
 
-/** Hundreds of nodes. Below a zoom of 0.5 they are rectangles on the canvas, and their elements are hidden. */
+/** Hundreds of nodes. Below a zoom of 0.5 they are pictures on the canvas, and their elements are not in the page. */
 @Component({
   selector: 'app-canvas-level-of-detail',
   imports: [Panel, Wireloom],

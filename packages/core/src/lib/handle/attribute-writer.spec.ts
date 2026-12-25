@@ -1,5 +1,5 @@
 import type { Renderer2 } from '@angular/core';
-import { createAttributeWriter } from './attribute-writer';
+import { createAttributeWriter, createClassWriter } from './attribute-writer';
 
 function setup() {
   const element = document.createElement('div');
@@ -39,5 +39,19 @@ describe('createAttributeWriter', () => {
     expect(element.getAttribute('x')).toBe('4');
     expect(element.hasAttribute('y')).toBe(false);
     expect(element.hasAttribute('z')).toBe(false);
+  });
+});
+
+describe('createClassWriter', () => {
+  it('does not look into the list it has written last', () => {
+    const { element } = setup();
+    const write = createClassWriter(element);
+    const classes = ['a', 'b'];
+    write(classes);
+    const includes = vi.spyOn(classes, 'includes');
+    write(classes);
+    expect(includes).not.toHaveBeenCalled();
+    write(['b']);
+    expect(element.className).toBe('own b');
   });
 });

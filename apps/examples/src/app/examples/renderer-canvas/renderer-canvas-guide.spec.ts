@@ -42,7 +42,8 @@ it('has the options for a whole application', async () => {
   await flow.settle();
   const root = fixture.nativeElement as HTMLElement;
   expect(root.querySelector('[aria-label="1 Verbindungen"]')).not.toBeNull();
+  expect(root.querySelectorAll('.angular-flow__node')).not.toHaveLength(0);
   await flow.runtime.viewport.zoomTo(0.3);
   await flow.settle();
-  expect(root.querySelector<HTMLElement>('.angular-flow__node')?.style.visibility).toBe('hidden');
+  expect(root.querySelectorAll('.angular-flow__node')).toHaveLength(0);
 });

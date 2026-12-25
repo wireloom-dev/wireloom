@@ -13,6 +13,8 @@ export interface Scenario {
   readonly title: string;
   readonly graph: GraphKind;
   readonly view: View;
+  /** Whether only the nodes and edges in view are rendered. */
+  readonly culled?: boolean;
   /** The sizes it runs at, when not at all of them. */
   readonly sizes?: readonly number[];
   /**
@@ -104,6 +106,22 @@ const dragSelection: Scenario = {
     // Another node of the selection than the pressed one is looked at: the one to its right.
     const id = `a-${String(middleOf(flow.options.size) + 1)}`;
     return dragNode(flow, steps, { id, from: await flow.centre(flow.node(middle(flow))) });
+  },
+};
+
+const dragCulled: Scenario = {
+  name: 'drag-culled',
+  title: 'Drag all nodes, with only the ones in view rendered',
+  graph: 'grid',
+  view: 'centre',
+  culled: true,
+  sizes: [1000],
+  async run(flow, steps) {
+    await flow.mount();
+    const id = middle(flow);
+    const until: Until = { changed: flow.nodeSelector(id), attribute: 'class' };
+    await flow.repeat('click', 1, until, () => flow.press('select'));
+    return dragNode(flow, steps, { id, from: await flow.centre(flow.node(id)) });
   },
 };
 
@@ -257,6 +275,24 @@ const selectEverything: Scenario = {
   },
 };
 
+const animate: Scenario = {
+  name: 'animate',
+  title: 'Move all nodes at once, for two seconds',
+  graph: 'grid',
+  view: 'fit',
+  async run(flow) {
+    await flow.mount();
+    const last = `a-${String(flow.options.size - 1)}`;
+    const { x } = await flow.box(flow.node(last));
+    // There and back: the compiler has seen the code after the first journey.
+    await flow.measureFrames('animate', last);
+    expect((await flow.box(flow.node(last))).x).toBeGreaterThan(x);
+    const sample = await flow.measureFrames('animate', last);
+    expect(Math.abs((await flow.box(flow.node(last))).x - x)).toBeLessThan(1);
+    return sample;
+  },
+};
+
 const leak: Scenario = {
   name: 'leak',
   title: 'Mount and destroy 100 flows',
@@ -290,6 +326,7 @@ export const SCENARIOS: readonly Scenario[] = [
   firstRender,
   dragOne,
   dragSelection,
+  dragCulled,
   dragParent,
   pan,
   zoom,
@@ -298,5 +335,6 @@ export const SCENARIOS: readonly Scenario[] = [
   replaceAll,
   updateData,
   selectEverything,
+  animate,
   leak,
 ];

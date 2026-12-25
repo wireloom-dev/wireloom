@@ -175,7 +175,7 @@ export class NodeEntities {
         ? NOTHING
         : [...this.claims.keys()].filter((id) => {
             const slot = this.slots.get(id);
-            return slot?.source !== undefined && untracked(slot.cell) !== undefined;
+            return slot?.source !== undefined && slot.cell.peek() !== undefined;
           });
     },
     { equal: sameItems },
@@ -233,10 +233,7 @@ export class NodeEntities {
     this.moves();
     this.options.nodeOrigin();
     this.options.nodeExtent();
-    for (const id of this.directiveIds()) {
-      this.node(id);
-      this.size(id);
-    }
+    this.followDirectives();
     this.epochs += 1;
     return this.epochs;
   });
@@ -260,10 +257,7 @@ export class NodeEntities {
   readonly writeEpoch = computed(() => {
     this.looked();
     this.common();
-    for (const id of this.directiveIds()) {
-      this.node(id);
-      this.size(id);
-    }
+    this.followDirectives();
     return {};
   });
 
@@ -283,7 +277,7 @@ export class NodeEntities {
 
   node(id: string): Node | undefined {
     const slot = this.follow(id);
-    const value = slot?.cell();
+    const value = slot?.cell.get();
     return typeof value === 'function' ? value() : value;
   }
 
@@ -306,7 +300,10 @@ export class NodeEntities {
 
   handles(id: string): NodeHandleBounds | undefined {
     const slot = this.follow(id);
-    return slot && (boundsOf(slot)() ?? (slot.declaredBounds ??= this.declaredBoundsOf(slot))());
+    const measured = slot && boundsOf(slot).get();
+    // Before a node is measured somebody asks for every node, and few nodes declare their handles.
+    if (!slot || measured || (!isFollowed() && !this.node(id)?.handles)) return measured;
+    return (slot.declaredBounds ??= this.declaredBoundsOf(slot))();
   }
 
   children(id: string): readonly string[] {
@@ -452,7 +449,7 @@ export class NodeEntities {
       const slot = this.slots.get(id);
       const node = nodeIn(slot);
       if (!slot || !node) continue;
-      const size = slot.size && untracked(slot.size);
+      const size = slot.size?.peek();
       if (dimensions && !sameSize(size, dimensions)) {
         if (!sameSize(getNodeDimensions(withSize(node, size)), dimensions)) {
           moved = true;
@@ -462,7 +459,7 @@ export class NodeEntities {
         if (!slot.source) this.waiting.delete(id);
         this.log(id, Reach.Edges);
       }
-      if (handles && !sameHandleBounds(slot.bounds && untracked(slot.bounds), handles)) {
+      if (handles && !sameHandleBounds(slot.bounds?.peek(), handles)) {
         moved = true;
         boundsOf(slot).set(handles);
         this.log(id, Reach.Place);
@@ -577,7 +574,7 @@ export class NodeEntities {
       for (const id of this.directiveIds()) {
         const slot = this.slots.get(id);
         const node = nodeIn(slot);
-        const size = slot?.size?.();
+        const size = slot?.size?.get();
         const before = directives.get(id);
         const isSized = sameSize(before?.size, size);
         if (!node || (before?.node === node && isSized)) continue;
@@ -621,7 +618,15 @@ export class NodeEntities {
 
   private size(id: string): Dimensions | undefined {
     const slot = this.follow(id);
-    return slot && sizeOf(slot)();
+    return slot && sizeOf(slot).get();
+  }
+
+  /** Makes the reader follow the nodes of directives, whose writes nobody sees. */
+  private followDirectives(): void {
+    for (const id of this.directiveIds()) {
+      this.node(id);
+      this.size(id);
+    }
   }
 
   private placeOf(id: string): Place {
@@ -687,6 +692,7 @@ export class NodeEntities {
       return known.geometry;
     }
     const geometry = resolveNodeGeometry(withSize(node, size), parent, {
+      // Not a spread: it runs for every node, and an object that is made by one is slower to make and to read.
       nodeOrigin: options.nodeOrigin,
       nodeExtent: options.nodeExtent,
       elevateNodesOnSelect: options.elevateNodesOnSelect,
@@ -725,14 +731,15 @@ export class NodeEntities {
       if (next) {
         slot ??= this.arrive(this.revived(id) ?? createSlot(id));
         if (wasDirective) this.release(slot);
-        if (slot.size) slot.size.update((size) => size && sizeAfter(size, before, next));
+        const size = slot.size?.peek();
+        if (size) slot.size?.set(sizeAfter(size, before, next));
         slot.cell.set(next);
       } else if (slot) {
         this.vacate(slot);
       }
       this.selected.put(id, next?.selected === true);
       this.hidden.put(id, next?.hidden === true);
-      if (next && !next.hidden && !(slot?.size && untracked(slot.size)) && !carriedSize(next)) this.waiting.add(id);
+      if (next && !next.hidden && !slot?.size?.peek() && !carriedSize(next)) this.waiting.add(id);
       else this.waiting.delete(id);
 
       if (!before || !next || before.parentId !== next.parentId) {
@@ -893,7 +900,7 @@ export class NodeEntities {
   private note(id: string, slot: NodeSlot | undefined): void {
     const { journal } = this;
     if (!journal || journal.slots.has(id) || journal.absent.has(id)) return;
-    if (slot) journal.slots.set(id, { slot, value: untracked(slot.cell), size: slot.size && untracked(slot.size) });
+    if (slot) journal.slots.set(id, { slot, value: slot.cell.peek(), size: slot.size?.peek() });
     else journal.absent.add(id);
   }
 

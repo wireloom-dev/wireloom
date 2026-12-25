@@ -11,7 +11,8 @@ import {
 import { appearanceOf, type Appearance } from './appearance';
 import type { CanvasEdgeLayerOptions } from './canvas-edge-layer-options';
 import type { EdgeCursor } from './edge-cursor';
-import type { Boxes, CanvasEdgeRenderer, RendererHost } from './canvas-edge-renderer';
+import type { CanvasEdgeRenderer, RendererHost } from './canvas-edge-renderer';
+import { NodePictures, type NodePicture } from './node-pictures';
 
 /** As many edges the selection raises above the nodes are SVG. Nobody follows the order of more. */
 const RAISED_IN_SVG = 100;
@@ -43,23 +44,37 @@ export class CanvasFlow implements RendererHost {
   readonly drawn = this.order.asReadonly();
   /** The edge whose end the user moves. The connection line stands for it. */
   readonly reconnecting = signal<string | undefined>(undefined);
+  /** Whether there is something to draw on. */
+  readonly hasCanvas = computed(() => this.renderer() !== null);
   /** Whether the nodes are too small to use now. Without a canvas nothing could stand for them. */
   readonly isFar = computed(() => {
     const below = this.options.levelOfDetail?.below;
-    return below !== undefined && this.renderer() !== null && this.runtime.viewport.viewport().zoom < below;
+    return below !== undefined && this.hasCanvas() && this.runtime.viewport.viewport().zoom < below;
   });
-  /** The node with the focus. It stays real. */
+  /** The nodes that are drawn. `undefined` without a level of detail. */
+  readonly pictures: NodePictures | undefined;
+  /** The node with the focus. It keeps its element. */
   readonly focusedNode = signal<string | undefined>(undefined);
 
   /** The edges that have an element. Set when the flow starts. */
   cursor: EdgeCursor | undefined;
 
-  /** Whether the selection raises more edges than SVG should have. */
+  /**
+   * Whether the selection raises more edges than SVG should have. It asks only the edges that a selection can raise:
+   * who asks all of them follows all of them, and then each step of a drag goes through the whole graph. An edge at a
+   * node inside a group is none of them. It has a stacking order of its own, whatever is selected.
+   */
   private readonly manyRaised = computed(() => {
-    const { edges } = this.runtime;
-    let raised = 0;
-    for (const id of edges.ids()) if (isRaised(edges.zIndex(id)) && ++raised > RAISED_IN_SVG) return true;
-    return false;
+    const { edges, selection } = this.runtime;
+    const raised = new Set<string>();
+    const isTooMany = (id: string): boolean => {
+      if (isRaised(edges.zIndex(id))) raised.add(id);
+      return raised.size > RAISED_IN_SVG;
+    };
+    return (
+      selection.edgeIds().some(isTooMany) ||
+      selection.nodeIds().some((nodeId) => edges.connections({ nodeId }).some(({ edgeId }) => isTooMany(edgeId)))
+    );
   });
 
   constructor(
@@ -67,6 +82,7 @@ export class CanvasFlow implements RendererHost {
     readonly options: CanvasEdgeLayerOptions,
   ) {
     this.labelFontSize = options.labelFontSize ?? 10;
+    this.pictures = options.levelOfDetail && new NodePictures(this, options.levelOfDetail);
   }
 
   /** Whether an edge looks the same on the canvas, which is below all nodes and all SVG edges. */
@@ -101,6 +117,11 @@ export class CanvasFlow implements RendererHost {
     untracked(this.renderer)?.request();
   }
 
+  /** Draws again now. */
+  paint(): void {
+    untracked(this.renderer)?.paint();
+  }
+
   /** What an edge looks like. `null` when a canvas cannot draw it as SVG does. */
   look(edge: Edge): Appearance | null {
     return appearanceOf(edge, this.markerColor());
@@ -120,27 +141,9 @@ export class CanvasFlow implements RendererHost {
     return untracked(this.reconnecting);
   }
 
-  /** The nodes that are rectangles now, for a renderer, which is not to follow the signal. */
-  nodes(): readonly [Boxes, Boxes] | null {
-    return untracked(this.boxes);
-  }
-
-  /** The nodes that are rectangles now. */
-  readonly boxes = computed((): readonly [Boxes, Boxes] | null => {
-    if (!this.isFar()) return null;
-    const { nodes } = this.runtime;
-    const groups: number[] = [];
-    const others: number[] = [];
-    for (const id of nodes.ids()) {
-      const bounds = this.isReal(id) || nodes.node(id)?.hidden ? undefined : nodes.geometry(id)?.bounds;
-      if (bounds) (nodes.children(id).length > 0 ? groups : others).push(bounds.x, bounds.y, bounds.x2, bounds.y2);
-    }
-    return [groups, others];
-  });
-
-  /** Whether a node keeps its element, however small it is. */
-  isReal(id: string): boolean {
-    return !this.isFar() || this.runtime.nodes.node(id)?.selected === true || this.focusedNode() === id;
+  /** The nodes that are drawn now. */
+  nodes(): Iterable<NodePicture> {
+    return this.pictures?.take() ?? [];
   }
 
   /**
@@ -154,8 +157,8 @@ export class CanvasFlow implements RendererHost {
       const renderer = this.renderer();
       if (!scene || !renderer) return undefined;
       const { spatial } = this.runtime;
-      // A rectangle is above the edges, as the node is.
-      if (this.isFar() && spatial.nodesAt(point).length > 0) return undefined;
+      // The picture of a node is above the edges, as the node is.
+      if (this.pictures && spatial.nodesAt(point).some((id) => this.pictures?.has(id))) return undefined;
       const order = this.order();
       const isHit = (id: string): boolean => {
         const width = scene.interaction[order.get(id) ?? -1];

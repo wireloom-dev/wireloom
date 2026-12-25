@@ -48,7 +48,8 @@ export class DefaultFlowWriter extends FlowWriter {
   override write(kind: Kind, id: string, write: Write): Unregister {
     if (!this.started) this.start();
     const writes = this.writes[kind];
-    writes.set(id, [...(writes.get(id) ?? []), write]);
+    // Not a spread, which makes room for more: most ids have one.
+    writes.set(id, writes.get(id)?.concat(write) ?? [write]);
     this.run(write);
     return () => {
       const left = (writes.get(id) ?? []).filter((other) => other !== write);

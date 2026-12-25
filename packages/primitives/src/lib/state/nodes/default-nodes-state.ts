@@ -1,13 +1,4 @@
-import {
-  DestroyRef,
-  Injector,
-  assertNotInReactiveContext,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { DestroyRef, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import {
   addChange,
   changeParent,
@@ -44,7 +35,10 @@ import type {
   Unregister,
   UpdateOptions,
 } from '../../types';
+import { differingFields } from '../../utils/differing-fields';
 import { injectLazy } from '../../utils/inject-lazy';
+import { keepFields } from '../../utils/keep-fields';
+import { mayWrite } from '../../utils/may-write';
 import { WriteBack } from '../../utils/write-back';
 import { Lookup } from './lookup';
 import { changeBetween, changesBetween, writtenFields } from './node-changes';
@@ -218,9 +212,7 @@ export class DefaultNodesState extends NodesState {
       this.commit({ nodeChanges: [dataChange(id, data, true)] });
       return;
     }
-    const changed = Object.fromEntries(
-      Object.entries(data).filter(([key, value]) => !(key in node.data) || !Object.is(node.data[key], value)),
-    );
+    const { changed } = differingFields(node.data, data);
     if (Object.keys(changed).length > 0) this.commit({ nodeChanges: [dataChange(id, changed)] });
   }
 
@@ -385,11 +377,7 @@ export class DefaultNodesState extends NodesState {
     if (offers === this.settled) return;
     for (const binding of untracked(this.bindings)) {
       if (untracked(() => offered(binding)) === undefined) continue;
-      try {
-        assertNotInReactiveContext(DefaultNodesState);
-      } catch {
-        return;
-      }
+      if (!mayWrite(DefaultNodesState)) return;
       this.take(binding);
     }
     this.settled = offers;
@@ -408,7 +396,8 @@ export class DefaultNodesState extends NodesState {
     this.dropHeld();
     let kept = false;
     this.nodes.replaceArray(next, (id, node) => {
-      const settled = this.keepHeld(id, node);
+      const fields = this.held.get(id);
+      const settled = keepFields(node, fields && this.nodes.node(id), fields);
       if (settled !== node) kept = true;
       return settled;
     });
@@ -417,23 +406,6 @@ export class DefaultNodesState extends NodesState {
       this.unwritten.push([[]]);
       this.writeBackSoon();
     }
-  }
-
-  /** What the application passes for a node while a live transaction changes it: its object with the fields of the transaction. */
-  private keepHeld(id: string, node: Node): Node {
-    const fields = this.held.get(id);
-    const current = fields && this.nodes.node(id);
-    if (!current) return node;
-    const now = current as Readonly<Record<string, unknown>>;
-    const merged: Record<string, unknown> = { ...node };
-    let differs = false;
-    for (const field of fields) {
-      if (Object.is(merged[field], now[field])) continue;
-      differs = true;
-      if (field in now) merged[field] = now[field];
-      else Reflect.deleteProperty(merged, field);
-    }
-    return differs ? (merged as Node) : node;
   }
 
   /** Lets go of nodes no live transaction changes any more. */

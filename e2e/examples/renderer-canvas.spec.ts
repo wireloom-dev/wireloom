@@ -74,19 +74,44 @@ test('canvas-edges: the end of an edge moves to another node', async ({ page }) 
   await expect(focused(page)).toHaveAttribute('aria-label', 'Edge from from 1 to to 2');
 });
 
-test('canvas-level-of-detail: small nodes are rectangles, and real again when they are large enough', async ({
+test('canvas-level-of-detail: small nodes are pictures, and have their elements back when they are large enough', async ({
   page,
 }) => {
   await open(page, 'canvas-level-of-detail');
-  const hidden = () =>
-    nodes(page).evaluateAll((all) => all.filter((each) => getComputedStyle(each).visibility === 'hidden').length);
-  expect(await hidden()).toBe(0);
+  await expect(nodes(page)).toHaveCount(240);
   await page.getByRole('button', { name: 'see all' }).click();
-  await expect.poll(hidden).toBe(240);
+  await expect(nodes(page)).toHaveCount(0);
+  await painted(page);
+  const small = await picture(page);
   // The flow still answers: a drag on what looks like a node moves the viewport.
   const before = await viewport(page);
   await drag(page, { x: 600, y: 400 }, { x: 640, y: 420 });
   await expect.poll(() => viewport(page)).not.toBe(before);
+  expect(await picture(page)).not.toBe(small);
   await page.getByRole('button', { name: 'come close' }).click();
-  await expect.poll(hidden).toBe(0);
+  // The ones in view come first, and then all others.
+  await expect(node(page, '0')).toBeVisible();
+  await expect(nodes(page)).toHaveCount(240);
+});
+
+test('canvas-level-of-detail: a node that is worked on keeps its element', async ({ page }) => {
+  await open(page, 'canvas-level-of-detail');
+  const move = async (): Promise<{ x: number; y: number }> => {
+    const from = await center(node(page, '21'));
+    await drag(page, from, { x: from.x + 60, y: from.y + 40 });
+    const to = await center(node(page, '21'));
+    return { x: to.x - from.x, y: to.y - from.y };
+  };
+  const near = await move();
+  expect(near.x).toBeGreaterThan(40);
+  await expect(node(page, '21')).toHaveClass(/selected/);
+  await page.getByRole('button', { name: 'see all' }).click();
+  await expect(nodes(page)).toHaveCount(1);
+  // The same drag moves it as far on the screen as with all elements in the page.
+  const far = await move();
+  expect(Math.abs(far.x - near.x)).toBeLessThan(1);
+  expect(Math.abs(far.y - near.y)).toBeLessThan(1);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'come close' }).click();
+  await expect(nodes(page)).toHaveCount(240);
 });

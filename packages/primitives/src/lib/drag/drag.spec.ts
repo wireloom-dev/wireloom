@@ -3,8 +3,16 @@ import { inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { moveNodes, type DragModifier, type Node } from '@wireloom/kernel';
 import { provideWireloom, withDragModifiers, withGestures } from '../config';
-import { FlowOptions, FlowTransactions, InteractionState, SelectionState, ViewportState } from '../contracts';
+import {
+  FlowOptions,
+  FlowTransactions,
+  InteractionState,
+  SelectionState,
+  SpatialService,
+  ViewportState,
+} from '../contracts';
 import { chainEdges, gridNodes, nestedNodes, paneTarget, provideFake, targetOf, testNode } from '../testing-internal';
+import { carriedNodes } from '../utils/carried-nodes';
 import { DragFlow } from './drag-flow';
 import { at, createDragFlow, finger, onBox, onNode } from './drag-harness.test-d';
 
@@ -700,5 +708,51 @@ describe('in a large diagram', () => {
     snapToGrid.set(true);
     driver.move(at(25, 0));
     expect(position('a')).toEqual(at(30, 0));
+  });
+});
+
+describe('with onlyRenderVisibleElements', () => {
+  /** `a` and `b` in view, `far` and `new` out of it; nobody has measured the handles of `new`. */
+  function setup() {
+    const unmeasured = testNode('new', 3000, 0, { selected: true });
+    delete unmeasured.handles;
+    const flow = createDragFlow({
+      nodes: [
+        testNode('a', 100, 100, { selected: true }),
+        testNode('b', 300, 100, { selected: true }),
+        testNode('far', 2000, 100, { selected: true }),
+        unmeasured,
+      ],
+      options: { onlyRenderVisibleElements: true, autoPanOnNodeDrag: false },
+    });
+    const spatial = flow.injector.get(SpatialService);
+    return { ...flow, visible: () => [...spatial.visibleNodeIds()], spatial };
+  }
+
+  it('only the node under the pointer has an element everywhere, the others while they are in view', () => {
+    const { driver, visible, position, spatial } = setup();
+    expect(visible()).toEqual(['a', 'b', 'new']);
+    driver.down(at(110, 110), onNode('a'));
+    driver.move(at(120, 110));
+    expect(visible()).toEqual(['a', 'b', 'new']);
+    driver.move(at(-1890, 110));
+    expect(position('far')?.x).toBeLessThan(100);
+    expect(visible()).toEqual(['a', 'far', 'new']);
+    // Whoever asks about a place does not get the ones that are somewhere else.
+    expect(spatial.nodesIn({ x: 0, y: 0, width: 800, height: 600 }, true)).toEqual(['a', 'far', 'new']);
+    driver.up();
+    expect(visible()).toEqual(['far', 'new']);
+  });
+
+  it('the box around the selection stays by itself, and a cancelled drag leaves nothing behind', () => {
+    const { driver, visible, state } = setup();
+    driver.down(at(110, 110), onBox);
+    // As upstream the first move begins the drag and moves nothing.
+    driver.move(at(120, 110));
+    driver.move(at(-1890, 110));
+    expect(visible()).toEqual(['far', 'new']);
+    driver.cancel();
+    expect(visible()).toEqual(['a', 'b', 'new']);
+    expect(carriedNodes.has(state)).toBe(false);
   });
 });

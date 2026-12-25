@@ -45,8 +45,9 @@ it('has the options of the canvas for a whole application', async () => {
   const fixture = TestBed.createComponent(Plain);
   const flow = FlowHarness.find(fixture);
   await flow.settle();
+  const root = fixture.nativeElement as HTMLElement;
+  expect(root.querySelectorAll('.angular-flow__node')).not.toHaveLength(0);
   await flow.runtime.viewport.zoomTo(0.3);
   await flow.settle();
-  const root = fixture.nativeElement as HTMLElement;
-  expect(root.querySelector<HTMLElement>('.angular-flow__node')?.style.visibility).toBe('hidden');
+  expect(root.querySelectorAll('.angular-flow__node')).toHaveLength(0);
 });

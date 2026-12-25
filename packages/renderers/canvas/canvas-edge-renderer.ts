@@ -1,12 +1,10 @@
 import type { Edge, XYPosition } from '@wireloom/kernel';
 import { edgeFlags, type EdgeLayerView, type EdgeRenderer, type EdgeScene, type FlowClock } from '@wireloom/primitives';
 import type { Appearance, MarkerLook } from './appearance';
-import { drawLabel, placeLabel, setColor, type LabelBox } from './label';
+import { drawLabel, placeLabel, setColor, setFont, type LabelBox } from './label';
+import type { NodePicture } from './node-pictures';
 import { addMarker, markerReach, markerScale, placeMarker } from './marker-path';
 import { watchTheme, type Theme } from './theme';
-
-/** Rectangles in flow coordinates, four numbers each: left, top, right, bottom. */
-export type Boxes = readonly number[];
 
 /** What a renderer asks the flow it is in. Nothing here is asked for every frame of an edge. */
 export interface RendererHost {
@@ -24,8 +22,8 @@ export interface RendererHost {
   labelPosition(edge: Edge): XYPosition | undefined;
   /** An edge that is not to be seen now, because the user moves one of its ends. */
   leftOut(): string | undefined;
-  /** The nodes when they are to be drawn as rectangles: first the ones with children, then the others. */
-  nodes(): readonly [groups: Boxes, nodes: Boxes] | null;
+  /** The nodes that are drawn here, because they have no element now. */
+  nodes(): Iterable<NodePicture>;
 }
 
 /** The part of the flow that can be seen: left, top, right, bottom. */
@@ -37,6 +35,15 @@ export const isIn = ([left, top, right, bottom]: Visible, x = 0, y = 0, x2 = 0, 
 
 /** Segments in one `stroke()`. A path with all curves of a large graph is far slower than many small ones. */
 const BATCH = 200;
+
+/** The size of the text in a node of the kit, in units of the flow. */
+const NODE_FONT_SIZE = 12;
+
+/** A text with letters smaller than this, in pixels of the screen, is not drawn. Nobody can read it. */
+const LEGIBLE = 3;
+
+/** The border of a selected node is at least as wide as this, in pixels of the screen. */
+const SELECTED_WIDTH = 1.5;
 
 /** The animation of the stylesheet: the dashes move by this many units of the flow in this many milliseconds. */
 const DASH_CYCLE = { length: 10, duration: 500 };
@@ -193,7 +200,7 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
   }
 
   /** Paints everything now. */
-  protected readonly paint = (): void => {
+  readonly paint = (): void => {
     const { canvas, context, scene, view } = this;
     if (!view) return;
     this.followDensity();
@@ -210,7 +217,7 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     const top = -view.y / view.zoom;
     const visible = [left, top, left + view.width / view.zoom, top + view.height / view.zoom] as const;
     this.paintEdges(scene, visible);
-    this.paintNodes(visible);
+    this.paintNodes(visible, view.zoom);
   };
 
   /** Paints the lines, the markers and the labels of the edges that can be seen. */
@@ -352,24 +359,53 @@ export class CanvasEdgeRenderer implements EdgeRenderer {
     }
   }
 
-  /** The nodes as rectangles, in the colours of the theme. */
-  private paintNodes(visible: Visible): void {
-    const boxes = this.host.nodes();
-    if (!boxes) return;
+  /** The nodes without an element: rectangles in the colours of the theme, and labels while they can be read. */
+  private paintNodes(visible: Visible, zoom: number): void {
     const { context, theme } = this;
+    const groups: NodePicture[] = [];
+    const others: NodePicture[] = [];
+    for (const picture of this.host.nodes()) {
+      const { bounds, isGroup } = picture;
+      if (bounds && isIn(visible, bounds.x, bounds.y, bounds.x2, bounds.y2)) (isGroup ? groups : others).push(picture);
+    }
     context.globalAlpha = 1;
     context.lineJoin = 'miter';
     context.strokeStyle = theme.nodeBorder;
     context.lineWidth = theme.nodeBorderWidth;
-    for (const [index, list] of boxes.entries()) {
-      context.beginPath();
-      for (let at = 0; at < list.length; at += 4) {
-        const [x = 0, y = 0, x2 = 0, y2 = 0] = list.slice(at, at + 4);
-        if (isIn(visible, x, y, x2, y2)) context.rect(x, y, x2 - x, y2 - y);
-      }
-      context.fillStyle = index === 0 ? theme.group : theme.node;
+    // One path for all of them is several times as fast as a rectangle after the other.
+    for (const list of [groups, others]) {
+      if (list.length === 0) continue;
+      this.addRects(list);
+      context.fillStyle = list === groups ? theme.group : theme.node;
       context.fill();
       if (theme.nodeBorderWidth > 0) context.stroke();
+    }
+    const selected = [...groups, ...others].filter(({ isSelected }) => isSelected);
+    if (selected.length > 0) {
+      this.addRects(selected);
+      // The shadow of a selected node is thinner than a pixel here.
+      context.lineWidth = Math.max(3 * theme.nodeBorderWidth, SELECTED_WIDTH / zoom);
+      context.stroke();
+    }
+    if (NODE_FONT_SIZE * zoom < LEGIBLE) return;
+    context.fillStyle = theme.nodeLabel;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    setFont(context, `${theme.fontStyle} ${theme.fontWeight} ${String(NODE_FONT_SIZE)}px ${theme.fontFamily}`);
+    for (const { bounds, label } of others) {
+      // The browser keeps the shapes of the letters it has drawn. A text that is too long becomes narrower.
+      if (bounds && label) {
+        context.fillText(label, (bounds.x + bounds.x2) / 2, (bounds.y + bounds.y2) / 2, bounds.x2 - bounds.x);
+      }
+    }
+    context.textAlign = 'start';
+    context.textBaseline = 'alphabetic';
+  }
+
+  private addRects(pictures: readonly NodePicture[]): void {
+    this.context.beginPath();
+    for (const { bounds } of pictures) {
+      if (bounds) this.context.rect(bounds.x, bounds.y, bounds.x2 - bounds.x, bounds.y2 - bounds.y);
     }
   }
 

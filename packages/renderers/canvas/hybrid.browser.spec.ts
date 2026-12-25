@@ -225,8 +225,8 @@ describe('the level of detail', () => {
     expect(getComputedStyle(find('.angular-flow__node') ?? document.body).visibility).toBe('visible');
   });
 
-  it('draws nodes as rectangles below the zoom, and shows them again above it', async () => {
-    const { page, root, canvas, settle } = await open(
+  it('draws nodes as pictures below the zoom, and gives them their elements back above it', async () => {
+    const { page, root, canvas, settle, flow } = await open(
       (view) => {
         view.edges.set([plain]);
         view.nodes.update((all) => all.map((one) => (one.id === 'c' ? { ...one, selected: true } : one)));
@@ -235,20 +235,23 @@ describe('the level of detail', () => {
     );
     const visible = () =>
       [...root.querySelectorAll<HTMLElement>('.angular-flow__node')]
-        .filter((element) => getComputedStyle(element).visibility === 'visible')
+        .filter((element) => element.checkVisibility({ visibilityProperty: true }))
         .map((element) => element.getAttribute('data-id'));
     expect(visible()).toEqual(['a', 'b', 'c', 'd']);
     const middleOfB = () => ink(canvas(), 90, 8);
     expect(middleOfB()).toBe('');
     page.viewport.set(far);
     await settle();
-    // What is selected stays real.
+    // What is selected keeps its element. The others are pictures in the same pass, without a frame between.
     expect(visible()).toEqual(['c']);
-    await expect.poll(middleOfB).toBe('255,255,255');
+    expect(root.querySelectorAll('.angular-flow__node')).toHaveLength(1);
+    expect(middleOfB()).toBe('255,255,255');
     page.viewport.set({ ...far, zoom: 0.5 });
     await settle();
+    expect(ink(canvas(), 207, 14)).toBe('255,255,255');
+    await flow.advance(16);
     expect(visible()).toEqual(['a', 'b', 'c', 'd']);
-    expect(ink(canvas(), 225, 20)).toBe('');
+    expect(ink(canvas(), 207, 14)).toBe('');
   });
 });
 

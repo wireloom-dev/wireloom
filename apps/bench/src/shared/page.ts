@@ -2,7 +2,7 @@
 import { GRAPHS, VIEWS, createGraph, viewportOf, type GraphKind, type View } from './graph';
 
 /** The buttons above the pane. The runner presses them with the mouse. */
-export type Action = 'mount' | 'replace' | 'update' | 'select';
+export type Action = 'mount' | 'replace' | 'update' | 'select' | 'animate';
 
 export interface PageOptions {
   size: number;
@@ -10,6 +10,8 @@ export interface PageOptions {
   view: View;
   /** The name of the edge layer, for a library that has several. */
   edges: string;
+  /** Whether only the nodes and edges in view are rendered. */
+  culled: boolean;
 }
 
 function oneOf<T extends string>(values: readonly T[], value: string | null): T {
@@ -19,7 +21,7 @@ function oneOf<T extends string>(values: readonly T[], value: string | null): T 
   return found;
 }
 
-/** The options in the address of the page: `?size=1000&graph=grid&view=fit&edges=svg`. */
+/** The options in the address of the page: `?size=1000&graph=grid&view=fit&edges=svg&culled=true`. */
 export function pageOptions(search: string): PageOptions {
   const query = new URLSearchParams(search);
   return {
@@ -27,6 +29,7 @@ export function pageOptions(search: string): PageOptions {
     graph: oneOf(GRAPHS, query.get('graph')),
     view: oneOf(VIEWS, query.get('view')),
     edges: query.get('edges') ?? 'svg',
+    culled: query.get('culled') === 'true',
   };
 }
 
@@ -42,6 +45,15 @@ export function updateOne<N extends { data: Record<string, unknown> }>(nodes: N[
   return nodes.map((node, index) =>
     index === target ? { ...node, data: { ...node.data, label: `update ${String(step)}` } } : node,
   );
+}
+
+/** How long all nodes are on their way when `animate` is pressed, in milliseconds. */
+export const JOURNEY = 2000;
+
+/** Where a node goes when all of them move: to and fro with every press. */
+export function journeyFrom({ x, y }: { x: number; y: number }, isBack: boolean): { x: number; y: number } {
+  const by = isBack ? -90 : 90;
+  return { x: x + by, y: y + by };
 }
 
 /** All of them selected, or none. */

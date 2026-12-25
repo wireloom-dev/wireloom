@@ -1,6 +1,6 @@
 # WP-313: the canvas renderer takes its names from the message table
 
-Status: accepted
+Status: done
 Requested by: agent-313 on 2026-12-24
 Blocks: nothing. `packages/renderers/**` belongs to WP-422
 
@@ -30,3 +30,5 @@ The guide says that the names of edges on the canvas are English unless the edge
 ## Outcome
 
 Accepted. It is done with the level of detail of the renderers (`WP-424`), which works in the same files.
+
+Done with the level of detail.

@@ -1,4 +1,13 @@
-import { Injectable, Injector, computed, inject, linkedSignal, signal, type Signal } from '@angular/core';
+import {
+  Injectable,
+  Injector,
+  computed,
+  inject,
+  linkedSignal,
+  signal,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
 import { Position, getMarkerId, type Edge, type EdgeEndpoints, type EdgeMarkerType } from '@wireloom/kernel';
 import { EdgesState, FlowOptions } from '../contracts';
 import type { EdgeContext } from '../types';
@@ -97,7 +106,9 @@ export function createEdgeContext(
 @Injectable()
 export class EdgeContextHost {
   private readonly injector = inject(Injector);
-  private readonly source = signal<Signal<string> | null>(null);
+  private id: Signal<string> | undefined;
+  /** The same for who has asked before the edge had its id. Most edges are drawn without their context. */
+  private source: WritableSignal<Signal<string> | undefined> | undefined;
   private made: EdgeContext | undefined;
 
   /** The context. Its signals can be read as soon as the edge has its id. */
@@ -108,8 +119,9 @@ export class EdgeContextHost {
   /** Searches the flow only now, because most edges are drawn without their context. */
   private make(): EdgeContext {
     const flow = this.injector.get(FLOW_SERVICES);
+    const source = (this.source = signal(this.id));
     return createEdgeContext(
-      computed(() => this.source()?.() ?? ''),
+      computed(() => source()?.() ?? ''),
       { edges: flow.get(EdgesState), options: flow.get(FlowOptions) },
     );
   }
@@ -120,6 +132,7 @@ export class EdgeContextHost {
    * @param id - the input of `wlEdge`
    */
   follow(id: Signal<string>): void {
-    this.source.set(id);
+    this.id = id;
+    this.source?.set(id);
   }
 }

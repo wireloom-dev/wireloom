@@ -596,6 +596,7 @@ describe('what a plain edge costs', () => {
     expect(added.mock.contexts).not.toContain(group().classList);
     const names = () => written.mock.calls.flatMap(([name], i) => (written.mock.contexts[i] === group() ? [name] : []));
     expect(names()).toEqual(['class']);
+    expect(written.mock.calls.filter(([name]) => name === 'd')).toEqual([]);
     written.mockClear();
     runtime.nodes.updateNode('a', { position: { x: 9, y: 9 } });
     await fixture.whenStable();
@@ -612,6 +613,42 @@ describe('what a plain edge costs', () => {
     await fixture.whenStable();
     const lines = written.mock.contexts.filter((_, i) => written.mock.calls[i]?.[0] === 'd');
     expect(lines).toEqual([...all('[data-id="e0"] path'), ...all('[data-id="e1"] path')]);
+  });
+
+  it('has the path of its nodes after any mix of moves and other changes', async () => {
+    const { all, fixture, show, line } = await setup();
+    const path = () => line()?.getAttribute('d');
+    const place = async (x: number) => {
+      runtime.nodes.updateNode('a', { position: { x, y: x } });
+      await fixture.whenStable();
+      return path();
+    };
+    const atHome = path();
+    const away = await place(40);
+    expect(away).not.toBe(atHome);
+    // The view runs for the look while the path is one that its bindings have not seen.
+    await show({ id: 'e', style: { stroke: 'red' } });
+    expect(path()).toBe(away);
+    // The path the bindings had last, together with another look: the binding itself would write nothing.
+    await place(70);
+    runtime.nodes.updateNode('a', { position: { x: 40, y: 40 } });
+    runtime.edges.updateEdge('e', { style: { stroke: 'blue' } });
+    await fixture.whenStable();
+    expect(path()).toBe(away);
+    expect(new Set(all('[data-id="e"] path').map((each) => each.getAttribute('d')))).toEqual(new Set([away]));
+    // Hidden and shown again before the view runs: the elements are the same ones.
+    await place(70);
+    runtime.edges.updateEdge('e', { hidden: true });
+    runtime.nodes.updateNode('a', { position: { x: 40, y: 40 } });
+    runtime.edges.updateEdge('e', { hidden: false });
+    await fixture.whenStable();
+    expect(path()).toBe(away);
+    // And with a label the edge has another block.
+    await place(70);
+    await show({ id: 'e', label: 'with a label' });
+    expect(await place(40)).toBe(away);
+    await show({ id: 'e' });
+    expect(await place(0)).toBe(atHome);
   });
 });
 

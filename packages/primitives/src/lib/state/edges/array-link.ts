@@ -1,19 +1,13 @@
-import {
-  DestroyRef,
-  Injector,
-  assertNotInReactiveContext,
-  computed,
-  effect,
-  inject,
-  signal,
-  untracked,
-} from '@angular/core';
+import { DestroyRef, Injector, computed, effect, inject, signal, untracked } from '@angular/core';
 import type { Edge, EdgeChange } from '@wireloom/kernel';
 import { FlowClock, FlowTransactions, type EdgesState } from '../../contracts';
 import type { ArrayBinding, ArraySource, Unregister } from '../../types';
+import { differingFields } from '../../utils/differing-fields';
 import { injectLazy } from '../../utils/inject-lazy';
+import { keepFields } from '../../utils/keep-fields';
+import { mayWrite } from '../../utils/may-write';
 import { WriteBack } from '../../utils/write-back';
-import { applied, changeTo, differingFields } from './edge-changes';
+import { applied } from './edge-changes';
 
 /** The part of the state the link needs. */
 export interface LinkedList {
@@ -109,11 +103,7 @@ export class ArrayLink {
     if (offers === this.settled) return;
     const pending = untracked(this.bindings).filter((binding) => binding.pending());
     if (pending.length > 0) {
-      try {
-        assertNotInReactiveContext(ArrayLink);
-      } catch {
-        return;
-      }
+      if (!mayWrite(ArrayLink)) return;
       for (const binding of pending) binding.sync();
     }
     this.settled = offers;
@@ -187,15 +177,7 @@ export class ArrayLink {
   private withLiveFields(edges: readonly Edge[]): readonly Edge[] {
     if (this.liveFields.size === 0) return [...edges];
     const current = new Map(this.list.read().map((edge) => [edge.id, edge]));
-    return edges.map((edge) => {
-      const fields = this.liveFields.get(edge.id);
-      const shown = current.get(edge.id);
-      if (!fields || !shown) return edge;
-      const kept = Object.entries(shown).filter(([field]) => fields.has(field));
-      const others = Object.entries(edge).filter(([field]) => !fields.has(field));
-      const merged = Object.fromEntries([...others, ...kept]) as Edge;
-      return changeTo(edge, merged) ? merged : edge;
-    });
+    return edges.map((edge) => keepFields(edge, current.get(edge.id), this.liveFields.get(edge.id)));
   }
 }
 

@@ -102,6 +102,22 @@ describe('DefaultHandleRegistry', () => {
     expect(registry.handlesOf('n')).toEqual([first]);
   });
 
+  it('counts the last of several doubles, in the place of the first, whichever of them goes', () => {
+    const { registry } = setup();
+    const [a, b, c, other] = [handle('n', 'x'), handle('n', 'x'), handle('n', 'x'), handle('n', 'y')] as const;
+    const ends = [a, other, b, c].map((each) => registry.register(each));
+    const list = computed(() => registry.handlesOf('n'));
+    expect(list()).toEqual([c, other]);
+    // The same list for every reader, as long as nothing changes.
+    expect(registry.handlesOf('n')).toBe(list());
+    ends[0]?.();
+    expect(list()).toEqual([other, c]);
+    ends[3]?.();
+    expect(list()).toEqual([other, b]);
+    ends[2]?.();
+    expect(list()).toEqual([other]);
+  });
+
   it('does not report two handles that swap their ids', () => {
     const { registry, take } = setup();
     const ends = [registry.register(handle('n', 'a')), registry.register(handle('n', 'b'))];

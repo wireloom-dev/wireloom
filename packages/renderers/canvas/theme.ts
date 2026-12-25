@@ -1,4 +1,4 @@
-/** What the theme of the flow says about edges, and about the rectangles nodes become far away. */
+/** What the theme of the flow says about edges, and about the pictures nodes become far away. */
 export interface Theme {
   readonly stroke: string;
   readonly selectedStroke: string;
@@ -12,6 +12,7 @@ export interface Theme {
   readonly nodeBorder: string;
   readonly nodeBorderWidth: number;
   readonly group: string;
+  readonly nodeLabel: string;
 }
 
 /**
@@ -28,6 +29,7 @@ const probes: readonly (readonly [property: string, variable: string, otherwise:
   ['flood-color', 'node-background-color', 'Canvas'],
   ['lighting-color', 'node-group-background-color', 'transparent'],
   ['column-rule', 'node-border', '1px solid #1a192b'],
+  ['caret-color', 'node-color', 'CanvasText'],
 ];
 
 /**
@@ -68,5 +70,6 @@ function readTheme(canvas: HTMLCanvasElement): Theme {
     nodeBorder: read('column-rule-color'),
     nodeBorderWidth: pixels('column-rule-width'),
     group: read('lighting-color'),
+    nodeLabel: read('caret-color'),
   };
 }

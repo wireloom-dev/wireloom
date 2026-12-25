@@ -56,10 +56,10 @@ function anchorAt(type: HandleType, x: number, y: number, side: Position, radius
             #line="wlEdgeView"
             tabindex="-1"
             style="outline: none"
-            aria-roledescription="edge"
             [id]="edge.id"
             [style.cursor]="edge.cursor"
             [attr.role]="edge.role"
+            [attr.aria-roledescription]="messages()['edge.ariaRoleDescription']"
             [attr.aria-label]="edge.label"
             [attr.aria-describedby]="ids().edge"
           >
@@ -124,6 +124,7 @@ export class CanvasEdgeParts {
     return this.cursor.shown().flatMap((id) => {
       const edge = edges.edge(id);
       if (!edge) return [];
+      const { ariaLabel, source, target } = edge;
       // The ends that may be moved have an area for it.
       const ends = edge.reconnectable ?? this.edgesReconnectable();
       const at = ends ? edges.endpoints(id) : undefined;
@@ -133,7 +134,11 @@ export class CanvasEdgeParts {
         pointed: this.cursor.pointed() === id,
         cursor: isSelectable(edge, this.elementsSelectable()) ? 'pointer' : null,
         role: edge.ariaRole ?? 'group',
-        label: edge.ariaLabel ?? `Edge from ${edge.source} to ${edge.target}`,
+        // An empty name is none, as in the kit.
+        label:
+          ariaLabel === undefined || ariaLabel === ''
+            ? this.messages()['edge.ariaLabel']({ id, source, target })
+            : ariaLabel,
         width: edge.interactionWidth ?? defaults.edgeInteractionWidth,
         anchors: at
           ? [

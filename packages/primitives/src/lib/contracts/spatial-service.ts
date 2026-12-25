@@ -1,4 +1,4 @@
-import type { Signal } from '@angular/core';
+import type { Signal, WritableSignal } from '@angular/core';
 import type { HandleBounds, InternalNode, Rect, SpatialIndex, XYPosition } from '@wireloom/kernel';
 
 /**
@@ -16,6 +16,13 @@ export abstract class SpatialService {
   abstract readonly nodeIndex: SpatialIndex<InternalNode>;
   /** The nodes to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */
   abstract readonly visibleNodeIds: Signal<readonly string[]>;
+  /**
+   * Leaves nodes out of {@link visibleNodeIds}, for an extension that shows them without an element. It receives what
+   * would be rendered and gives back what is, in the order of the nodes. It may read other signals, and it need not
+   * read this one: who does follows every step of the viewport. All of them by default. The other answers of this
+   * service are not changed by it.
+   */
+  abstract readonly nodeFilter: WritableSignal<(ids: Signal<readonly string[]>) => readonly string[]>;
   /** The edges to render: all, or with `onlyRenderVisibleElements` the ones in view. In rendering order. */
   abstract readonly visibleEdgeIds: Signal<readonly string[]>;
 

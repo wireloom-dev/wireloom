@@ -8,7 +8,7 @@ import {
   type BootstrapContext,
 } from '@angular/platform-browser';
 import { provideServerRendering, renderApplication } from '@angular/platform-server';
-import { provideWireloomTesting } from '@wireloom/core/testing';
+import { ManualClock, provideWireloomTesting } from '@wireloom/core/testing';
 import CanvasEdges from './canvas-edges/canvas-edges';
 import CanvasLevelOfDetail from './canvas-level-of-detail/canvas-level-of-detail';
 import { fakeContext } from './fake-context';
@@ -18,8 +18,9 @@ const BrowserNode = globalThis.Node;
 const canvas = HTMLCanvasElement.prototype;
 
 // jsdom lays nothing out, so no node would be measured and no edge drawn. There, the testing providers give
-// every node a size. A real browser measures by itself.
-const measuring = navigator.userAgent.includes('jsdom') ? [provideWireloomTesting()] : [];
+// every node a size, and frames come when a test says so. A real browser measures by itself.
+const clock = new ManualClock();
+const measuring = navigator.userAgent.includes('jsdom') ? [provideWireloomTesting({ clock })] : [];
 
 // Each page is an application of its own on this one document, so each needs an id of its own.
 let served = 0;
@@ -96,17 +97,17 @@ it('canvas-edges: the server sends every edge as SVG, and the canvas takes all b
   expect(output).toEqual([]);
 });
 
-it('canvas-level-of-detail: hides the nodes that are too small', async () => {
+it('canvas-level-of-detail: takes the elements of nodes that are too small, and brings them back', async () => {
   await open(CanvasLevelOfDetail);
   expect(nodes()).toHaveLength(240);
-  expect(nodes()[0]?.style.visibility).not.toBe('hidden');
   await press('see all');
   await vi.waitFor(() => {
-    expect(nodes()[0]?.style.visibility).toBe('hidden');
+    expect(nodes()).toEqual([]);
   });
   await press('come close');
   await vi.waitFor(() => {
-    expect(nodes()[0]?.style.visibility).not.toBe('hidden');
+    clock.advance(16);
+    expect(nodes()).toHaveLength(240);
   });
   expect(output).toEqual([]);
 });

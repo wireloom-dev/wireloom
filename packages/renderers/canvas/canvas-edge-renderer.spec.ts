@@ -61,7 +61,7 @@ function start(host: Partial<RendererHost> = {}) {
     look: (edge) => appearanceOf(edge, null),
     labelPosition: () => ({ x: 50, y: 50 }),
     leftOut: () => undefined,
-    nodes: () => null,
+    nodes: () => [],
     reacts: () => undefined,
     shows,
     ...host,
@@ -283,12 +283,21 @@ describe('markers and labels', () => {
   });
 });
 
-describe('nodes as rectangles', () => {
+describe('nodes as pictures', () => {
+  const picture = (x: number, y: number, x2: number, y2: number) => ({
+    bounds: { x, y, x2, y2 },
+    isGroup: false,
+    isSelected: false,
+  });
+
   it('has the ones with children below the others, and leaves out what is out of view', () => {
     const { draw } = start({
       nodes: () => [
-        [0, 0, 50, 50],
-        [10, 10, 20, 20, 900, 0, 910, 10, 30, 30, 40, 45],
+        picture(10, 10, 20, 20),
+        picture(900, 0, 910, 10),
+        { ...picture(0, 0, 50, 50), isGroup: true },
+        picture(30, 30, 40, 45),
+        { isGroup: false, isSelected: false },
       ],
     });
     const drawn = draw().filter(({ how }) => how === 'fill');

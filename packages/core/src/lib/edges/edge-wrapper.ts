@@ -65,10 +65,10 @@ interface Appearance {
 /** What the template of an edge shows. */
 interface Drawing {
   readonly of: Appearance;
-  /** Where it starts and ends. */
-  readonly at: EdgeEndpoints;
+  /** Where it starts and ends. Written while the edge only moves, with the path. */
+  at: EdgeEndpoints;
   /** The path. Empty for an edge that the application draws. */
-  readonly path: string;
+  path: string;
   /** Where the label goes. */
   readonly labelX: number;
   readonly labelY: number;
@@ -157,6 +157,22 @@ export class EdgeWrapper implements DoCheck {
     ].filter(({ type }) => ends === true || ends === type);
   }
 
+  /**
+   * Writes the path to the two paths of a plain edge, which is all that changes when a node moves. The bindings of the
+   * template would cost a view per edge and step, and with thousands of edges that is a third of the step.
+   *
+   * It is also written before the view runs: a binding whose value is the one it had last writes nothing, and does
+   * not know what was written here since.
+   *
+   * @returns whether they are there
+   */
+  private writePath(path: string): boolean {
+    let line = this.element.firstElementChild?.firstElementChild;
+    if (!line) return false;
+    for (; line; line = line.nextElementSibling) this.renderer.setAttribute(line, 'd', path);
+    return true;
+  }
+
   private write(): void {
     const { edges, diagnostics } = this.around;
     const id = this.id();
@@ -182,6 +198,16 @@ export class EdgeWrapper implements DoCheck {
     const appearance = isSame ? known : appearanceOf(edge, look, settings);
     const { pathOptions } = edge;
     const [path, labelX, labelY] = look.view ? ['', 0, 0] : look.path(pathOptions ? { ...pathOptions, ...at } : at);
+    // The elements have the last path, so another selection or colour writes none. An edge that was hidden and shown
+    // again before the view ran has its elements still.
+    const isWritten =
+      appearance.isPlain && before?.of.isPlain !== false && (before?.path === path || this.writePath(path));
+    if (isSame && isWritten && before) {
+      // Without the signal the view does not run. When it runs for something else, it finds this path.
+      before.at = at;
+      before.path = path;
+      return;
+    }
     this.drawing.set({ of: appearance, at, path, labelX, labelY });
     if (!isSame && look.unknown !== undefined) diagnostics.report('011', errorMessages.error011(look.unknown));
   }

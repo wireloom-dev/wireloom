@@ -2,6 +2,7 @@ import {
   Component,
   ElementRef,
   Injector,
+  OutputEmitterRef,
   Renderer2,
   ViewEncapsulation,
   computed,
@@ -9,7 +10,7 @@ import {
   output,
   runInInjectionContext,
   untracked,
-  type OutputEmitterRef,
+  type OutputRefSubscription,
   type Signal,
 } from '@angular/core';
 import type { Connection, HandleType, Position } from '@wireloom/kernel';
@@ -19,9 +20,10 @@ import {
   NODE_ID,
   WlHandle,
   injectNodeConnections,
+  shallowEqual,
   type HandleConnection,
 } from '@wireloom/primitives';
-import { createAttributeWriter } from './attribute-writer';
+import { createClassWriter, type AttributeValues } from './attribute-writer';
 
 /*
  * The classes and attributes are those of packages/react/src/components/Handle/index.tsx, and when the outputs
@@ -62,63 +64,61 @@ export class Handle {
   /** An edge was removed from this handle. */
   readonly disconnect = output<Connection>();
 
+  private readonly injector = inject(Injector);
+  private follows = false;
+
   constructor() {
     const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    const write = createAttributeWriter(element, inject(Renderer2));
+    const renderer = inject(Renderer2);
+    const writeClasses = createClassWriter(element);
     const settings = settingsOf(inject(FlowOptions));
+    let written: HandleLook | undefined;
     // Not `host` bindings, which would run the view of the node when a connection comes and goes.
     this.handle.alsoWrite((connection) => {
-      const type = this.handle.type();
-      const id = this.handle.id();
-      const position = this.handle.position();
-      const nodeId = this.nodeId?.() ?? null;
-      const { flowId, noPanClasses } = settings();
-      const classes = this.classes(type, position, noPanClasses, connection);
-      write(classes, {
+      const { handle } = this;
+      const { flowId, classLists } = settings();
+      const look = {
+        flowId,
+        nodeId: this.nodeId?.() ?? null,
+        id: handle.id(),
+        type: handle.type(),
+        position: handle.position(),
+      };
+      writeClasses(classLists(look, handle, connection));
+      // Not the attributes themselves: that is one long string for each handle.
+      if (written && shallowEqual(written, look)) return;
+      written = look;
+      const { nodeId, id, type, position } = look;
+      const attributes: AttributeValues = {
         'data-handleid': id,
         'data-nodeid': nodeId,
         'data-handlepos': position,
         'data-id': `${flowId}-${String(nodeId)}-${String(id)}-${type}`,
-      });
+      };
+      for (const [name, value] of Object.entries(attributes)) {
+        if (value === null) renderer.removeAttribute(element, name);
+        else renderer.setAttribute(element, name, value);
+      }
     });
 
     // A handle without a node has reported that already.
     if (!this.nodeId) return;
-    const { nodeId } = this;
-    const injector = inject(Injector);
-    let follows = false;
-    const follow = (): void => {
-      if (follows) return;
-      follows = true;
-      // Somebody may listen from inside an effect, where no other can be made.
-      untracked(() => {
-        runInInjectionContext(injector, () => {
-          this.followConnections(nodeId);
-        });
-      });
-    };
-    onListen(this.connect, follow);
-    onListen(this.disconnect, follow);
+    onListen(this.connect, this.follow);
+    onListen(this.disconnect, this.follow);
   }
 
-  private classes(
-    type: HandleType,
-    position: Position,
-    noPanClasses: readonly string[],
-    { connectingFrom, connectingTo, valid, clickConnecting, connectionIndicator }: HandleConnection,
-  ): string[] {
-    const { connectable, connectableStart, connectableEnd } = this.handle;
-    const names = [`angular-flow__handle-${position}`, ...noPanClasses, type];
-    if (connectable()) names.push('connectable');
-    if (connectableStart()) names.push('connectablestart');
-    if (connectableEnd()) names.push('connectableend');
-    if (clickConnecting) names.push('clickconnecting');
-    if (connectingFrom) names.push('connectingfrom');
-    if (connectingTo) names.push('connectingto');
-    if (valid) names.push('valid');
-    if (connectionIndicator) names.push('connectionindicator');
-    return names;
-  }
+  /** Reports the edges that come and go, from the first listener on: following them costs a computed and an effect. */
+  private readonly follow = (): void => {
+    const { nodeId } = this;
+    if (this.follows || !nodeId) return;
+    this.follows = true;
+    // Somebody may listen from inside an effect, where no other can be made.
+    untracked(() => {
+      runInInjectionContext(this.injector, () => {
+        this.followConnections(nodeId);
+      });
+    });
+  };
 
   private followConnections(nodeId: Signal<string>): void {
     injectNodeConnections({
@@ -135,9 +135,19 @@ export class Handle {
   }
 }
 
+/** What the attributes of a handle are made of. */
+interface HandleLook {
+  readonly flowId: string;
+  readonly nodeId: string | null;
+  readonly id: string | null;
+  readonly type: HandleType;
+  readonly position: Position;
+}
+
 interface HandleSettings {
   readonly flowId: string;
-  readonly noPanClasses: readonly string[];
+  /** The classes of a handle. Handles that look the same have the same list, so a flow with thousands has a few. */
+  readonly classLists: (look: HandleLook, handle: WlHandle, connection: HandleConnection) => readonly string[];
 }
 
 const known = new WeakMap<FlowOptions, Signal<HandleSettings>>();
@@ -148,7 +158,7 @@ function settingsOf(options: FlowOptions): Signal<HandleSettings> {
   if (!settings) {
     settings = computed(() => ({
       flowId: options.get('id')(),
-      noPanClasses: options.get('noPanClass')().split(/\s+/).filter(Boolean),
+      classLists: createClassLists(options.get('noPanClass')().split(/\s+/).filter(Boolean)),
     }));
     known.set(options, settings);
     inject(FlowWriter).follow('handle', settings);
@@ -156,14 +166,34 @@ function settingsOf(options: FlowOptions): Signal<HandleSettings> {
   return settings;
 }
 
-/**
- * Runs something when an output gets a listener. Most handles have none, and following the edges of each would
- * cost a computed and an effect per handle.
- */
-function onListen<T>(output: OutputEmitterRef<T>, start: () => void): void {
-  const subscribe = output.subscribe.bind(output);
-  output.subscribe = (listener) => {
-    start();
-    return subscribe(listener);
+function createClassLists(noPanClasses: readonly string[]): HandleSettings['classLists'] {
+  const lists = new Map<string, readonly string[]>();
+  return ({ type, position }, { connectable, connectableStart, connectableEnd }, connection) => {
+    const names = [`angular-flow__handle-${position}`, ...noPanClasses, type];
+    if (connectable()) names.push('connectable');
+    if (connectableStart()) names.push('connectablestart');
+    if (connectableEnd()) names.push('connectableend');
+    if (connection.clickConnecting) names.push('clickconnecting');
+    if (connection.connectingFrom) names.push('connectingfrom');
+    if (connection.connectingTo) names.push('connectingto');
+    if (connection.valid) names.push('valid');
+    if (connection.connectionIndicator) names.push('connectionindicator');
+    const key = names.join(' ');
+    const list = lists.get(key) ?? names;
+    lists.set(key, list);
+    return list;
   };
+}
+
+/** An output that wants to know when it gets a listener. */
+type Watched<T> = OutputEmitterRef<T> & { readonly start: () => void };
+
+/** Runs something when an output gets a listener. Most handles have none, so all of them share the function for it. */
+function onListen<T>(output: OutputEmitterRef<T>, start: () => void): void {
+  Object.assign(output, { start, subscribe });
+}
+
+function subscribe<T>(this: Watched<T>, listener: (value: T) => void): OutputRefSubscription {
+  this.start();
+  return OutputEmitterRef.prototype.subscribe.call(this, listener);
 }

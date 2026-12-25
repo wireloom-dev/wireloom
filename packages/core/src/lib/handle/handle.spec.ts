@@ -210,6 +210,17 @@ describe('what a handle costs', () => {
     expect(connections).not.toHaveBeenCalled();
   });
 
+  it('is no list of classes of its own: handles that look the same share it', async () => {
+    const { component, fixture } = await render(Plain);
+    const contains = vi.spyOn(Array.prototype, 'includes');
+    // The handles are written again, and find the list they have written last.
+    component.nodes.update((nodes) => nodes.map((node) => ({ ...node, data: { ...node.data } })));
+    await fixture.whenStable();
+    const asked = contains.mock.contexts.filter((list) => (list as unknown[]).includes('connectablestart'));
+    contains.mockRestore();
+    expect(asked).toEqual([]);
+  });
+
   it('is a look at the edges from the first listener on, also when it is added in an effect', async () => {
     @Component({ selector: 'app-late', imports: [Handle], template: '<wl-handle type="source" />' })
     class Late {

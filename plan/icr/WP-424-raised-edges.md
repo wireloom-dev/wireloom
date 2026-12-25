@@ -1,6 +1,6 @@
 # WP-424: the canvas layer follows the z-index of every edge
 
-Status: accepted
+Status: done
 Requested by: agent-424 on 2026-12-24
 Blocks: nothing. It is most of what a drag of one node costs in a large graph
 
@@ -44,4 +44,8 @@ Nothing waits for it.
 
 ## Outcome
 
-Accepted. It is built with the level of detail of the renderers, as ADR-0034 says.
+Accepted, and built with the level of detail of the renderers, as ADR-0034 says.
+
+The children of a selected group need no counting, against what is said above: an edge at a node inside a group has a stacking order that is not a multiple of 1000, so it does not count as raised, neither before nor now. Edges inside of groups were always SVG with `elevateEdgesOnSelect`, however many there are. A test holds that as it is.
+
+Done with the level of detail.

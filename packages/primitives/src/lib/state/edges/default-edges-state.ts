@@ -30,6 +30,7 @@ import type {
   Unregister,
   UpdateOptions,
 } from '../../types';
+import { Cell } from '../../utils/cell';
 import { injectLazy } from '../../utils/inject-lazy';
 import { isFollowed } from '../../utils/is-followed';
 import { shallowEqual } from '../../utils/shallow-equal';
@@ -83,7 +84,7 @@ export class DefaultEdgesState extends EdgesState {
   /** The edges of the array. Never the array of the application itself, which it may change. */
   private readonly array = signal<readonly Edge[]>([]);
   private readonly arrayIds = signal<readonly string[]>([], { equal: sameItems });
-  private readonly cells = new Map<string, WritableSignal<Edge | undefined>>();
+  private readonly cells = new Map<string, Cell<Edge | undefined>>();
   private readonly facts = new Map<string, EdgeFacts>();
   private readonly declared = new DeclaredEdges(this.arrayIds);
   private readonly link = new ArrayLink({
@@ -408,7 +409,7 @@ export class DefaultEdgesState extends EdgesState {
       // Its readers look for the id again.
       cell?.set(undefined);
     } else if (cell) cell.set(after);
-    else this.cells.set(id, signal<Edge | undefined>(after));
+    else this.cells.set(id, new Cell<Edge | undefined>(after));
     const moved = !before || !after || !sameEnds(before, after);
     if (moved) {
       this.ends.ids.add(id);
@@ -443,7 +444,7 @@ export class DefaultEdgesState extends EdgesState {
   /** The edge as the application has it. */
   private raw(id: string): Edge | undefined {
     const cell = this.cells.get(id);
-    if (cell) return cell();
+    if (cell) return cell.get();
     // An array may bring it.
     this.arrayIds();
     return this.declared.edge(id);

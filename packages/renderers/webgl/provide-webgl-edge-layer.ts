@@ -56,5 +56,5 @@ function startWebgl(): void {
  * ```
  */
 export function provideWebglEdgeLayer(options: CanvasEdgeLayerOptions = {}): Provider[] {
-  return [provideDrawnEdges(() => new WebglEdgeLayer(options), options), provideFlowBehavior(startWebgl)];
+  return [provideDrawnEdges(() => new WebglEdgeLayer(options)), provideFlowBehavior(startWebgl)];
 }

@@ -4,6 +4,7 @@
 
 ```ts
 
+import { Box } from '@wireloom/kernel';
 import { Edge } from '@wireloom/kernel';
 import { EdgeLayer } from '@wireloom/primitives';
 import { EdgeLayerView } from '@wireloom/primitives';
@@ -11,6 +12,7 @@ import { EdgeRenderer } from '@wireloom/primitives';
 import { EdgeScene } from '@wireloom/primitives';
 import { EdgesState } from '@wireloom/primitives';
 import { FlowClock } from '@wireloom/primitives';
+import { Node as Node_2 } from '@wireloom/kernel';
 import { PointerSample } from '@wireloom/primitives';
 import { Provider } from '@angular/core';
 import { Signal } from '@angular/core';
@@ -34,6 +36,7 @@ export interface CanvasEdgeLayerOptions {
 // @public
 export interface NodeLevelOfDetail {
     readonly below: number;
+    readonly label?: (node: Node_2) => string | undefined;
 }
 
 // @public
@@ -80,7 +83,7 @@ export class ɵCanvasEdgeRenderer implements EdgeRenderer {
     labelAt(input: Readonly<XYPosition>): string | undefined;
     protected labels: (LabelBox | undefined)[];
     protected looks: (ɵAppearance | null)[];
-    protected readonly paint: () => void;
+    readonly paint: () => void;
     protected paintEdges(scene: EdgeScene, visible: Visible): void;
     protected paintLabels(edges: readonly number[]): void;
     protected read(input: EdgeScene, index: number): void;
@@ -98,21 +101,22 @@ export class ɵCanvasEdgeRenderer implements EdgeRenderer {
 export class ɵCanvasFlow implements ɵRendererHost {
     constructor(
     options: CanvasEdgeLayerOptions);
-    readonly boxes: Signal<readonly [Boxes, Boxes] | null>;
     readonly clock: FlowClock;
     cursor: EdgeCursor | undefined;
     readonly drawn: Signal<ReadonlyMap<string, number>>;
     draws(edge: Edge): boolean;
     edgeAt(point: Readonly<XYPosition>): string | undefined;
     readonly focusedNode: WritableSignal<string | undefined>;
+    readonly hasCanvas: Signal<boolean>;
     readonly isFar: Signal<boolean>;
-    isReal(id: string): boolean;
     readonly labelFontSize: number;
     labelPosition(edge: Edge): XYPosition | undefined;
     leftOut(): string | undefined;
     look(edge: Edge): ɵAppearance | null;
-    nodes(): readonly [Boxes, Boxes] | null;
+    nodes(): Iterable<NodePicture>;
     readonly options: CanvasEdgeLayerOptions;
+    paint(): void;
+    readonly pictures: NodePictures | undefined;
     readonly reacts: (width: number) => void;
     readonly reconnecting: WritableSignal<string | undefined>;
     redraw(): void;
@@ -146,7 +150,7 @@ export const ɵmarkerScale: (look: ɵMarkerLook, lineWidth: number) => number;
 export function ɵplaceMarker(look: ɵMarkerLook, curves: Float32Array, first: number, after: number, atStart: boolean): Place;
 
 // @public
-export function ɵprovideDrawnEdges(create: () => ɵCanvasEdgeLayer, options: CanvasEdgeLayerOptions): Provider[];
+export function ɵprovideDrawnEdges(create: () => ɵCanvasEdgeLayer): Provider[];
 
 // @public
 export interface ɵRendererHost {
@@ -155,7 +159,7 @@ export interface ɵRendererHost {
     labelPosition(edge: Edge): XYPosition | undefined;
     leftOut(): string | undefined;
     look(edge: Edge): ɵAppearance | null;
-    nodes(): readonly [groups: Boxes, nodes: Boxes] | null;
+    nodes(): Iterable<NodePicture>;
     reacts(width: number): void;
     shows(scene: EdgeScene | undefined): void;
 }

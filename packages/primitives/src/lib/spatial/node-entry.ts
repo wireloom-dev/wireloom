@@ -1,5 +1,6 @@
 import { toInternalNode, type InternalNode, type Node, type NodeGeometry, type SpatialEntry } from '@wireloom/kernel';
 import type { NodesState } from '../contracts';
+import { carriedNodes } from '../utils/carried-nodes';
 
 /**
  * The entry of a node, with the meaning of `getNodeEntry` of the kernel. The place is the one at the
@@ -24,9 +25,13 @@ class NodeEntry implements SpatialEntry<InternalNode> {
     return this.nodes.internalNode(this.id) ?? toInternalNode(this.node, this.geometry);
   }
 
-  /** Without handles it has to be rendered to be measured, and a dragged node must not vanish under the pointer. */
+  /**
+   * Without handles it has to be rendered to be measured, and a dragged node must not vanish under the pointer. Unlike
+   * in the kernel, one that the drag only carries along may.
+   */
   get always(): boolean {
-    return !this.nodes.handles(this.id) || this.nodes.node(this.id)?.dragging === true;
+    const { nodes, id } = this;
+    return !nodes.handles(id) || (nodes.node(id)?.dragging === true && !carriedNodes.get(nodes)?.has(id));
   }
 }
 

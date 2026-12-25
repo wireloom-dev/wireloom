@@ -1,15 +1,19 @@
-import {
-  addChange,
-  removeChange,
-  replaceChange,
-  updateChange,
-  type Node,
-  type NodeChange,
-  type TransactionChanges,
-} from '@wireloom/kernel';
+import { replaceChange, updateChange, type Node, type NodeChange, type TransactionChanges } from '@wireloom/kernel';
+import { listChanges } from '../../utils/list-changes';
 import { shallowEqual } from '../../utils/shallow-equal';
 
 type Fields = Readonly<Record<string, unknown>>;
+
+/** What the changes of a node may have, whatever their type. */
+type AnyFields = Fields & {
+  readonly item?: object;
+  readonly unset?: readonly string[];
+  readonly dimensions?: object;
+  readonly setAttributes?: boolean | string;
+};
+
+/** The fields that have the same name in a change as in a node. */
+const ownFields = ['position', 'dragging', 'resizing', 'selected', 'data'];
 
 /** Two positions with the same numbers are the same. `data` is compared by identity: its owner decides what is new. */
 const sameField = (field: string, a: unknown, b: unknown): boolean =>
@@ -35,67 +39,29 @@ export function changeBetween(before: Node, after: Node): NodeChange | undefined
 }
 
 /**
- * The changes that turn one list of nodes into another. The order is part of them only when nodes that
- * stay have changed places; a node that comes in between has the index in its `add`.
+ * The changes that turn one list of nodes into another, see {@link listChanges}.
  *
- * @param duplicate - hears of an id that is in the new list twice; the last node with it wins, in the place of the first
+ * @param duplicate - hears of an id that is in the new list twice
  */
 export function changesBetween(
   before: readonly Node[],
   after: readonly Node[],
   duplicate: (id: string) => void,
 ): Partial<TransactionChanges> {
-  const known = new Map(before.map((node) => [node.id, node]));
-  const next = new Map<string, Node>();
-  for (const node of after) {
-    if (next.has(node.id)) duplicate(node.id);
-    next.set(node.id, node);
-  }
-
-  const nodeChanges: NodeChange[] = [];
-  const stayed = before.flatMap(({ id }) => (next.has(id) ? [id] : []));
-  for (const { id } of before) if (!next.has(id)) nodeChanges.push(removeChange(id));
-  let index = 0;
-  let kept = 0;
-  let reordered = false;
-  for (const [id, node] of next) {
-    const old = known.get(id);
-    if (old) {
-      if (stayed[kept] !== id) reordered = true;
-      kept += 1;
-      const change = old === node ? undefined : changeBetween(old, node);
-      if (change) nodeChanges.push(change);
-    } else {
-      // Behind the last one that stays, the end is the right place without an index.
-      nodeChanges.push(kept < stayed.length ? { ...addChange(node), index } : addChange(node));
-    }
-    index += 1;
-  }
-  return reordered ? { nodeChanges, nodeOrder: [...next.keys()] } : { nodeChanges };
+  const { changes, order } = listChanges(before, after, changeBetween, duplicate);
+  return { nodeChanges: changes, ...(order && { nodeOrder: order }) };
 }
 
 /** The fields a change writes: what an array of the application must not overwrite while a drag runs. */
 export function writtenFields(change: NodeChange): readonly string[] {
-  switch (change.type) {
-    case 'position':
-      return [
-        ...(change.position === undefined ? [] : ['position']),
-        ...(change.dragging === undefined ? [] : ['dragging']),
-      ];
-    case 'dimensions': {
-      const { dimensions, resizing, setAttributes } = change;
-      const attributes = setAttributes === true ? ['width', 'height'] : setAttributes ? [setAttributes] : [];
-      return [...(dimensions ? ['measured', ...attributes] : []), ...(resizing === undefined ? [] : ['resizing'])];
-    }
-    case 'select':
-      return ['selected'];
-    case 'data':
-      return ['data'];
-    case 'update':
-      return [...Object.keys(change.item), ...(change.unset ?? [])];
-    case 'replace':
-      return Object.keys(change.item);
-    default:
-      return [];
-  }
+  if (change.type === 'add') return [];
+  const fields = change as AnyFields;
+  const { item, unset, dimensions, setAttributes } = fields;
+  const attributes = setAttributes === true ? ['width', 'height'] : setAttributes ? [setAttributes] : [];
+  return [
+    ...ownFields.filter((field) => fields[field] !== undefined),
+    ...Object.keys(item ?? {}),
+    ...(unset ?? []),
+    ...(dimensions ? ['measured', ...attributes] : []),
+  ];
 }

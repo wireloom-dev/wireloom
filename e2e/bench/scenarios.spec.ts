@@ -14,9 +14,9 @@ for (const { library, edges } of [
   test.describe(`${library} with ${edges} edges`, () => {
     for (const scenario of SCENARIOS) {
       test(`does the scenario ${scenario.name}`, async ({ browser }) => {
-        const { graph, view } = scenario;
+        const { graph, view, culled = false } = scenario;
         const size = edges === 'canvas' && NEEDS_MORE.includes(scenario.name) ? 1200 : 100;
-        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges });
+        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges, culled });
         // Fails when the flow does not do what the scenario is about.
         const sample = await scenario.run(flow, 8);
         await expect(flow.page.locator('canvas')).toHaveCount(edges === 'canvas' && scenario.name !== 'leak' ? 1 : 0);

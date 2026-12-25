@@ -30,7 +30,7 @@ export function setColor(
 }
 
 /** Letters where SVG has them. Without it they are moved to whole pixels. Resizing a canvas forgets it. */
-function setFont(context: CanvasRenderingContext2D, font: string): void {
+export function setFont(context: CanvasRenderingContext2D, font: string): void {
   context.textRendering = 'geometricPrecision';
   context.font = font;
 }

@@ -8,7 +8,7 @@ npm install @wireloom/renderers
 
 ::sample plugins/renderer-webgl/large-flow.ts
 
-It is [the canvas layer](/guides/plugins-renderer-canvas) with another way to draw lines. The graphics card draws the lines and the markers, and the canvas on top of them has the labels and the small nodes. So the options are the same, and so is what that page says about edges that stay SVG, colours, the keyboard, screen readers and the server:
+It is [the canvas layer](/guides/plugins-renderer-canvas) with another way to draw lines. The graphics card draws the lines and the markers, and the canvas on top of them has the labels and the pictures of small nodes. So the options are the same, and so is what that page says about edges that stay SVG, colours, the keyboard, screen readers and the server:
 
 ::sample plugins/renderer-webgl/app-config.ts
 
@@ -43,7 +43,7 @@ Milliseconds for one step, the median, for 400 nodes with the whole graph in vie
 - **The canvas** from about 1,000 to 20,000 edges.
 - **WebGL** above that. In Firefox it is worth it from about 5,000 edges, because its canvas is slower: at 20,000 edges a pan takes 57 ms on the canvas and 11 with WebGL, and on a screen with two pixels in one 155 and 16.
 
-WebGL makes the drawing faster and nothing else. Selecting everything costs the same as on the canvas, and the first draw about 0.1 seconds more, in which the graphics card gets its program. And it draws lines: when your flow has thousands of nodes, they are what takes the time, see [the rectangles](/guides/plugins-renderer-canvas) of `levelOfDetail`.
+WebGL makes the drawing faster and nothing else. Selecting everything costs the same as on the canvas, and the first draw about 0.1 seconds more, in which the graphics card gets its program. And it draws lines: when your flow has thousands of nodes, they are what takes the time. For those there is [`levelOfDetail`](/guides/plugins-renderer-canvas), which works the same here: below a zoom the nodes are pictures and their elements are not in the page. Read there what that takes away. A screen reader and the search of the browser do not find such a node, and nobody can click it. With 30,000 nodes in view a step of a pan takes 7 ms instead of 38, and with 10,000 and `onlyRenderVisibleElements` 44 instead of 87.
 
 Measured with Chromium on one fast computer (i9-10900KF, RTX 3080), three rounds, one for SVG at 100,000. Measure your own flow on the computers your users have.
 

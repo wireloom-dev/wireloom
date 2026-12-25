@@ -114,6 +114,30 @@ describe('a flow with onlyRenderVisibleElements (US-106-01, US-106-02)', () => {
   });
 });
 
+describe('nodes that are rendered without an element', () => {
+  it('are left out by a filter, which may follow signals and changes no other answer', async () => {
+    const { host, fixture, component } = await render(Culled, [fakes]);
+    const { spatial } = partsOf();
+    const all = textOf(host, 'i');
+    const kept = signal(new Set(all.slice(0, 2)));
+    spatial.nodeFilter.set((ids) => ids().filter((id) => kept().has(id)));
+    await fixture.whenStable();
+    expect(textOf(host, 'i')).toEqual(all.slice(0, 2));
+    expect(textOf(host, 'b')).not.toEqual([]);
+    expect(spatial.nodesIn(everywhere)).toHaveLength(100);
+    kept.set(new Set([...all.slice(1, 3), 'n99']));
+    await fixture.whenStable();
+    expect(textOf(host, 'i')).toEqual(all.slice(1, 3));
+    // Without culling it is asked about all of them.
+    component.culling.set(false);
+    await fixture.whenStable();
+    expect(textOf(host, 'i')).toEqual([...all.slice(1, 3), 'n99']);
+    spatial.nodeFilter.set((ids) => ids());
+    await fixture.whenStable();
+    expect(textOf(host, 'i')).toHaveLength(100);
+  });
+});
+
 describe('the index of a flow', () => {
   it('is not the one of another flow, and is gone when the next flow takes the provider over (US-106-04)', async () => {
     @Component({

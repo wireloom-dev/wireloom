@@ -44,8 +44,9 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0032](0032-one-writer-per-flow.md) | One writer per flow writes the elements of nodes and edges | Accepted |
 | [0033](0033-deviations-from-upstream.md) | Deviations from upstream that have no decision of their own | Accepted |
 | [0034](0034-no-xl-mode.md) | No separate mode for a hundred thousand nodes; its parts go into the library | Accepted |
+| [0035](0035-carried-nodes.md) | A node that a drag only carries along has an element in view only | Accepted |
 
-Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0034 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
+Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0035 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 
 ## Proposing a decision
 

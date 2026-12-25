@@ -1,6 +1,5 @@
 import {
   DestroyRef,
-  ElementRef,
   EnvironmentInjector,
   Injector,
   afterNextRender,
@@ -12,14 +11,11 @@ import {
 import {
   EdgeLayer,
   EdgesState,
-  NodesState,
   injectFlowRuntime,
-  injectNodeContext,
   provideEdgeLayer,
   provideFlowBehavior,
   provideFlowCommand,
   provideFlowKeys,
-  provideNodeBehavior,
   type KeySample,
 } from '@wireloom/primitives';
 import { CanvasEdgeLayer } from './canvas-edge-layer';
@@ -81,25 +77,6 @@ function startCanvas(): void {
       parts.destroy();
     });
   });
-  if (layer.options.levelOfDetail) {
-    afterRenderEffect(() => {
-      flow.boxes();
-      flow.redraw();
-    });
-  }
-}
-
-/** Hides the element of a node while a rectangle stands for it. */
-function hideWhenFar(): void {
-  const flow = injectCanvasFlow();
-  if (!flow) return;
-  const { id } = injectNodeContext();
-  const nodes = inject(NodesState);
-  const element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-  // Behind the bindings of the node, which hide it as well until it is measured.
-  afterRenderEffect(() => {
-    if (nodes.measured(id())) element.style.visibility = flow.isReal(id()) ? '' : 'hidden';
-  });
 }
 
 const steps: Readonly<Record<string, CursorStep>> = {
@@ -117,8 +94,9 @@ const onEdges = ({ target }: KeySample): boolean =>
 
 /**
  * Draws the edges on a canvas instead of in SVG. It is faster where many edges change at once, and with
- * `levelOfDetail` where thousands of nodes are in view; measure your flow. No template changes. An edge the canvas cannot draw exactly as the page does stays in SVG, for example one with a
- * component, a class or a marker of the application.
+ * `levelOfDetail` where thousands of nodes are in view; measure your flow. No template changes. An edge the canvas
+ * cannot draw exactly as the page does stays in SVG, for example one with a component, a class or a marker of the
+ * application.
  *
  * @param options - the size of labels, the level of detail and texts
  *
@@ -128,16 +106,15 @@ const onEdges = ({ target }: KeySample): boolean =>
  * ```
  */
 export function provideCanvasEdgeLayer(options: CanvasEdgeLayerOptions = {}): Provider[] {
-  return provideDrawnEdges(() => new CanvasEdgeLayer(options), options);
+  return provideDrawnEdges(() => new CanvasEdgeLayer(options));
 }
 
 /**
- * Everything around a layer that is a canvas or has one: the pointer, the keyboard and small nodes.
+ * Everything around a layer that is a canvas or has one: the pointer and the keyboard.
  *
  * @param create - makes the layer
- * @param options - its options
  */
-export function provideDrawnEdges(create: () => CanvasEdgeLayer, options: CanvasEdgeLayerOptions): Provider[] {
+export function provideDrawnEdges(create: () => CanvasEdgeLayer): Provider[] {
   return [
     provideEdgeLayer(create),
     provideFlowBehavior(startCanvas),
@@ -159,6 +136,5 @@ export function provideDrawnEdges(create: () => CanvasEdgeLayer, options: Canvas
         }),
       },
     ]),
-    options.levelOfDetail ? provideNodeBehavior(hideWhenFar) : [],
   ];
 }

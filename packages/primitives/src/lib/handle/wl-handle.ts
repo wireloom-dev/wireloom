@@ -1,5 +1,4 @@
 import {
-  DestroyRef,
   Directive,
   ElementRef,
   booleanAttribute,
@@ -8,8 +7,8 @@ import {
   inject,
   input,
   untracked,
-  type OnChanges,
-  type OnInit,
+  type DoCheck,
+  type OnDestroy,
   type Signal,
 } from '@angular/core';
 import {
@@ -43,6 +42,9 @@ export interface HandleConnection {
   readonly connectionIndicator: boolean;
 }
 
+/** An empty id is none, as upstream. One function for all handles. */
+const toHandleId = (id: string | null | undefined): string | null => (id === '' ? null : (id ?? null));
+
 /**
  * Makes an element a handle: a place on a node where edges start or end.
  *
@@ -59,7 +61,7 @@ export interface HandleConnection {
   exportAs: 'wlHandle',
   host: { class: 'wl-handle' },
 })
-export class WlHandle implements OnInit, OnChanges {
+export class WlHandle implements DoCheck, OnDestroy {
   /**
    * Whether edges start or end here.
    *
@@ -75,9 +77,7 @@ export class WlHandle implements OnInit, OnChanges {
   readonly position = input<Position>(defaults.handlePosition);
 
   /** The id, needed when a node has several handles of one type. An empty one is none, as upstream. */
-  readonly id = input<string | null, string | null | undefined>(null, {
-    transform: (id) => (id === '' ? null : (id ?? null)),
-  });
+  readonly id = input<string | null, string | null | undefined>(null, { transform: toHandleId });
 
   /**
    * Whether the handle can be connected.
@@ -106,6 +106,7 @@ export class WlHandle implements OnInit, OnChanges {
   private readonly flow = inject(FLOW_SERVICES);
   private readonly nodeId = inject(NODE_ID, { optional: true });
   private readonly progress = connectionProgressOf(this.flow);
+  private readonly element = inject<ElementRef<Element>>(ElementRef).nativeElement;
 
   // Made when somebody reads it: the kit writes a handle without it.
   private ownConnection: Signal<HandleConnection> | undefined;
@@ -115,28 +116,58 @@ export class WlHandle implements OnInit, OnChanges {
     return (this.ownConnection ??= computed(() => this.connectionNow(), { equal: shallowEqual }));
   }
 
-  /** Registers the handle when it is another one, and has the node measured when it is on another side. */
-  private update: (() => void) | undefined;
-  /** Everything that is written to the element, in order. */
-  private readonly writes: ((connection: HandleConnection) => void)[] = [];
+  /** Everything that is written to the element, in order. Not a list that grows, which takes room for 17. */
+  private writes: readonly ((connection: HandleConnection) => void)[] = [];
   private endWrites: Unregister | undefined;
+  /** What was registered, with the values of the inputs then. */
+  private known: HandleDescriptor | undefined;
+  private side: Position | undefined;
+  private unregister: Unregister | undefined;
+  /** Ends what does not depend on the inputs. */
+  private readonly ends: readonly (Unregister | undefined)[];
+  /** The other inputs that the writes read, when they last ran: a bit for each. */
+  private flags: number | undefined;
 
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    destroyRef.onDestroy(() => this.endWrites?.());
-    if (this.nodeId) this.follow(this.nodeId, destroyRef);
-    else this.reportMissingNode(this.flow.get(FlowDiagnostics));
+    const { nodeId } = this;
+    if (!nodeId) {
+      this.ends = [];
+      this.reportMissingNode(this.flow.get(FlowDiagnostics));
+      return;
+    }
+    const part = this.flow
+      .get(ElementRegistry)
+      .register(this.element, () => ({ kind: 'handle', nodeId: nodeId(), handleId: this.id(), type: this.type() }));
+    const changed = (): void => {
+      this.changed();
+    };
+    const follower = followNodeId(nodeId, changed);
+    this.ends = [part, follower];
+    // The id is not the one of an element of the library.
+    if (!follower) {
+      effect(() => {
+        nodeId();
+        untracked(changed);
+      });
+    }
   }
 
-  /** Registers the handle under its node, once the inputs are there. */
-  ngOnInit(): void {
-    // Without an input there was no `ngOnChanges`.
-    if (!this.endWrites) this.changed();
-  }
-
-  /** Registers it again when an input makes it another handle. */
-  ngOnChanges(): void {
+  /**
+   * Registers the handle under its node once the inputs are there, and again when one of them makes it another handle.
+   * Not `ngOnChanges`, for which Angular notes every input of every handle.
+   */
+  ngDoCheck(): void {
+    const flags = Number(this.connectable()) + Number(this.connectableStart()) * 2 + Number(this.connectableEnd()) * 4;
+    if (this.isKnown() && this.side === this.position() && this.flags === flags) return;
+    this.flags = flags;
     this.changed();
+  }
+
+  /** Takes the handle out of its node. */
+  ngOnDestroy(): void {
+    this.endWrites?.();
+    for (const end of this.ends) end?.();
+    this.unregister?.();
   }
 
   /**
@@ -147,11 +178,12 @@ export class WlHandle implements OnInit, OnChanges {
    * @param write - reads the handle and writes to the element. It runs outside of a reactive context.
    */
   alsoWrite(write: (connection: HandleConnection) => void): void {
-    this.writes.push(write);
+    this.writes = this.writes.concat(write);
   }
 
+  /** Registers the handle when it is another one, and writes it. */
   private changed(): void {
-    this.update?.();
+    this.register(this.nodeId?.());
     this.show();
   }
 
@@ -176,65 +208,35 @@ export class WlHandle implements OnInit, OnChanges {
     });
   }
 
-  /** Tells the flow what the element is, and has the node measured when the handle may be somewhere else. */
-  private follow(nodeId: Signal<string>, destroyRef: DestroyRef): void {
-    const { nativeElement: element } = inject<ElementRef<Element>>(ElementRef);
-    const handles = this.flow.get(HandleRegistry);
-    const measurer = this.flow.get(FlowMeasurer);
-    destroyRef.onDestroy(
-      this.flow.get(ElementRegistry).register(element, () => ({
-        kind: 'handle',
-        nodeId: nodeId(),
-        handleId: this.id(),
-        type: this.type(),
-      })),
-    );
+  /** Whether the handle was registered with this id and type. */
+  private isKnown(): boolean {
+    return this.known?.id === this.id() && this.known.type === this.type();
+  }
 
-    let known: HandleDescriptor | undefined;
-    let side: Position | undefined;
-    let unregister: Unregister | undefined;
-    this.update = () => {
-      const node = nodeId();
-      const id = this.id();
-      const type = this.type();
-      const position = this.position();
-      const isSame = known?.nodeId === node && known.id === id && known.type === type;
-      if (isSame && side === position) return;
-      side = position;
-      // The same handle on another side.
-      if (isSame) {
-        measurer.request([node]);
-        return;
-      }
-      unregister?.();
-      known = {
-        nodeId: node,
-        id,
-        type,
-        element,
-        position: this.position,
-        connectable: this.connectable,
-        connectableStart: this.connectableStart,
-        connectableEnd: this.connectableEnd,
-        isValidConnection: this.isValidConnection,
-      };
-      unregister = handles.register(known);
-    };
-    const changed = (): void => {
-      this.changed();
-    };
-    const end = followNodeId(nodeId, changed);
-    // The id is not the one of an element of the library.
-    if (!end) {
-      effect(() => {
-        nodeId();
-        untracked(changed);
-      });
+  /** Tells the flow which handle the element is, and has the node measured when the handle may be somewhere else. */
+  private register(nodeId = ''): void {
+    const position = this.position();
+    const isSame = this.known?.nodeId === nodeId && this.isKnown();
+    if (isSame && this.side === position) return;
+    this.side = position;
+    // The same handle on another side.
+    if (isSame) {
+      if (this.nodeId) this.flow.get(FlowMeasurer).request([nodeId]);
+      return;
     }
-    destroyRef.onDestroy(() => {
-      end?.();
-      unregister?.();
-    });
+    this.unregister?.();
+    this.known = {
+      nodeId,
+      id: this.id(),
+      type: this.type(),
+      element: this.element,
+      position: this.position,
+      connectable: this.connectable,
+      connectableStart: this.connectableStart,
+      connectableEnd: this.connectableEnd,
+      isValidConnection: this.isValidConnection,
+    };
+    if (this.nodeId) this.unregister = this.flow.get(HandleRegistry).register(this.known);
   }
 
   private reportMissingNode(diagnostics: FlowDiagnostics): void {

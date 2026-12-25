@@ -1,5 +1,5 @@
 import { expect, type Browser, type CDPSession, type Locator, type Page } from '@playwright/test';
-import { PANE, type GraphKind, type View } from '../../apps/bench/src/shared/graph';
+import { PANE, middleOf, type GraphKind, type View } from '../../apps/bench/src/shared/graph';
 import type { Action } from '../../apps/bench/src/shared/page';
 import type { StepInput, Until } from '../../apps/bench/src/shared/recorder';
 
@@ -51,6 +51,8 @@ export interface FlowPageOptions {
   readonly graph: GraphKind;
   readonly view: View;
   readonly edges: string;
+  /** Whether only the nodes and edges in view are rendered. */
+  readonly culled?: boolean;
 }
 
 interface Point {
@@ -80,13 +82,13 @@ export class FlowPage {
   }
 
   static async open(browser: Browser, origin: string, options: FlowPageOptions): Promise<FlowPage> {
-    const { library, size, graph, view, edges } = options;
+    const { library, size, graph, view, edges, culled = false } = options;
     const context = await browser.newContext({
       viewport: { width: PANE.width, height: PANE.height + TOOLBAR },
       deviceScaleFactor: 1,
     });
     const page = await context.newPage();
-    const query = new URLSearchParams({ size: String(size), graph, view, edges });
+    const query = new URLSearchParams({ size: String(size), graph, view, edges, culled: String(culled) });
     await page.goto(`${origin}${library}/?${query.toString()}`);
     await expect(page.getByRole('button', { name: 'Mount' })).toBeVisible();
     const protocol = await context.newCDPSession(page);
@@ -142,9 +144,13 @@ export class FlowPage {
     await this.page.mouse.click(button.x, button.y);
   }
 
-  /** Every node of a document is there, and the last one is visible. */
+  /** Every node of a document is there, and the last one is visible. Of a culled flow, the one in the middle. */
   shown(document: 'a' | 'b'): Until {
-    const { size } = this.options;
+    const { size, culled = false } = this.options;
+    if (culled) {
+      const middle = this.nodeSelector(`${document}-${String(middleOf(size))}`);
+      return { count: 1, of: middle, visible: middle };
+    }
     const last = this.nodeSelector(`${document}-${String(size - 1)}`);
     return { count: size, of: this.selector('node'), visible: last };
   }
@@ -192,10 +198,29 @@ export class FlowPage {
 
   /** `repeat`, with the processor time and the memory it takes. */
   async measure(...work: Parameters<FlowPage['repeat']>): Promise<Sample> {
+    return this.sampled(() => this.repeat(...work));
+  }
+
+  /**
+   * The same for something that moves by itself once a button is pressed. A step is a frame that shows a node in
+   * another place, and `paints` are the times between two of them.
+   *
+   * @param action - the button
+   * @param id - the node to look at
+   */
+  async measureFrames(action: Action, id: string): Promise<Sample> {
+    return this.sampled(async () => {
+      const frames = this.page.evaluate((selector) => window.benchFrames(selector), this.nodeSelector(id));
+      await this.press(action);
+      return frames;
+    });
+  }
+
+  private async sampled(work: () => Promise<number[]>): Promise<Sample> {
     // The garbage of what came before is not part of the scenario.
     await this.collectGarbage();
     const before = await this.metrics();
-    const paints = await this.repeat(...work);
+    const paints = await work();
     const after = await this.metrics();
     const perStep = (name: string): number => ((after(name) - before(name)) * 1000) / paints.length;
     await this.collectGarbage();

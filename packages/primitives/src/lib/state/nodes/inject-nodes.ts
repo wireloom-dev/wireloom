@@ -3,7 +3,7 @@ import { nodeHasDimensions, type InternalNode, type Node } from '@wireloom/kerne
 import { NodesState } from '../../contracts';
 import type { MaybeSignal } from '../../types';
 import { readMaybeSignal } from '../../utils/coerce';
-import { shallowEqual } from '../../utils/shallow-equal';
+import { dataViews } from '../../utils/data-views';
 import { injectInFlow } from '../../utils/inject-in-flow';
 
 /** The part of a node {@link injectNodesData} returns. */
@@ -76,27 +76,10 @@ export function injectNodesData<NodeType extends Node = Node>(
 /** Both forms. */
 export function injectNodesData(ids: MaybeSignal<string | readonly string[] | null | undefined>): Signal<unknown> {
   const nodes = injectInFlow(NodesState);
-  const viewOf = (id: string): Signal<NodeDataView | null> =>
-    computed(
-      () => {
-        const node = nodes.node(id);
-        return node ? { id: node.id, type: node.type, data: node.data } : null;
-      },
-      { equal: shallowEqual },
-    );
-  // One signal per id, so a node that did not change keeps its object.
-  const views = computed(() => {
-    const value = readMaybeSignal(ids);
-    if (typeof value === 'string') return viewOf(value);
-    return value ? value.map(viewOf) : null;
+  return dataViews(ids, (id): NodeDataView | null => {
+    const node = nodes.node(id);
+    return node ? { id: node.id, type: node.type, data: node.data } : null;
   });
-  return computed(
-    () => {
-      const current = views();
-      return Array.isArray(current) ? current.flatMap((view) => view() ?? []) : (current?.() ?? null);
-    },
-    { equal: shallowEqual },
-  );
 }
 
 /**

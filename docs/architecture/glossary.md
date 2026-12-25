@@ -80,7 +80,7 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `FlowClock` | Frames and timers: `BrowserClock`, `ServerClock`, `ManualClock`. |
 | `FlowMeasurer` | Node sizes and handle bounds, read in one batch per frame. |
 | `FlowWriter` | Writes the elements of nodes and edges, in one pass for the whole flow: `write(kind, id, fn)`, `follow(kind, signal)`. |
-| `SpatialService` | The spatial indexes kept in step with the stores; visible ids and queries. |
+| `SpatialService` | The spatial indexes kept in step with the stores; visible ids and queries. `nodeFilter` leaves nodes without an element. |
 | `FitViewController` | Fit view, initially and on demand. |
 | `NodeIntersections` | Which nodes overlap a node or a rectangle. |
 | `FlowDeletion` | `deleteElements`: what goes with a deleted element, the guard, one transaction. |
@@ -285,7 +285,7 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | Name | Meaning |
 |---|---|
 | `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `labelFontSize`, `levelOfDetail`, `messages`. |
-| `NodeLevelOfDetail` | Below which zoom nodes are rectangles on the canvas. |
+| `NodeLevelOfDetail` | Below which zoom nodes are pictures on the canvas and have no element, and the text on a picture: `below`, `label`. |
 | `CanvasEdgeLayerMessages` | The texts of the tab stop in front of the edges on the canvas. |
 | `provideWebglEdgeLayer()` | Draws the lines and markers of the edges with WebGL2, and everything else as `provideCanvasEdgeLayer()`, with its options. The canvas draws the lines too while there is no WebGL2. |
 

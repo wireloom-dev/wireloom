@@ -1,7 +1,8 @@
-import { afterRenderEffect, computed, signal, untracked, type Signal } from '@angular/core';
+import { afterRenderEffect, signal, untracked } from '@angular/core';
 import type { HandleRef } from '@wireloom/kernel';
 import { FlowDiagnostics, FlowMeasurer, HandleRegistry } from '../contracts';
 import type { HandleDescriptor, Unregister } from '../types';
+import { Cell } from '../utils/cell';
 import { injectLazy } from '../utils/inject-lazy';
 
 /** Set by Angular: `false` in a production build, where everything behind it is left out. */
@@ -9,53 +10,55 @@ declare const ngDevMode: unknown;
 
 const NONE: readonly HandleDescriptor[] = [];
 
-/** The type has no space, so a handle without an id and one with any id differ. */
-const keyOf = ({ type, id }: Pick<HandleDescriptor, 'type' | 'id'>): string => (id === null ? type : `${type} ${id}`);
+const isSame = (a: Pick<HandleDescriptor, 'type' | 'id'>, b: Pick<HandleDescriptor, 'type' | 'id'>): boolean =>
+  a.type === b.type && a.id === b.id;
 
-/** The handles of one node. It exists as long as the node has a handle. */
+/**
+ * The handles of one node, without a map: few nodes have more than a handful. It exists as long as the node has a
+ * handle.
+ */
 class NodeHandles {
-  /** By type and id. The last one of a list counts; the others are back when it goes. */
-  private readonly entries = new Map<string, HandleDescriptor[]>();
-  private readonly version = signal(0);
+  private all: readonly HandleDescriptor[] = NONE;
+  /** The ones that count: the last of a type and an id, in the place of the first. The others are back when it goes. */
+  private readonly shown = new Cell(NONE);
 
-  readonly list: Signal<readonly HandleDescriptor[]> = computed(() => {
-    this.version();
-    return [...this.entries.values()].flatMap((same) => same.slice(-1));
-  });
+  list(): readonly HandleDescriptor[] {
+    return this.shown.get();
+  }
 
-  get(key: string): HandleDescriptor | undefined {
-    this.version();
-    return this.entries.get(key)?.at(-1);
+  get(handle: Pick<HandleDescriptor, 'type' | 'id'>): HandleDescriptor | undefined {
+    return this.list().find((other) => isSame(other, handle));
   }
 
   add(handle: HandleDescriptor): void {
-    const key = keyOf(handle);
-    this.entries.set(key, [...(this.entries.get(key) ?? []), handle]);
-    this.changed();
+    // Not a spread, which makes room for more: most nodes have one or two.
+    this.write(this.all.concat(handle));
   }
 
   /** @returns whether the handle was there */
   remove(handle: HandleDescriptor): boolean {
-    const key = keyOf(handle);
-    const before = this.entries.get(key) ?? [];
-    const after = before.filter((other) => other !== handle);
-    if (after.length === before.length) return false;
-    if (after.length > 0) this.entries.set(key, after);
-    else this.entries.delete(key);
-    this.changed();
+    const after = this.all.filter((other) => other !== handle);
+    if (after.length === this.all.length) return false;
+    this.write(after);
     return true;
   }
 
   isEmpty(): boolean {
-    return this.entries.size === 0;
+    return this.all.length === 0;
   }
 
   isDoubled(handle: HandleDescriptor): boolean {
-    return (this.entries.get(keyOf(handle))?.length ?? 0) > 1;
+    return this.all.some((other) => other !== handle && isSame(other, handle));
   }
 
-  private changed(): void {
-    this.version.update((version) => version + 1);
+  private write(all: readonly HandleDescriptor[]): void {
+    this.all = all;
+    const shown: HandleDescriptor[] = [];
+    for (const handle of all) {
+      const at = shown.findIndex((other) => isSame(other, handle));
+      shown[at < 0 ? shown.length : at] = handle;
+    }
+    this.shown.set(shown.length < all.length ? shown : all);
   }
 }
 
@@ -109,7 +112,7 @@ export class DefaultHandleRegistry extends HandleRegistry {
   }
 
   override handle({ nodeId, handleId, type }: HandleRef): HandleDescriptor | undefined {
-    return this.handlesIn(nodeId)?.get(keyOf({ type, id: handleId }));
+    return this.handlesIn(nodeId)?.get({ type, id: handleId });
   }
 
   override handlesOf(nodeId: string): readonly HandleDescriptor[] {

@@ -14,9 +14,38 @@ declare global {
   interface Window {
     /** Times the steps that begin with `input` from now on. */
     benchRecord: (input: StepInput, until: Until) => void;
+    /** Watches an element that the page moves by itself, and tells the milliseconds between the frames that moved it. */
+    benchFrames: (selector: string) => Promise<number[]>;
     /** The runner puts this here. It gets the milliseconds of each step, as text. */
     benchStep: (milliseconds: string) => void;
   }
+}
+
+/** Frames without a change after which a movement is over. Some frames of a busy page show nothing new. */
+const STILL = 10;
+
+/** Resolves when the movement is over. A frame that shows what the one before showed is part of the next gap. */
+function frames(selector: string): Promise<number[]> {
+  const style = (): string | null | undefined => document.querySelector(selector)?.getAttribute('style');
+  return new Promise((resolve) => {
+    const gaps: number[] = [];
+    let before = style();
+    let last: number | undefined;
+    let still = 0;
+    const look = (time: number): void => {
+      const now = style();
+      still += 1;
+      if (now !== before) {
+        if (last !== undefined) gaps.push(time - last);
+        last = time;
+        before = now;
+        still = 0;
+      }
+      if (last !== undefined && still === STILL) resolve(gaps);
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
 }
 
 function read({ changed, attribute }: { changed: string; attribute?: string }): string | null | undefined {
@@ -25,7 +54,7 @@ function read({ changed, attribute }: { changed: string; attribute?: string }): 
 }
 
 /**
- * Installs `window.benchRecord`.
+ * Installs `window.benchRecord` and `window.benchFrames`.
  *
  * A step is timed from the first listener that sees the input event until the main thread has painted the frame
  * that shows what came of it: handlers, change detection or render, style, layout and paint, in as many frames as
@@ -83,6 +112,7 @@ export function installRecorder(): void {
     );
   }
 
+  window.benchFrames = frames;
   window.benchRecord = (nextInput, nextUntil) => {
     input = nextInput;
     until = nextUntil;

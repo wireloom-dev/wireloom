@@ -4,6 +4,7 @@ import type { LiveTransaction } from '../contracts';
 import type { GestureSession, PointerSample } from '../types';
 import { AutoPan } from '../utils/auto-pan';
 import { blurDeselected } from '../utils/blur-deselected';
+import { carriedNodes } from '../utils/carried-nodes';
 import type { DragContext, DragFlow } from './drag-flow';
 
 type Step = NonNullable<ReturnType<typeof dragSession.start>>;
@@ -66,6 +67,9 @@ export class Drag implements GestureSession {
       },
       () => this.state !== null && !this.isGone(this.state),
     );
+    const carried = new Set(step.state.drag?.items.map(({ id }) => id));
+    carried.delete(nodeId ?? '');
+    carriedNodes.set(flow.nodes, carried);
     this.apply(step);
   }
 
@@ -176,6 +180,7 @@ export class Drag implements GestureSession {
 
   private finish(end: () => void): void {
     this.autoPan?.stop();
+    carriedNodes.delete(this.flow.nodes);
     end();
   }
 }

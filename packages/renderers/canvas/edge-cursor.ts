@@ -175,7 +175,10 @@ export class EdgeCursor {
 
   private follow(sample: FocusSample | null): void {
     const owner = sample?.target.owner;
-    this.flow.focusedNode.set(owner?.kind === 'node' ? owner.id : undefined);
+    // When the person goes to another window, the focus comes back with them. Without its element it could not.
+    if (sample || this.flow.root.ownerDocument.hasFocus()) {
+      this.flow.focusedNode.set(owner?.kind === 'node' ? owner.id : undefined);
+    }
     this.isAtStop.set(sample !== null && isTabStop(sample.target));
     const id = owner?.kind === 'edge' && untracked(this.flow.drawn).has(owner.id) ? owner.id : undefined;
     this.focusVisible.set(sample?.fromKeyboard ? id : undefined);
