@@ -28,6 +28,8 @@ export interface Sample {
   readonly script: number;
   /** Each step from the input event until its result is painted, on the clock on the wall. */
   readonly paints: readonly number[];
+  /** The frames of all steps that were painted with the new nodes there, but hidden: they wait for their size. */
+  readonly hiddenFrames: number;
   /** The heap after a garbage collection, in bytes. */
   readonly heap: number;
   /** All event listeners of the page, after a garbage collection. */
@@ -53,6 +55,8 @@ export interface FlowPageOptions {
   readonly edges: string;
   /** Whether only the nodes and edges in view are rendered. */
   readonly culled?: boolean;
+  /** Whether a step is over in the frame in which React Flow has measured its nodes, not one later (recorder.ts). */
+  readonly afterObservers?: boolean;
 }
 
 interface Point {
@@ -219,6 +223,8 @@ export class FlowPage {
   private async sampled(work: () => Promise<number[]>): Promise<Sample> {
     // The garbage of what came before is not part of the scenario.
     await this.collectGarbage();
+    const hiddenFrames = (): Promise<number> => this.page.evaluate(() => window.benchHidden);
+    const hiddenBefore = await hiddenFrames();
     const before = await this.metrics();
     const paints = await work();
     const after = await this.metrics();
@@ -229,6 +235,7 @@ export class FlowPage {
       frame: perStep('TaskDuration'),
       script: perStep('ScriptDuration'),
       paints,
+      hiddenFrames: (await hiddenFrames()) - hiddenBefore,
       heap: rest('JSHeapUsedSize'),
       listeners: rest('JSEventListeners'),
       domNodes: rest('Nodes'),
@@ -237,10 +244,10 @@ export class FlowPage {
 
   private async record(input: StepInput, until: Until): Promise<void> {
     await this.page.evaluate(
-      ([event, state]) => {
-        window.benchRecord(event, state);
+      ([event, state, afterObservers]) => {
+        window.benchRecord(event, state, afterObservers);
       },
-      [input, until] as const,
+      [input, until, this.options.afterObservers ?? false] as const,
     );
   }
 

@@ -1,4 +1,4 @@
-import { Component, PLATFORM_ID, runInInjectionContext, signal, type Provider } from '@angular/core';
+import { Component, PLATFORM_ID, effect, runInInjectionContext, signal, type Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Dimensions, Node } from '@wireloom/kernel';
 import { provideWireloom, withClock } from '../config';
@@ -96,6 +96,7 @@ describe('DefaultFlowMeasurer', () => {
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -152,26 +153,55 @@ describe('DefaultFlowMeasurer', () => {
     for (const { id } of nodes) measurer.observeNode(id, box({ width: 100, height: 40 }));
     expect(observers).toHaveLength(1);
     expect(observers[0]?.elements.size).toBe(1000);
-    expect(clock.scheduled).toBe(1);
     expect(log).toEqual([]);
 
-    frame();
+    // In the render that follows. A frame between the two would show the nodes hidden.
+    TestBed.tick();
+    expect(clock.scheduled).toBe(0);
     expect(log.filter((entry) => entry === 'read')).toHaveLength(1000);
     expect(passes()).toBe(1);
     expect(writes()).toEqual(['measurements', 'transaction']);
     expect(transactions.committed[0]?.nodeChanges).toHaveLength(1000);
     expect(state.node('n999')?.measured).toEqual({ width: 100, height: 40 });
     expect(state.nodesInitialized()).toBe(true);
-    expect(clock.scheduled).toBe(0);
   });
 
-  it('reads in a render hook, not in the frame', () => {
+  it('reads what was asked for in a render hook, not in the frame', () => {
     const { measurer } = setup([unmeasured('a')]);
     measurer.observeNode('a', box({ width: 1, height: 1 }));
+    TestBed.tick();
+    expect(passes()).toBe(1);
+    log = [];
+    measurer.request(['a']);
+    TestBed.tick();
+    expect(log).toEqual([]);
     clock.tick();
     expect(log).toEqual([]);
     TestBed.tick();
     expect(passes()).toBe(1);
+  });
+
+  it('measures what was asked for with a new element, and takes the frame back', () => {
+    const { measurer, state } = setup([unmeasured('a'), unmeasured('b')]);
+    const element = box({ width: 1, height: 1 });
+    measurer.observeNode('a', element);
+    TestBed.tick();
+    log = [];
+    element.size = { width: 3, height: 3 };
+    measurer.request(['a']);
+    expect(clock.scheduled).toBe(1);
+    measurer.observeNode('b', box({ width: 2, height: 2 }));
+    TestBed.tick();
+    expect(passes()).toBe(1);
+    expect(['a', 'b'].map((id) => state.measured(id)?.width)).toEqual([3, 2]);
+    expect(clock.scheduled).toBe(0);
+  });
+
+  it('follows an element that an effect has made', () => {
+    const { injector, measurer, state } = setup([unmeasured('a')]);
+    effect(() => measurer.observeNode('a', box({ width: 4, height: 4 })), { injector });
+    TestBed.tick();
+    expect(state.measured('a')).toEqual({ width: 4, height: 4 });
   });
 
   it('shares the frame with everything else that moves, and asks for none when idle', () => {
@@ -180,6 +210,7 @@ describe('DefaultFlowMeasurer', () => {
     clock.frame(() => undefined, 'auto-pan');
     clock.frame(() => undefined, 'transition');
     measurer.observeNode('a', box({ width: 1, height: 1 }));
+    TestBed.tick();
     measurer.request(['a']);
     expect(clock.scheduled).toBe(1);
     frame();
@@ -292,8 +323,11 @@ describe('DefaultFlowMeasurer', () => {
     const { measurer } = setup([unmeasured('a')]);
     const element = box({ width: 1, height: 1 });
     const end = measurer.observeNode('a', element);
+    measurer.request();
     end();
     end();
+    TestBed.tick();
+    expect(log).toEqual([]);
     expect(clock.scheduled).toBe(0);
     expect(observers[0]?.elements.size).toBe(0);
     observers[0]?.report(element);
@@ -334,6 +368,9 @@ describe('DefaultFlowMeasurer', () => {
   it('ends with the flow', () => {
     const { measurer } = setup([unmeasured('a')]);
     measurer.observeNode('a', box({ width: 1, height: 1 }));
+    TestBed.tick();
+    measurer.request();
+    expect(clock.scheduled).toBe(1);
     TestBed.resetTestingModule();
     expect(clock.scheduled).toBe(0);
     expect(observers[0]?.elements.size).toBe(0);
@@ -416,13 +453,15 @@ describe('DefaultFlowMeasurer', () => {
 
   it('writes the size of the container once it is measured, and leaves the inputs to the viewport', async () => {
     const sizes: Dimensions[] = [];
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(300);
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200);
 
     @Component({ imports: [WlFlow], template: '<div wlFlow [width]="width()" [height]="600"></div>' })
     class Page {
       readonly width = signal(800);
     }
 
-    const { component, fixture, element } = await render(Page, [
+    const { component, fixture } = await render(Page, [
       provideWireloom(withClock(clock)),
       {
         provide: FLOW_OVERRIDES,
@@ -436,11 +475,7 @@ describe('DefaultFlowMeasurer', () => {
         ],
       },
     ]);
-    expect(sizes).toEqual([]);
-    Object.defineProperty(element('.wl-flow'), 'offsetWidth', { value: 300 });
-    Object.defineProperty(element('.wl-flow'), 'offsetHeight', { value: 200 });
-    clock.tick();
-    await fixture.whenStable();
+    // Written in the render that has made it: no frame has passed.
     expect(sizes).toEqual([{ width: 300, height: 200 }]);
     component.width.set(900);
     await fixture.whenStable();

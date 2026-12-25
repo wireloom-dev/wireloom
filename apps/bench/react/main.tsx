@@ -113,6 +113,7 @@ function App() {
             onEdgesChange={onEdgesChange}
             nodeTypes={nodeTypes}
             defaultViewport={viewport}
+            fitView={options.view === 'fitted'}
             onlyRenderVisibleElements={options.culled}
             minZoom={0.01}
           />

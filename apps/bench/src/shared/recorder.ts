@@ -12,10 +12,18 @@ export type Until =
 
 declare global {
   interface Window {
-    /** Times the steps that begin with `input` from now on. */
-    benchRecord: (input: StepInput, until: Until) => void;
+    /**
+     * Times the steps that begin with `input` from now on.
+     *
+     * React Flow measures its nodes in a `ResizeObserver` and shows them in the same frame. A look before that finds
+     * them a frame late, and `afterObservers` looks after it. Without a screen to wait for, a frame is next to
+     * nothing, and the first runs of the benchmark did without: their numbers stay comparable.
+     */
+    benchRecord: (input: StepInput, until: Until, afterObservers?: boolean) => void;
     /** Watches an element that the page moves by itself, and tells the milliseconds between the frames that moved it. */
     benchFrames: (selector: string) => Promise<number[]>;
+    /** How many frames of all steps were painted with the element of `visible` there, but hidden. */
+    benchHidden: number;
     /** The runner puts this here. It gets the milliseconds of each step, as text. */
     benchStep: (milliseconds: string) => void;
   }
@@ -66,6 +74,7 @@ export function installRecorder(): void {
   let until: Until | undefined;
   let before: string | null | undefined;
   let from: number | undefined;
+  let isLast = false;
 
   const isShown = (): boolean => {
     if (!until) return true;
@@ -73,7 +82,10 @@ export function installRecorder(): void {
     if (document.querySelectorAll(until.of).length !== until.count) return false;
     if (until.visible === undefined) return true;
     const element = document.querySelector(until.visible);
-    return element !== null && getComputedStyle(element).visibility === 'visible';
+    if (!element) return false;
+    const isVisible = getComputedStyle(element).visibility === 'visible';
+    if (!isVisible) window.benchHidden += 1;
+    return isVisible;
   };
 
   // A message sent while a frame is made arrives after the browser has painted it.
@@ -87,15 +99,20 @@ export function installRecorder(): void {
 
   // A new observation is answered in the same frame, after every animation frame callback and before the paint. A
   // look after the paint could see a change that is not painted yet.
-  const beforePaint = new ResizeObserver(() => {
-    beforePaint.disconnect();
-    if (from === undefined) return;
-    if (isShown()) painted.port1.postMessage(null);
-    else nextFrame();
-  });
+  const observer = (): ResizeObserver => {
+    const created = new ResizeObserver(() => {
+      created.disconnect();
+      if (from === undefined) return;
+      if (isShown()) painted.port1.postMessage(null);
+      else nextFrame();
+    });
+    return created;
+  };
+  const beforePaint = observer();
   const nextFrame = (): void => {
     requestAnimationFrame(() => {
-      beforePaint.observe(document.documentElement);
+      // They are called in the order in which they were made.
+      (isLast ? observer() : beforePaint).observe(document.documentElement);
     });
   };
 
@@ -112,8 +129,10 @@ export function installRecorder(): void {
     );
   }
 
+  window.benchHidden = 0;
   window.benchFrames = frames;
-  window.benchRecord = (nextInput, nextUntil) => {
+  window.benchRecord = (nextInput, nextUntil, afterObservers = false) => {
+    isLast = afterObservers;
     input = nextInput;
     until = nextUntil;
     from = undefined;

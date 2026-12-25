@@ -17,6 +17,7 @@ const sample = (frame: number, paints: number[] = [frame]): Sample => ({
   frame,
   script: frame / 2,
   paints,
+  hiddenFrames: 0,
   heap: 1024 * 1024,
   listeners: 5,
   domNodes: 10,
@@ -59,6 +60,12 @@ test('the numbers of a cell are medians over the rounds, so one bad round change
   ]);
   expect(summary).toMatchObject({ rounds: 3, frame: 4, script: 2, paint: 4, paint95: 100, spread: 0.5 });
   expect(summary.left).toBeUndefined();
+});
+
+test('one page with a hidden frame is not lost among the others', () => {
+  const pages = [1, 0, 0, 0].map((hiddenFrames) => ({ ...sample(2, [1, 1]), hiddenFrames }));
+  const { hiddenFrames } = summarise({ scenario: 'replace-all', title: '', size: 30, library: 'wireloom' }, pages);
+  expect(hiddenFrames).toBe(0.125);
 });
 
 test.describe('a budget', () => {
@@ -107,6 +114,16 @@ test.describe('the Markdown', () => {
     expect(markdown).toContain('React Flow costs less per frame in 1 of 1: pan, 1000 (1.50).');
     expect(markdown).toContain('**not met**');
     expect(markdown).toContain('There is no previous run.');
+  });
+
+  test('has how long new nodes are waited for, when that was measured', () => {
+    const wait = (library: Library, frame: number, hiddenFrames: number): Cell =>
+      cell(library, frame, { scenario: 'first-render', size: 30, hiddenFrames });
+    const latency = [wait('wireloom', 60, 1), wait('react-flow', 40, 0)];
+    expect(toMarkdown({ ...measured, latency }, budgets)).toContain(
+      '| first-render, 30 | 60.0 | 40.0 | 1.50 | 1.00 | 0.00 |',
+    );
+    expect(toMarkdown(measured, budgets)).not.toContain('Until new nodes are seen');
   });
 
   test('has the changes since the previous run, and warns when it was another machine', () => {

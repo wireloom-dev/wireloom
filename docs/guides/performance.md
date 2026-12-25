@@ -6,6 +6,7 @@
 - One write of one edge works out one line.
 - Nodes that move together, in a drag of a selection or in `animateNodes()`, are one step per frame. An edge between them gets another path and nothing else of it runs.
 - A flow has the same number of pointer, key and wheel listeners with three nodes as with a thousand.
+- New nodes are measured before they are painted. No frame shows them hidden, without their edges, or in a view that `fitView` has yet to move.
 
 ## What you can do
 
@@ -17,6 +18,7 @@
 6. Try `onlyRenderVisibleElements` when most of the diagram is off the screen. Nodes are then made as they come into view. When you drag a selection, the nodes that leave the view go as well, except the one under the pointer.
 7. Give nodes `initialWidth` and `initialHeight` when you know them.
 8. With tens of thousands of nodes, look at the [spatial indexes](/guides/plugins-spatial-index).
+9. Angular renders in the frame after an event. If a flow that opens on a click has to be there as soon as it can, call `ApplicationRef.tick()` in the handler, after the signal is written. That saves up to one frame.
 
 ::sample large-flow.ts
 

@@ -16,6 +16,8 @@ export interface Cell {
   readonly paint: number;
   /** 95 of 100 steps of all pages are not longer. */
   readonly paint95: number;
+  /** Frames per step that were painted while the new nodes were there, but hidden: the mean of all steps. */
+  readonly hiddenFrames: number;
   /** Bytes. */
   readonly heap: number;
   readonly listeners: number;
@@ -42,6 +44,8 @@ export interface Report {
   readonly versions: Readonly<Record<string, string>>;
   readonly settings: { readonly rounds: number; readonly steps: number; readonly edges: string };
   readonly cells: readonly Cell[];
+  /** The scenarios of `LATENCY` with the frame rate of a screen. Older reports have none. */
+  readonly latency?: readonly Cell[];
 }
 
 export interface Budgets {
@@ -76,6 +80,7 @@ export function quantile(values: readonly number[], share: number): number {
   return low + (high - low) * (at - Math.floor(at));
 }
 
+const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 const median = (values: readonly number[]): number => quantile(values, 0.5);
 
 /** The numbers of one cell from the samples of its rounds. */
@@ -99,6 +104,7 @@ export function summarise(
       samples.flatMap((sample) => sample.paints),
       0.95,
     ),
+    hiddenFrames: sum(samples.map((sample) => sample.hiddenFrames)) / sum(samples.map(({ paints }) => paints.length)),
     heap: over((sample) => sample.heap),
     listeners: over((sample) => sample.listeners),
     ...(left.length > 0 && {
@@ -204,15 +210,20 @@ const ms = (value: number): string => value.toFixed(value < 10 ? 2 : value < 100
 const mb = (value: number): string => (value / 1024 / 1024).toFixed(1);
 const percent = (value: number): string => `${value >= 0 ? '+' : ''}${(value * 100).toFixed(1)} %`;
 
-/** The report for people. */
-export function toMarkdown(report: Report, budgets: Budgets, previous?: Report): string {
-  const { machine, settings, cells } = report;
-  const pairs = cells
+/** The scenarios that were measured with both libraries. */
+const pairsOf = (cells: readonly Cell[]): { own: Cell; reference: Cell }[] =>
+  cells
     .filter(({ library }) => library === 'wireloom')
     .flatMap((own) => {
       const reference = find(cells, own.scenario, own.size, 'react-flow');
       return reference ? [{ own, reference }] : [];
     });
+
+/** The report for people. */
+export function toMarkdown(report: Report, budgets: Budgets, previous?: Report): string {
+  const { machine, settings, cells } = report;
+  const pairs = pairsOf(cells);
+  const waits = pairsOf(report.latency ?? []);
   const name = ({ scenario, size }: Cell): string => `${scenario}, ${String(size)}`;
   /** Where the reference is better, and by how much. */
   const faster = (metric: Metric, what: string): string => {
@@ -278,6 +289,28 @@ export function toMarkdown(report: Report, budgets: Budgets, previous?: Report):
             mb,
             ({ heap }) => heap,
           ),
+        ]
+      : []),
+    ...(waits.length > 0
+      ? [
+          `### Until new nodes are seen\n\nMedian milliseconds from the click until the nodes are painted, with the frame rate of a screen: every frame a library waits for counts in full. A hidden frame is one that was painted with the nodes there, but not to be seen.\n\n${table(
+            [
+              'Scenario, nodes',
+              'Wireloom',
+              'React Flow',
+              'Wireloom / React Flow',
+              'Hidden frames per step, Wireloom',
+              'React Flow',
+            ],
+            waits.map(({ own, reference }) => [
+              name(own),
+              ms(own.paint),
+              ms(reference.paint),
+              (own.paint / reference.paint).toFixed(2),
+              own.hiddenFrames.toFixed(2),
+              reference.hiddenFrames.toFixed(2),
+            ]),
+          )}`,
         ]
       : []),
     `### Details\n\n${table(

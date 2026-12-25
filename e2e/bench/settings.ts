@@ -3,9 +3,12 @@ import { port, suite } from '../../tools/build/playwright.base';
 
 export const url = `http://localhost:${port(4204)}/`;
 
+/** This one asks nothing of the protocol of Chromium. */
+const EVERY_BROWSER = '**/first-frame.spec.ts';
+
 /**
  * The settings of the scenario tests and of the measurement: the same browser, the same server. Chromium only:
- * the script time and the heap come from its protocol.
+ * the script time and the heap come from its protocol. The other browsers draw the first frame.
  */
 export function benchSuite(config: PlaywrightTestConfig): PlaywrightTestConfig {
   const base = suite('bench', {
@@ -27,5 +30,12 @@ export function benchSuite(config: PlaywrightTestConfig): PlaywrightTestConfig {
       reuseExistingServer: false,
     },
   });
-  return { ...base, projects: (base.projects ?? []).filter(({ name }) => name === 'chromium') };
+  const projects = (base.projects ?? [])
+    .filter(({ name }) => name === 'chromium' || !config.testMatch)
+    .map((project) =>
+      project.name === 'chromium'
+        ? project
+        : { ...project, testMatch: EVERY_BROWSER, use: { ...project.use, launchOptions: {} } },
+    );
+  return { ...base, projects };
 }

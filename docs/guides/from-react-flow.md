@@ -49,7 +49,7 @@ What your application can notice. Positions, selection and edges end up as in Re
 - There is no batching: each call is one transaction, and the next line reads the new state. Group calls with `transact()`.
 - `updateNode` and `updateNodeData` report changes of the types `update` and `data`, not `replace`. `changeset.applyTo()` knows them; a `switch` of your own has to.
 - An `add` change honours its `index`.
-- A size the browser measures arrives about a frame later.
+- A new size of a node arrives about a frame later. The first one is there before the node is painted, as in React Flow.
 - `(nodeDragStart)` without a drag threshold, and `(resizeStart)`, come with the first movement, not at the press.
 - A movement by your code tells `(moveStart)` too, and one to where the viewport already is tells nothing.
 - A drag on the minimap is one movement by the user: one start, one end, with the event.

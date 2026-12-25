@@ -322,6 +322,13 @@ const leak: Scenario = {
   },
 };
 
+/**
+ * What a person waits for with nothing to look at. These are measured once more with the frame rate of a screen,
+ * which the others go without: there every frame too many costs up to 17 ms, and here next to nothing.
+ */
+export const LATENCY: readonly Scenario[] = [firstRender, replaceAll];
+export const LATENCY_SIZES = [30, 300, 1000] as const;
+
 export const SCENARIOS: readonly Scenario[] = [
   firstRender,
   dragOne,

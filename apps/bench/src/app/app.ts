@@ -26,6 +26,7 @@ const { documents, viewport } = createPage(options);
           [(edges)]="edges"
           [nodeTypes]="nodeTypes"
           [defaultViewport]="viewport"
+          [fitView]="fitted"
           [onlyRenderVisibleElements]="culled"
           minZoom="0.01"
         >
@@ -40,6 +41,7 @@ const { documents, viewport } = createPage(options);
 export class App {
   protected readonly nodeTypes = { bench: BenchNode };
   protected readonly viewport = viewport;
+  protected readonly fitted = options.view === 'fitted';
   protected readonly culled = options.culled;
   protected readonly mounted = signal(false);
   protected readonly nodes = signal<Node[]>(documents[0].nodes);

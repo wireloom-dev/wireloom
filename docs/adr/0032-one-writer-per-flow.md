@@ -92,7 +92,7 @@ The first render makes about 7,000 function calls per node with its two handles 
 - **WebAssembly or WebGL.** The time goes into elements and views, which neither makes faster. A canvas for the edges is there as an option ([ADR-0023](0023-edge-layer.md)).
 - Built, measured and dropped, because nothing was gained that could be measured:
   - one class for `Handle` and `WlHandle`;
-  - measuring in the frame that rendered instead of the next one;
+  - measuring in the frame that rendered instead of the next one. New elements are measured so by now, because a frame less with hidden nodes is seen, although it costs the processor the same (WP-312);
   - plain edges without a component, as a view of the list;
   - writing new elements in the pass instead of when they are made. This one was slower.
 - Built, measured and dropped in the second round. The limit was 3 %. What each saves of the time of 1000 nodes is the median of the ratios within a round, 17 rounds for the first render and 7 for replacing. An ESLint run of other work overlapped with the first render for less than a minute.

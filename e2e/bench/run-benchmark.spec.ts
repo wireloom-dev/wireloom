@@ -32,3 +32,21 @@ test('measures both libraries, writes the report, and compares it with the one b
   expect(readFileSync(join(directory, markdown[1] ?? ''), 'utf8')).toBe(second.markdown);
   expect(log).toHaveLength(6);
 });
+
+test('measures how long new nodes are waited for, at sizes of its own', async ({ browser }, testInfo) => {
+  const scenarios = ['first-render', 'pan', 'replace-all'];
+  const directory = testInfo.outputPath('results');
+  const options = { ...defaults, sizes: [100], latencySizes: [30], scenarios, rounds: 1, steps: 4, directory };
+  const { report, markdown } = await runBenchmark(browser, url, options, () => undefined);
+  expect(report.latency?.map(({ scenario, size, library, rounds }) => [scenario, size, library, rounds])).toEqual([
+    ['first-render', 30, 'wireloom', 3],
+    ['first-render', 30, 'react-flow', 3],
+    ['replace-all', 30, 'wireloom', 3],
+    ['replace-all', 30, 'react-flow', 3],
+  ]);
+  for (const { paint, hiddenFrames } of report.latency ?? []) {
+    expect(paint).toBeGreaterThan(0);
+    expect(hiddenFrames).toBe(0);
+  }
+  expect(markdown).toContain('Until new nodes are seen');
+});

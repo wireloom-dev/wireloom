@@ -4,10 +4,11 @@ import type { Unregister } from '../types';
 /**
  * Sizes from the browser: the container, the nodes and their handles.
  *
- * - **Invariant.** Everything that is due in a frame is read together, then written together as one
+ * - **Invariant.** Everything that is due is read together, then written together as one
  *   transaction. Handle positions are relative to the node and do not depend on the zoom.
- * - **Updates.** When the browser reports a new size, and when asked with `request`. The results are
- *   in `NodesState` and `ViewportState`.
+ * - **Updates.** An element that is new is measured in the tick that made it, before it is painted. When the browser
+ *   reports a new size and when asked with `request`, it is in the next frame. The results are in `NodesState` and
+ *   `ViewportState`.
  * - **Server.** Never measures. The sizes of the data are used.
  */
 export abstract class FlowMeasurer {

@@ -94,7 +94,7 @@ We keep these, on purpose. "Upstream" is React Flow where no other library is na
 
 | # | Upstream | Here | Why |
 |---|---|---|---|
-| 54 | A size the browser reports is applied at once | About a frame later; `flush()` measures at once | Everything that is due in a frame is measured together. |
+| 54 | A new size the browser reports is applied at once | About a frame later; `flush()` measures at once. An element that is new is measured before it is painted, as upstream | Everything that is due in a frame is measured together. |
 | 55 | A hidden node loses its handles | It keeps the last ones | They are not drawn, and it is measured again when it shows. |
 | 56 | A hidden edge renders nothing | It leaves an empty `<svg>` | The element of the edge is there in any case. |
 | 57 | (Svelte Flow) an `<EdgeLabel>` without `x` and `y` is at 0 | In the middle of its edge | That is where a label is wanted. |

@@ -1,4 +1,4 @@
-import { DestroyRef, Injector, afterNextRender, inject, untracked } from '@angular/core';
+import { DestroyRef, Injector, afterNextRender, inject, untracked, type AfterRenderRef } from '@angular/core';
 import { errorMessages, type Dimensions, type NodeChange, type Rect } from '@wireloom/kernel';
 import {
   FlowClock,
@@ -19,24 +19,28 @@ import { readHandles, readSize } from './read-layout';
 
 /** The size of a container that has none, as upstream. */
 const FALLBACK_SIZE = 500;
+/**
+ * How often new elements are measured in one tick, when the application makes the next one as soon as it hears the
+ * size of the last. The rest waits for a frame: Angular takes ten renders in a tick for an endless loop.
+ */
+const MAX_PASSES = 3;
 
 /** An element whose size is followed. */
 interface Observed {
   /** The node, or `null` for the container. */
   readonly id: string | null;
   readonly element: HTMLElement;
-  /** The size it was last measured with. */
-  size?: Dimensions;
-  /** Whether the browser has reported it. It does so once for every element it starts to observe. */
-  reported: boolean;
+  /** The size it was first measured with, until the browser has reported it: `null` from then on. */
+  first?: Dimensions | null;
 }
 
 /**
- * Measures everything that is due in one frame together.
+ * Measures everything that is due together, in a render hook: a signal may have been written that is not in
+ * the DOM yet, and what is written there is rendered in the same tick.
  *
- * What becomes due asks the clock for a frame. The frame does not read: a signal may have been
- * written that is not in the DOM yet. It registers a render hook, which reads after Angular has
- * rendered, and what is written there is rendered in the same tick.
+ * - An element that is new is measured in the tick that has made it. A node is hidden until it is measured, so
+ *   the browser never paints the hidden one.
+ * - A new size and a request ask the clock for a frame first, however many come.
  */
 export class DefaultFlowMeasurer extends FlowMeasurer {
   private readonly injector = inject(Injector);
@@ -50,13 +54,15 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
 
   private observer: ResizeObserver | null | undefined;
   private readonly observed = new Map<Element, Observed>();
-  private readonly observedNodes = new Map<string, Observed>();
-  private container: Observed | null = null;
-
-  private readonly dueNodes = new Set<string>();
-  private containerDue = false;
-  /** Takes back the frame or the render hook that will measure. */
-  private cancel: Unregister | null = null;
+  /** The nodes by id, and the container as `null`. */
+  private readonly targets = new Map<string | null, Observed>();
+  private readonly due = new Set<string | null>();
+  /** Takes back the frame that will ask for the render hook. */
+  private frame: Unregister | null = null;
+  /** The render hook that will measure. */
+  private hook: AfterRenderRef | null = null;
+  /** The passes of the tick that runs. */
+  private passes = 0;
 
   constructor() {
     super();
@@ -66,72 +72,65 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
       this.request = noop;
     });
     inject(DestroyRef).onDestroy(() => {
-      this.cancel?.();
+      this.stop();
       this.observer?.disconnect();
     });
   }
 
   override observeNode(id: string, element: HTMLElement): Unregister {
-    const node: Observed = { id, element, reported: false };
-    this.observedNodes.set(id, node);
-    const end = this.observe(node);
-    return () => {
-      if (this.observedNodes.get(id) === node) {
-        this.observedNodes.delete(id);
-        this.dueNodes.delete(id);
-      }
-      end();
-    };
+    return this.observe(id, element);
   }
 
   override observeContainer(element: HTMLElement): Unregister {
-    const container: Observed = { id: null, element, reported: false };
-    this.container = container;
-    const end = this.observe(container);
-    return () => {
-      if (this.container === container) {
-        this.container = null;
-        this.containerDue = false;
-      }
-      end();
-    };
+    return this.observe(null, element);
   }
 
-  override request(ids: readonly string[] = [...this.observedNodes.keys()]): void {
-    for (const id of ids) this.dueNodes.add(id);
-    this.schedule();
+  override request(ids: readonly (string | null)[] = [...this.targets.keys()].filter((id) => id !== null)): void {
+    for (const id of ids) this.due.add(id);
+    // Not when a frame or a render hook is on its way.
+    if (this.due.size > 0 && !this.hook)
+      this.frame ??= this.clock.frame(() => {
+        this.measureAfterRender();
+      }, this);
   }
 
   override flush(): void {
-    this.cancel?.();
-    this.cancel = null;
+    this.stop();
     untracked(() => {
       this.measure();
     });
   }
 
   override containerRect(): Rect | null {
-    if (!this.container) return null;
-    const { left: x, top: y, width, height } = this.container.element.getBoundingClientRect();
+    const container = this.targets.get(null);
+    if (!container) return null;
+    const { left: x, top: y, width, height } = container.element.getBoundingClientRect();
     return { x, y, width, height };
   }
 
-  private observe(target: Observed): Unregister {
-    const { element } = target;
+  private observe(id: string | null, element: HTMLElement): Unregister {
+    const target: Observed = { id, element };
+    this.targets.set(id, target);
     this.observed.set(element, target);
     const observer = this.getObserver();
     // Without an observer there is no layout either: a test in jsdom.
     if (observer) {
       observer.observe(element);
-      this.markDue(target);
+      this.due.add(id);
+      if (this.passes < MAX_PASSES) this.measureAfterRender();
+      else this.request([]);
     }
     return () => {
+      if (this.targets.get(id) === target) {
+        this.targets.delete(id);
+        this.due.delete(id);
+      }
       // The element may have been taken over under another id.
       if (this.observed.get(element) === target) {
         this.observed.delete(element);
         observer?.unobserve(element);
       }
-      this.settle();
+      if (this.due.size === 0) this.stop();
     };
   }
 
@@ -152,54 +151,43 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
   private resized(element: Element): void {
     const target = this.observed.get(element);
     if (!target) return;
-    const first = !target.reported;
-    target.reported = true;
-    // The first report tells what the measurement of a new element may already have found out.
-    if (first && target.size && sameSize(target.size, readSize(element))) return;
-    this.markDue(target);
+    const { first } = target;
+    target.first = null;
+    // The browser reports every element once that it starts to observe. Mostly it is measured by then.
+    if (!first || !sameSize(first, readSize(element))) this.request([target.id]);
   }
 
-  private markDue({ id }: Observed): void {
-    if (id === null) this.containerDue = true;
-    else this.dueNodes.add(id);
-    this.schedule();
-  }
-
-  private schedule(): void {
-    if (this.cancel || !this.isDue()) return;
-    this.cancel = this.clock.frame(() => {
-      const hook = afterNextRender(
+  /** In the render that runs, or else in the next one. */
+  private measureAfterRender(): void {
+    // Whoever makes an element may do it in an effect.
+    this.hook ??= untracked(() =>
+      afterNextRender(
         {
           read: () => {
-            this.cancel = null;
-            this.measure();
+            if (this.passes++ === 0) {
+              queueMicrotask(() => {
+                this.passes = 0;
+              });
+            }
+            this.flush();
           },
         },
         { injector: this.injector },
-      );
-      this.cancel = () => {
-        hook.destroy();
-      };
-    }, this);
+      ),
+    );
   }
 
-  /** Takes the frame back when nothing is due any more. */
-  private settle(): void {
-    if (this.isDue()) return;
-    this.cancel?.();
-    this.cancel = null;
-  }
-
-  private isDue(): boolean {
-    return this.containerDue || this.dueNodes.size > 0;
+  private stop(): void {
+    this.frame?.();
+    this.hook?.destroy();
+    this.frame = this.hook = null;
   }
 
   /** One pass: reads everything, then writes everything. */
   private measure(): void {
-    const container = this.containerDue ? this.container : null;
-    const ids = [...this.dueNodes];
-    this.containerDue = false;
-    this.dueNodes.clear();
+    const container = this.due.delete(null) && this.targets.get(null);
+    const ids = [...this.due] as string[];
+    this.due.clear();
 
     const size = container && this.readContainer(container);
     const nodes = this.readNodes(ids);
@@ -215,23 +203,27 @@ export class DefaultFlowMeasurer extends FlowMeasurer {
     const { element } = container;
     // A container that is not shown, in a closed tab for example, keeps its size.
     if ('checkVisibility' in element && !element.checkVisibility()) return null;
-    container.size = readSize(element);
-    return container.size;
+    return this.read(container);
   }
 
   private readNodes(ids: readonly string[]): Required<NodeMeasurement>[] {
     if (ids.length === 0) return [];
     const { zoom } = this.viewport().viewport();
     return ids.flatMap((id) => {
-      const observed = this.observedNodes.get(id);
+      const observed = this.targets.get(id);
       const node = this.nodes().node(id);
       if (!observed || !node || node.hidden) return [];
-      const dimensions = readSize(observed.element);
+      const dimensions = this.read(observed);
       // Not shown: it is measured when it gets a size.
       if (dimensions.width === 0 || dimensions.height === 0) return [];
-      observed.size = dimensions;
       return [{ id, dimensions, handles: readHandles(observed.element, this.handles().handlesOf(id), zoom) }];
     });
+  }
+
+  private read(target: Observed): Dimensions {
+    const size = readSize(target.element);
+    if (target.first === undefined) target.first = size;
+    return size;
   }
 
   private writeNodes(measurements: readonly Required<NodeMeasurement>[]): void {

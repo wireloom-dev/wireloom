@@ -6,8 +6,8 @@ import { join, resolve } from 'node:path';
 import budgets from './budgets.json' with { type: 'json' };
 import { FlowPage, LIBRARIES, type Sample } from './flow-page';
 import type { Options } from './options';
-import { checkBudgets, summarise, toMarkdown, type Budgets, type Report } from './report';
-import { SCENARIOS } from './scenarios';
+import { checkBudgets, summarise, toMarkdown, type Budgets, type Cell, type Report } from './report';
+import { LATENCY, SCENARIOS, type Scenario } from './scenarios';
 
 const root = resolve(import.meta.dirname, '../..');
 const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -25,11 +25,55 @@ function readPrevious(directory: string): Report | undefined {
   return last === undefined ? undefined : (JSON.parse(readFileSync(join(directory, last), 'utf8')) as Report);
 }
 
+/** Pages of a latency per round: one step each, and a frame more or less is a large part of it. */
+const LATENCY_PAGES = 3;
+
+interface Setting {
+  readonly browser: Browser;
+  readonly url: string;
+  readonly options: Options;
+  /** As in `FlowPageOptions`. */
+  readonly afterObservers: boolean;
+}
+
+/**
+ * The numbers of some scenarios at some sizes. Every sample comes from a page of its own. The libraries take turns,
+ * and who is first changes with every round, so whatever else the machine does meets both.
+ */
+async function measureAll(
+  { browser, url, options, afterObservers }: Setting,
+  cells: readonly { scenario: Scenario; size: number }[],
+  rounds: number,
+  log: (round: number) => void,
+): Promise<Cell[]> {
+  const samples = new Map<string, Sample[]>();
+  for (let round = 0; round < rounds; round++) {
+    for (const { scenario, size } of cells) {
+      for (const library of round % 2 === 0 ? LIBRARIES : [...LIBRARIES].reverse()) {
+        const { graph, view, culled = false } = scenario;
+        const { edges } = options;
+        const page = { library, size, graph, view, edges, culled, afterObservers };
+        const flow = await FlowPage.open(browser, url, page);
+        const sample = await scenario.run(flow, options.steps);
+        await flow.close();
+        const key = [scenario.name, size, library].join();
+        samples.set(key, [...(samples.get(key) ?? []), sample]);
+      }
+    }
+    log(round + 1);
+  }
+  return cells.flatMap(({ scenario, size }) =>
+    LIBRARIES.map((library) =>
+      summarise(
+        { scenario: scenario.name, title: scenario.title, size, library },
+        samples.get([scenario.name, size, library].join()) ?? [],
+      ),
+    ),
+  );
+}
+
 /**
  * Measures, writes `<date>.json` and `<date>.md`, and returns the report.
- *
- * Every number comes from a page of its own. The libraries take turns, and who is first changes with every round,
- * so whatever else the machine does meets both.
  */
 export async function runBenchmark(
   browser: Browser,
@@ -37,24 +81,29 @@ export async function runBenchmark(
   options: Options,
   log: (line: string) => void,
 ): Promise<{ report: Report; markdown: string; budgetsMet: boolean }> {
-  const chosen = SCENARIOS.filter(({ name }) => options.scenarios.includes(name));
-  const cells = chosen.flatMap((scenario) =>
+  const isChosen = ({ name }: Scenario): boolean => options.scenarios.includes(name);
+  const chosen = SCENARIOS.filter(isChosen).flatMap((scenario) =>
     options.sizes.filter((size) => scenario.sizes?.includes(size) ?? true).map((size) => ({ scenario, size })),
   );
-  const samples = new Map<string, Sample[]>();
-  for (let round = 0; round < options.rounds; round++) {
-    for (const { scenario, size } of cells) {
-      for (const library of round % 2 === 0 ? LIBRARIES : [...LIBRARIES].reverse()) {
-        const { graph, view, culled = false } = scenario;
-        const { edges } = options;
-        const flow = await FlowPage.open(browser, url, { library, size, graph, view, edges, culled });
-        const sample = await scenario.run(flow, options.steps);
-        await flow.close();
-        const key = [scenario.name, size, library].join();
-        samples.set(key, [...(samples.get(key) ?? []), sample]);
-      }
-    }
-    log(`round ${String(round + 1)} of ${String(options.rounds)} is done`);
+  const cells = await measureAll({ browser, url, options, afterObservers: false }, chosen, options.rounds, (round) => {
+    log(`round ${String(round)} of ${String(options.rounds)} is done`);
+  });
+
+  const waits = LATENCY.filter(isChosen).flatMap((scenario) =>
+    options.latencySizes.map((size) => ({ scenario, size })),
+  );
+  let latency: Cell[] = [];
+  if (waits.length > 0) {
+    // Without the arguments of settings.ts a frame starts when a screen would show the next one.
+    const paced = await browser.browserType().launch({ args: [] });
+    latency = await measureAll(
+      { browser: paced, url, options, afterObservers: true },
+      waits,
+      options.rounds * LATENCY_PAGES,
+      () => undefined,
+    );
+    await paced.close();
+    log('the latency is measured');
   }
 
   const date = new Date().toISOString();
@@ -75,14 +124,8 @@ export async function runBenchmark(
       react: versionOf('apps/bench/node_modules/react'),
     },
     settings: { rounds: options.rounds, steps: options.steps, edges: options.edges },
-    cells: cells.flatMap(({ scenario, size }) =>
-      LIBRARIES.map((library) =>
-        summarise(
-          { scenario: scenario.name, title: scenario.title, size, library },
-          samples.get([scenario.name, size, library].join()) ?? [],
-        ),
-      ),
-    ),
+    cells,
+    latency,
   };
 
   const directory = resolve(root, options.directory);

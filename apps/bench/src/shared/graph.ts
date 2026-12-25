@@ -8,8 +8,12 @@ export const GRAPHS = ['grid', 'selection', 'parent'] as const;
  */
 export type GraphKind = (typeof GRAPHS)[number];
 
-export const VIEWS = ['fit', 'centre'] as const;
-/** `fit` has the whole graph in view, `centre` the middle node at zoom 1. */
+export const VIEWS = ['fit', 'centre', 'fitted'] as const;
+/**
+ * - `fit`: the whole graph is in view, in a viewport that is known from the start.
+ * - `centre`: the middle node, at zoom 1.
+ * - `fitted`: the whole graph, and the library works out the viewport when it knows the sizes.
+ */
 export type View = (typeof VIEWS)[number];
 
 /** The pane of both applications in pixels, and what stays free around a graph that is fitted into it. */
@@ -127,6 +131,7 @@ export function createGraph(kind: GraphKind, size: number, prefix: string): Grap
 
 /** The viewport for a view of a graph. */
 export function viewportOf(graph: Graph, view: View): { x: number; y: number; zoom: number } {
+  if (view === 'fitted') return { x: 0, y: 0, zoom: 1 };
   const { width, height, margin } = PANE;
   if (view === 'centre') {
     const { position } = graph.nodes[middleOf(graph.nodes.length)] ?? { position: { x: 0, y: 0 } };
