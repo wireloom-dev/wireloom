@@ -1,0 +1,377 @@
+/* The reading pages: the lights are at the top only, and turned down. */
+app-page,
+app-gallery,
+app-example-page,
+app-not-found {
+  display: block;
+  isolation: isolate;
+  background:
+    radial-gradient(900px 480px at 84% -120px, rgb(255 122 70 / 0.24), transparent 70%),
+    radial-gradient(760px 460px at 8% -60px, rgb(53 207 201 / 0.15), transparent 70%);
+}
+app-page .layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 760px) 200px;
+  justify-content: center;
+  gap: clamp(28px, 4.5vw, 72px);
+  padding: 0 var(--gutter);
+}
+app-page .contents,
+app-page .on-page {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  max-height: 100vh;
+  padding: 36px 0 48px;
+  font-size: 0.9688rem;
+  line-height: 1.35;
+}
+app-page :is(.contents, .on-page):is(:hover, :focus-within) {
+  scrollbar-color: var(--line) transparent;
+}
+app-page .contents summary {
+  display: none;
+}
+app-page .contents h2,
+app-page .on-page h2 {
+  margin: 26px 0 6px;
+  font-size: 1.1875rem;
+}
+app-page nav h2:first-child {
+  margin-top: 0;
+}
+app-page nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+app-page nav li a {
+  display: block;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+app-page nav li a:hover {
+  color: var(--ink);
+  background: light-dark(rgb(90 40 90 / 0.07), rgb(255 255 255 / 0.06));
+}
+app-page nav [aria-current='page'],
+app-page nav [aria-current='page']:hover {
+  color: light-dark(#6b2708, #ffd9a0);
+  background: linear-gradient(90deg, rgb(255 150 70 / 0.32), rgb(255 150 70 / 0.06));
+  font-weight: 600;
+}
+app-page main,
+app-example-page main,
+app-gallery main,
+app-not-found main {
+  min-width: 0;
+  padding: 44px 0 88px;
+}
+app-page main h1,
+app-gallery h1,
+app-example-page h1,
+app-not-found h1 {
+  font-size: clamp(2.75rem, 5vw, 4rem);
+}
+app-page main h2 {
+  position: relative;
+  margin: 56px 0 14px;
+  font-size: 2.125rem;
+  scroll-margin-top: 20px;
+}
+app-page main h3 {
+  margin: 34px 0 8px;
+  font-size: 1.5rem;
+  scroll-margin-top: 20px;
+}
+app-page main p,
+app-page main ul,
+app-page main ol {
+  max-width: 70ch;
+  margin: 0 0 18px;
+}
+app-page main h1 + p,
+.lead {
+  margin-top: 18px;
+  font-size: 1.25rem;
+  line-height: 1.5;
+}
+app-page main li {
+  margin-bottom: 6px;
+}
+app-page main li::marker {
+  color: var(--madder);
+}
+app-page main h2 .anchor {
+  opacity: 0;
+  text-decoration: none;
+}
+app-page main h2 .anchor::before {
+  content: '#';
+  color: var(--ink-soft);
+}
+app-page main h2:hover .anchor,
+app-page main .anchor:focus-visible {
+  opacity: 1;
+}
+app-page main :not(pre) > code,
+app-page .on-page code {
+  padding: 0.08em 0.32em 0.12em;
+  border-radius: 5px;
+  background: light-dark(#f0e4ee, #2b1a39);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+app-page nav code {
+  padding: 0;
+  background: none;
+}
+app-page main a code {
+  color: inherit;
+}
+app-page main app-code,
+app-page main .example,
+app-page main .table {
+  margin: 22px 0 26px;
+}
+app-page main .table {
+  overflow-x: auto;
+}
+app-page main table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9688rem;
+  font-variant-numeric: tabular-nums;
+}
+app-page main th,
+app-page main td {
+  padding: 9px 16px 9px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+app-page main th {
+  border-bottom: 1px solid var(--ink-soft);
+  font: 600 1.125rem/1.2 var(--display);
+}
+app-page main .example,
+app-example-page .example {
+  overflow: hidden;
+  height: 460px;
+  border: 1px solid var(--rim);
+  border-radius: 16px;
+  box-shadow: 0 40px 110px -50px color-mix(in srgb, var(--lit) 80%, transparent);
+}
+app-page .example > *,
+app-example-page .example > *,
+.stage .example > :not(.wait) {
+  display: block;
+  height: 100%;
+}
+details:has(> summary) + p {
+  margin-top: 36px;
+}
+details summary {
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+app-page .turn {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 72px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rim);
+}
+app-page .turn a {
+  color: inherit;
+  font: 600 1.5rem/1.1 var(--display);
+  text-decoration: none;
+}
+app-page .turn a:hover {
+  text-decoration: underline;
+}
+app-page .turn a[rel='next'] {
+  margin-left: auto;
+  text-align: right;
+}
+app-page .turn small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-soft);
+  font: 400 0.9375rem/1.2 var(--text);
+}
+
+/* The reference */
+app-reference .index {
+  max-width: none;
+  padding: 0;
+  columns: 15em;
+  font-size: 0.9375rem;
+  list-style: none;
+}
+app-reference .index a {
+  overflow-wrap: anywhere;
+}
+app-reference section {
+  scroll-margin-top: 20px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
+}
+app-reference h2 {
+  overflow-wrap: anywhere;
+}
+app-reference h2 small {
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+app-reference .tag {
+  margin-bottom: 8px;
+}
+app-reference dt {
+  margin-top: 10px;
+}
+app-reference dd {
+  margin: 2px 0 0 20px;
+}
+
+/* The gallery */
+app-gallery main,
+app-example-page main,
+app-not-found main {
+  padding-inline: var(--gutter);
+}
+app-gallery section {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) 4fr;
+  gap: 16px 40px;
+  margin-top: 56px;
+}
+app-gallery h2 {
+  font-size: 2rem;
+}
+app-gallery ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+app-gallery li {
+  position: relative;
+  padding: 8px 8px 20px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: var(--panel);
+  transition: box-shadow 0.5s var(--ease);
+}
+app-gallery li:hover,
+app-gallery li:focus-within {
+  box-shadow: 0 24px 70px -22px color-mix(in srgb, var(--lit) 85%, transparent);
+}
+app-gallery app-swatch {
+  height: 92px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+}
+app-gallery li a {
+  display: block;
+  margin-inline: 12px;
+  color: var(--ink);
+  font: 600 1.5rem/1.15 var(--display);
+  text-decoration: none;
+}
+/* The whole sheet is the link. */
+app-gallery li a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+app-gallery li p {
+  margin: 6px 12px 0;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+app-example-page .head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 40px;
+  margin-bottom: 24px;
+}
+app-example-page .head h1 {
+  flex-basis: 100%;
+}
+app-example-page .head p {
+  flex: 1 1 380px;
+  max-width: 70ch;
+}
+app-example-page .head nav {
+  margin-left: auto;
+  display: flex;
+  gap: 20px;
+}
+app-example-page main {
+  padding-top: 28px;
+}
+app-example-page .example {
+  height: clamp(440px, 68vh, 820px);
+}
+app-example-page h2 {
+  margin-top: 48px;
+  font-size: 2.125rem;
+}
+app-example-page .file {
+  margin: 4px 0 16px;
+  color: var(--ink-soft);
+}
+app-not-found main {
+  min-height: 60vh;
+}
+app-not-found p {
+  margin-top: 20px;
+}
+
+@media (max-width: 1180px) {
+  app-page .layout {
+    grid-template-columns: 220px minmax(0, 760px);
+  }
+  app-page .on-page {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  app-page .layout {
+    display: block;
+  }
+  app-page .contents {
+    position: static;
+    max-height: none;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  app-page .contents summary {
+    display: list-item;
+    font-weight: 600;
+  }
+  app-page .contents nav {
+    padding-top: 16px;
+  }
+  app-page .contents li a {
+    padding-block: 9px;
+  }
+  app-page main {
+    padding-top: 28px;
+  }
+  app-gallery section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

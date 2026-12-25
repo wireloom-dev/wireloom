@@ -1,12 +1,13 @@
 import { NgComponentOutlet } from '@angular/common';
 import { Component, input, type Type } from '@angular/core';
+import { Code } from './code';
 import type { Block } from './content';
 import { InlineText } from './inline';
 
 /** The blocks of a guide. */
 @Component({
   selector: 'app-blocks',
-  imports: [InlineText, NgComponentOutlet],
+  imports: [Code, InlineText, NgComponentOutlet],
   template: `
     @for (block of blocks(); track $index) {
       @switch (block.kind) {
@@ -16,7 +17,10 @@ import { InlineText } from './inline';
               <h1 [id]="block.id"><app-inline [parts]="block.text" /></h1>
             }
             @case (2) {
-              <h2 [id]="block.id"><app-inline [parts]="block.text" /></h2>
+              <h2 [id]="block.id">
+                <app-inline [parts]="block.text" />
+                <a class="anchor" [href]="here() + '#' + block.id"><span class="hidden">Link to this section</span></a>
+              </h2>
             }
             @default {
               <h3 [id]="block.id"><app-inline [parts]="block.text" /></h3>
@@ -42,7 +46,7 @@ import { InlineText } from './inline';
           }
         }
         @case ('table') {
-          <table>
+          <div class="table" tabindex="0" role="region" [attr.aria-label]="'Table ' + ($index + 1)"><table>
             <thead>
               <tr>
                 @for (cell of block.head; track $index) {
@@ -59,13 +63,13 @@ import { InlineText } from './inline';
                 </tr>
               }
             </tbody>
-          </table>
+          </table></div>
         }
         @case ('code') {
-          <pre tabindex="0"><code>{{ block.text }}</code></pre>
+          <app-code [text]="block.text" [language]="block.lang" />
         }
         @case ('sample') {
-          <pre tabindex="0"><code>{{ block.text }}</code></pre>
+          <app-code [text]="block.text" />
         }
         @case ('example') {
           <div class="example">
@@ -73,7 +77,7 @@ import { InlineText } from './inline';
           </div>
           <details>
             <summary>Source: {{ block.file }}</summary>
-            <pre tabindex="0"><code>{{ block.text }}</code></pre>
+            <app-code [text]="block.text" />
           </details>
         }
       }
@@ -83,4 +87,6 @@ import { InlineText } from './inline';
 export class Blocks {
   readonly blocks = input.required<Block[]>();
   readonly examples = input<Record<string, Type<unknown>>>({});
+  /** The address of the page from the base of the site. */
+  readonly here = input('');
 }

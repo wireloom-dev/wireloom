@@ -1,9 +1,10 @@
 // The guides of docs/guides, as the pages of the site: parsed, with their samples read and their links checked.
-//   node apps/docs/tools/content.mjs    fails on a broken guide without building the site
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+//   node apps/docs/tools/content.mjs             fails on a broken guide without building the site
+//   node apps/docs/tools/content.mjs --search    also writes what the search of the site looks through
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { exampleFile } from './examples.mjs';
+import { exampleFile, readGallery } from './examples.mjs';
 import { parseInline, parseMarkdown, plain, slug } from './markdown.mjs';
 import { buildReference } from './reference.mjs';
 
@@ -102,6 +103,36 @@ export function readGuides(root, entries) {
   return { nav, guides };
 }
 
+/** The source of each example of the gallery. Its guide has to exist. */
+function readSources(root, guides) {
+  return Object.fromEntries(
+    readGallery(root).map(({ name, guide }) => {
+      if (!guides[guide]) throw new Error(`apps/docs/src/gallery.json: there is no guide "${guide}" for "${name}".`);
+      const file = exampleFile(root, name, 'apps/docs/src/gallery.json');
+      return [name, { file, text: readSource(join(root, file)) }];
+    }),
+  );
+}
+
+/** What the search looks through: the pages, their headings and every export. */
+export function searchIndex({ nav, guides, entries }) {
+  return [
+    ...nav.flatMap(({ title: section, pages }) =>
+      pages.flatMap(({ slug: page, title }) => [
+        { title, in: section, href: `guides/${page}` },
+        ...guides[page].blocks
+          .filter((block) => block.kind === 'heading' && block.level > 1)
+          .map((block) => ({ title: plain(block.text), in: title, href: `guides/${page}#${block.id}` })),
+      ]),
+    ),
+    ...entries.flatMap(({ id, specifier, symbols }) =>
+      symbols
+        .filter((symbol) => !symbol.from)
+        .map(({ name }) => ({ title: name, in: specifier, href: `reference/${id}#${name}` })),
+    ),
+  ];
+}
+
 /** The reference with its TSDoc texts cut into parts. */
 async function readReference(root) {
   const { entries, problems } = await buildReference(root);
@@ -128,16 +159,18 @@ let reference;
  */
 export async function buildContent(root) {
   const entries = await (reference ??= readReference(root));
-  return {
-    ...readGuides(
-      root,
-      entries.map((entry) => entry.id),
-    ),
-    entries,
-  };
+  const { nav, guides } = readGuides(
+    root,
+    entries.map((entry) => entry.id),
+  );
+  return { nav, guides, entries, sources: readSources(root, guides) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { guides } = await buildContent(process.cwd());
+  const content = await buildContent(process.cwd());
+  const { guides } = content;
+  if (process.argv.includes('--search')) {
+    writeFileSync(join(process.cwd(), 'apps/docs/public/search.json'), JSON.stringify(searchIndex(content)));
+  }
   console.log(`content: ${String(Object.keys(guides).length)} guides are well formed.`);
 }

@@ -1,0 +1,244 @@
+/* The examples come plain, as an application gets them: this is the application. Everything here is what a user of the
+   library would write, on the public variables and on the markup of the examples. */
+.example {
+  color: var(--ink);
+  background:
+    radial-gradient(80% 70% at 50% 0, color-mix(in srgb, var(--lit) 13%, transparent), transparent),
+    light-dark(#fdf7fa, #110819);
+}
+.example .angular-flow {
+  background: none;
+  --xy-node-group-background-color: color-mix(in srgb, var(--lit) 8%, transparent);
+  --xy-minimap-mask-background-color: light-dark(rgb(236 222 235 / 0.72), rgb(12 5 18 / 0.72));
+  --xy-background-pattern-dots-color: light-dark(#d6c4da, #46325a);
+}
+.example .angular-flow :is(.angular-flow__node-default, .angular-flow__node-input, .angular-flow__node-output),
+.example :is(.box, .note, .value, .task, .text-card, .step, .service, .plain-task, .sketch .wl-node, app-step-node) {
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 10px 26px -10px var(--shade);
+}
+.example .angular-flow .selected:is(.angular-flow__node-default, .angular-flow__node-input, .angular-flow__node-output) {
+  box-shadow: var(--xy-node-boxshadow-selected);
+}
+.stage .angular-flow__edge-path {
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lit) 60%, transparent));
+}
+.example .angular-flow__handle:not(.show *) {
+  box-shadow: 0 0 9px color-mix(in srgb, var(--lit) 65%, transparent);
+}
+
+/* Controls */
+.example :is(button:not(.angular-flow__controls-button, .show *), select:not(.show *), textarea:not(.show *), input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], .show *)) {
+  padding: 6px 12px 7px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--ink);
+  background: light-dark(rgb(95 45 100 / 0.08), rgb(255 255 255 / 0.08));
+  font: 400 0.9063rem/1.25 var(--text);
+}
+.example :is(select:not(.show *), textarea:not(.show *), input:not([type='checkbox'], [type='radio'], [type='color'], [type='range'], .show *)) {
+  border-color: var(--rim);
+  background: light-dark(#fff, #150b1e);
+}
+.example option {
+  background: var(--sheet);
+}
+.example textarea:not(.show *) {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+.example button:not(.show *) {
+  cursor: pointer;
+  transition: background 0.25s var(--ease);
+}
+.example button:hover:enabled:not(.angular-flow__controls-button, .show *) {
+  background: color-mix(in srgb, var(--lit) 30%, transparent);
+}
+.example button:disabled:not(.show *) {
+  opacity: 0.42;
+  cursor: default;
+}
+.example button[aria-pressed='true']:not(.angular-flow__controls-button, .show *) {
+  color: var(--plum);
+  background: linear-gradient(100deg, color-mix(in srgb, var(--lit) 70%, #fff), var(--lit));
+  box-shadow: 0 0 20px color-mix(in srgb, var(--lit) 45%, transparent);
+  font-weight: 600;
+}
+.example label:not(.show *) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.example .angular-flow__panel :is(output, app-refusal-note) {
+  padding: 6px 12px 7px;
+  color: var(--ink-soft);
+  background: none;
+  font-size: 0.9063rem;
+}
+
+/* What lies on a flow is one bar of glass. */
+.example .angular-flow__panel:not(.angular-flow__attribution, .angular-flow__controls, .angular-flow__minimap, .show *) {
+  padding: 5px;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    0 14px 40px -14px var(--shade);
+  font-size: 0.9063rem;
+  backdrop-filter: blur(12px);
+}
+.example .angular-flow__panel > label {
+  padding: 5px 10px;
+}
+.example .angular-flow__controls {
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 1px var(--rim),
+    0 14px 40px -14px var(--shade);
+}
+.example .angular-flow__controls-button {
+  border-radius: 0;
+}
+
+/* Two people */
+.example .two-clients {
+  gap: 0;
+}
+.example .two-clients > label {
+  padding: 12px 18px;
+}
+.example .two-clients-flows {
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+.example .two-clients app-shared-flow {
+  overflow: hidden;
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+}
+/* The site has a switch of its own for this. */
+.example app-shapes-flowchart button:nth-of-type(2) {
+  display: none;
+}
+
+/* Nodes with a look of their own that have to go with the page: what an application would do to each of them. */
+.example :is(.task, .text-card, .step, .plain-task, app-step-node) {
+  padding: 12px 15px;
+}
+.example .service {
+  background: var(--panel);
+}
+.example .service::before {
+  background: var(--lit);
+}
+.example .task input[type='color'] {
+  height: 30px;
+  margin-top: 8px;
+}
+.example .area {
+  border-color: color-mix(in srgb, var(--lit) 45%, transparent);
+  border-radius: 14px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--lit) 9%, transparent);
+}
+.example .area.closed {
+  background: color-mix(in srgb, var(--lit) 20%, var(--sheet));
+}
+.example .selected > :is(.step, .area) {
+  box-shadow: var(--xy-node-boxshadow-selected);
+}
+.example .angular-flow__node-group {
+  border: 1px solid color-mix(in srgb, var(--lit) 45%, transparent);
+  border-radius: 14px;
+}
+.example :is(app-tool-panel, app-run-panel) {
+  color: inherit;
+  background: none;
+  font-size: 0.875rem;
+}
+.example app-tool-panel label {
+  display: grid;
+  margin-block: 8px;
+}
+.example :is(.plain-host, .export-page aside, .sketch) {
+  color: var(--ink);
+  font-family: var(--text);
+}
+.example .sketch .wl-handle {
+  background: var(--lit);
+}
+.example .sketch :is(.wl-edge, .wl-connection-line) path {
+  stroke: var(--lit);
+}
+.example :is(.dnd-palette, .export-page aside, .two-flows wire-loom + wire-loom) {
+  border-color: var(--rim);
+}
+.example .saved {
+  color: var(--ink-soft);
+  background: none;
+}
+.example .provider-page app-provider-sidebar {
+  color: var(--ink);
+  background: var(--glass);
+}
+.example :is(.nodes, .basics) :is(.light, .dark):not(.angular-flow__node) {
+  color: var(--ink);
+  background: none;
+}
+.example :is(.nodes, .basics) .readout {
+  border-color: var(--rim);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--glass);
+}
+.example :is(.nodes, .basics) .buttons {
+  max-width: 100%;
+}
+.example app-shapes-flowchart .angular-flow.light {
+  /* The example sets the light look in a style attribute. Here it follows the page. */
+  color-scheme: inherit !important;
+  --xy-node-background-color: light-dark(#fffdfe, #2a1a3c);
+  --wl-shape-stroke-color: color-mix(in srgb, var(--lit) 75%, var(--ink));
+  --wl-note-background-color: light-dark(#ffe9b0, #5a4020);
+}
+.example .angular-flow__minimap {
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--rim);
+}
+.example .angular-flow__minimap svg {
+  display: block;
+}
+.example .angular-flow__edge-text,
+.example .angular-flow__edge-textwrapper {
+  color: var(--ink);
+}
+
+.example .angular-flow .angular-flow__panel.angular-flow__attribution {
+  background: none;
+}
+.example .provider-page code {
+  color: inherit;
+  background: none;
+}
+.example a2ui-surface {
+  --a2ui-color-surface: var(--sheet);
+  --a2ui-color-on-surface: var(--ink);
+  --a2ui-color-background: transparent;
+  --a2ui-color-on-background: var(--ink);
+  --a2ui-text-color-text: var(--ink);
+  --a2ui-color-border: var(--line);
+  --a2ui-color-secondary: color-mix(in srgb, var(--lit) 30%, var(--sheet));
+  --a2ui-color-on-secondary: var(--ink);
+  font-family: var(--text);
+}
+/* On a narrow page the two panels would lie on each other. */
+.example .basics .angular-flow__panel.buttons {
+  top: auto;
+  bottom: 8px;
+}

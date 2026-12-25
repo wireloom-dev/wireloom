@@ -1,0 +1,803 @@
+app-home {
+  display: block;
+  overflow: clip;
+  isolation: isolate;
+}
+app-home main > section {
+  position: relative;
+  padding: clamp(72px, 9vw, 144px) var(--gutter);
+}
+/* The lights of the workshop: one or two for each part, and they reach over into the next one. */
+app-home main > section::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -260px 0;
+  background: var(--light, none);
+  
+  pointer-events: none;
+}
+app-home h2 {
+  max-width: 18ch;
+  font-size: clamp(2.75rem, 5.4vw, 5rem);
+}
+app-home h3 {
+  font-size: 1.75rem;
+}
+app-home .words p {
+  max-width: 56ch;
+  margin-top: 20px;
+  color: light-dark(#4a3553, #d6c8e0);
+  font-size: 1.1875rem;
+}
+app-home .words p.actions {
+  color: inherit;
+}
+
+/* The loom */
+app-home main > .hero {
+  display: grid;
+  grid-template-columns: minmax(300px, 5fr) 8fr;
+  gap: clamp(16px, 3vw, 56px);
+  align-items: center;
+  padding-block: clamp(20px, 3vw, 44px) clamp(40px, 5vw, 72px);
+  --light:
+    radial-gradient(46vw 40vw at 82% 46%, rgb(255 132 66 / 0.34), transparent 70%),
+    radial-gradient(38vw 34vw at 46% 74%, rgb(255 96 128 / 0.2), transparent 70%),
+    radial-gradient(40vw 30vw at 8% 24%, rgb(53 207 201 / 0.17), transparent 70%);
+}
+.hero h1 {
+  font-size: clamp(3.25rem, 7.2vw, 6rem);
+  line-height: 0.93;
+  letter-spacing: -0.015em;
+}
+.hero .actions {
+  margin-top: 32px;
+}
+app-loom {
+  display: block;
+  aspect-ratio: 800 / 690;
+  max-height: calc(100vh - 110px);
+  min-height: 460px;
+}
+/* A node may be pulled out of its frame and lie on the words. */
+app-loom .angular-flow {
+  overflow: visible;
+  background: transparent;
+  --xy-attribution-background-color: transparent;
+}
+app-loom .angular-flow__attribution a {
+  color: inherit;
+}
+app-bobbin-node,
+app-draft-node,
+app-cloth-node {
+  position: relative;
+  display: block;
+  height: 100%;
+  color: var(--ink);
+}
+app-loom .name {
+  font: 600 1.125rem/1 var(--display);
+}
+app-loom .angular-flow__node:focus-visible {
+  outline: 3px solid light-dark(var(--woad), var(--weld));
+  outline-offset: 3px;
+}
+app-bobbin-node {
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  gap: 6px;
+  color: light-dark(var(--plum), var(--linen));
+}
+app-bobbin-node .yarn {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+app-bobbin-node svg {
+  display: block;
+  height: 80px;
+  filter: drop-shadow(0 0 13px color-mix(in srgb, var(--yarn) 55%, transparent));
+  transition: rotate 0.5s var(--ease);
+}
+app-bobbin-node .yarn:hover svg {
+  rotate: -8deg;
+}
+app-bobbin-node input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+app-bobbin-node .yarn:focus-within {
+  outline: 3px solid light-dark(var(--woad), var(--weld));
+}
+app-bobbin-node .wood {
+  fill: light-dark(#6b4674, #8b6a9c);
+}
+app-bobbin-node .turns {
+  fill: none;
+  stroke: rgb(35 16 43 / 0.32);
+  stroke-width: 1.4;
+}
+app-loom .angular-flow__handle {
+  width: 16px;
+  height: 16px;
+  border: 4px solid light-dark(#4a2a52, var(--linen));
+  background: light-dark(#fff, #120919);
+  box-shadow: 0 0 16px 2px rgb(255 190 120 / 0.5);
+  transition: scale 0.2s var(--ease);
+}
+app-loom .angular-flow__handle::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+app-loom .angular-flow__handle.connectablestart:hover,
+app-loom .angular-flow__handle.valid {
+  scale: 1.35;
+}
+app-draft-node {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 8px;
+  padding: 18px 14px 14px;
+}
+app-draft-node {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 24px 60px -18px var(--shade);
+}
+app-draft-node .cells {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  touch-action: none;
+}
+app-draft-node .cells button {
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: light-dark(#ecdfea, #35223f);
+  cursor: crosshair;
+  transition: background 0.3s var(--ease);
+}
+/* A lifted thread is a lamp that is on. */
+app-draft-node .cells button[aria-pressed='true'] {
+  background: light-dark(#e2562f, #ffb057);
+  box-shadow: 0 0 9px light-dark(rgb(226 86 47 / 0.4), rgb(255 140 70 / 0.75));
+}
+app-draft-node .cells button:focus-visible {
+  z-index: 1;
+  outline-color: var(--madder);
+  outline-offset: 0;
+}
+app-draft-node .drafts {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 0 9px;
+}
+app-draft-node .drafts button {
+  padding: 1px 0;
+  border: 0;
+  background: none;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+app-draft-node .drafts button:hover {
+  text-decoration: underline;
+}
+app-draft-node .drafts [aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--madder);
+}
+app-cloth-node .cloth {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+  mask: var(--pinked);
+}
+app-cloth-node .cloth::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(200deg, rgb(255 240 214 / 0.3), transparent 34%, rgb(18 4 28 / 0.4)), var(--folds);
+}
+app-cloth-node .halo {
+  position: absolute;
+  z-index: -1;
+  inset: -14px;
+  filter: blur(46px) saturate(1.7);
+  opacity: 0.7;
+}
+app-cloth-node .bare {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  padding: 32px;
+  border: 1.5px dashed currentColor;
+  border-radius: 14px;
+  color: light-dark(#2a1433, var(--linen));
+  font-size: 1.125rem;
+}
+app-cloth-node .tag {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  padding: 3px 10px 5px;
+  border-radius: 7px;
+  color: var(--linen);
+  background: rgb(23 11 32 / 0.88);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  font: 600 1rem/1 var(--display);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+app-loom .angular-flow__handle.bottom .tag {
+  top: auto;
+  bottom: 16px;
+  left: 50%;
+  translate: -50% 0;
+}
+.thread path {
+  fill: none;
+  stroke-linecap: round;
+}
+.thread-glow {
+  filter: blur(6px);
+  stroke: light-dark(#4a2a52, var(--linen));
+  stroke-width: 13;
+  opacity: 0.6;
+}
+.thread-glow.far {
+  stroke-width: 34;
+  opacity: 0.22;
+}
+.thread-gap {
+  stroke: light-dark(rgb(50 15 60 / 0.45), rgb(10 2 16 / 0.6));
+  stroke-width: 8;
+  translate: 0 1.5px;
+}
+.thread-yarn {
+  stroke: light-dark(#4a2a52, var(--linen));
+  stroke-width: 6;
+}
+/* A signal on its way to the cloth. */
+.thread-light {
+  stroke: #fffaf0;
+  stroke-width: 4;
+  stroke-dasharray: 0 7 7 200;
+  stroke-dashoffset: 14;
+  animation: signal 3.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.angular-flow__edge:nth-child(2n) .thread-light {
+  animation-delay: -1.3s;
+}
+.angular-flow__edge:nth-child(3n) .thread-light {
+  animation-delay: -2.2s;
+}
+@keyframes signal {
+  70%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thread-light {
+    display: none;
+  }
+}
+.thread-twist {
+  stroke: rgb(255 255 255 / 0.3);
+  stroke-width: 3;
+  stroke-dasharray: 1 8;
+}
+.thread-grip {
+  stroke: transparent;
+  stroke-width: 22;
+}
+.thread:hover .thread-yarn,
+.thread.selected .thread-yarn {
+  stroke-width: 8;
+}
+.thread:hover .thread-glow {
+  filter: blur(6px);
+  opacity: 0.9;
+}
+.thread.selected .thread-gap {
+  stroke: light-dark(#2a1433, #fff);
+  stroke-width: 12;
+  translate: none;
+}
+app-loom .angular-flow__connection-path {
+  stroke: light-dark(var(--plum), var(--linen));
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.bolt {
+  position: relative;
+  height: clamp(130px, 17vw, 250px);
+  background-color: var(--plum);
+  box-shadow:
+    0 -30px 110px -20px rgb(255 122 70 / 0.42),
+    0 30px 110px -20px rgb(53 207 201 / 0.3);
+}
+.bolt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(12 3 20 / 0.55), transparent 30%, transparent 66%, rgb(12 3 20 / 0.7)),
+    linear-gradient(90deg, rgb(12 3 20 / 0.6), transparent 22%, transparent 78%, rgb(12 3 20 / 0.6)), var(--folds);
+}
+
+/* The net */
+app-home main > .pull {
+  --light: radial-gradient(60vw 36vw at 50% 70%, rgb(120 96 255 / 0.17), transparent 70%);
+  padding-bottom: 40px;
+}
+.pull .words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: end;
+}
+.pull h2 {
+  max-width: 15ch;
+}
+.net-flow {
+  height: clamp(320px, 38vw, 540px);
+  margin: 32px calc(var(--gutter) * -0.6) 0;
+}
+.net-flow .angular-flow {
+  background: transparent;
+}
+app-knot {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 36% 30%,
+    light-dark(#b79bc4, #f6edff),
+    light-dark(#5a3a66, #8b70b5) 55%,
+    light-dark(#2f163a, #4b3570)
+  );
+  box-shadow: 0 0 14px light-dark(rgb(90 50 110 / 0.25), rgb(165 139 255 / 0.5));
+  cursor: grab;
+  transition: box-shadow 0.9s var(--ease);
+}
+/* Room for a finger. */
+app-knot::before {
+  content: '';
+  position: absolute;
+  inset: -14px;
+}
+app-knot .angular-flow__handle,
+app-dot .angular-flow__handle {
+  top: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+.cord path {
+  fill: none;
+  stroke: light-dark(#b9a4c4, #594180);
+  stroke-width: 2.5;
+  transition: stroke 0.9s var(--ease);
+}
+app-knot.dyed {
+  background: radial-gradient(circle at 36% 30%, #fff6dc, #ffb84d 45%, #ff6b4f);
+  box-shadow: 0 0 34px 8px rgb(255 140 70 / 0.7);
+  transition-duration: 0s;
+}
+.cord.dyed path {
+  stroke: light-dark(#f0643c, #ffb057);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 7px #ff7a45);
+  transition-duration: 0s;
+}
+.net-count {
+  margin-top: 14px;
+  font: 500 1.375rem/1.3 var(--display);
+}
+.net-count strong {
+  color: light-dark(#a53220, #ffb057);
+}
+
+/* Two ways */
+app-home main > .ways {
+  --light:
+    radial-gradient(44vw 34vw at 14% 66%, rgb(255 107 79 / 0.2), transparent 70%),
+    radial-gradient(44vw 34vw at 88% 60%, rgb(53 207 201 / 0.19), transparent 70%);
+}
+.ways .pair > :first-child {
+  --lit: var(--madder);
+}
+.ways .pair > :last-child {
+  --lit: var(--woad);
+}
+.ways h2 {
+  max-width: 22ch;
+}
+.ways .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 64px);
+  margin-top: 48px;
+}
+.ways .pair > div {
+  display: grid;
+  grid-row: span 3;
+  grid-template: subgrid / minmax(0, 1fr);
+  gap: 10px;
+  min-width: 0;
+}
+.ways app-code {
+  margin-top: 14px;
+}
+.ways pre {
+  height: 100%;
+  padding: 28px;
+  box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--lit) 55%, transparent);
+}
+
+/* The sample book: every sample has a cloth, and the one that is open lights the table with its dye. */
+@property --lit {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffb84d;
+}
+app-sampler {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(270px, 3fr) 9fr;
+  gap: clamp(20px, 3vw, 44px);
+  margin-top: 48px;
+}
+.samples {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.samples button {
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 16px 8px 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: light-dark(#4a3553, #cdbdd9);
+  font: 500 1.375rem/1.1 var(--display);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.3s var(--ease);
+}
+.samples app-swatch {
+  height: 48px;
+  opacity: 0.72;
+  transition:
+    opacity 0.3s,
+    box-shadow 0.5s var(--ease);
+}
+.samples button:hover {
+  color: var(--ink);
+}
+.samples button:hover app-swatch {
+  opacity: 1;
+}
+.samples [aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 14px 44px -16px color-mix(in srgb, var(--lit) 70%, transparent);
+}
+.samples [aria-pressed='true'] app-swatch {
+  opacity: 1;
+  box-shadow: 0 0 22px color-mix(in srgb, var(--lit) 60%, transparent);
+}
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: var(--panel);
+  transition: --lit 0.7s var(--ease);
+}
+/* The light the open sample throws on the wall behind it. */
+.stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -150px -130px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--lit) 46%, transparent), transparent);
+  pointer-events: none;
+}
+.stage .caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding: 16px 22px 14px;
+  color: var(--ink-soft);
+}
+.stage .caption a {
+  white-space: nowrap;
+}
+.stage .example {
+  overflow: hidden;
+  margin: 0 8px 8px;
+  border-radius: 13px;
+}
+.stage-space,
+.stage .example {
+  height: clamp(440px, 44vw, 620px);
+}
+.wait {
+  display: grid;
+  place-content: center;
+  height: 100%;
+}
+.book .more {
+  margin-top: 36px;
+  font: 600 1.5rem/1 var(--display);
+}
+
+/* The tangle: always in the dark, where the colors of the threads carry. */
+app-home main > .heavy {
+  color-scheme: dark;
+  color: var(--linen);
+  background: linear-gradient(transparent, #0d0614 14%, #0d0614 82%, transparent);
+  --light: none;
+}
+:root[data-theme='light'] app-home main > .heavy {
+  margin-inline: 12px;
+  border-radius: 28px;
+  background: #0d0614;
+}
+.heavy .words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 48px;
+}
+.heavy h2 {
+  grid-row: span 2;
+  max-width: 16ch;
+}
+.heavy .words p:first-of-type {
+  margin-top: 0;
+}
+.heavy a {
+  margin-right: 20px;
+}
+.heavy-flow {
+  height: clamp(420px, 52vw, 720px);
+  margin: 28px calc(var(--gutter) * -1) 0;
+  background:
+    radial-gradient(42% 52% at 34% 52%, rgb(255 107 79 / 0.2), transparent),
+    radial-gradient(40% 52% at 70% 46%, rgb(80 110 255 / 0.2), transparent);
+}
+.heavy-flow .angular-flow {
+  background: transparent;
+  color: inherit;
+}
+.heavy .quiet {
+  background: rgb(13 6 20 / 0.8);
+}
+.heavy-flow .angular-flow__panel.left {
+  margin-left: var(--gutter);
+}
+app-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 12%, var(--dye) 46%);
+}
+app-dot::before {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  background: radial-gradient(closest-side, var(--dye), transparent);
+  opacity: 0.42;
+}
+
+/* The first HTML */
+app-home main > .server {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px clamp(24px, 5vw, 80px);
+  align-items: start;
+  color-scheme: light;
+  margin: 40px var(--gutter);
+  padding: clamp(40px, 6vw, 88px);
+  border-radius: 28px;
+  color: var(--plum);
+  background:
+    radial-gradient(70% 120% at 100% 0, rgb(255 246 214 / 0.75), transparent 60%),
+    repeating-linear-gradient(
+      112deg,
+      rgb(130 20 50 / 0.2) 0,
+      transparent 9%,
+      rgb(255 255 255 / 0.26) 15%,
+      transparent 21%,
+      rgb(130 20 50 / 0.16) 33%
+    ),
+    linear-gradient(98deg, #ff86a8, #ff9d72 48%, #ffc766);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.6),
+    0 50px 130px -40px rgb(255 120 100 / 0.65);
+}
+app-home .server .words p {
+  color: inherit;
+}
+.server a {
+  color: #54102a;
+}
+app-first-html p {
+  margin: 20px 0 14px;
+}
+app-first-html pre {
+  overflow: auto;
+  max-height: 260px;
+  margin: 0;
+  padding: 18px;
+  border-radius: 12px;
+  color: var(--linen);
+  background: #1a0c23;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+app-home main > .start {
+  display: grid;
+  justify-items: center;
+  padding-bottom: clamp(120px, 15vw, 230px);
+  text-align: center;
+  --light: radial-gradient(46vw 32vw at 50% 78%, rgb(255 128 66 / 0.32), transparent 70%);
+}
+.start .warp {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 74%;
+}
+.start .warp path {
+  fill: none;
+  stroke: url(#warp-light);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.start app-code {
+  width: min(560px, 100%);
+  margin: 36px 0 24px;
+}
+.start pre {
+  padding: 24px 26px;
+  font-size: 1.25rem;
+  box-shadow: 0 20px 90px -14px rgb(255 122 70 / 0.65);
+}
+.start p {
+  max-width: 60ch;
+}
+.start .actions {
+  margin-top: 28px;
+}
+app-first-html .action {
+  color: var(--linen);
+  background: linear-gradient(#41214f, #1f0d2b);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.25),
+    0 14px 34px -12px rgb(60 10 40 / 0.8);
+}
+
+@media (max-width: 960px) {
+  app-home main > .hero,
+  app-home main > .server,
+  .pull .words,
+  .heavy .words,
+  .ways .pair,
+  app-sampler {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pull .words,
+  .heavy .words {
+    gap: 0;
+  }
+  .heavy .words p:first-of-type {
+    margin-top: 20px;
+  }
+  app-loom {
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  app-home main > .hero {
+    padding-block: 32px 20px;
+    gap: 28px;
+  }
+  app-loom {
+    aspect-ratio: 372 / 720;
+    width: 100%;
+  }
+  app-bobbin-node {
+    grid-template: auto auto / 1fr;
+    justify-items: center;
+    gap: 4px;
+  }
+  app-bobbin-node svg {
+    height: 62px;
+  }
+  app-bobbin-node .name {
+    font-size: 0.9375rem;
+  }
+  app-draft-node {
+    grid-template: auto 1fr / 108px 1fr;
+    gap: 6px 18px;
+  }
+  app-draft-node .cells {
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  app-draft-node .drafts {
+    gap: 2px 18px;
+  }
+  app-draft-node .drafts button {
+    padding: 5px 0;
+    font-size: 1rem;
+  }
+  app-draft-node .name {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .samples {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+  }
+  .samples button {
+    grid-template-columns: 44px 1fr;
+    gap: 12px;
+    width: max-content;
+    font-size: 1.25rem;
+  }
+  .samples app-swatch {
+    height: 40px;
+  }
+  app-home main > .server {
+    margin-inline: 12px;
+    padding: 36px 22px;
+    border-radius: 20px;
+  }
+  .stage::before {
+    inset-inline: 0;
+  }
+}
+.heavy .angular-flow .angular-flow__attribution a {
+  color: var(--linen);
+}
+.heavy .angular-flow__controls {
+  --xy-controls-button-background-color: #241531;
+  --xy-controls-button-background-color-hover: #3a2550;
+  --xy-controls-button-color: var(--linen);
+  --xy-controls-button-border-color: rgb(244 236 255 / 0.18);
+}

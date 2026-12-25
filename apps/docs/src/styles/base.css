@@ -1,0 +1,313 @@
+/* The workshop at night: the yarns are lit, and the cloth is shot silk, woven from two dyes that shift with the light. */
+
+:root {
+  color-scheme: light dark;
+
+  --weld: #ffb84d;
+  --madder: #ff6b4f;
+  --woad: #35cfc9;
+  --cochineal: #ff8db1;
+  --iris: #a58bff;
+  --plum: #170b20;
+  --linen: #f6f0fa;
+
+  --ground: light-dark(#f6f0f5, #120919);
+  --sheet: light-dark(#fffcfe, #1d1128);
+  --ink: light-dark(#2a1433, #f4edf9);
+  --ink-soft: light-dark(#5b4664, #bcaacb);
+  --line: light-dark(#dccfe0, #3a2949);
+  --link: light-dark(#8a3410, #ffc46b);
+  --mark: light-dark(#ffe3bd, #4b2c33);
+
+  /* A line of light around a sheet, and what it throws on the ground. */
+  --rim: light-dark(rgb(70 25 80 / 0.16), rgb(255 255 255 / 0.13));
+  --lit: var(--weld);
+  --shade: light-dark(rgb(80 35 80 / 0.16), rgb(0 0 0 / 0.5));
+  --glass: light-dark(rgb(255 255 255 / 0.72), rgb(36 21 49 / 0.72));
+
+  /* The folds of a hanging cloth. */
+  --folds: repeating-linear-gradient(
+    97deg,
+    rgb(12 3 20 / 0.55) 0,
+    rgb(12 3 20 / 0.06) 50px,
+    rgb(255 236 214 / 0.26) 84px,
+    rgb(12 3 20 / 0.04) 122px,
+    rgb(12 3 20 / 0.5) 190px,
+    rgb(12 3 20 / 0.12) 226px,
+    rgb(255 236 214 / 0.16) 262px,
+    rgb(12 3 20 / 0.55) 330px
+  );
+
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --text: 'Site Text', 'Segoe UI', sans-serif;
+  --mono: 'Site Code', ui-monospace, Consolas, monospace;
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The pinked edge of a swatch, cut at the top and at the bottom. */
+  --pinked:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 10px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 10px 51% repeat-x;
+
+  scrollbar-color: var(--ink-soft) transparent;
+  accent-color: light-dark(#c8432a, var(--weld));
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Declared on every element, so that a part of the page may light its own sheets with another `--lit`. */
+* {
+  /* A sheet with light on its upper edge, for a transparent border. */
+  --panel:
+    linear-gradient(light-dark(#fffdfe, #22142f), light-dark(#fdf6f9, #180d22)) padding-box,
+    linear-gradient(
+        150deg,
+        color-mix(in srgb, var(--lit) 65%, transparent),
+        var(--rim) 38%,
+        var(--rim) 70%,
+        color-mix(in srgb, var(--lit) 28%, transparent)
+      )
+      border-box;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--ground);
+  font: 400 1.0625rem/1.6 var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  color: var(--plum);
+  background: var(--weld);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+strong {
+  font-weight: 600;
+}
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid light-dark(#8a3410, #ffd08a);
+  outline-offset: 2px;
+}
+/* Below the layer of the library, so that its buttons keep their colors. */
+@layer reset {
+  button {
+    color: inherit;
+    font: inherit;
+  }
+}
+code,
+pre {
+  font-family: var(--mono);
+}
+
+/* What a flow looks like on this site: the variables the library offers, and nothing else. */
+.angular-flow {
+  --xy-node-background-color: var(--sheet);
+  --xy-node-color: var(--ink);
+  --xy-node-border: 1px solid light-dark(#cdb9d2, #5a4270);
+  --xy-node-border-radius: 9px;
+  --xy-node-boxshadow-selected: 0 0 0 2px var(--lit), 0 0 28px color-mix(in srgb, var(--lit) 45%, transparent);
+  --xy-handle-background-color: var(--sheet);
+  --xy-handle-border-color: color-mix(in srgb, var(--lit) 70%, var(--ink));
+  --xy-edge-stroke: light-dark(color-mix(in srgb, var(--lit) 55%, #4a2a52), color-mix(in srgb, var(--lit) 80%, #fff));
+  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke-selected: light-dark(#c8432a, #fff);
+  --xy-connectionline-stroke: light-dark(#c8432a, var(--lit));
+  --xy-connectionline-stroke-width: 2;
+  --xy-background-color: transparent;
+  --xy-background-pattern-dots-color: var(--line);
+  --xy-controls-button-background-color: var(--sheet);
+  --xy-controls-button-background-color-hover: var(--mark);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--line);
+  --xy-minimap-background-color: var(--sheet);
+  --xy-minimap-node-background-color: var(--ink-soft);
+  --xy-edge-label-background-color: var(--sheet);
+  --xy-edge-label-color: var(--ink);
+  --xy-attribution-background-color: transparent;
+  font-family: var(--text);
+}
+
+.action {
+  position: relative;
+  display: inline-block;
+  padding: 0.62em 1.25em 0.68em;
+  border: 0;
+  border-radius: 10px;
+  color: var(--plum);
+  background: linear-gradient(100deg, #ffc862, #ff9a52 55%, #ff7556);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.55),
+    inset 0 -1px rgb(120 20 10 / 0.25),
+    0 10px 34px -8px color-mix(in srgb, var(--madder) 62%, transparent);
+  font: 600 1.25rem/1.1 var(--display);
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    box-shadow 0.35s var(--ease),
+    filter 0.35s var(--ease);
+}
+.action:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.7),
+    inset 0 -1px rgb(120 20 10 / 0.25),
+    0 12px 52px -4px color-mix(in srgb, var(--madder) 80%, transparent);
+}
+.action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.action.second {
+  color: inherit;
+  background: var(--glass);
+  box-shadow:
+    inset 0 0 0 1px var(--rim),
+    inset 0 1px light-dark(#fff, rgb(255 255 255 / 0.14));
+}
+.action.second:hover {
+  filter: none;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--weld) 75%, transparent),
+    0 8px 40px -10px var(--weld);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.quiet {
+  padding: 0.4em 0.7em;
+  border: 0;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.quiet:hover {
+  text-decoration-thickness: 2px;
+}
+.hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+app-code {
+  position: relative;
+  display: block;
+}
+app-code pre {
+  overflow: auto;
+  margin: 0;
+  padding: 20px 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+}
+app-code .copy {
+  color: var(--ink);
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--sheet);
+  font-size: 0.8125rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+app-code:hover .copy,
+app-code .copy:focus-visible {
+  opacity: 1;
+}
+app-code .copy:hover {
+  background: var(--mark);
+}
+@media (hover: none) {
+  app-code .copy {
+    opacity: 1;
+  }
+}
+app-code .comment {
+  color: var(--ink-soft);
+}
+app-code .string {
+  color: light-dark(#a53220, #f2a08f);
+}
+app-code .word {
+  color: light-dark(#6d2a86, #d7a5ee);
+}
+app-code .tag {
+  color: light-dark(#0f5b63, #7fd0d6);
+}
+app-code .mark,
+app-code .number {
+  color: light-dark(#7a5200, #f0c25a);
+}
+
+/* A swatch: a piece of cloth of its own for each sample. */
+app-swatch {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background-position: center;
+}
+app-swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--folds);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

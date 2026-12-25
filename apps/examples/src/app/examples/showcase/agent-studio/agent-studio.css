@@ -1,0 +1,82 @@
+.agent-studio [data-id='sort'],
+.agent-studio [data-id='draft'] {
+  --dye: #a58bff;
+}
+.agent-studio [data-id='order'],
+.agent-studio [data-id='policy'] {
+  --dye: #35cfc9;
+}
+.agent-studio [data-id='person'] {
+  --dye: #ff8db1;
+}
+.agent-studio .card small {
+  margin-left: auto;
+  color: var(--s-soft);
+  font-size: 12px;
+  font-weight: 400;
+}
+.agent-studio .card output {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--dye) 16%, transparent);
+}
+.agent-studio .card .answer {
+  min-height: 136px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: var(--s-field);
+}
+.agent-studio .card.done .answer,
+.agent-studio .card.running .answer {
+  color: var(--s-ink);
+}
+.agent-studio .card:is(.running, .waiting) {
+  box-shadow:
+    0 0 0 1.5px var(--dye),
+    0 0 54px -4px color-mix(in srgb, var(--dye) 70%, transparent);
+}
+.agent-studio .running header > i {
+  animation: studio-beat 0.9s ease-in-out infinite alternate;
+}
+.agent-studio .idle header > i {
+  opacity: 0.55;
+}
+@keyframes studio-beat {
+  to {
+    scale: 1.45;
+  }
+}
+.agent-studio .wire {
+  fill: none;
+  stroke: light-dark(#bda3c8, #6d5290);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.agent-studio .wire.lit {
+  stroke: light-dark(#f0743c, #ffb84d);
+}
+.agent-studio .wire.glow {
+  stroke: #ff9a52;
+  stroke-width: 10;
+  opacity: 0.22;
+}
+.agent-studio .wire.light {
+  stroke: light-dark(#d8432a, #fff6e0);
+  stroke-width: 4;
+  stroke-dasharray: 9 191;
+  animation: studio-way 1s linear infinite;
+}
+@keyframes studio-way {
+  from {
+    stroke-dashoffset: 9;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-studio .running header > i,
+  .agent-studio .wire.light {
+    animation: none;
+  }
+}

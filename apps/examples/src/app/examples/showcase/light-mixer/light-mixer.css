@@ -1,0 +1,53 @@
+.light-mixer .card {
+  width: 188px;
+}
+.light-mixer label.card {
+  display: flex;
+  align-items: center;
+  width: 148px;
+  padding: 10px 14px;
+  border-radius: 40px;
+  color: var(--s-ink);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.light-mixer .lamp {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, var(--dye) 46%);
+  box-shadow: 0 0 26px color-mix(in srgb, var(--dye) 75%, transparent);
+}
+.light-mixer input[type='color'] {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  opacity: 0;
+  cursor: pointer;
+}
+.light-mixer label.card:focus-within {
+  box-shadow: 0 0 0 2px var(--dye);
+}
+.light-mixer canvas {
+  display: block;
+  width: 100%;
+  border-radius: 9px;
+}
+.light-mixer app-screen-node canvas {
+  width: 360px;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.2),
+    0 0 110px -12px #ff7f8f;
+}
+.light-mixer .angular-flow__edge-path {
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px rgb(255 150 120 / 0.45));
+}
+.light-mixer [data-id='swirl'] {
+  --dye: #a58bff;
+}
+.light-mixer [data-id='second'] {
+  --dye: #35cfc9;
+}

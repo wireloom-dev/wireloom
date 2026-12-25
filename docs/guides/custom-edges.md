@@ -29,9 +29,9 @@ A custom connection line, the line that follows the pointer while you connect:
 
 ::example custom-connection-line
 
-Labels made of HTML, in `<wl-edge-label>`:
+A button in the middle of each edge, in `<wl-edge-label-renderer>`. It puts a new step between two others:
 
-::example edge-renderer
+::example insert-step
 
 A toolbar on each edge:
 

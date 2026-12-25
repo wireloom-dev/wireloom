@@ -28,9 +28,9 @@ Import the stylesheet once, in the global styles of the application.
 
 ## A live one
 
-This is an example of the examples application, running in this page. It keeps its own nodes and edges and changes them through [`injectFlow()`](/reference/core#injectFlow).
+Two signals hold everything. The buttons write to them and the flow follows; drag a node or connect two, and the signals follow.
 
-::example basic
+::example first-steps
 
 ## Next
 

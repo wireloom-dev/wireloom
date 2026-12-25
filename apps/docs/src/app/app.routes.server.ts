@@ -1,9 +1,16 @@
 import { RenderMode, type ServerRoute } from '@angular/ssr';
 import { loadContent } from './content.server';
-import { EXAMPLES } from './examples.generated';
+import { EXAMPLES, GALLERY } from './examples.generated';
+import { NO_SUCH_PAGE } from './no-such-page';
 
 export const serverRoutes: ServerRoute[] = [
   { path: '', renderMode: RenderMode.Prerender },
+  { path: 'examples', renderMode: RenderMode.Prerender },
+  {
+    path: 'examples/:example',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: () => Promise.resolve(GALLERY.map(({ name }) => ({ example: name }))),
+  },
   {
     path: 'guides/:slug',
     renderMode: RenderMode.Prerender,
@@ -25,5 +32,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
     getPrerenderParams: async () => (await loadContent()).entries.map(({ id }) => ({ entry: id })),
   },
-  { path: '**', renderMode: RenderMode.Server },
+  { path: '404', renderMode: RenderMode.Prerender },
+  NO_SUCH_PAGE,
 ];

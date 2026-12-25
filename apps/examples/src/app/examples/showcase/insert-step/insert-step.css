@@ -1,0 +1,40 @@
+.insert-step .card {
+  gap: 2px;
+  width: 240px;
+  padding: 10px 14px 12px;
+}
+.insert-step .card input {
+  padding: 2px 6px;
+  border-color: transparent;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.insert-step .card p {
+  padding-left: 27px;
+}
+.insert-step .angular-flow__node:nth-child(2n) {
+  --dye: #35cfc9;
+}
+.insert-step .angular-flow__node:nth-child(3n) {
+  --dye: #ff8db1;
+}
+.insert-step button.insert:enabled {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0 0 2px;
+  border-radius: 50%;
+  color: #170b20;
+  background: linear-gradient(140deg, #ffd27a, #ff7f55);
+  box-shadow: 0 0 18px -2px #ff8a52;
+  font-size: 18px;
+  line-height: 1;
+  pointer-events: all;
+}
+.insert-step button.insert:hover:enabled {
+  background: linear-gradient(140deg, #ffe3a6, #ff9a70);
+  box-shadow: 0 0 26px #ff8a52;
+}

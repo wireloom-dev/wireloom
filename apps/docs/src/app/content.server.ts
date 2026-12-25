@@ -10,6 +10,7 @@ interface ContentTools {
 }
 
 let cached: Promise<Content> | undefined;
+let readAt = 0;
 
 async function read(): Promise<Content> {
   const root = process.cwd();
@@ -20,7 +21,12 @@ async function read(): Promise<Content> {
 
 /** A broken guide or an undocumented export rejects, and with it the build. */
 export function loadContent(): Promise<Content> {
-  // A development server reads again, so that an edited guide shows on the next request.
-  if (isDevMode()) return read();
-  return (cached ??= read());
+  // A development server reads again, so that an edited guide shows on the next request. A build asks for all pages
+  // at once, and those share one reading.
+  if (isDevMode() && Date.now() - readAt > 2000) cached = undefined;
+  if (!cached) {
+    readAt = Date.now();
+    cached = read();
+  }
+  return cached;
 }

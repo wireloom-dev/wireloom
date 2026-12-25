@@ -15,12 +15,14 @@ For a small node an `<ng-template wlNodeType="name" [wlNodeTypeOf]="nodes()" let
 
 ## Live
 
-::example custom-node
+Each kind of node here is a component. A slider writes to the data of its node, and every node behind it shows another picture:
 
-Toolbars, on every side of a node and for a selection:
+::example light-mixer
 
-::example node-toolbar
+A toolbar on the selected node with `<wl-node-toolbar>`, and handles to resize it with `<wl-node-resizer>`:
 
-Nodes that can be resized:
+::example mood-board
 
-::example node-resizer
+Nodes that work: each one reads how far the run is, and the same component draws them all from its data:
+
+::example agent-studio

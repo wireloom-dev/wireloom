@@ -1,17 +1,19 @@
 import { Component, input } from '@angular/core';
+import { Code } from './code';
 import type { ApiEntry } from './content';
 import { InlineText } from './inline';
 
 /** The reference of one entry point: every export, with what its TSDoc says. */
 @Component({
   selector: 'app-reference',
-  imports: [InlineText],
+  imports: [Code, InlineText],
   template: `
     <h1>{{ entry().specifier }}</h1>
+    <p class="lead">{{ entry().symbols.length }} exports, written from the documentation in the code.</p>
     <ul class="index">
       @for (symbol of entry().symbols; track symbol.name) {
         <li>
-          <a [href]="'/reference/' + (symbol.from || entry().id) + '#' + symbol.name">{{ symbol.name }}</a>
+          <a [href]="'reference/' + (symbol.from || entry().id) + '#' + symbol.name">{{ symbol.name }}</a>
         </li>
       }
     </ul>
@@ -24,7 +26,7 @@ import { InlineText } from './inline';
           @for (paragraph of symbol.doc; track $index) {
             <p><app-inline [parts]="paragraph" /></p>
           }
-          <pre tabindex="0"><code>{{ symbol.signature }}</code></pre>
+          <app-code [text]="symbol.signature" />
           @for (tag of symbol.tags; track $index) {
             <div class="tag">
               <strong>&#64;{{ tag.name }}</strong>

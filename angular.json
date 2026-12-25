@@ -167,6 +167,12 @@
             "tsConfig": "apps/docs/tsconfig.app.json",
             "outputPath": "dist/docs",
             "index": "apps/docs/src/index.html",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/docs/public"
+              }
+            ],
             "styles": ["apps/docs/src/styles.css"],
             "server": "apps/docs/src/main.server.ts",
             "outputMode": "server",
@@ -180,6 +186,17 @@
           "configurations": {
             "production": {
               "outputHashing": "all"
+            },
+            "pages": {
+              "outputHashing": "all",
+              "outputMode": "static",
+              "outputPath": "dist/pages",
+              "fileReplacements": [
+                {
+                  "replace": "apps/docs/src/app/no-such-page.ts",
+                  "with": "apps/docs/src/app/no-such-page.static.ts"
+                }
+              ]
             },
             "development": {
               "optimization": false,

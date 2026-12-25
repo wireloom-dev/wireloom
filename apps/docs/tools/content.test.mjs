@@ -2,12 +2,13 @@
 //   node --test apps/docs/tools/content.test.mjs
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { readGuides } from './content.mjs';
+import { readGuides, searchIndex } from './content.mjs';
 import { exampleList } from './examples.mjs';
 import { parseMarkdown } from './markdown.mjs';
 import { buildReference, readGolden } from './reference.mjs';
@@ -16,11 +17,17 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const made = [];
 after(() => made.forEach((directory) => rmSync(directory, { recursive: true, force: true })));
 
+const EMPTY = {
+  'apps/docs/src/samples/.keep': '',
+  'apps/docs/src/gallery.json': '[]',
+  'apps/examples/src/app/examples/.keep': '',
+};
+
 /** A workspace with the given files. */
 function workspace(files) {
   const directory = mkdtempSync(join(tmpdir(), 'docs-'));
   made.push(directory);
-  for (const [name, text] of Object.entries({ 'apps/docs/src/samples/.keep': '', 'apps/examples/src/app/examples/.keep': '', ...files })) {
+  for (const [name, text] of Object.entries({ ...EMPTY, ...files })) {
     mkdirSync(dirname(join(directory, name)), { recursive: true });
     writeFileSync(join(directory, name), text);
   }
@@ -74,6 +81,25 @@ test('the live examples are the ones the guides name', () => {
   assert.throws(() => exampleList(guides('# A\n\n::example none')), /docs\/guides\/a\.md: .*no example "none"/);
 });
 
+test('the gallery adds its examples, and an unknown one is an error', () => {
+  const page = 'apps/examples/src/app/examples/history/undo/undo.ts';
+  const gallery = (name) => JSON.stringify([{ name, group: 'G', title: 'Undo', line: 'L', guide: 'a' }]);
+  const list = exampleList(guides('# A', { [page]: '', 'apps/docs/src/gallery.json': gallery('undo') }));
+  assert.match(list, /'undo': \(\) => import/);
+  assert.match(list, /GALLERY.*=\s*\[\{"name":"undo"/);
+  assert.throws(() => exampleList(guides('# A', { 'apps/docs/src/gallery.json': gallery('none') })), /no example "none"/);
+});
+
+test('the search knows pages, headings and exports, each export once', () => {
+  const { nav, guides: pages } = readGuides(guides('# A\n\n## Part'), []);
+  const entries = [{ id: 'core', specifier: '@w/core', symbols: [{ name: 'one', from: '' }, { name: 'two', from: 'kernel' }] }];
+  assert.deepEqual(searchIndex({ nav, guides: pages, entries }), [
+    { title: 'A', in: 'T', href: 'guides/a' },
+    { title: 'Part', in: 'A', href: 'guides/a#part' },
+    { title: 'one', in: '@w/core', href: 'reference/core#one' },
+  ]);
+});
+
 test('a section with a directory takes in the pages nobody listed', () => {
   const files = {
     'docs/guides/nav.json': '[{"title":"T","pages":["a"]},{"title":"P","directory":"plugins","pages":["plugins-b"]}]',
@@ -123,4 +149,52 @@ test('an export without TSDoc is a problem', async () => {
   );
   const { problems } = await buildReference(fake, root);
   assert.deepEqual(problems, ['@wireloom/kernel: bare has no TSDoc.']);
+});
+
+test('the site is committed to gh-pages: only its files, after the last commit, and only when it changed', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'docs-'));
+  made.push(directory);
+  const git = (at, ...args) => execFileSync('git', ['-C', join(directory, at), ...args], { encoding: 'utf8' }).trim();
+  const write = (name, text) => {
+    mkdirSync(dirname(join(directory, name)), { recursive: true });
+    writeFileSync(join(directory, name), text);
+  };
+  const publish = () =>
+    spawnSync(process.execPath, [join(root, 'apps/docs/tools/publish.mjs')], {
+      cwd: join(directory, 'source'),
+      encoding: 'utf8',
+    });
+  mkdirSync(join(directory, 'remote'));
+  git('remote', 'init', '--quiet', '--bare');
+  write('source/.gitignore', 'dist\n*.json\n');
+  git('source', 'init', '--quiet');
+  git('source', 'config', 'user.name', 'Test');
+  git('source', 'config', 'user.email', 'test@example.com');
+  git('source', 'config', 'commit.gpgsign', 'false');
+  git('source', 'remote', 'add', 'origin', join(directory, 'remote'));
+  git('source', 'add', '.gitignore');
+  git('source', 'commit', '--quiet', '-m', 'the source');
+
+  assert.equal(publish().status, 1, 'nothing is built yet');
+
+  write('source/dist/pages/browser/index.html', 'one\n');
+  write('source/dist/pages/browser/.nojekyll', '');
+  write('source/dist/pages/browser/search.json', '[]');
+  write('source/dist/pages/browser/old/index.html', 'old');
+  const first = publish();
+  assert.equal(first.status, 0, first.stderr);
+  const files = () => git('remote', 'ls-tree', '-r', '--name-only', 'gh-pages').split('\n');
+  assert.deepEqual(files(), ['.nojekyll', 'index.html', 'old/index.html', 'search.json']);
+
+  assert.match(publish().stdout, /already has this site/);
+  assert.equal(git('remote', 'rev-list', '--count', 'gh-pages'), '1');
+
+  write('source/dist/pages/browser/index.html', 'two\n');
+  rmSync(join(directory, 'source/dist/pages/browser/old'), { recursive: true });
+  assert.equal(publish().status, 0);
+  assert.deepEqual(files(), ['.nojekyll', 'index.html', 'search.json']);
+  assert.equal(git('remote', 'show', 'gh-pages:index.html'), 'two');
+  assert.equal(git('remote', 'rev-list', '--count', 'gh-pages'), '2');
+  assert.equal(git('source', 'status', '--porcelain'), '');
+  assert.equal(git('source', 'branch', '--list', 'gh-pages'), '');
 });

@@ -1,0 +1,61 @@
+.mood-board app-board-card,
+.board-card {
+  display: block;
+  height: 100%;
+}
+.board-card {
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--dye) 74%, #fff),
+    var(--dye) 70%,
+    color-mix(in srgb, var(--dye) 82%, #5a1040)
+  );
+  box-shadow: 0 22px 50px -18px color-mix(in srgb, var(--dye) 60%, #000);
+}
+/* A sun over hills, in one dye. */
+.board-card.picture {
+  background:
+    radial-gradient(130% 70% at 20% 118%, color-mix(in srgb, var(--dye) 34%, #1a0b26) 58%, transparent 58.6%),
+    radial-gradient(120% 70% at 88% 112%, color-mix(in srgb, var(--dye) 60%, #37104a) 56%, transparent 56.6%),
+    radial-gradient(circle at 64% 38%, #fffbe9 0 11%, rgb(255 247 214 / 0.55) 12%, transparent 44%),
+    linear-gradient(color-mix(in srgb, var(--dye) 62%, #4b1d78), var(--dye) 60%, #ffe2a8);
+}
+.mood-board .board-card textarea {
+  height: 100%;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 0;
+  color: #1d0b28;
+  background: none;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.mood-board .angular-flow__resize-control.handle {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #1c1027;
+  border-radius: 50%;
+  background: #fff;
+}
+.mood-board .angular-flow__resize-control.line {
+  border-color: light-dark(#4a2a52, #fff);
+}
+.mood-board .bar button.dye {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, var(--dye) 52%);
+}
+.mood-board .bar button.dye:hover:enabled {
+  background: radial-gradient(circle at 36% 30%, #fff, var(--dye) 40%);
+}
+.mood-board button.dye[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px light-dark(#fff, #1c1027),
+    0 0 0 4px var(--dye);
+}

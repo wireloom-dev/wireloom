@@ -105,9 +105,13 @@ it('canvas-level-of-detail: takes the elements of nodes that are too small, and 
     expect(nodes()).toEqual([]);
   });
   await press('come close');
-  await vi.waitFor(() => {
-    clock.advance(16);
-    expect(nodes()).toHaveLength(240);
-  });
+  // They come back in slices, one per frame, and each try here is one frame: a second is not enough on a busy computer.
+  await vi.waitFor(
+    () => {
+      clock.advance(16);
+      expect(nodes()).toHaveLength(240);
+    },
+    { timeout: 4000 },
+  );
   expect(output).toEqual([]);
 });

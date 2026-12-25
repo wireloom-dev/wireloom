@@ -1,0 +1,202 @@
+app-site-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2.4vw, 32px);
+  padding: 14px var(--gutter);
+}
+app-site-header a {
+  color: inherit;
+  text-decoration: none;
+}
+app-site-header .skip {
+  position: absolute;
+  top: -120px;
+  left: var(--gutter);
+  padding: 8px 14px;
+  border-radius: 7px;
+  color: var(--plum);
+  background: var(--weld);
+}
+app-site-header .skip:focus {
+  top: 10px;
+}
+app-site-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font: 600 1.625rem/1 var(--display);
+}
+app-site-header .brand svg {
+  width: 28px;
+  filter: drop-shadow(0 0 9px rgb(255 130 70 / 0.65));
+  fill: none;
+  stroke-width: 5;
+}
+app-site-header .brand .a {
+  stroke: light-dark(#f08a1d, #ffb84d);
+}
+app-site-header .brand .b {
+  stroke: light-dark(#d8432a, #ff6b4f);
+}
+app-site-header nav {
+  display: flex;
+  gap: clamp(12px, 2vw, 26px);
+}
+app-site-header nav a {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+app-site-header nav a:hover,
+app-site-header nav [aria-current] {
+  border-color: light-dark(#d8432a, var(--weld));
+}
+app-site-header button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--rim);
+  border-radius: 9px;
+  background: var(--glass);
+  cursor: pointer;
+}
+app-site-header button:hover {
+  border-color: var(--weld);
+}
+app-site-header button svg {
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+app-site-header .theme path {
+  fill: currentColor;
+  stroke: none;
+}
+
+app-search dialog {
+  width: min(620px, calc(100vw - 32px));
+  margin-top: 12vh;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow:
+    0 40px 120px rgb(8 0 14 / 0.6),
+    0 0 90px -20px rgb(255 130 70 / 0.5);
+}
+app-search dialog::backdrop {
+  background: rgb(14 5 20 / 0.66);
+}
+app-search input {
+  width: 100%;
+  padding: 18px 22px;
+  border: 0;
+  border-bottom: 1px solid var(--rim);
+  outline: 0;
+  color: inherit;
+  background: transparent;
+  font: 500 1.5rem/1.2 var(--display);
+  caret-color: var(--madder);
+}
+app-search input:focus-visible {
+  outline: 0;
+}
+app-search input::-webkit-search-cancel-button {
+  display: none;
+}
+app-search input::placeholder {
+  color: var(--ink-soft);
+}
+app-search p {
+  padding: 18px 22px;
+}
+app-search ul {
+  overflow: auto;
+  max-height: 56vh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+app-search li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 22px;
+}
+app-search li a:hover,
+app-search li a:focus-visible {
+  outline: 0;
+  background: var(--mark);
+}
+app-search small {
+  color: var(--ink-soft);
+}
+
+app-site-footer {
+  position: relative;
+  display: block;
+  color-scheme: dark;
+  color: var(--linen);
+  background: var(--plum);
+}
+app-site-footer .selvedge {
+  position: relative;
+  aspect-ratio: 198 / 38;
+  background: center / 100% 100%;
+  box-shadow: 0 -30px 120px -10px rgb(255 122 70 / 0.38);
+}
+app-site-footer .selvedge::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 60%, rgb(23 11 32 / 0.85)), var(--folds);
+  opacity: 0.75;
+}
+app-site-footer .notes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 24px 64px;
+  padding: 32px var(--gutter) 44px;
+}
+app-site-footer p {
+  flex: 1 1 360px;
+  max-width: 62ch;
+}
+app-site-footer a {
+  color: #f0c25a;
+}
+app-site-footer nav {
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 640px) {
+  app-site-header {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    row-gap: 4px;
+  }
+  app-site-header nav {
+    order: 5;
+    flex-basis: 100%;
+    gap: 24px;
+  }
+  app-site-header nav a {
+    padding: 8px 0;
+  }
+  app-site-header .search-open span {
+    display: none;
+  }
+  app-site-header button {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
