@@ -346,11 +346,15 @@ describe('many flows on one page', () => {
     }
     const flows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.flow')];
     expect(flows).toHaveLength(20);
-    // The browser says so in a task of its own.
-    await expect.poll(() => flows.filter((flow) => !isWebgl(flow)).length).toBeGreaterThan(0);
+    // The browser takes a context at once and says so in a task of its own, late on a busy machine. Until then the flow
+    // cannot know. To look at the pictures of all flows takes long, so that is done once, when it has said so.
+    const isTaken = (flow: Element) => webglCanvas(flow).getContext('webgl2')?.isContextLost() === true;
+    expect(flows.some(isTaken)).toBe(true);
+    const untold = () => flows.filter((flow) => isTaken(flow) && isWebgl(flow)).length;
+    await expect.poll(untold, { timeout: 20_000 }).toBe(0);
     expect(flows.filter(isWebgl).length).toBeGreaterThan(8);
     const blank = () => flows.filter((flow) => !hasInk(flow, ...onPlain) || !hasInk(flow, ...onOther)).length;
-    await expect.poll(blank).toBe(0);
+    expect(blank()).toBe(0);
     expect(errors).not.toHaveBeenCalled();
   });
 });
