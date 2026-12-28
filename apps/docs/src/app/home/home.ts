@@ -160,11 +160,8 @@ const AS_TEMPLATE = `<div wlFlow fitView>
           }
         </svg>
         <h2>Put it on your loom</h2>
-        <app-code text="ng add @wireloom/core@next" language="sh" />
-        <p>
-          For Angular 22.2 and later, zoneless. This is the release candidate of 1.0.0; until 1.0.0 is out, every package
-          needs the <code>&#64;next</code>.
-        </p>
+        <app-code text="ng add @wireloom/core" language="sh" />
+        <p>For Angular 22.2 and later, zoneless.</p>
         <p class="actions"><a class="action" href="guides/getting-started">Write a first flow</a></p>
       </section>
     </main>

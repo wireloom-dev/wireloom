@@ -3,7 +3,7 @@
 `@wireloom/renderers/canvas` draws the edges of a flow on a canvas instead of in SVG. One provider turns it on, and no template changes.
 
 ```sh
-npm install @wireloom/renderers@next
+npm install @wireloom/renderers
 ```
 
 ::sample plugins/renderer-canvas/large-flow.ts
