@@ -1,5 +1,15 @@
 # @wireloom/collab
 
+## 1.0.0-rc.1
+
+### Patch Changes
+
+- 8cafd44: `yjs` is a required peer and no longer an optional one. The package never worked without it, and now the package manager says so when it is missing.
+- Updated dependencies [8cafd44]
+  - @wireloom/primitives@1.0.0-rc.1
+  - @wireloom/core@1.0.0-rc.1
+  - @wireloom/kernel@1.0.0-rc.1
+
 ## 1.0.0-rc.0
 
 ### Minor Changes
