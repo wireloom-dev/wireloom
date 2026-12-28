@@ -1,5 +1,6 @@
 // Weaving, as functions: a draft and two sets of yarn become a picture of cloth. The picture is an SVG in a data
-// address, so the server draws it as well, and every band of the page can use it as its background.
+// address, so the server draws it as well, and every band of the page can use it as its background. Between the threads
+// it is clear: the element under it gives that color (`--cloth-ground`), which follows the light and dark of the page.
 
 /** Eight rows of eight: `true` where the warp lies over the weft. */
 export type Draft = readonly boolean[];
@@ -61,7 +62,7 @@ function weave(columns: number, rows: number, warpOf: (x: number) => string, wef
   const image = encode(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${String(width)}" height="${String(height)}" viewBox="0 0 ${String(width)} ${String(height)}">` +
       `<defs>${threads.map(({ path, id }) => `<path id="${id}" d="${path}"/>`).join('')}</defs>` +
-      `<rect width="100%" height="100%" fill="#23102b"/><g fill="none" stroke-linecap="round" stroke-width="3.3">` +
+      `<g fill="none" stroke-linecap="round" stroke-width="3.3">` +
       threads.map(({ color, id }) => `<use href="#${id}" stroke="${color}"/>`).join('') +
       `</g><g fill="none" stroke="#fff" stroke-opacity=".17" stroke-linecap="round" stroke-width=".9">` +
       threads.map(({ id }) => `<use href="#${id}"/>`).join('') +

@@ -25,17 +25,20 @@
   --shade: light-dark(rgb(80 35 80 / 0.16), rgb(0 0 0 / 0.5));
   --glass: light-dark(rgb(255 255 255 / 0.72), rgb(36 21 49 / 0.72));
 
-  /* The folds of a hanging cloth. */
+  /* What is seen between the threads of a cloth: linen by day, the dark by night. */
+  --cloth-ground: light-dark(#f7e9df, #23102b);
+
+  /* The folds of a hanging cloth. By day they are soft: a deep shadow turns the dyes to mud. */
   --folds: repeating-linear-gradient(
     97deg,
-    rgb(12 3 20 / 0.55) 0,
-    rgb(12 3 20 / 0.06) 50px,
-    rgb(255 236 214 / 0.26) 84px,
-    rgb(12 3 20 / 0.04) 122px,
-    rgb(12 3 20 / 0.5) 190px,
-    rgb(12 3 20 / 0.12) 226px,
-    rgb(255 236 214 / 0.16) 262px,
-    rgb(12 3 20 / 0.55) 330px
+    light-dark(rgb(120 50 90 / 0.16), rgb(12 3 20 / 0.55)) 0,
+    light-dark(rgb(120 50 90 / 0.02), rgb(12 3 20 / 0.06)) 50px,
+    light-dark(rgb(255 250 240 / 0.38), rgb(255 236 214 / 0.26)) 84px,
+    light-dark(rgb(120 50 90 / 0), rgb(12 3 20 / 0.04)) 122px,
+    light-dark(rgb(120 50 90 / 0.14), rgb(12 3 20 / 0.5)) 190px,
+    light-dark(rgb(120 50 90 / 0.03), rgb(12 3 20 / 0.12)) 226px,
+    light-dark(rgb(255 250 240 / 0.26), rgb(255 236 214 / 0.16)) 262px,
+    light-dark(rgb(120 50 90 / 0.16), rgb(12 3 20 / 0.55)) 330px
   );
 
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -291,6 +294,7 @@ app-swatch {
   display: block;
   overflow: hidden;
   border-radius: 8px;
+  background-color: var(--cloth-ground);
   background-position: center;
 }
 app-swatch::after {

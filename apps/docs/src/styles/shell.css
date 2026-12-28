@@ -145,7 +145,7 @@ app-site-footer {
 app-site-footer .selvedge {
   position: relative;
   aspect-ratio: 198 / 38;
-  background: center / 100% 100%;
+  background: var(--cloth-ground) center / 100% 100%;
 }
 app-site-footer .selvedge::after {
   content: '';
