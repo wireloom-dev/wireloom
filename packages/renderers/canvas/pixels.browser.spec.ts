@@ -1,7 +1,7 @@
 import { Component, ViewEncapsulation } from '@angular/core';
 import { MarkerType } from '@wireloom/core';
 import { page as browser } from 'vitest/browser';
-import { openPage, type CanvasPage } from './canvas-page.test-d';
+import { node, openPage, type CanvasPage } from './canvas-page.test-d';
 import { blurred, channels, furthest, graph, looks, screenshot, type Picture } from './pictures.test-d';
 import { provideCanvasEdgeLayer } from './public-api';
 
@@ -30,8 +30,9 @@ class Look {}
  * A letter in the page is smoothed for the three colours of a pixel separately, and on a canvas that can be seen
  * through it is not. So text is compared in grey and as an average over three by three pixels.
  *
- * The text of the nodes is drawn by the browser on both pages, and smoothed in another way when a canvas is below it,
- * up to 120 apart. It says nothing about the edges, so it is not in the pictures.
+ * The nodes are drawn by the browser on both pages, and smoothed in another way when a canvas is below them: their text
+ * up to 120 apart, and in some runs of Chromium a border too, 92 apart. They say nothing about the edges, so they are
+ * not in the pictures, and what they would cover of an edge is. A test of its own has them above the edges.
  */
 const TOLERANCE = 64;
 
@@ -53,9 +54,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-/** The flow without the text of its nodes. */
+/** The flow without its nodes. */
 const picture = (root: HTMLElement): Promise<ImageData> => {
-  for (const element of root.querySelectorAll<HTMLElement>('.angular-flow__node')) element.style.color = 'transparent';
+  for (const element of root.querySelectorAll<HTMLElement>('.angular-flow__node')) element.style.opacity = '0';
   return screenshot(root);
 };
 
@@ -118,6 +119,22 @@ describe('the canvas looks like SVG', () => {
     expect(difference).toBeLessThan(TOLERANCE);
   });
 
+  it('and a node covers the line below it', async () => {
+    await browser.viewport(640, 440);
+    const { root } = await openPage(
+      (page) => {
+        page.ink.set('#000');
+        page.nodes.set([node('a', 20, 20), node('b', 20, 330), node('over', 20, 175, { data: { label: '' } })]);
+        page.edges.set([{ id: 'ab', type: 'straight', source: 'a', target: 'b', style: { strokeWidth: 6 } }]);
+      },
+      provideCanvasEdgeLayer(),
+      Look,
+    );
+    const { data, width } = await screenshot(root);
+    // Down the middle of the line: free, below the node, and free again.
+    expect([130, 195, 280].map((y) => data[(y * width + 70) * 4])).toEqual([0, 255, 0]);
+  });
+
   it('and the comparison sees a line that is one pixel off', async () => {
     await browser.viewport(640, 440);
     const pictures: Picture[] = [];
@@ -130,8 +147,7 @@ describe('the canvas looks like SVG', () => {
         provideCanvasEdgeLayer(),
         Look,
       );
-      for (const element of root.querySelectorAll<HTMLElement>('.angular-flow__node')) element.style.opacity = '0';
-      pictures.push(channels(await screenshot(root)));
+      pictures.push(channels(await picture(root)));
     }
     const [a = [], b = []] = pictures;
     expect(furthest(a, b)).toBeGreaterThan(TOLERANCE);
