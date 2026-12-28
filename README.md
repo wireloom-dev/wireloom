@@ -37,14 +37,10 @@ editors, visual programming, diagrams people can edit. It has the capabilities o
 In an Angular 22.2 (or later 22) application:
 
 ```sh
-ng add @wireloom/core@next
+ng add @wireloom/core
 ```
 
-> [!IMPORTANT]
-> 1.0.0 is a release candidate. Until it is out, every `@wireloom/*` package needs the `@next` tag: without it npm
-> installs an empty placeholder.
-
-`ng add` installs the kit and adds the stylesheet. With another package manager, install `@wireloom/core@next` and add
+`ng add` installs the kit and adds the stylesheet. With another package manager, install `@wireloom/core` and add
 this to your global styles:
 
 ```css

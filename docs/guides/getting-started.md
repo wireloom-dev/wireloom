@@ -6,15 +6,13 @@ Wireloom needs Angular 22.2 or a later 22. It works without zone.js.
 
 ## Install
 
-A release candidate of 1.0.0 is on npm. Install the kit; it brings the two layers below it.
+Install the kit; it brings the two layers below it.
 
 ```sh
-pnpm add @wireloom/core@next
+pnpm add @wireloom/core
 ```
 
-Until 1.0.0 is out, every package needs the `@next`: without it npm installs an empty placeholder.
-
-`ng add @wireloom/core@next` does the same, adds the stylesheet and, if you ask, writes a first flow. `ng generate @wireloom/core:node` and `:edge`, `:flow` and `:gesture` write a starting point for each.
+`ng add @wireloom/core` does the same, adds the stylesheet and, if you ask, writes a first flow. `ng generate @wireloom/core:node` and `:edge`, `:flow` and `:gesture` write a starting point for each.
 
 Import the stylesheet once, in the global styles of the application.
 

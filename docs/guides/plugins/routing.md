@@ -3,7 +3,7 @@
 `@wireloom/routing` leads edges around nodes, draws the ones that share a line side by side, and puts a bridge where two cross.
 
 ```sh
-npm install @wireloom/routing@next
+npm install @wireloom/routing
 ```
 
 [`withEdgeRouting()`](/reference/routing#withEdgeRouting) takes the routers by edge type. An edge takes part with its `type`, like with a built-in one:
