@@ -1,5 +1,13 @@
 # @wireloom/core
 
+## 1.0.0-rc.1
+
+### Patch Changes
+
+- Updated dependencies [8cafd44]
+  - @wireloom/primitives@1.0.0-rc.1
+  - @wireloom/kernel@1.0.0-rc.1
+
 ## 1.0.0-rc.0
 
 ### Major Changes

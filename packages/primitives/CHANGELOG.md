@@ -1,5 +1,12 @@
 # @wireloom/primitives
 
+## 1.0.0-rc.1
+
+### Patch Changes
+
+- 8cafd44: On a server-rendered page with content in a toolbar, an edge label or a viewport portal, a click made while the HTML is still arriving is no longer lost. The script of Angular that records events runs in front of the application again, in a hidden element of its own.
+- @wireloom/kernel@1.0.0-rc.1
+
 ## 1.0.0-rc.0
 
 ### Major Changes
