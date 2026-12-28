@@ -9,6 +9,8 @@
 // The elements are taken when the parser is done and before the first module script runs: that is the
 // `interactive` ready state. Run it against a DEVELOPMENT build: a production build does not check the DOM
 // while hydrating, so a mismatch prints nothing.
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { expect, type ConsoleMessage, type Page } from '@playwright/test';
 
 /** What happened to a page while it hydrated. Each list is empty for a page without a fault. */
@@ -149,6 +151,43 @@ export async function holdScripts(page: Page): Promise<() => void> {
   });
   return () => {
     release();
+  };
+}
+
+/** WebKit draws nothing of a page that still loads before it has some 200 characters of text. */
+const TEXT = `<p>${'More of the page. '.repeat(20)}</p>`;
+
+/**
+ * Serves the pages of `origin` as a slow network does: the HTML stops behind the application, with everything in it on
+ * the screen and a paragraph after it, until `finish` is called.
+ */
+export async function arriveSlowly(origin: string) {
+  let finish = (): void => undefined;
+  const finished = new Promise<void>((resolve) => (finish = resolve));
+  const server = createServer((request, response) => {
+    void (async () => {
+      const answer = await fetch(new URL(request.url ?? '/', origin));
+      const body = Buffer.from(await answer.arrayBuffer());
+      response.writeHead(answer.status, { 'content-type': answer.headers.get('content-type') ?? 'text/plain' });
+      const end = '</app-root>';
+      const at = body.indexOf(end);
+      if (at >= 0) {
+        response.write(Buffer.concat([body.subarray(0, at + end.length), Buffer.from(TEXT)]));
+        await finished;
+      }
+      response.end(body.subarray(at >= 0 ? at + end.length : 0));
+    })();
+  });
+  await new Promise<void>((resolve) => server.listen(0, 'localhost', resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://localhost:${String(port)}`,
+    finish,
+    close: () => {
+      finish();
+      server.closeAllConnections();
+      server.close();
+    },
   };
 }
 

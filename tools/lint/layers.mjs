@@ -65,8 +65,10 @@ export default {
       relative: 'Import another package or entry point by its name, not by the path "{{source}}".',
       feature: 'Features of the primitives meet in contracts/ and tokens/; do not import "{{source}}".',
       undeclared:
-        '"{{source}}" is not a dependency or a peer of @wireloom/{{extension}}. A library is an optional peer of the package that needs it; ask for it in an interface change request.',
+        '"{{source}}" is not a dependency or a peer of @wireloom/{{extension}}. A library is a peer of the package that needs it; ask for it in an interface change request.',
       required: '"{{source}}" has to be an optional peer of @wireloom/{{extension}}, or every application installs it.',
+      needed:
+        '"{{source}}" must not be an optional peer: @wireloom/{{extension}} has one entry point and does not load without it, so the package manager has to say when it is missing.',
       plugin: 'Plugins do not import each other, so that each can be used alone: "{{source}}".',
       contracts:
         'A contract imports only types/, other contracts, @angular/core and @wireloom/kernel, so that it never pulls in an implementation: "{{source}}".',
@@ -79,8 +81,8 @@ export default {
     const extension = extensionOf(file);
 
     /** The rules of an extension package: the public API of the library and what its own manifest declares. */
-    function checkExtension(source, report) {
-      const { entries, uses, optional } = manifestOf(context.cwd, extension);
+    function checkExtension(source, report, isLater) {
+      const { entries, uses, optional, libraries } = manifestOf(context.cwd, extension);
       const own = `@wireloom/${extension}`;
       const name = packageOf(source);
       if (XYFLOW.test(source)) report('upstream');
@@ -96,12 +98,17 @@ export default {
         else if (!manifestOf(context.cwd, other).entries.has(source)) report('deep');
       } else if (!name.startsWith('@wireloom/') && !(spec && TEST_TOOLS.test(source))) {
         if (!uses.has(name)) report('undeclared');
+        // Whoever uses a package with one entry point needs its library. With several, only one of them may need it.
+        else if (libraries.has(name) && [...entries].filter((entry) => !entry.endsWith('.css')).length === 1) {
+          if (optional.has(name) && !isLater) report('needed');
+        }
         // Most plugins need no forms, so in that package a peer such as `@angular/forms` is optional as well.
         else if (!(extension === 'plugins' ? BASE : ANGULAR).test(name) && !optional.has(name)) report('required');
       }
     }
 
-    function check(node) {
+    /** @param isLater whether the module is loaded by `import()`, when the code asks for it */
+    function check(node, isLater = false) {
       const source = node?.value;
       if (typeof source !== 'string') return;
       const report = (messageId) => context.report({ node, messageId, data: { source, from: layer, extension } });
@@ -118,7 +125,7 @@ export default {
       }
 
       if (extension && !source.startsWith('.')) {
-        checkExtension(source, report);
+        checkExtension(source, report, isLater);
         if (!/^@wireloom\/(kernel|primitives|core)(\/|$)/.test(source)) return;
       }
 
@@ -166,7 +173,7 @@ export default {
       ImportDeclaration: (node) => check(node.source),
       ExportNamedDeclaration: (node) => check(node.source),
       ExportAllDeclaration: (node) => check(node.source),
-      ImportExpression: (node) => check(node.source),
+      ImportExpression: (node) => check(node.source, true),
       TSImportType: (node) => check(node.source ?? node.argument?.literal),
       'CallExpression[callee.name="require"]': (node) => check(node.arguments[0]),
     };

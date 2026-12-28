@@ -1,6 +1,7 @@
 // What somebody does before the scripts are there is not lost.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { holdScripts } from './expect-hydrates';
+import { arriveSlowly, holdScripts, listen } from './expect-hydrates';
+import { developmentUrl } from './playwright.config';
 
 /** Clicks before a script has come, and then lets them come. */
 async function clickEarly(page: Page, url: string, target: Locator): Promise<void> {
@@ -98,5 +99,30 @@ for (const [at, which] of ['first', 'second'].entries()) {
   test(`/components: a click on the ${which} minimap is replayed for that one`, async ({ page }) => {
     await clickEarly(page, '/components', page.locator('.angular-flow__minimap').nth(at));
     await expect(page.locator('output')).toHaveText(`heard: ${which}`);
+  });
+}
+
+// Somebody who sees a button can click it, also while the rest of the page is still on its way. The development build
+// also says when a path of the hydration is wrong.
+for (const [name, tool] of [
+  ['portals', 'Tool of b'],
+  ['headless-components', 'Tool of the edge'],
+  ['deferred-parts', 'Tool of a'],
+  ['deferred-headless-parts', 'Tool of one'],
+] as const) {
+  test(`/${name}: a click while the page still arrives is replayed`, async ({ page }) => {
+    const slow = await arriveSlowly(developmentUrl);
+    try {
+      await page.goto(`${slow.url}/${name}`, { waitUntil: 'commit' });
+      const button = page.getByRole('button', { name: `${tool}:` });
+      await button.click();
+      expect(await page.evaluate(() => document.readyState)).toBe('loading');
+      const problems = listen(page);
+      slow.finish();
+      await expect(button).toHaveText(`${tool}: 1`);
+      expect(await problems()).toEqual([]);
+    } finally {
+      slow.close();
+    }
   });
 }

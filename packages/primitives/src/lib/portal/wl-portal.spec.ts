@@ -223,7 +223,7 @@ describe('*wlPortal', () => {
     expect(layer('front')).toEqual(['static', 'late']);
   });
 
-  it('puts the script that records events behind the application on the server, whatever the number of portals', async () => {
+  it('puts the script that records events in one hidden element on the server, whatever the number of portals', async () => {
     let inBody: string[] = [];
     // `@angular/build` writes it in front of the application, where it shifts the paths that hydration follows.
     const scriptInFront = provideEnvironmentInitializer(() => {
@@ -239,12 +239,14 @@ describe('*wlPortal', () => {
       useFactory: () => {
         const { body } = inject(DOCUMENT);
         return () => {
-          inBody = Array.from(body.children, ({ id, localName }) => id || localName);
+          inBody = Array.from(body.children, ({ outerHTML, localName }) =>
+            localName === 'app-page' ? localName : outerHTML,
+          );
         };
       },
     };
     await renderOnServer(Page, [scriptInFront, rendered]);
-    expect(inBody).toEqual(['app-page', 'ng-event-dispatch-contract']);
+    expect(inBody).toEqual(['<div hidden=""><script id="ng-event-dispatch-contract"></script></div>', 'app-page']);
   });
 });
 

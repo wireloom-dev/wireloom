@@ -41,15 +41,20 @@ export class WlPortal implements OnChanges {
     // Projected content that is shown in another place is found again by a path from `<body>`, for example "the
     // third child, its first child". Angular writes these paths on the server and afterwards adds a script behind
     // `#ng-event-dispatch-contract`, or removes that one, in front of the application: each path is wrong by one
-    // and the page does not hydrate (NG0502). Behind the application the script changes no path. Events are then
-    // recorded from the end of the HTML on, so this is done only for a page with a portal.
+    // and the page does not hydrate (NG0502). In an element of its own the script is still the first to run, so
+    // no click is lost while the HTML arrives, and what Angular does next to it changes no path outside.
     // See docs/architecture/angular-issue-projected-content.md.
     onServer(() => {
       const document = inject(DOCUMENT);
       /* eslint-disable wl/no-dom-behaviour, no-restricted-syntax --
          A script of Angular in the document of the server. It is no part of the flow, and nothing hydrates it. */
       const script = document.getElementById('ng-event-dispatch-contract');
-      if (script && script !== document.body.lastElementChild) document.body.appendChild(script);
+      if (script?.parentNode === document.body) {
+        const frame = document.createElement('div');
+        frame.hidden = true;
+        script.replaceWith(frame);
+        frame.appendChild(script);
+      }
       /* eslint-enable wl/no-dom-behaviour, no-restricted-syntax */
     });
   }

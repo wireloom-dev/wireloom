@@ -99,8 +99,14 @@ const childrenOf = (html: string) =>
 describe('the script that records events', () => {
   const replay = [provideClientHydration()];
 
-  it('is behind the application of a page with a portal, where it changes no path of the hydration', async () => {
-    expect(childrenOf(await serve(Page, replay))).toEqual(['app-root', 'p', 'ng-event-dispatch-contract', 'script']);
+  it('is in an element of its own on a page with a portal, where it changes no path, and records from the start', async () => {
+    const html = await serve(Page, replay);
+    expect(childrenOf(html)).toEqual(['div', 'app-root', 'p']);
+    const { firstElementChild } = new DOMParser().parseFromString(html, 'text/html').body;
+    expect([...(firstElementChild?.children ?? [])].map((child) => child.id || child.localName)).toEqual([
+      'ng-event-dispatch-contract',
+      'script',
+    ]);
   });
 
   it('stays where it is on a page without a portal, and records from the start', async () => {

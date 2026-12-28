@@ -215,28 +215,42 @@ for (const [name, file, code] of good) {
   });
 }
 
-test('an extension imports the libraries its manifest names, and only as optional peers', () => {
+test('an extension imports the libraries its manifest names, as optional peers when only one of its entry points needs them', () => {
   const directory = mkdtempSync(join(tmpdir(), 'wl-extension-'));
   try {
     mkdirSync(join(directory, 'packages/layout'), { recursive: true });
     const peerDependencies = { 'd3-force': '3', '@wireloom/compute': '1', dagre: '1' };
     const peerDependenciesMeta = { 'd3-force': { optional: true }, '@wireloom/compute': { optional: true } };
-    const manifest = { exports: { '.': './src/public-api.ts' }, peerDependencies, peerDependenciesMeta };
+    const exports = { '.': './src/public-api.ts', './dagre': './dagre/index.ts', './*.css': './*.css' };
+    const manifest = { exports, peerDependencies, peerDependenciesMeta };
     writeFileSync(join(directory, 'packages/layout/package.json'), JSON.stringify(manifest));
     mkdirSync(join(directory, 'packages/compute'));
-    writeFileSync(join(directory, 'packages/compute/package.json'), '{"exports":{".":"./src/public-api.ts"}}');
+    writeFileSync(
+      join(directory, 'packages/compute/package.json'),
+      JSON.stringify({
+        exports: { '.': './src/public-api.ts', './*.css': './*.css' },
+        peerDependencies: { yjs: '13', zod: '3' },
+        peerDependenciesMeta: { zod: { optional: true } },
+      }),
+    );
     const linter = new Linter({ cwd: directory });
     const config = { files: ['**/*.ts'], plugins: { wl: { rules: { layers } } }, rules: { 'wl/layers': 'error' } };
-    const found = (source) =>
+    const errors = (name, code) =>
       linter
-        .verify(`export * from '${source}';`, [config], { filename: join(directory, 'packages/layout/src/a.ts') })
+        .verify(code, [config], { filename: join(directory, `packages/${name}/src/a.ts`) })
         .map(({ messageId }) => messageId);
+    const found = (source) => errors('layout', `export * from '${source}';`);
     assert.deepEqual(found('d3-force'), []);
     assert.deepEqual(found('d3-force/src/simulation'), []);
     assert.deepEqual(found('@wireloom/compute'), []);
     assert.deepEqual(found('@wireloom/compute/lib'), ['deep']);
     assert.deepEqual(found('d3-hierarchy'), ['undeclared']);
     assert.deepEqual(found('dagre'), ['required']);
+    // A package with one entry point does not load without its library.
+    assert.deepEqual(errors('compute', `export * from 'yjs';`), []);
+    assert.deepEqual(errors('compute', `export * from 'zod';`), ['needed']);
+    assert.deepEqual(errors('compute', `void import('zod');`), []);
+    assert.deepEqual(errors('compute', `export * from 'lib0';`), ['undeclared']);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

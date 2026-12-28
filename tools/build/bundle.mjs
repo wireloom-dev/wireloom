@@ -53,8 +53,11 @@ const library = {
   },
 };
 const peers = ['@angular/*', 'rxjs', 'rxjs/*', 'tslib'];
-/** The libraries an application installs for an extension, such as dagre. */
-const libraries = EXTENSIONS.flatMap((name) => [...readExtension(root, name).optional]);
+/** What an application installs for an extension, such as dagre or Yjs. */
+const libraries = EXTENSIONS.flatMap((name) => {
+  const { optional, libraries } = readExtension(root, name);
+  return [...optional, ...libraries];
+});
 
 /** The code of an entry point: what is loaded with it, and what an `import()` in it loads later. */
 export async function bundle(input) {

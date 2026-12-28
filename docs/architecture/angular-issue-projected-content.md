@@ -37,7 +37,8 @@ Expected: the page hydrates. Actual: the error above. It was run in a unit test,
 | The script, and an event to replay | Fails |
 | The script, and `withNoIncrementalHydration()`, so no replay | Fails |
 | No script | Hydrates |
-| The script moved behind `<app-root>` during the render | Hydrates |
+| The script moved behind `<app-root>` during the render | Hydrates, but clicks from before the end of the HTML are lost |
+| The script put into an element of its own during the render | Hydrates |
 
 ## Cause
 
@@ -52,8 +53,9 @@ Both change the children of `<body>` in front of the application after the paths
 
 - Take both steps in the other order. The events to replay are known only after the annotation, so the second script would have to be there from the start and be filled or left empty.
 - Put the second script behind the application, and leave the first one where it is, empty, when there is nothing to replay.
+- Put the script into an element of its own, as this library does.
 - Write the paths from the root element of the application and not from `<body>`.
 
 ## What the library does meanwhile
 
-On the server `*wlPortal` moves the script behind the application, so only a page with a portal is concerned. The price: events are recorded from the end of the HTML on, and not while it is still arriving. The reproduction for the library is `packages/core/src/lib/portals/hydration.browser.spec.ts`. When Angular is fixed, remove the block from `packages/primitives/src/lib/portal/wl-portal.ts`; that spec tells whether it is still needed.
+On the server `*wlPortal` puts the script into a hidden `<div>` at the same place, so only a page with a portal is concerned. What Angular adds or removes next to the script is then inside that element, and no path outside changes. The script still runs before the application is on the screen. Up to 1.0.0-rc.0 it was moved behind the application, which lost the clicks made while the HTML was still arriving. The reproduction for the library is `packages/core/src/lib/portals/hydration.browser.spec.ts`. When Angular is fixed, remove the block from `packages/primitives/src/lib/portal/wl-portal.ts`; that spec tells whether it is still needed.

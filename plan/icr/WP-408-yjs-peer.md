@@ -38,3 +38,5 @@ The code is as it would be with either change. Every other lint rule passes, and
 ## Outcome
 
 Accepted and applied: `yjs` is an optional peer, as the libraries of `@wireloom/layout` are. The guide says that it is needed, and the build of an application without it fails with its name.
+
+Changed 2026-12-26, before 1.0.0: `yjs` is a required peer, as this request first had it. The rule and the size script now know a library that a package with one entry point needs, and the rule also reports one that is optional there. See [WP-322-early-clicks.md](../reports/WP-322-early-clicks.md).

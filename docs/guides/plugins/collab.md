@@ -2,7 +2,9 @@
 
 `wlCollab` lets several people edit one diagram at the same time. It keeps the flow and a [Yjs](https://yjs.dev) document the same. Yjs merges what everybody does, also after somebody was offline.
 
-The package is `@wireloom/collab`, and needs `yjs` beside it. It has no server and no network: you choose a Yjs provider, and it carries the document. Any provider will do.
+The package is `@wireloom/collab`, and needs `yjs` beside it. It has no server and no network: you choose a Yjs provider, and it carries the document. Any provider will do. It has been tried with `y-websocket` 3.1 and Hocuspocus 4.11.
+
+How soon the others notice that somebody has left, and how soon a lost connection is tried again, is up to the provider and its server. With `y-websocket`, somebody who has reconnected and then reloads the page can be listed twice for up to 30 seconds.
 
 ::sample plugins/collab/editor.ts
 

@@ -24,7 +24,7 @@ With `onlyRenderVisibleElements` the server sends what is in view, and for that 
 
 ## Clicks before hydration
 
-With `withEventReplay()`, which `provideClientHydration()` turns on, a click on a node or an edge from before the hydration is handled after it. On a page with content in a toolbar, an edge label or a viewport portal, events are recorded from the end of the HTML on, and not while it still arrives.
+With `withEventReplay()`, which `provideClientHydration()` turns on, a click on a node or an edge from before the hydration is handled after it. That includes a click made while the rest of the HTML is still arriving.
 
 ## Hydrate a part later
 

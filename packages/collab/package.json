@@ -17,9 +17,6 @@
   "peerDependenciesMeta": {
     "@wireloom/core": {
       "optional": true
-    },
-    "yjs": {
-      "optional": true
     }
   },
   "exports": {
