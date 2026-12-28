@@ -33,7 +33,6 @@
   width: 13px;
   height: 13px;
   border-width: 3px;
-  box-shadow: 0 0 10px color-mix(in srgb, var(--dye) 65%, transparent);
 }
 .show .card {
   display: grid;
@@ -55,9 +54,7 @@
 }
 .show .selected > * > .card,
 .show .selected > .card {
-  box-shadow:
-    0 0 0 2px var(--dye),
-    0 0 44px -4px color-mix(in srgb, var(--dye) 60%, transparent);
+  box-shadow: 0 0 0 2px var(--dye);
 }
 .show .card header {
   display: flex;
@@ -72,7 +69,6 @@
   height: 12px;
   border-radius: 50%;
   background: radial-gradient(circle at 36% 30%, #fff, var(--dye) 55%);
-  box-shadow: 0 0 12px var(--dye);
 }
 .show .card p {
   margin: 0;
@@ -122,7 +118,6 @@
 .show button.go:disabled {
   color: #170b20;
   background: linear-gradient(100deg, #ffc862, #ff9a52 55%, #ff7556);
-  box-shadow: 0 8px 26px -8px #ff6b4f;
   font-weight: 600;
 }
 .show button.go:hover:enabled {

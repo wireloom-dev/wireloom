@@ -136,8 +136,6 @@ export class DraftView {
   imports: [Handle],
   template: `
     @if (weaving.cloth(); as cloth) {
-      <!-- The same cloth behind it, out of focus: the light it throws. -->
-      <div class="halo" [style.background-image]="cloth.image" [style.background-size.px]="cloth.width * 1.5"></div>
       <div class="cloth" [style.background-image]="cloth.image" [style.background-size.px]="cloth.width * 1.5"></div>
     } @else {
       <p class="bare">Nothing to weave yet. Pull a thread from a bobbin to the warp, and one to the weft.</p>

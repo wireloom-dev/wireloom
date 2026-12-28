@@ -17,7 +17,6 @@
   height: 34px;
   border-radius: 50%;
   background: radial-gradient(circle at 36% 30%, #fff, var(--dye) 46%);
-  box-shadow: 0 0 26px color-mix(in srgb, var(--dye) 75%, transparent);
 }
 .light-mixer input[type='color'] {
   position: absolute;
@@ -39,11 +38,10 @@
   border-radius: 18px;
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.2),
-    0 0 110px -12px #ff7f8f;
+    0 18px 40px -20px rgb(0 0 0 / 0.6);
 }
 .light-mixer .angular-flow__edge-path {
   stroke-width: 3;
-  filter: drop-shadow(0 0 6px rgb(255 150 120 / 0.45));
 }
 .light-mixer [data-id='swirl'] {
   --dye: #a58bff;

@@ -136,7 +136,7 @@ pre {
   --xy-node-color: var(--ink);
   --xy-node-border: 1px solid light-dark(#cdb9d2, #5a4270);
   --xy-node-border-radius: 9px;
-  --xy-node-boxshadow-selected: 0 0 0 2px var(--lit), 0 0 28px color-mix(in srgb, var(--lit) 45%, transparent);
+  --xy-node-boxshadow-selected: 0 0 0 2px var(--lit);
   --xy-handle-background-color: var(--sheet);
   --xy-handle-border-color: color-mix(in srgb, var(--lit) 70%, var(--ink));
   --xy-edge-stroke: light-dark(color-mix(in srgb, var(--lit) 55%, #4a2a52), color-mix(in srgb, var(--lit) 80%, #fff));
@@ -168,7 +168,7 @@ pre {
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.55),
     inset 0 -1px rgb(120 20 10 / 0.25),
-    0 10px 34px -8px color-mix(in srgb, var(--madder) 62%, transparent);
+    0 6px 16px -10px var(--shade);
   font: 600 1.25rem/1.1 var(--display);
   letter-spacing: 0.01em;
   text-decoration: none;
@@ -182,7 +182,7 @@ pre {
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.7),
     inset 0 -1px rgb(120 20 10 / 0.25),
-    0 12px 52px -4px color-mix(in srgb, var(--madder) 80%, transparent);
+    0 8px 20px -10px var(--shade);
 }
 .action:disabled {
   opacity: 0.6;
@@ -197,9 +197,7 @@ pre {
 }
 .action.second:hover {
   filter: none;
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--weld) 75%, transparent),
-    0 8px 40px -10px var(--weld);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--weld) 75%, transparent);
 }
 .actions {
   display: flex;

@@ -1,9 +1,10 @@
 # The look of the site
 
-The site is a **weaving workshop at night**: the library is called Wireloom, an edge is a thread, and the threads are lit.
+The site is a **weaving workshop at night**: the library is called Wireloom, an edge is a thread.
 
 - **Dyes.** Amber, coral, sea, rose and iris on a dark aubergine, in `src/styles/base.css`. The site is dark until the reader asks for light; both are built from the same `light-dark()` pairs.
-- **Light.** Each part of the page has lamps (`--light`), and each sheet (`--panel`) catches light at its upper edge in the dye of its part, `--lit`. A gradient is always light on something: a sheet, a fold, a bobbin. Text stays in one color.
+- **Light.** Each part of the page has faint lamps (`--light`), and each sheet (`--panel`) catches light at its upper edge in the dye of its part, `--lit`. A gradient is always light on something: a sheet, a fold, a bobbin. Text stays in one color.
+- **No glow.** Nothing throws a colored halo: no blurred colored `box-shadow`, no `drop-shadow` on edges, handles or icons. Selection and hover are a solid ring in the dye; depth is a dark shadow (`--shade`).
 - **Shot silk.** Cloth is woven from two dyes, so it shifts. `--folds` hangs it in folds. `app-swatch` weaves another piece for each sample.
 - **Type.** Barlow Condensed for headings, Source Sans for text, Source Code for code. All three are in `public/fonts`.
 - **Prove it.** A claim on the first page stands next to something that does it. Speed is only ever stated as measured on the visitor's own computer.

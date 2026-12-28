@@ -29,12 +29,12 @@
   border-radius: 50%;
   color: #170b20;
   background: linear-gradient(140deg, #ffd27a, #ff7f55);
-  box-shadow: 0 0 18px -2px #ff8a52;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
   font-size: 18px;
   line-height: 1;
   pointer-events: all;
 }
 .insert-step button.insert:hover:enabled {
   background: linear-gradient(140deg, #ffe3a6, #ff9a70);
-  box-shadow: 0 0 26px #ff8a52;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.4);
 }

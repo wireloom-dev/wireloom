@@ -16,7 +16,5 @@
   --dye: #35cfc9;
 }
 .first-steps .angular-flow__node.selected {
-  box-shadow:
-    0 0 0 2px var(--dye),
-    0 0 44px -4px color-mix(in srgb, var(--dye) 60%, transparent);
+  box-shadow: 0 0 0 2px var(--dye);
 }

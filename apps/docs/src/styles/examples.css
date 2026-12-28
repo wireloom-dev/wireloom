@@ -3,7 +3,7 @@
 .example {
   color: var(--ink);
   background:
-    radial-gradient(80% 70% at 50% 0, color-mix(in srgb, var(--lit) 13%, transparent), transparent),
+    radial-gradient(80% 70% at 50% 0, color-mix(in srgb, var(--lit) 4%, transparent), transparent),
     light-dark(#fdf7fa, #110819);
 }
 .example .angular-flow {
@@ -22,12 +22,6 @@
 }
 .example .angular-flow .selected:is(.angular-flow__node-default, .angular-flow__node-input, .angular-flow__node-output) {
   box-shadow: var(--xy-node-boxshadow-selected);
-}
-.stage .angular-flow__edge-path {
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lit) 60%, transparent));
-}
-.example .angular-flow__handle:not(.show *) {
-  box-shadow: 0 0 9px color-mix(in srgb, var(--lit) 65%, transparent);
 }
 
 /* Controls */
@@ -64,7 +58,6 @@
 .example button[aria-pressed='true']:not(.angular-flow__controls-button, .show *) {
   color: var(--plum);
   background: linear-gradient(100deg, color-mix(in srgb, var(--lit) 70%, #fff), var(--lit));
-  box-shadow: 0 0 20px color-mix(in srgb, var(--lit) 45%, transparent);
   font-weight: 600;
 }
 .example label:not(.show *) {
