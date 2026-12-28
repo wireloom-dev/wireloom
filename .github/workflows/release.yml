@@ -33,11 +33,11 @@ jobs:
       E2E_BROWSERS: chromium,firefox,webkit
       WIRELOOM_REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
@@ -59,7 +59,7 @@ jobs:
         run: node tools/build/rehearse.mjs
       - name: Pack what will be published, and write its notes
         run: node tools/build/release.mjs plan
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release
           path: |
@@ -78,11 +78,11 @@ jobs:
       contents: write # the tag and the GitHub release
       id-token: write # who this is, for npm, and provenance
     steps:
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release
       - name: npm can attach provenance to what a public repository builds
