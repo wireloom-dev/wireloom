@@ -1,10 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DRIVER, center, drag, edges, expect, node, open, pages, painted, test as base, viewport } from './support';
 
-// One after the other: without a graphics card every page draws its moving dashes in software, and some of them at once
-// leave none enough time.
-base.describe.configure({ mode: 'default' });
-
+// It has a run of its own, webgl.config.ts: one page after the other, with nothing beside it.
 pages('renderer-webgl');
 
 /** What a browser says of itself, not of the page. Everything else fails a test, as in the other specs. */
