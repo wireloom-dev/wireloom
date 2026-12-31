@@ -12,4 +12,4 @@ The site is a **weaving workshop at night**: the library is called Wireloom, an 
 - **Reading pages** are quiet: the lamps are at the top only, and a line has at most 70 characters.
 - **Motion** says something: a light runs along a thread to the cloth. With reduced motion it is gone.
 
-`node apps/docs/tools/pages.mjs [/repository/]` makes the static site in `dist/pages/browser` and checks every link in it. On GitHub, `.github/workflows/pages.yml` does this for each push to `main` and hands the result to GitHub Pages.
+`node apps/docs/tools/pages.mjs [/repository/]` makes the static site in `dist/pages/browser` and checks every link in it. On GitHub, `.github/workflows/pages.yml` does this for each push to `main` and hands the result to GitHub Pages. Before that, `apps/docs/tools/versions.mjs` puts the site of each older version below it, at `/v1.0/`: built from the tag of its release, and with a line on top that leads to the newest.

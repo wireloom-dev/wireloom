@@ -20,6 +20,8 @@
   {"name":"forms-in-nodes","group":"Edit","title":"Forms inside nodes","line":"Signal forms and reactive forms, bound to the data of the node.","guide":"plugins-forms"},
   {"name":"collab-two-clients","group":"Work together","title":"Two people, one diagram","line":"Drag on one side and watch the other. Disconnect both, change something, connect again.","guide":"plugins-collab"},
   {"name":"agent-tools","group":"Work together","title":"Tools for an AI agent","line":"Every command describes itself. Call one as an agent does; it needs the same permission as a person.","guide":"agents"},
+  {"name":"agent-canvas","group":"Work together","title":"An agent sets up the canvas","line":"Background, minimap and controls, wired by an agent, and taken back again.","guide":"agents"},
+  {"name":"agent-code","group":"Work together","title":"Code an agent wrote","line":"You see the code first. It runs only after you allow it.","guide":"agents"},
   {"name":"ag-ui-workflow","group":"Work together","title":"An agent at work","line":"The steps of a running agent, shown on a diagram while they happen.","guide":"plugins-ag-ui"},
   {"name":"persistence-autosave","group":"Work together","title":"Saved while you draw","line":"Versioned snapshots, with migrations and a storage of your choice.","guide":"plugins-persistence"},
   {"name":"export-picture","group":"Work together","title":"A picture of the flow","line":"The whole diagram as PNG or SVG, at the size you ask for.","guide":"plugins-export"},

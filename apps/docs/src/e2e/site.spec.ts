@@ -147,6 +147,25 @@ test('the search finds an export and goes there', async ({ page }) => {
   await expect(page).toHaveURL(/\/reference\/primitives#injectFlow$/);
 });
 
+test('the picker goes to the same page of another version, or to its first page', async ({ page }) => {
+  // The other version is a stand-in: versions.mjs builds the real ones.
+  await page.route('**/versions.json', (route) =>
+    route.fulfill({ json: [{ version: '9.9', path: '' }, { version: '1.0', path: 'v1.0/' }] }),
+  );
+  await page.route('**/v1.0/**', (route) =>
+    new URL(route.request().url()).pathname.includes('agents')
+      ? route.fulfill({ status: 404, body: '' })
+      : route.fulfill({ contentType: 'text/html', body: '<h1>The old one</h1>' }),
+  );
+  const picker = page.getByRole('combobox', { name: 'Version of Wireloom' });
+  await page.goto('/guides/theming', { waitUntil: 'networkidle' });
+  await picker.selectOption('1.0');
+  await expect(page).toHaveURL(/\/v1\.0\/guides\/theming$/);
+  await page.goto('/guides/agents', { waitUntil: 'networkidle' });
+  await picker.selectOption('1.0');
+  await expect(page).toHaveURL(/\/v1\.0\/$/);
+});
+
 test('a link to a heading stays on the page', async ({ page }) => {
   await page.goto('/guides/theming', { waitUntil: 'networkidle' });
   await page.evaluate(() => {

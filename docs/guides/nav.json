@@ -1,5 +1,5 @@
 [
-  { "title": "Start", "pages": ["getting-started", "core-concepts", "authoring-modes"] },
+  { "title": "Start", "pages": ["getting-started", "core-concepts", "authoring-modes", "whats-new"] },
   { "title": "Build", "pages": ["custom-nodes", "custom-edges", "theming"] },
   {
     "title": "Behaviour",

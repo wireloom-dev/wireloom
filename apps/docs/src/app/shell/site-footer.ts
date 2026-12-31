@@ -18,6 +18,7 @@ const WORD = weaveWord('WIRELOOM', '#ffc45e', '#7d1f45');
           <a href="guides/getting-started">Getting started</a>
           <a href="guides/from-react-flow">Coming from React Flow</a>
           <a href="guides/plugins-writing-a-plugin">Write a plugin</a>
+          <a href="guides/whats-new">What is new</a>
           <a href="guides/versioning">Versions</a>
           <a href="https://github.com/wireloom-dev/wireloom">Source on GitHub</a>
         </nav>

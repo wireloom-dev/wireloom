@@ -26,7 +26,6 @@ app-site-header .brand {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-right: auto;
   font: 600 1.625rem/1 var(--display);
 }
 app-site-header .brand svg {
@@ -71,6 +70,22 @@ app-site-header button svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
+}
+app-version-picker {
+  margin-right: auto;
+}
+app-version-picker select {
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--rim);
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--panel);
+  font: inherit;
+  cursor: pointer;
+}
+app-version-picker select:hover {
+  border-color: var(--weld);
 }
 app-site-header .theme path {
   fill: currentColor;
@@ -189,6 +204,9 @@ app-site-footer nav {
   }
   app-site-header .search-open span {
     display: none;
+  }
+  app-version-picker select {
+    min-height: 44px;
   }
   app-site-header button {
     min-width: 44px;

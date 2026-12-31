@@ -20,18 +20,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # the tags: each older version is built from its own
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The sites of the older versions do not change, so each is built once.
+      - uses: actions/cache@v6
+        with:
+          path: dist/site-versions
+          key: site-versions-${{ hashFiles('packages/core/package.json', 'apps/docs/tools/versions.mjs') }}
+          restore-keys: site-versions-
       - run: pnpm build:libs
       # A project site lives at /name-of-the-repository/, the site of a user or an organisation at /.
       - run: |
           name="${GITHUB_REPOSITORY#*/}"
           case "$name" in *.github.io) name="" ;; esac
           pnpm site:build "$name"
+          pnpm site:versions "$name"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist/pages/browser

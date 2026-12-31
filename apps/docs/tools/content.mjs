@@ -1,6 +1,6 @@
 // The guides of docs/guides, as the pages of the site: parsed, with their samples read and their links checked.
 //   node apps/docs/tools/content.mjs             fails on a broken guide without building the site
-//   node apps/docs/tools/content.mjs --search    also writes what the search of the site looks through
+//   node apps/docs/tools/content.mjs --search    also writes what the search and the version picker of the site read
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -171,6 +171,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { guides } = content;
   if (process.argv.includes('--search')) {
     writeFileSync(join(process.cwd(), 'apps/docs/public/search.json'), JSON.stringify(searchIndex(content)));
+    // Only this version, until versions.mjs puts the others beside it.
+    const { version } = JSON.parse(readFileSync(join(process.cwd(), 'packages/core/package.json'), 'utf8'));
+    writeFileSync(
+      join(process.cwd(), 'apps/docs/public/versions.json'),
+      JSON.stringify([{ version: version.split('.').slice(0, 2).join('.'), path: '' }]),
+    );
   }
   console.log(`content: ${String(Object.keys(guides).length)} guides are well formed.`);
 }

@@ -21,6 +21,7 @@ __screenshots__/.tmp/
 apps/examples/src/app/examples.generated.ts
 apps/docs/src/app/examples.generated.ts
 apps/docs/public/search.json
+apps/docs/public/versions.json
 
 # Agent worktrees (one per work package; see plan/PROTOCOL.md)
 .worktrees/

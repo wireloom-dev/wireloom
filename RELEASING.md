@@ -28,6 +28,10 @@ For the owner of the repository. A release cannot be taken back: npm does not le
 5. Start it again with `dry_run` off. The job that publishes waits for your approval. Approving is the confirmation for this one release.
 6. A release candidate is published under `next`, a release under `latest`. The workflow creates the tag `v<version>` and the GitHub release.
 
+Push nothing that changes `.github/workflows` between starting the workflow and the end of it. GitHub does not let a workflow tag a commit whose workflow files differ from those of `main`: the packages are published then, and the tag and the GitHub release are missing. It happened with 1.1.0. Make them by hand, from the artifact `release` of the run: `gh release create v<version> tarballs/*.tgz --target <commit> --title v<version> --notes-file notes.md`.
+
+The documentation needs no step of its own. The site of `main` is the newest version; when the version of the packages goes to the next minor, `apps/docs/tools/versions.mjs` builds the one before from its tag and puts it at `/v<major>.<minor>/`.
+
 A run that stopped half way can be started again: versions that are out are skipped.
 
 ## What the rehearsal does

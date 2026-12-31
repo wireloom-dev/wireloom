@@ -6,6 +6,12 @@ What a version number of Wireloom promises, and how something is taken away agai
 
 All `@wireloom/*` packages carry the same version and are released together. Install the same version of every one you use. A package may be released without a change of its own.
 
+## The documentation of each version
+
+This site is about the newest version. Each older minor version keeps a site of its own, with its guides, its reference and its running examples. The picker beside the name takes you to the same page of another version. A patch has no site, because it brings nothing new to learn.
+
+[What is new](/guides/whats-new) says what each version brought.
+
 ## What a version number means
 
 Versions follow [Semantic Versioning](https://semver.org): major, minor, patch.
@@ -14,7 +20,7 @@ Versions follow [Semantic Versioning](https://semver.org): major, minor, patch.
 - **Minor**: something new. Your application keeps working.
 - **Patch**: a repair. A repair that changes behaviour you could rely on is named in the release notes.
 
-Before 1.0.0 is out, and in a release candidate such as `1.0.0-rc.0`, anything may change. A release candidate is published under the npm tag `next`, so an install without a tag does not take it.
+In a release candidate such as `2.0.0-rc.0`, anything may change. A release candidate is published under the npm tag `next`, so an install without a tag does not take it.
 
 ## What the promise covers
 

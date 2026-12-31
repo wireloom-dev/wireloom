@@ -1,11 +1,12 @@
 import { Component, inject, input } from '@angular/core';
 import { Search } from './search';
 import { SiteTheme } from './theme';
+import { VersionPicker } from './version-picker';
 
 /** The bar at the top of every page. */
 @Component({
   selector: 'app-site-header',
-  imports: [Search],
+  imports: [Search, VersionPicker],
   host: { role: 'banner' },
   template: `
     <a class="skip" [href]="here() + '#content'">Skip to the content</a>
@@ -16,6 +17,7 @@ import { SiteTheme } from './theme';
       </svg>
       Wireloom
     </a>
+    <app-version-picker />
     <nav aria-label="Site">
       <a href="guides/getting-started" [attr.aria-current]="area() === 'guides' ? 'true' : null">Guides</a>
       <a href="examples" [attr.aria-current]="area() === 'examples' ? 'true' : null">Examples</a>

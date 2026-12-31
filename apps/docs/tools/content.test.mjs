@@ -11,6 +11,7 @@ import { readGuides, searchIndex } from './content.mjs';
 import { exampleList } from './examples.mjs';
 import { parseMarkdown } from './markdown.mjs';
 import { buildReference, readGolden } from './reference.mjs';
+import { markOld, olderVersions } from './versions.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const made = [];
@@ -148,4 +149,22 @@ test('an export without TSDoc is a problem', async () => {
   );
   const { problems } = await buildReference(fake, root);
   assert.deepEqual(problems, ['@wireloom/kernel: bare has no TSDoc.']);
+});
+
+test('an older version has a site from its last patch, and a release candidate has none', () => {
+  const tags = ['v1.0.0-rc.1', 'v1.0.0', 'v1.0.10', 'v1.0.9', 'v1.10.0', 'v1.9.2', 'v1.11.0', 'v1.11.1', 'v2.0.0', 'other', ''];
+  assert.deepEqual(olderVersions(tags, '1.11.0'), [
+    { version: '1.10', tag: 'v1.10.0' },
+    { version: '1.9', tag: 'v1.9.2' },
+    { version: '1.0', tag: 'v1.0.10' },
+  ]);
+  assert.deepEqual(olderVersions(['v1.0.0'], '1.0.1'), []);
+});
+
+test('a page of an older version says so before the application, and names the page to index when there is one', () => {
+  const page = '<html><head><title>T</title></head><body class="a"><app-root>$& $1</app-root></body></html>';
+  const same = markOld(page, '1.0', { version: '1.1', href: '/w/guides/agents/', same: true });
+  assert.match(same, /<link rel="canonical" href="\/w\/guides\/agents\/">.*<\/head>/s);
+  assert.match(same, /<body class="a"><p class="old-version">[^<]*1\.0\. <a href="\/w\/guides\/agents\/">Go to 1\.1<\/a><\/p><app-root>\$& \$1/);
+  assert.doesNotMatch(markOld(page, '1.0', { version: '1.1', href: '/w/', same: false }), /canonical/);
 });

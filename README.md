@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@wireloom/core"><img src="https://img.shields.io/npm/v/%40wireloom%2Fcore/next?label=npm%40next&color=ff6b4f" alt="npm version"></a>
+  <a href="https://www.npmjs.com/package/@wireloom/core"><img src="https://img.shields.io/npm/v/%40wireloom%2Fcore?color=ff6b4f" alt="npm version"></a>
   <a href="https://github.com/wireloom-dev/wireloom/actions/workflows/ci.yml"><img src="https://github.com/wireloom-dev/wireloom/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <img src="https://img.shields.io/badge/Angular-22.2%2B-a58bff" alt="Angular 22.2 or later">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-35cfc9" alt="MIT license"></a>
@@ -15,7 +15,8 @@
   <a href="https://wireloom-dev.github.io/wireloom/guides/getting-started"><b>Get started</b></a> ·
   <a href="https://wireloom-dev.github.io/wireloom/examples">Examples</a> ·
   <a href="https://wireloom-dev.github.io/wireloom/reference/core">API reference</a> ·
-  <a href="https://wireloom-dev.github.io/wireloom/guides/from-react-flow">Coming from React Flow</a>
+  <a href="https://wireloom-dev.github.io/wireloom/guides/from-react-flow">Coming from React Flow</a> ·
+  <a href="https://wireloom-dev.github.io/wireloom/guides/whats-new">What's new</a>
 </p>
 
 Wireloom is a library for building node-based editors and interactive diagrams in Angular: workflow builders, pipeline
@@ -30,7 +31,7 @@ editors, visual programming, diagrams people can edit. It has the capabilities o
 - **Two ways to write a flow.** Give it arrays, as in React Flow, or put directives on your own elements.
 - **Replaceable at every seam.** Gestures, commands, key bindings, guards, change interceptors, edge paths and the spatial index come through dependency injection.
 - **More than parity.** Undo and redo, clipboard, helper lines, auto layout, edge routing, collaboration, devtools, and Canvas, WebGL and WebAssembly for large graphs.
-- **Usable by AI agents.** Every command describes itself, so it is also a tool, with validated input and one undoable step.
+- **Usable by AI agents.** Every command describes itself, so it is also a tool, with validated input and one undoable step. [You decide how far an agent may go](#let-an-ai-agent-use-it).
 
 ## Install
 
@@ -83,6 +84,33 @@ When the diagram should be your own markup, use the
 [headless directives](https://wireloom-dev.github.io/wireloom/guides/authoring-modes): `wlNode`, `wlHandle` and `wlEdge`
 on your own elements, with your own CSS.
 
+## Let an AI agent use it
+
+An agent can read and edit the diagram, decide how it looks and set up the canvas. Each level is a line of its own, and
+only what you add is there:
+
+| Add | What an agent can do |
+|---|---|
+| `withAgentTools()` | read and edit nodes and edges, with harmless looks: colours, borders, fonts, labels, arrow heads |
+| `withAgentSettings()` | set the background, light or dark, the minimap, the controls and the options of the flow |
+| `withAgentTools({ access: 'full' })` | set everything else a developer can, except code |
+| `withAgentCode()` | write JavaScript and run it in the page |
+
+```ts
+import { provideWireloom } from '@wireloom/core';
+import { withAgentSettings } from '@wireloom/core/agent-settings';
+import { withAgentTools } from '@wireloom/primitives/agent-tools';
+
+provideWireloom(
+  withAgentTools({ confirm: ({ title, name }) => window.confirm(`Let the agent do this: ${title ?? name}?`) }),
+  withAgentSettings(),
+);
+```
+
+`confirm` is asked before anything a user would want to know about, such as a deletion. Read the
+[guide for agents](https://wireloom-dev.github.io/wireloom/guides/agents) before you turn on the last two: it says what
+can go wrong.
+
 ## Built with it
 
 <p align="center">
@@ -93,6 +121,12 @@ on your own elements, with your own CSS.
 
 Custom nodes with forms, inside an ordinary flow. [Run it and read its source](https://wireloom-dev.github.io/wireloom/examples/agent-studio),
 or look through [all the examples](https://wireloom-dev.github.io/wireloom/examples).
+
+## Documentation of each version
+
+The [site](https://wireloom-dev.github.io/wireloom/) is about the newest version. Each older one keeps its own, with its
+guides, reference and running examples, such as [1.0](https://wireloom-dev.github.io/wireloom/v1.0/). The picker beside
+the name takes you from one to the other.
 
 ## Packages
 

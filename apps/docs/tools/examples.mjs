@@ -47,6 +47,11 @@ export const GALLERY: readonly { name: string; group: string; title: string; lin
 `;
 }
 
+/** Writes the list, and with it the version the site is about: `1.1` of `1.1.0`. */
 export function writeExampleList(root) {
-  writeFileSync(join(root, 'apps/docs/src/app/examples.generated.ts'), exampleList(root));
+  const { version } = JSON.parse(readFileSync(join(root, 'packages/core/package.json'), 'utf8'));
+  writeFileSync(
+    join(root, 'apps/docs/src/app/examples.generated.ts'),
+    `${exampleList(root)}\nexport const VERSION = '${version.split('.').slice(0, 2).join('.')}';\n`,
+  );
 }
