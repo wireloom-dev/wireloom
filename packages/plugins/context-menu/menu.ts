@@ -18,6 +18,7 @@ import {
 import { WlNoDrag, WlNoKey, WlNoPan, WlNoWheel, injectFlowRuntime, type KeySample } from '@wireloom/primitives';
 import { placeMenu } from './place';
 import { MENU_SESSION } from './session';
+import { focusedElement, isInside } from './shadow-root';
 import { formatShortcut } from './shortcut';
 import type { ContextMenuTarget } from './types';
 
@@ -71,7 +72,7 @@ export class WlMenu {
     const stops = [
       elements.register(this.element, { kind: 'custom', name: part, id: part }),
       pipeline.onKey((sample) => {
-        if (sample?.down && this.element.contains(sample.event.target as Node)) this.key(sample);
+        if (sample?.down && isInside(sample.event, this.element)) this.key(sample);
       }),
       // The menu of the browser does not open on the menu.
       pipeline.onTarget('custom', 'context-menu', ({ part: hit, event }) => {
@@ -79,7 +80,7 @@ export class WlMenu {
       }),
       // The focus went elsewhere in the flow, or left it: a click outside.
       pipeline.onFocus((focus) => {
-        if (!focus || !this.element.contains(focus.event.composedPath()[0] as Node)) this.session.close(false);
+        if (!focus || !isInside(focus.event, this.element)) this.session.close(false);
       }),
     ];
     inject(DestroyRef).onDestroy(() => {
@@ -141,7 +142,8 @@ export class WlMenu {
       return;
     }
     const items = untracked(this.items);
-    const at = items.findIndex((item) => item.element === this.document.activeElement);
+    const active = focusedElement(this.element, this.document);
+    const at = items.findIndex((item) => item.element === active);
     const typed = key.length === 1 && key !== ' ' && !modifiers.control && !modifiers.alt && !modifiers.meta;
     let next: WlMenuItem | undefined;
     if (key === 'ArrowDown') next = items[(at + 1) % items.length];

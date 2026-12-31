@@ -28,3 +28,18 @@ The flow follows the colour scheme of the system. `data-theme="dark"`, or the cl
 With `provideCssVarNamespacing()`, write `--global--xy-…` in component styles and style bindings, or the property does not reach the flow.
 
 ::example color-mode
+
+## In a shadow root
+
+The components of the kit have no shadow root, so one stylesheet and your own styles reach all of them. To keep a flow apart from the styles of the page, put it in a component of yours with `ViewEncapsulation.ShadowDom`.
+
+::sample shadow-flow.ts
+
+- **Load the stylesheet in that component.** One in the styles of the page, where `ng add` puts it, does not reach into a shadow root. The styles of your nodes belong there too.
+- **Raise the budget.** The stylesheet is larger than the 8 kB a new application allows the styles of a component. Set `maximumError` of the budget `anyComponentStyle` in `angular.json` to `24kB`, and `maximumWarning` with it.
+- **The `--xy-*` properties of the page still work**, because custom properties are inherited.
+- **`data-theme` and the class `dark` do not**, unless they are on an element in the same shadow root. Use `[forceColorMode]` instead. The colour scheme of the system is followed as always.
+- **The flow is not hydrated.** Angular leaves out components with a shadow root. The flow of the server is seen first, and the browser then draws it again.
+- **The plugins work there too.** This editor has eight of them in one shadow root:
+
+::example shadow-root-editor

@@ -19,6 +19,7 @@ import {
   type XYPosition,
 } from '@wireloom/primitives';
 import { MENU_SESSION, type MenuSession } from './session';
+import { focusedElement, targetOf } from './shadow-root';
 import type { ContextMenuKind, ContextMenuTarget, ContextMenuTemplates } from './types';
 
 /** The menu that is open, and what ends it. */
@@ -109,7 +110,7 @@ export class WlContextMenu {
       const open = this.returned();
       if (!open || !this.gone(open.target)) return;
       this.returned.set(null);
-      const active = this.document.activeElement;
+      const active = focusedElement(open.root, this.document);
       if (active === null || active === this.document.body) this.focusBack({ opener: null, root: open.root });
     });
 
@@ -141,7 +142,7 @@ export class WlContextMenu {
     if (!open) return;
     this.open.set(null);
     // First, while the menu that has the focus is still there.
-    if (restore && open.element?.contains(this.document.activeElement)) {
+    if (restore && open.element?.contains(focusedElement(open.element, this.document))) {
       this.focusBack(outOfSight ? { opener: null, root: open.root } : open);
       this.returned.set(open);
     }
@@ -152,7 +153,7 @@ export class WlContextMenu {
   private asked(event: MouseEvent, kind: ContextMenuKind, nodes: string[], edges: string[]): void {
     const template = this.templateFor(kind);
     // A text field keeps the menu of the browser, with copy and paste.
-    if (!template || isTextField(event.target)) return;
+    if (!template || isTextField(targetOf(event))) return;
     event.preventDefault();
     this.root = event.currentTarget as HTMLElement | null;
     this.show(template, { x: event.clientX, y: event.clientY }, kind, nodes, edges);
@@ -182,7 +183,7 @@ export class WlContextMenu {
     const template = this.templateFor(kind);
     if (!template) return;
     sample.preventDefault();
-    const box = (event.target as Element).getBoundingClientRect();
+    const box = (targetOf(event) as Element).getBoundingClientRect();
     this.show(template, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, kind, nodes, edges);
   }
 
@@ -206,7 +207,7 @@ export class WlContextMenu {
     const { width, height } = untracked(viewport.size);
     const origin = viewport.flowToScreenPosition({ x: 0, y: 0 });
     const { root } = this;
-    const active = this.document.activeElement;
+    const active = focusedElement(root, this.document);
     const opener = active === this.document.body ? null : (active as HTMLElement | null);
     const target: ContextMenuTarget = {
       kind,
@@ -261,7 +262,7 @@ export class WlContextMenu {
     if (!to) return;
     to.focus({ preventScroll: true });
     // The element of a flow takes no focus by itself.
-    if (this.document.activeElement !== to) {
+    if (focusedElement(to, this.document) !== to) {
       to.tabIndex = -1;
       to.focus({ preventScroll: true });
     }
