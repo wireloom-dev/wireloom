@@ -5,6 +5,7 @@ import {
   EdgeLayer,
   EdgesState,
   ElementRegistry,
+  ElementTypes,
   FitViewController,
   FlowAnnouncer,
   FlowClock,
@@ -46,6 +47,7 @@ export const flowContracts = {
   interaction: InteractionState,
   input: InputPipeline,
   elements: ElementRegistry,
+  elementTypes: ElementTypes,
   handles: HandleRegistry,
   clock: FlowClock,
   measurer: FlowMeasurer,
@@ -90,6 +92,8 @@ export interface FlowRuntime {
   readonly input: InputPipeline;
   /** Which element is which part. */
   readonly elements: ElementRegistry;
+  /** Which types of nodes and edges something draws. */
+  readonly elementTypes: ElementTypes;
   /** The handles on the screen. */
   readonly handles: HandleRegistry;
   /** Time. */

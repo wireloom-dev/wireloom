@@ -7,6 +7,7 @@ import {
   createComponent,
   inject,
   type Provider,
+  type WritableSignal,
 } from '@angular/core';
 import {
   EdgeLayer,
@@ -16,6 +17,7 @@ import {
   provideFlowBehavior,
   provideFlowCommand,
   provideFlowKeys,
+  type EdgeRendererName,
   type KeySample,
 } from '@wireloom/primitives';
 import { CanvasEdgeLayer } from './canvas-edge-layer';
@@ -50,7 +52,7 @@ function startCanvas(): void {
   const destroyRef = inject(DestroyRef);
   const injector = inject(Injector);
   const environmentInjector = inject(EnvironmentInjector);
-  const flow = new CanvasFlow(layer.options);
+  const flow = new CanvasFlow(layer.options, layer.renderers);
   const cursor = new EdgeCursor(flow);
   flow.cursor = cursor;
   destroyRef.onDestroy(layer.connect(edges, flow));
@@ -107,6 +109,24 @@ const onEdges = ({ target }: KeySample): boolean =>
  */
 export function provideCanvasEdgeLayer(options: CanvasEdgeLayerOptions = {}): Provider[] {
   return provideDrawnEdges(() => new CanvasEdgeLayer(options));
+}
+
+/**
+ * What draws the edges of the flow the caller is inside: `svg`, `canvas`, or `webgl` with `provideWebglEdgeLayer()`.
+ * Write to it to change it while the flow runs. A name that is not provided draws as the canvas does.
+ *
+ * @throws when there is no flow around the caller, or no renderer from this package
+ *
+ * @example
+ * ```ts
+ * const renderer = injectEdgeRenderer();
+ * renderer.set('svg');
+ * ```
+ */
+export function injectEdgeRenderer(): WritableSignal<EdgeRendererName> {
+  const choice = inject(EdgeLayer).choiceOf?.(inject(EdgesState));
+  if (!choice) throw new Error('Wireloom: there is no edge renderer to choose here. Add provideCanvasEdgeLayer().');
+  return choice.current;
 }
 
 /**

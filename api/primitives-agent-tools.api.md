@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AgentAccess } from '@wireloom/kernel';
 import { AriaLabelConfig } from '@wireloom/kernel';
 import { ColorMode } from '@wireloom/kernel';
 import { ConnectHandle } from '@wireloom/kernel';
@@ -16,6 +17,7 @@ import { Dimensions } from '@wireloom/kernel';
 import { Edge } from '@wireloom/kernel';
 import { EdgeMarkerType } from '@wireloom/kernel';
 import { FitViewOptions } from '@wireloom/kernel';
+import { FlowToolIssue } from '@wireloom/kernel';
 import { FlowToolResult } from '@wireloom/kernel';
 import { HandleRef } from '@wireloom/kernel';
 import { InjectionToken } from '@angular/core';
@@ -41,7 +43,32 @@ import { XYPosition } from '@wireloom/kernel';
 import { ZIndexMode } from '@wireloom/kernel';
 
 // @public
+export const AGENT_CODE: InjectionToken<CompileAgentCode>;
+
+// @public
 export const AGENT_TOOL_OPTIONS: InjectionToken<AgentToolOptions>;
+
+// @public
+export interface AgentCode {
+    readonly code: string;
+}
+
+// @public
+export interface AgentFunction<Run> {
+    readonly description: string;
+    readonly run: Run;
+}
+
+// @public
+export interface AgentFunctions {
+    readonly beforeConnect?: Named<BeforeConnect>;
+    readonly beforeDelete?: Named<OnBeforeDelete>;
+    readonly beforeReconnect?: Named<BeforeReconnect>;
+    readonly isValidConnection?: Named<IsValidConnection>;
+    readonly nodeClass?: Named<(node: Node_2) => string>;
+    readonly nodeColor?: Named<(node: Node_2) => string>;
+    readonly nodeStrokeColor?: Named<(node: Node_2) => string>;
+}
 
 // @public
 export interface AgentProjection {
@@ -51,11 +78,29 @@ export interface AgentProjection {
 
 // @public
 export interface AgentToolOptions {
+    readonly access?: AgentAccess;
     readonly confirm?: (call: FlowToolCall) => MaybePromise<boolean>;
     readonly expose?: readonly string[];
+    readonly functions?: AgentFunctions;
     readonly prefix?: string;
     readonly project?: AgentProjection;
+    readonly types?: AgentTypes;
 }
+
+// @public
+export interface AgentType {
+    readonly data?: JsonSchema;
+    readonly description?: string;
+}
+
+// @public
+export interface AgentTypes {
+    readonly edges?: Readonly<Record<string, AgentType>>;
+    readonly nodes?: Readonly<Record<string, AgentType>>;
+}
+
+// @public
+export type CompileAgentCode = (body: string, names: readonly string[]) => (...values: unknown[]) => unknown;
 
 // @public
 export interface FlowToolCall {
@@ -85,6 +130,12 @@ export function injectFlowTools(): FlowTools;
 
 // @internal
 export function injectMoveOf(): (id: string, position: XYPosition) => readonly NodeChange[] | undefined;
+
+// @public
+export function injectTypeIssues(): TypeIssues;
+
+// @public
+export type TypeIssues = (kind: ElementKind, wanted: object, current?: Node_2 | Edge) => FlowToolIssue[];
 
 // @internal
 export interface UsableHandle extends ConnectHandle {

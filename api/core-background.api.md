@@ -17,6 +17,7 @@ export class Background {
     protected readonly dots: Signal<boolean>;
     readonly gap: InputSignalWithTransform<number | [number, number], string | number | [number, number] | undefined>;
     protected readonly geometry: Signal<PatternGeometry>;
+    protected readonly given: PartInputs<Background>;
     readonly id: InputSignal<string | undefined>;
     readonly lineWidth: InputSignalWithTransform<number, unknown>;
     readonly offset: InputSignalWithTransform<number | [number, number], string | number | [number, number] | undefined>;

@@ -6,6 +6,8 @@ import {
   getEdgeId,
   getElementsToRemove,
   isConnectionValid,
+  mergeLooks,
+  placeNodes,
   removeChange,
   updateChange,
   type Connection,
@@ -21,6 +23,7 @@ import {
   HandleRegistry,
   ID_FACTORY,
   NodesState,
+  toDeclarations,
   type FlowElements,
   type MaybePromise,
   type SkippedElement,
@@ -28,7 +31,6 @@ import {
 import { flowEnd } from './flow-end';
 import { handleOf } from './handle-of';
 import { injectMoveOf } from './move-of';
-import { placeNodes } from './place-nodes';
 
 /** A node as an agent adds it. */
 export type NewNode = Partial<Node>;
@@ -125,9 +127,25 @@ export class GraphEdit {
   private readonly end = flowEnd(this.transactions);
   private readonly handleSources = { nodes: this.nodes, options: this.options, handles: inject(HandleRegistry) };
 
+  /** Puts what an agent says about looks on what an element has, instead of in its place. */
+  private readonly changesLooks: boolean;
+
   private skipped: SkippedElement[] = [];
   /** What was written, before the interceptors and the application have seen it. */
   private written = { nodes: noIds(), edges: noIds() };
+
+  /** @param options - `changesLooks` for an agent, which names only the properties of a style that change */
+  constructor({ changesLooks = false }: { readonly changesLooks?: boolean } = {}) {
+    this.changesLooks = changesLooks;
+  }
+
+  private looksOf<Fields extends object>(kind: 'node' | 'edge', wanted: Fields, current?: Node | Edge): Fields {
+    if (!this.changesLooks) return wanted;
+    const merged = mergeLooks(kind, wanted, current, toDeclarations);
+    if (current) return merged;
+    // A new element has no field that is empty.
+    return Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== undefined)) as Fields;
+  }
 
   /**
    * Does it. An error in the code of the application is thrown before a promise is returned when nobody had to
@@ -341,7 +359,12 @@ export class GraphEdit {
     return Array.from(ordered, (node) => {
       const id = node.id ?? this.newNodeId(node, ids);
       ids.add(id);
-      return { ...node, id, position: node.position ?? positions.get(node) ?? { x: 0, y: 0 }, data: node.data ?? {} };
+      return {
+        ...this.looksOf('node', node),
+        id,
+        position: node.position ?? positions.get(node) ?? { x: 0, y: 0 },
+        data: node.data ?? {},
+      };
     });
   }
 
@@ -360,7 +383,7 @@ export class GraphEdit {
       return;
     }
     const changedData = data && differing(node.data, data);
-    const changed = differing(node, fields);
+    const changed = differing(node, this.looksOf('node', fields, node));
     if (changedData) this.transactions.commit({ nodeChanges: [dataChange(id, changedData)] });
     if (changed) this.transactions.commit({ nodeChanges: [updateChange<Node>(id, changed)] });
     const isChanged = Boolean(changedData ?? changed);
@@ -443,7 +466,7 @@ export class GraphEdit {
       // An edge of the guard is the edge. A connection only says where the edge of the agent goes.
       else if ('id' in made) accepted.push(made);
       else {
-        const edge = { ...input, ...made };
+        const edge = { ...this.looksOf('edge', input), ...made };
         accepted.push({ ...edge, id: input.id ?? this.idFactory?.('edge', edge) ?? getEdgeId(edge) });
       }
     };
@@ -473,7 +496,7 @@ export class GraphEdit {
       return;
     }
     const changedData = data && differing(edge.data ?? {}, data);
-    const changed = differing(edge, fields);
+    const changed = differing(edge, this.looksOf('edge', fields, edge));
     if (changedData) this.transactions.commit({ edgeChanges: [dataChange(id, changedData)] });
     if (changed) this.transactions.commit({ edgeChanges: [updateChange<Edge>(id, changed)] });
     if (changedData ?? changed) this.written.edges.update.add(id);

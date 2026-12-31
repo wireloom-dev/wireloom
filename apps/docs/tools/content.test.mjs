@@ -129,7 +129,7 @@ test('every export of every entry point is in the reference, with its words', as
   );
   assert.deepEqual(entries.map(({ id }) => `${id}.api.md`).sort(), written.sort());
   const libraries = entries.filter(({ id }) => /^(kernel|primitives|core)(-|$)/.test(id));
-  assert.equal(libraries.length, 14);
+  assert.equal(libraries.length, 16);
   for (const entry of libraries) assert.ok(entry.symbols.length > 0, entry.specifier);
   for (const entry of entries) {
     for (const symbol of entry.symbols) assert.ok(symbol.from || (symbol.doc && symbol.signature), symbol.name);

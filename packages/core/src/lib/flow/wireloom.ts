@@ -30,6 +30,7 @@ import { NodeRenderer } from '../nodes/node-renderer';
 import { Pane } from '../pane/pane';
 import { NodesSelection } from '../selection/nodes-selection';
 import { SelectionBox } from '../selection/selection-box';
+import { connectElementTypes } from '../types/connect-element-types';
 import { ConnectionLineRegistry } from '../types/connection-line-registry';
 import { EdgeTypeRegistry, NODE_TYPES, NodeTypeRegistry, type EdgeTypes, type NodeTypes } from '../types/type-registry';
 import { FlowRenderer } from '../viewport/flow-renderer';
@@ -328,8 +329,9 @@ export class Wireloom<N extends Node = Node, E extends Edge = Edge> implements O
     const provided = injectExtensions(NODE_TYPES);
     inject(NodeTypeRegistry).connect(computed(() => Object.assign({}, ...provided, this.nodeTypes()) as NodeTypes));
     inject(EdgeTypeRegistry).connect(this.edgeTypes);
-    inject(ConnectionLineRegistry).connect(this.connectionLineComponent);
     const destroyRef = inject(DestroyRef);
+    destroyRef.onDestroy(connectElementTypes());
+    inject(ConnectionLineRegistry).connect(this.connectionLineComponent);
     // The component has an input for each option that is only about looks, by the same name.
     destroyRef.onDestroy(inject(FlowOptions).connect(this));
     destroyRef.onDestroy(() => {

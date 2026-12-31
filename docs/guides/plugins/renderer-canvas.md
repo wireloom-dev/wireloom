@@ -35,6 +35,14 @@ So it is worth it from about 1,000 edges. In a flow with thousands of nodes the 
 
 The computer was a fast one (i9-10900KF, RTX 3080). Without a graphics card SVG can be the faster of the two, so measure there too. Take a difference of less than 20 % as none.
 
+## Change it while the flow runs
+
+`injectEdgeRenderer()` gives you a signal with what draws the edges now. Write `'svg'` or `'canvas'` to it, and with `provideWebglEdgeLayer()` also `'webgl'`:
+
+::sample plugins/renderer-canvas/renderer-switch.ts
+
+The option `renderer` says what a flow starts with. An agent with [full access](/guides/agents#full-access) can change it too.
+
 ## What stays in SVG
 
 An edge the canvas cannot draw exactly as the page does stays an SVG element, beside the others in one flow:

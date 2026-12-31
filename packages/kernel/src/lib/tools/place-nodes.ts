@@ -1,11 +1,5 @@
-import {
-  getNodeDimensions,
-  getUnionOfRects,
-  type Node,
-  type NodeOrigin,
-  type Rect,
-  type XYPosition,
-} from '@wireloom/kernel';
+import { getNodeDimensions, getUnionOfRects } from '../geometry/index.js';
+import type { Node, NodeOrigin, Rect, XYPosition } from '../model/index.js';
 
 /** What is assumed of a node nobody has measured. Larger than most, so that a guess leaves room. */
 const assumed = { width: 200, height: 100 };

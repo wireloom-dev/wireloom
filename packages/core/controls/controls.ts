@@ -11,6 +11,7 @@ import {
   output,
   type Signal,
 } from '@angular/core';
+import { injectPartInputs, type PartInputs } from '@wireloom/core';
 import type { FitViewOptions, PanelPosition } from '@wireloom/kernel';
 import {
   ElementRegistry,
@@ -54,7 +55,7 @@ export class WlControlsBefore {}
   selector: 'wl-controls',
   template: `
     <ng-content select="[wlControlsBefore]" />
-    @if (showZoom()) {
+    @if (given.showZoom()) {
       <button
         type="button"
         class="angular-flow__controls-button angular-flow__controls-zoomin"
@@ -78,7 +79,7 @@ export class WlControlsBefore {}
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 5"><path d="M0 0h32v4.2H0z" /></svg>
       </button>
     }
-    @if (showFitView()) {
+    @if (given.showFitView()) {
       <button
         type="button"
         class="angular-flow__controls-button angular-flow__controls-fitview"
@@ -94,7 +95,7 @@ export class WlControlsBefore {}
         </svg>
       </button>
     }
-    @if (showInteractive()) {
+    @if (given.showInteractive()) {
       <button
         type="button"
         class="angular-flow__controls-button angular-flow__controls-interactive"
@@ -116,11 +117,12 @@ export class WlControlsBefore {}
     // Without a role an element may not have a name.
     role: 'group',
     'data-testid': 'wl__controls',
-    '[attr.aria-label]': "ariaLabel() ?? messages()['controls.ariaLabel']",
+    '[attr.aria-label]': "given.ariaLabel() ?? messages()['controls.ariaLabel']",
     // No static class, which would take away the sides while the element hydrates; see `Panel`.
     '[class]': "'angular-flow__panel angular-flow__controls ' + sides()",
-    '[class.horizontal]': "orientation() === 'horizontal'",
-    '[class.vertical]': "orientation() === 'vertical'",
+    '[class.horizontal]': "given.orientation() === 'horizontal'",
+    '[class.vertical]': "given.orientation() === 'vertical'",
+    '[style.display]': "given.hidden?.() ? 'none' : null",
   },
 })
 export class Controls {
@@ -177,6 +179,8 @@ export class Controls {
   /** The flow was locked or unlocked with the button. */
   readonly interactiveChange = output<boolean>();
 
+  /** What it shows: the inputs, unless an agent has changed them. */
+  protected readonly given: PartInputs<Controls> = injectPartInputs('controls', this);
   private readonly commands = inject(FlowCommands);
   private readonly announcer = inject(FlowAnnouncer);
   private readonly viewport = inject(ViewportState).viewport;
@@ -196,7 +200,7 @@ export class Controls {
   protected readonly canSetInteractive = this.commands.canExecute('flow.setInteractive');
 
   /** The class of each side the element touches. */
-  protected readonly sides = computed(() => this.position().split('-').join(' '));
+  protected readonly sides = computed(() => this.given.position().split('-').join(' '));
 
   /** The icon of the lock button: closed when dragging, connecting and selecting are all off. */
   protected readonly lock = computed((): string =>

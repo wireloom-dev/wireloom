@@ -4,6 +4,7 @@ import {
   positionChange,
   removeChange,
   updateChange,
+  type AgentAccess,
   type Edge,
   type FlowProjection,
   type FlowToolIssue,
@@ -13,6 +14,7 @@ import {
   type XYPosition,
 } from '@wireloom/kernel';
 import { Refused, has, isObject, toPointer, type JsonObject } from './json';
+import type { TypeIssues } from '@wireloom/primitives/agent-tools';
 import { differenceOf, mergeElement, notShared, viewOf, type ElementKind } from './shared-elements';
 
 /** The diagram as an agent sees it. A list is missing when the application does not let agents read it. */
@@ -65,6 +67,8 @@ const ends = ['source', 'target', 'sourceHandle', 'targetHandle'] as const;
  * @param seen - the document the agent had, made of `elements`
  * @param wanted - the document the agent wants
  * @param projection - what an agent may see
+ * @param typeIssues - checks the types, and what their `data` holds
+ * @param access - how much the application trusts the agent
  * @throws Refused when the new document is not a diagram, or writes what the agent does not see
  */
 export function planState(
@@ -72,6 +76,8 @@ export function planState(
   seen: StateDocument,
   wanted: JsonValue,
   projection?: FlowProjection,
+  typeIssues?: TypeIssues,
+  access?: AgentAccess,
 ): StatePlan {
   if (!isObject(wanted)) throw new Refused([{ path: '', message: 'must be an object with `nodes` and `edges`' }]);
   const issues: FlowToolIssue[] = Object.keys(wanted)
@@ -105,7 +111,7 @@ export function planState(
         continue;
       }
       const edit = { kind, id, real, seen: isObject(view) ? view : undefined, wanted: value };
-      const after = mergeElement(edit, projection, issues) as Element | undefined;
+      const after = mergeElement(edit, projection, issues, typeIssues, access) as Element | undefined;
       if (!after) continue;
       if (real) changed.push([real, after]);
       else added.push(after);
@@ -119,7 +125,7 @@ export function planState(
   const moves: Move[] = [];
   const editNodes: FieldEdit[] = [];
   for (const [before, after] of nodePlan.changed) {
-    const { item, unset } = differenceOf('nodes', before, after);
+    const { item, unset } = differenceOf('nodes', before, after, access);
     const { position, parentId, data, ...fields } = item;
     const isOrphaned = unset.includes('parentId');
     if (position !== undefined || parentId !== undefined || isOrphaned) {
@@ -142,7 +148,7 @@ export function planState(
   const reconnect: { before: Edge; after: Edge }[] = [];
   const editEdges: FieldEdit[] = [];
   for (const [before, after] of edgePlan.changed) {
-    const { item, unset } = differenceOf('edges', before, after);
+    const { item, unset } = differenceOf('edges', before, after, access);
     const { data, ...fields } = item;
     // `null` and nothing are the same handle.
     const isElsewhere = ends.some((name) => (before[name] ?? null) !== (after[name] ?? null));

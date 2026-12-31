@@ -389,7 +389,11 @@ provideWireloom(
 | A2UI | an agent that answers with interface | `flowCatalog()`: a catalog with a `Flow` component for the A2UI renderer | `@wireloom/plugins/a2ui` |
 | anything else, and tests | your code | `injectFlowTools()` | `@wireloom/primitives/agent-tools` |
 
-The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set`, `viewport.get`. The name of a tool is the prefix and the command id with `_` for `.`, because some agents accept no dots.
+The built-in tools are the built-in commands (`viewport.*`, `selection.*`, `flow.setInteractive`) and the graph commands: `graph.describe`, `graph.getTypes`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set`, `viewport.get`. The name of a tool is the prefix and the command id with `_` for `.`, because some agents accept no dots.
+
+`withAgentSettings()` from `@wireloom/core/agent-settings` adds two more, `flow.getSettings` and `flow.setSettings`: an agent sets the options of the flow and adds, changes or hides the background, the minimap and the controls ([ADR-0037](../adr/0037-agents-and-the-canvas.md)). `injectAgentSettings()` hands what was set to the application.
+
+`access: 'full'` lets an agent set what a developer sets: any CSS, class names, HTML attributes, what a person may do with an element, every option that is not read once, and what draws the edges. It chooses one of the `functions` of the application by name ([ADR-0038](../adr/0038-full-access.md)). Only `withAgentCode()` from `@wireloom/primitives/agent-code` lets it write code of its own ([ADR-0039](../adr/0039-agent-code.md)).
 
 A command of your own becomes a tool by describing itself:
 

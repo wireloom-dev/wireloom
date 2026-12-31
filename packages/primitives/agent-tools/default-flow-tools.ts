@@ -8,7 +8,14 @@ import {
   untracked,
   type Signal,
 } from '@angular/core';
-import { toolRefusal, toolResult, type FlowToolRefusal, type FlowToolResult, type JsonValue } from '@wireloom/kernel';
+import {
+  toolRefusal,
+  toolResult,
+  type FlowToolIssue,
+  type FlowToolRefusal,
+  type FlowToolResult,
+  type JsonValue,
+} from '@wireloom/kernel';
 import {
   FlowCommands,
   FlowDiagnostics,
@@ -19,7 +26,7 @@ import {
   type FlowToolCallOptions,
   type SkippedElement,
 } from '@wireloom/primitives';
-import { forAgent, type AgentCommand } from './agent-command';
+import { forAgent, issuesForAgent, type AgentCommand } from './agent-command';
 import { AGENT_TOOL_OPTIONS } from './agent-tool-options';
 import { buildCatalogue, type CatalogueEntry } from './catalogue';
 import { endWithFlow, flowEnd, until } from './flow-end';
@@ -28,6 +35,9 @@ import { readInput } from './read-input';
 
 /** Set by Angular: `false` in a production build, where everything behind it is left out. */
 declare const ngDevMode: unknown;
+
+/** How many things one answer says are wrong. */
+const maxIssues = 20;
 
 /** What an edit left alone, when it left everything alone: it has `skipped`, and every other list is empty. */
 function nothingDone(result: JsonValue): readonly SkippedElement[] | undefined {
@@ -94,9 +104,10 @@ export class DefaultFlowTools extends FlowTools {
     const ends = [flowEnd(this.transactions), ...callEnds];
 
     const checked = readInput(tool.inputSchema, input);
-    if (!checked.ok) {
+    const wrong = checked.ok ? this.issuesOf(command, checked.value) : checked.issues;
+    if (!checked.ok || wrong.length > 0) {
       const message = 'The input does not match the input schema of the tool. Correct it and call again.';
-      return toolRefusal('invalid-input', message, checked.issues);
+      return toolRefusal('invalid-input', message, wrong);
     }
 
     const unavailable = this.unavailable(entry, ends);
@@ -174,6 +185,13 @@ export class DefaultFlowTools extends FlowTools {
     return !answer || (answer.value as unknown) === true
       ? undefined
       : toolRefusal('rejected', 'The user or the application did not allow the call. Nothing was changed.');
+  }
+
+  private issuesOf(command: AgentCommand, input: unknown): readonly FlowToolIssue[] {
+    const find = command[issuesForAgent];
+    // Of a flow that is gone nothing can be asked; the next step says that it is.
+    if (!find || this.destroyRef.destroyed) return [];
+    return runInInjectionContext(this.injector, () => find(input)).slice(0, maxIssues);
   }
 
   private execute(command: AgentCommand, input: unknown): unknown {

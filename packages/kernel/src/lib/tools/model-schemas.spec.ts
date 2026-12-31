@@ -400,16 +400,25 @@ describe('the helpers for tool authors', () => {
 
 it('the directory exports what the glossary and its additions name', () => {
   expect(Object.keys(barrel).sort()).toEqual([
+    'allowsMoreOf',
     'arrayOf',
     'defaultInputLimits',
     'describeFlow',
+    'fullLookIssues',
+    'graphInputIssues',
+    'lookIssues',
+    'lookSchemas',
+    'lookSchemasOf',
     'makeOptional',
+    'mergeLooks',
     'modelSchemas',
     'pickProperties',
+    'placeNodes',
     'projectEdge',
     'projectNode',
     'toolRefusal',
     'toolResult',
+    'typeIssues',
     'validateInput',
     'validateSchema',
   ]);

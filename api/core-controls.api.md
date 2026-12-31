@@ -74,6 +74,7 @@ export class Controls {
     protected readonly canZoomOut: Signal<boolean>;
     readonly fitView: OutputEmitterRef<void>;
     readonly fitViewOptions: InputSignal<FitViewOptions | undefined>;
+    protected readonly given: PartInputs<Controls>;
     protected readonly interactive: Signal<boolean>;
     readonly interactiveChange: OutputEmitterRef<boolean>;
     protected readonly lock: Signal<string>;

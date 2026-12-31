@@ -4,6 +4,7 @@
 
 ```ts
 
+import { AgentAccess } from '@wireloom/kernel';
 import { AngularCatalog } from '@a2ui/angular';
 import { AngularCatalogComponent } from '@a2ui/angular';
 import { AriaLabelConfig } from '@wireloom/kernel';
@@ -69,6 +70,7 @@ export interface FlowLayoutResult {
 
 // @public
 export interface FlowSettings {
+    readonly access?: AgentAccess;
     readonly ariaLabelConfig?: Partial<AriaLabelConfig>;
     readonly edgeTypes?: EdgeTypes;
     readonly layout?: FlowLayoutEngine;

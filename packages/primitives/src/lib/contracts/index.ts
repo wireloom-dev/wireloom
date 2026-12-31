@@ -3,6 +3,7 @@ export * from './directive-sources';
 export * from './edge-layer';
 export * from './edges-state';
 export * from './element-registry';
+export * from './element-types';
 export * from './fit-view-controller';
 export * from './flow-announcer';
 export * from './flow-clock';

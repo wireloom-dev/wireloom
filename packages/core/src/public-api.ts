@@ -21,5 +21,6 @@ export * from './lib/handle';
 export * from './lib/reconnect';
 export * from './lib/selection';
 export * from './lib/panel';
+export * from './lib/parts';
 export * from './lib/color-mode';
 export * from './lib/a11y';

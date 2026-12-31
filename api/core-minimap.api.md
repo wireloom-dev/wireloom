@@ -23,6 +23,7 @@ export class MiniMap<NodeType extends Node_2 = Node_2> {
     readonly ariaLabel: InputSignal<string | null | undefined>;
     readonly bgColor: InputSignal<string | undefined>;
     protected colorOfAll(value: MiniMapNodeValue<NodeType> | undefined): string | undefined;
+    protected readonly given: PartInputs<MiniMap<NodeType>>;
     readonly height: InputSignalWithTransform<number, unknown>;
     readonly inversePan: InputSignalWithTransform<boolean, unknown>;
     protected readonly label: Signal<string | null>;

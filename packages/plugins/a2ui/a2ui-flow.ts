@@ -26,7 +26,7 @@ import {
   type MoveEvent,
   type NodeTypes,
 } from '@wireloom/core';
-import type { AriaLabelConfig, Connection, Dimensions, Edge, Node, XYPosition } from '@wireloom/kernel';
+import type { AgentAccess, AriaLabelConfig, Connection, Dimensions, Edge, Node, XYPosition } from '@wireloom/kernel';
 import {
   defaultLimits,
   readGraph,
@@ -53,6 +53,14 @@ export interface FlowSettings {
   readonly nodeTypes?: NodeTypes;
   /** The edge types an agent may use besides the built-in ones, with what draws them. */
   readonly edgeTypes?: EdgeTypes;
+  /**
+   * How much an agent may say about how nodes and edges look. `full` is any CSS with addresses, class names, HTML
+   * attributes and what a person may do with an element, but no code. Use it only when you trust everything the agent
+   * reads.
+   *
+   * @default 'safe'
+   */
+  readonly access?: AgentAccess;
   /** How much an agent may send. */
   readonly limits?: AgentGraphLimits;
   /**
@@ -185,13 +193,14 @@ export class A2uiFlow {
       positions: this.positions(),
       settings: this.settings(),
     }),
-    computation: ({ settings: { nodeTypes = {}, edgeTypes = {}, limits }, ...sent }, before) =>
+    computation: ({ settings: { access, nodeTypes = {}, edgeTypes = {}, limits }, ...sent }, before) =>
       readGraph(
         sent,
         {
           nodeTypes: Object.keys(nodeTypes),
           edgeTypes: Object.keys(edgeTypes),
           limits: { ...defaultLimits, ...limits },
+          access,
         },
         before?.value,
       ),

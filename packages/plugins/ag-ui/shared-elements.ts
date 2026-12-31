@@ -1,9 +1,13 @@
 import {
+  fullLookIssues,
+  lookIssues,
+  lookSchemasOf,
   modelSchemas,
   pickProperties,
   projectEdge,
   projectNode,
   validateInput,
+  type AgentAccess,
   type Edge,
   type FlowProjection,
   type FlowToolIssue,
@@ -11,6 +15,7 @@ import {
   type JsonValue,
   type Node,
 } from '@wireloom/kernel';
+import type { TypeIssues } from '@wireloom/primitives/agent-tools';
 import { has, isObject, isSame, toPointer, type JsonObject } from './json';
 
 /*
@@ -42,18 +47,30 @@ function rulesOf(schema: JsonSchema, fields: readonly string[], required: readon
   return { fields, required, schema: { ...pickProperties(schema, fields), required, additionalProperties: true } };
 }
 
-export const rules: Readonly<Record<ElementKind, Rules>> = {
+const allRules = (access: AgentAccess): Readonly<Record<ElementKind, Rules>> => ({
   nodes: rulesOf(
     modelSchemas.Node,
-    ['position', 'parentId', 'width', 'height', 'sourcePosition', 'targetPosition', ...looks],
+    [
+      ...['position', 'parentId', 'width', 'height', 'sourcePosition', 'targetPosition'],
+      ...looks,
+      ...Object.keys(lookSchemasOf(access).node),
+    ],
     ['position'],
   ),
   edges: rulesOf(
     modelSchemas.Edge,
-    ['source', 'target', 'sourceHandle', 'targetHandle', 'label', 'animated', ...looks],
+    [
+      ...['source', 'target', 'sourceHandle', 'targetHandle', 'label', 'animated'],
+      ...looks,
+      ...Object.keys(lookSchemasOf(access).edge),
+    ],
     ['source', 'target'],
   ),
-};
+});
+const known = { safe: allRules('safe'), full: allRules('full') };
+
+/** What an agent may write, by how much the application trusts it. */
+export const rulesFor = (access: AgentAccess = 'safe'): Readonly<Record<ElementKind, Rules>> => known[access];
 
 /** What an agent sees of an element, and `undefined` when it does not even see the id. */
 export function viewOf(
@@ -69,6 +86,30 @@ const only = <Value = unknown>(element: object, names: readonly string[]): Recor
   Object.fromEntries(
     names.flatMap((name) => (has(element, name) ? [[name, Reflect.get(element, name) as Value]] : [])),
   );
+
+/** The parts of an object that are not as they were. */
+function changesOf(seen: JsonValue | undefined, wanted: JsonObject): Record<string, JsonValue> {
+  const before = isObject(seen) ? seen : {};
+  return Object.fromEntries(
+    Object.entries(wanted).flatMap(([name, value]) =>
+      value === undefined || (has(before, name) && isSame(before[name], value)) ? [] : [[name, value]],
+    ),
+  );
+}
+
+/**
+ * What the agent has changed about the looks. What the application has set itself is not checked: it may set more
+ * than an agent.
+ */
+function changedLooks(kind: 'node' | 'edge', seen: JsonObject, wanted: JsonObject, access?: AgentAccess): object {
+  const schemas = lookSchemasOf(access)[kind];
+  return Object.fromEntries(
+    Object.entries(changesOf(seen, only<JsonValue>(wanted, Object.keys(schemas)))).map(([name, value]) => {
+      const isStyle = typeof schemas[name]?.additionalProperties === 'object' && isObject(value);
+      return [name, isStyle ? changesOf(seen[name], value) : value];
+    }),
+  );
+}
 
 /** An element as it was seen by an agent, and as the agent wants it. */
 export interface ElementEdit {
@@ -86,13 +127,17 @@ export interface ElementEdit {
  * @param edit - the element before, and what the agent makes of it
  * @param projection - what an agent may see
  * @param issues - gets what is wrong. The result means nothing then
+ * @param typeIssues - checks the type and what its `data` holds
+ * @param access - how much the application trusts the agent
  */
 export function mergeElement(
   { kind, id, real, seen = {}, wanted }: ElementEdit,
   projection: FlowProjection | undefined,
   issues: FlowToolIssue[],
+  typeIssues: TypeIssues = () => [],
+  access?: AgentAccess,
 ): Element | undefined {
-  const { fields, required: needed, schema } = rules[kind];
+  const { fields, required: needed, schema } = rulesFor(access)[kind];
   const before = issues.length;
   const report = (path: readonly (string | number)[], message: string): void => {
     issues.push({ path: toPointer(kind, id, ...path), message });
@@ -109,6 +154,21 @@ export function mergeElement(
     issues.push(...checked.issues.map(({ path, message }) => ({ path: toPointer(kind, id) + path, message })));
   }
   if (issues.length > before) return undefined;
+
+  const { type, data } = changesOf(seen, wanted);
+  const one = kind === 'nodes' ? 'node' : 'edge';
+  const found = [
+    ...(access === 'full' ? fullLookIssues : lookIssues)(one, changedLooks(one, seen, wanted, access)),
+    ...typeIssues(
+      kind,
+      { ...(type !== undefined && { type }), ...(isObject(data) && { data: changesOf(seen['data'], data) }) },
+      real,
+    ),
+  ];
+  if (found.length > 0) {
+    issues.push(...found.map(({ path, message }) => ({ path: toPointer(kind, id) + path, message })));
+    return undefined;
+  }
 
   /** What was written, to be looked for in what the agent will see. */
   const written: { readonly path: readonly string[]; readonly value: JsonValue }[] = [];
@@ -181,10 +241,11 @@ export function differenceOf(
   kind: ElementKind,
   before: Element,
   after: Element,
+  access?: AgentAccess,
 ): { readonly item: Record<string, unknown>; readonly unset: string[] } {
   const item: Record<string, unknown> = {};
   const unset: string[] = [];
-  for (const name of rules[kind].fields) {
+  for (const name of rulesFor(access)[kind].fields) {
     const [was, is] = [Reflect.get(before, name) as unknown, Reflect.get(after, name) as unknown];
     if (was === is) continue;
     if (is === undefined) unset.push(name);

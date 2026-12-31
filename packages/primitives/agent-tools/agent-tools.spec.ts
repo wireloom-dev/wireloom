@@ -74,11 +74,11 @@ describe('the commands of the library', () => {
     const ids = setup()
       .commands.list()
       .map(({ id }) => id);
-    const added = graphCommands.map(({ id }) => id);
+    const added = graphCommands().map(({ id }) => id);
     expect([...builtInTools.keys(), ...added].sort()).toEqual([...ids].sort());
   });
 
-  it.each([...builtInTools.keys(), ...graphCommands.map(({ id }) => id)])('%s is described for an agent', (id) => {
+  it.each([...builtInTools.keys(), ...graphCommands().map(({ id }) => id)])('%s is described for an agent', (id) => {
     const { find, problems } = setup();
     const { title, tool } = find(id) ?? {};
     expect(title).toBeTruthy();
@@ -96,11 +96,13 @@ describe('the commands of the library', () => {
       commands.list().flatMap(({ id, tool }) => (tool?.[flag] ? [id] : []));
     const texts = ['graph.describe', 'graph.getNodes', 'graph.getEdges', 'graph.find', 'selection.get'];
     expect(having('untrustedContent')).toEqual(texts);
-    expect(having('readOnly')).toEqual([...texts, 'viewport.get']);
+    expect(having('readOnly')).toEqual(['graph.describe', 'graph.getTypes', ...texts.slice(1), 'viewport.get']);
     expect(having('consequential').sort()).toEqual([
       'flow.setInteractive',
       'graph.patch',
       'graph.remove',
+      'graph.updateEdges',
+      'graph.updateNodes',
       'selection.delete',
     ]);
   });

@@ -1,8 +1,15 @@
 import {
+  fullLookIssues,
+  lookIssues,
+  lookSchemasOf,
   validateInput,
+  type AgentAccess,
+  type Edge,
   type FlowToolIssue,
   type InputLimits,
   type JsonSchema,
+  type Node,
+  type Position,
   type XYPosition,
 } from '@wireloom/kernel';
 import { compact, isSame } from './plain';
@@ -28,8 +35,28 @@ export interface AgentGraphLimits {
   readonly edges?: number;
 }
 
+/** What an agent with full access may say of a node besides. */
+type FullNodeLooks = Readonly<
+  Pick<
+    Node,
+    | 'draggable'
+    | 'connectable'
+    | 'selectable'
+    | 'deletable'
+    | 'focusable'
+    | 'dragHandle'
+    | 'extent'
+    | 'expandParent'
+    | 'origin'
+    | 'handles'
+    | 'class'
+    | 'ariaRole'
+    | 'domAttributes'
+  >
+>;
+
 /** A node as an agent sends it. */
-export interface AgentNode {
+export interface AgentNode extends FullNodeLooks {
   readonly id: string;
   readonly label?: string;
   /** One of the types the application allows. Left out for any other, so that the default node is drawn. */
@@ -41,10 +68,29 @@ export interface AgentNode {
   /** The component of the surface that is its content. */
   readonly slot?: string;
   readonly data?: Readonly<Record<string, unknown>>;
+  /** The side its edges start at. */
+  readonly sourcePosition?: Position;
+  /** The side its edges end at. */
+  readonly targetPosition?: Position;
+  readonly style?: Node['style'];
 }
 
+/** How an edge looks, as far as an agent may say it. */
+type EdgeLooks = Pick<
+  Edge,
+  | 'style'
+  | 'labelStyle'
+  | 'labelShowBg'
+  | 'labelBgStyle'
+  | 'labelBgPadding'
+  | 'labelBgBorderRadius'
+  | 'pathOptions'
+  | 'markerStart'
+  | 'markerEnd'
+>;
+
 /** An edge as an agent sends it. */
-export interface AgentEdge {
+export interface AgentEdge extends Omit<EdgeLooks, 'markerEnd'> {
   readonly id: string;
   readonly source: string;
   readonly target: string;
@@ -54,6 +100,8 @@ export interface AgentEdge {
   /** A built-in type or one the application allows. */
   readonly type?: string;
   readonly animated?: boolean;
+  /** Its arrow head; `null` for none. Left out, it has the one of every edge. */
+  readonly markerEnd?: EdgeLooks['markerEnd'] | null;
 }
 
 /** The diagram of an agent, as far as it can be drawn. */
@@ -79,6 +127,8 @@ export interface AgentGraphRules {
   readonly nodeTypes: readonly string[];
   readonly edgeTypes: readonly string[];
   readonly limits: Required<AgentGraphLimits>;
+  /** How much the application trusts the agent. */
+  readonly access?: AgentAccess | undefined;
 }
 
 export const defaultLimits: Required<AgentGraphLimits> = { nodes: 500, edges: 1000 };
@@ -98,6 +148,8 @@ const label: JsonSchema = { type: ['string', 'number'] };
 const coordinate: JsonSchema = { type: 'number', minimum: -1_000_000, maximum: 1_000_000 };
 const size: JsonSchema = { type: 'number', minimum: 1, maximum: 10_000 };
 
+const side: JsonSchema = { type: 'string', enum: ['top', 'right', 'bottom', 'left'] };
+
 const nodeSchema: JsonSchema = {
   type: 'object',
   properties: {
@@ -109,6 +161,8 @@ const nodeSchema: JsonSchema = {
     width: size,
     height: size,
     slot: name,
+    sourcePosition: side,
+    targetPosition: side,
     data: { type: 'object', additionalProperties: true },
   },
   required: ['id'],
@@ -186,7 +240,42 @@ class Problems {
   }
 }
 
+const withoutNull = (fields: Fields): Fields =>
+  Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== null));
+
+/** A name as it is in the path of an issue. */
+const escape = (part: string): string => part.replaceAll('~', '~0').replaceAll('/', '~1');
+
 const describe = ({ path, message }: FlowToolIssue): string => (path ? `${path.slice(1, 80)} ${message}` : message);
+
+/**
+ * How an element looks. What is wrong with it is left out and told, and the element is drawn without it: a colour that
+ * is misspelled is no reason to lose a node.
+ */
+function looksOf(
+  kind: 'node' | 'edge',
+  element: Fields,
+  access: AgentAccess | undefined,
+  tell: (message: string) => void,
+): Fields {
+  const schemas = lookSchemasOf(access)[kind];
+  const issues = (access === 'full' ? fullLookIssues : lookIssues)(kind, element);
+  if (issues.length > 0) tell(issues.map(describe).join(', '));
+  /** Whether something is wrong at a place or inside of it. */
+  const isWrong = (at: string): boolean => issues.some(({ path }) => path === at || path.startsWith(`${at}/`));
+  return Object.fromEntries(
+    Object.keys(schemas).flatMap((field): [string, unknown][] => {
+      const value = element[field];
+      if (value === undefined || issues.some(({ path }) => path === `/${field}`)) return [];
+      if (!isObject(value) || Array.isArray(value)) return isWrong(`/${field}`) ? [] : [[field, value]];
+      const parts = Object.entries(value).filter(([part]) => !isWrong(`/${field}/${escape(part)}`));
+      // An arrow head without its form is none.
+      const isStyle = typeof schemas[field]?.additionalProperties === 'object';
+      const isWhole = isStyle || parts.length === Object.keys(value).length;
+      return isWhole ? [[field, Object.fromEntries(parts.filter(([, part]) => part !== null))]] : [];
+    }),
+  );
+}
 
 /** The same element as before when it says the same, so that what has not changed can be told by its identity. */
 function keep<Value>(before: ReadonlyMap<string, Value> | undefined, key: string, next: Value): Value {
@@ -223,7 +312,7 @@ function readPlaces(value: unknown, most: number): ReadonlyMap<string, XYPositio
  * @param before - what was read the last time. An element that says the same is the same object again
  */
 export function readGraph(input: AgentGraphInput, rules: AgentGraphRules, before?: AgentGraph): AgentGraph {
-  const { limits: most, nodeTypes, edgeTypes } = rules;
+  const { access, limits: most, nodeTypes, edgeTypes } = rules;
   const nodeEntries = entriesOf(input.nodes, most.nodes);
   if (!nodeEntries) return refuse('nodes', most.nodes);
   const edgeEntries = entriesOf(input.edges, most.edges);
@@ -256,6 +345,13 @@ export function readGraph(input: AgentGraphInput, rules: AgentGraphRules, before
       height: node['height'] as number | undefined,
       slot: node['slot'] ? (node['slot'] as string) : undefined,
       data: node['data'] as AgentNode['data'],
+      sourcePosition: node['sourcePosition'] as Position | undefined,
+      targetPosition: node['targetPosition'] as Position | undefined,
+      ...withoutNull(
+        looksOf('node', node, access, (message) => {
+          problems.add('nodes', key, message);
+        }),
+      ),
     });
     nodes.set(nodeId, keep(before?.nodes, nodeId, next));
   }
@@ -285,6 +381,11 @@ export function readGraph(input: AgentGraphInput, rules: AgentGraphRules, before
       continue;
     }
     const { type } = edge;
+    const wanted = looksOf('edge', edge, access, (message) => {
+      problems.add('edges', key, message);
+    });
+    // Only the arrow head at the end is there without being asked for, so only there `null` says something.
+    const looks = { ...withoutNull(wanted), ...(wanted['markerEnd'] === null && { markerEnd: null }) };
     const isKnown = builtInEdges.includes(type as string) || edgeTypes.includes(type as string);
     const next = compact<AgentEdge>({
       id: edgeId,
@@ -295,6 +396,7 @@ export function readGraph(input: AgentGraphInput, rules: AgentGraphRules, before
       label: shorten(text(edge['label'])),
       type: isKnown ? (type as string) : undefined,
       animated: edge['animated'] as boolean | undefined,
+      ...looks,
     });
     edges.set(edgeId, keep(before?.edges, edgeId, next));
   }

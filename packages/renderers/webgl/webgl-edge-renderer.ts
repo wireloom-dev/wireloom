@@ -84,7 +84,9 @@ export class WebglEdgeRenderer extends CanvasEdgeRenderer {
     const x = view.x * view.dpr;
     const y = view.y * view.dpr;
     const dashOffset = this.dashOffset();
-    if (!this.picture.draw(this.data, { width, height, scale, x, y, dashOffset })) {
+    const isAsked = this.host.usesWebgl();
+    if (!isAsked) this.picture.end();
+    if (!isAsked || !this.picture.draw(this.data, { width, height, scale, x, y, dashOffset })) {
       if (!this.strokes) {
         // What the canvas needs to know of each edge. From now on it is kept up to date as well.
         this.strokes = true;

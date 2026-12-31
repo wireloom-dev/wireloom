@@ -27,7 +27,13 @@ export type AddEdgeOptions = {
 };
 
 // @public
+export type AgentAccess = 'safe' | 'full';
+
+// @public
 export type Align = 'center' | 'start' | 'end';
+
+// @public
+export const allowsMoreOf: (changes?: readonly object[]) => boolean;
 
 // @public
 export function applyChangesToMap<N extends NodeBase>(entities: Map<string, N>, changes: Iterable<NodeChange<N>>): void;
@@ -552,6 +558,13 @@ export const defaults: {
 };
 
 // @public
+export interface DescribedType {
+    readonly data?: JsonSchema;
+    readonly description?: string;
+    readonly type: string;
+}
+
+// @public
 export function describeFlow(document: Readonly<{
     nodes: readonly Node_2[];
     edges: readonly Edge[];
@@ -933,6 +946,9 @@ export type FlowToolSuccess<Result = unknown> = Readonly<{
 }>;
 
 // @public
+export function fullLookIssues(kind: 'node' | 'edge', element: object): FlowToolIssue[];
+
+// @public
 export function getAncestorIds(id: string, lookup: ReadonlyMap<string, HierarchyNode>): string[];
 
 // @public
@@ -1168,6 +1184,17 @@ export function getViewportForBounds(bounds: Readonly<Rect>, width: number, heig
 
 // @public
 export function getViewportForCenter(point: Readonly<XYPosition>, zoom: number, size: Readonly<Dimensions>): Viewport;
+
+// @public
+export interface GraphInputContext {
+    readonly access?: AgentAccess | undefined;
+    readonly find: (kind: Kind, id: string) => Node_2 | Edge | undefined;
+    readonly isNew: boolean;
+    readonly types: (kind: Kind) => readonly DescribedType[] | undefined;
+}
+
+// @public
+export function graphInputIssues(input: object, input2: GraphInputContext): FlowToolIssue[];
 
 // @public
 export type GraphIssue = Readonly<{
@@ -1407,6 +1434,15 @@ export class LinearIndex<T> implements SpatialIndex<T> {
 }
 
 // @public
+export function lookIssues(kind: 'node' | 'edge', element: object): FlowToolIssue[];
+
+// @public
+export const lookSchemas: Readonly<Record<'node' | 'edge', Readonly<Record<string, JsonSchema>>>>;
+
+// @public
+export const lookSchemasOf: (access?: AgentAccess) => LookSchemas;
+
+// @public
 export function makeOptional(schema: JsonSchema, names?: readonly string[]): JsonSchema;
 
 // @public
@@ -1448,6 +1484,9 @@ export type Marquee = Readonly<{
 
 // @public
 export const matchKeyCode: (parsed: ParsedKeyCode, pressed: readonly PressedKey[], exact: boolean) => boolean;
+
+// @public
+export function mergeLooks<Fields extends object>(kind: 'node' | 'edge', wanted: Fields, current: Node_2 | Edge | undefined, parse: (style: string) => object): Fields;
 
 // @public
 export function mergeTransactions<N extends Node_2 = Node_2, E extends Edge = Edge>(transactions: readonly [CommittedTransaction<N, E>, ...CommittedTransaction<N, E>[]]): CommittedTransaction<N, E>;
@@ -1838,6 +1877,9 @@ export function pickProperties(schema: JsonSchema, names: readonly string[]): Js
 
 // @public
 export function placeAt(viewport: Viewport, zoom: number, screen: Readonly<XYPosition>, flow: Readonly<XYPosition>): Viewport;
+
+// @public
+export function placeNodes(nodes: readonly Omit<Placed, 'position'>[], others: readonly Placed[], nodeOrigin: NodeOrigin): XYPosition[];
 
 // @public
 export type PointerSample = SampleBase & Readonly<{
@@ -2371,6 +2413,9 @@ export type Transform = [number, number, number];
 
 // @public
 export function translateBy(viewport: Viewport, delta: Readonly<XYPosition>, constraints: ViewportConstraints): Viewport;
+
+// @public
+export function typeIssues(types: readonly DescribedType[], wanted: object, current?: Pick<Node_2 | Edge, 'type' | 'data'>): FlowToolIssue[];
 
 // @public
 export type UpdateChange<NodeOrEdge> = {

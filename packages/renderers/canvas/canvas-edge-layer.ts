@@ -1,5 +1,12 @@
 import type { Edge } from '@wireloom/kernel';
-import { EdgeLayer, type EdgeRenderer, type EdgesState, type Unregister } from '@wireloom/primitives';
+import {
+  EdgeLayer,
+  type EdgeRenderer,
+  type EdgeRendererChoice,
+  type EdgeRendererName,
+  type EdgesState,
+  type Unregister,
+} from '@wireloom/primitives';
 import type { CanvasEdgeLayerOptions } from './canvas-edge-layer-options';
 import { CanvasEdgeRenderer } from './canvas-edge-renderer';
 import type { CanvasFlow } from './canvas-flow';
@@ -7,6 +14,8 @@ import type { CanvasFlow } from './canvas-flow';
 /** Draws the edges of every flow that finds it, each on a canvas of its own. */
 export class CanvasEdgeLayer extends EdgeLayer {
   private readonly flows = new Map<EdgesState, CanvasFlow>();
+  /** What can draw edges here, the fastest at the end. */
+  readonly renderers: readonly EdgeRendererName[] = ['svg', 'canvas'];
 
   constructor(
     /** What the application asked for. */
@@ -31,6 +40,11 @@ export class CanvasEdgeLayer extends EdgeLayer {
   /** The flow these edges are of. */
   flowOf(edges: EdgesState): CanvasFlow | undefined {
     return this.flows.get(edges);
+  }
+
+  /** What draws the edges of a flow, and what else could. */
+  override choiceOf(edges: EdgesState): EdgeRendererChoice | undefined {
+    return this.flows.get(edges)?.choice;
   }
 
   /** Whether the flow of an edge draws it here. All others are SVG. */

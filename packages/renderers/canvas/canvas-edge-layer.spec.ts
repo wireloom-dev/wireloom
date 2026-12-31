@@ -1,5 +1,6 @@
-import { Component, signal, type Provider, type Type } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { Component, runInInjectionContext, signal, type Provider, type Type } from '@angular/core';
+import { TestBed, type ComponentFixture } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import {
   EdgeLayer,
   Wireloom,
@@ -15,7 +16,7 @@ import { provideWireloomTesting } from '@wireloom/primitives/testing';
 import { CanvasPage, node, openPage } from './canvas-page.test-d';
 import { CanvasEdgeLayer } from './canvas-edge-layer';
 import { fakeCanvas } from './fake-context.test-d';
-import { provideCanvasEdgeLayer } from './public-api';
+import { injectEdgeRenderer, provideCanvasEdgeLayer } from './public-api';
 
 const line = (id: string, source: string, target: string, more: Partial<Edge> = {}): Edge => ({
   id,
@@ -160,6 +161,49 @@ describe('edges that a selection raises', () => {
     select(page, 'c');
     await flow.settle();
     expect(new Set(asked.mock.calls.map(([id]) => id)).size).toBeLessThan(200);
+  });
+});
+
+describe('the choice of a renderer', () => {
+  const rendererIn = ({ debugElement }: ComponentFixture<unknown>) =>
+    runInInjectionContext(debugElement.query(By.directive(Wireloom)).injector, injectEdgeRenderer);
+
+  it('is changed while the flow runs, and an edge is never drawn twice', async () => {
+    fakeCanvas();
+    const { fixture, flow, root } = await openPage(graph, provideCanvasEdgeLayer({ levelOfDetail: { below: 2 } }));
+    const { edges, edgeLayer, commands } = flow.runtime;
+    const renderer = rendererIn(fixture);
+    const focus = commands.canExecute('canvas-edges.focus');
+    const isPicture = () => root.querySelector<HTMLElement>('.angular-flow__node')?.style.visibility === 'hidden';
+    expect(edgeLayer.choiceOf?.(edges)).toEqual({ available: ['svg', 'canvas'], current: renderer });
+    expect([renderer(), svgIds(root), focus()]).toEqual(['canvas', [], true]);
+    const wasPicture = isPicture();
+
+    renderer.set('svg');
+    await flow.settle();
+    expect([svgIds(root), focus(), isPicture()]).toEqual([['ab', 'bc'], false, false]);
+    // For the export, which waits for the edges that are not on the canvas.
+    expect(edges.list().some((edge) => edgeLayer.draws(edge))).toBe(false);
+
+    renderer.set('canvas');
+    await flow.settle();
+    expect([svgIds(root), focus(), isPicture()]).toEqual([[], true, wasPicture]);
+  });
+
+  it('begins with SVG when the application says so, and makes no canvas for it', async () => {
+    fakeCanvas();
+    const { fixture, flow, root } = await openPage(graph, provideCanvasEdgeLayer({ renderer: 'svg' }));
+    expect(svgIds(root)).toEqual(['ab', 'bc']);
+    expect(root.querySelector('canvas')).toBeNull();
+    rendererIn(fixture).set('canvas');
+    await flow.settle();
+    expect(svgIds(root)).toEqual([]);
+    expect(root.querySelector('canvas')).not.toBeNull();
+  });
+
+  it('is there only with a renderer of this package', async () => {
+    const { fixture } = await openPage(graph);
+    expect(() => rendererIn(fixture)).toThrow('provideCanvasEdgeLayer');
   });
 });
 

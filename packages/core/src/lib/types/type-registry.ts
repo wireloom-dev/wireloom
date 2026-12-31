@@ -50,6 +50,11 @@ abstract class TypeRegistry {
   /** Has another value when a type may be drawn by something else. */
   readonly epoch: Signal<unknown> = computed(() => [this.byName(), this.components()?.()]);
 
+  /** The names of the types the application draws. */
+  readonly names: Signal<readonly string[]> = computed(() => [
+    ...new Set([...Object.keys(this.components()?.() ?? {}), ...this.byName().keys()]),
+  ]);
+
   /**
    * What draws a type.
    *

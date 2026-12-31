@@ -510,6 +510,25 @@ describe('everything else is as on the canvas', () => {
     expect(root.querySelector('canvas')).toBeNull();
   });
 
+  it('the renderer is changed while the flow runs, and the edges are always there once', async () => {
+    const { root, flow, settle, isThere, svgIds } = await open(asItIs);
+    const choice = flow.runtime.edgeLayer.choiceOf?.(flow.runtime.edges);
+    if (!choice) throw new Error('The layer has a choice.');
+    expect([choice.available, choice.current()]).toEqual([['svg', 'canvas', 'webgl'], 'webgl']);
+    const show = async (name: 'svg' | 'canvas' | 'webgl') => {
+      choice.current.set(name);
+      await settle();
+      await flow.advance(16);
+      return [svgIds().length, isWebgl(root), isThere(onPlain), isThere(onOther)];
+    };
+    expect(await show('canvas')).toEqual([0, false, true, true]);
+    expect(await show('webgl')).toEqual([0, true, true, true]);
+    expect((await show('svg')).slice(0, 1)).toEqual([2]);
+    expect([isThere(onPlain), isThere(onOther)]).toEqual([false, false]);
+    expect(await show('webgl')).toEqual([0, true, true, true]);
+    expect(await show('canvas')).toEqual([0, false, true, true]);
+  });
+
   it('the canvas goes with the last edge and comes with the next', async () => {
     const { page, settle, root, isThere } = await open(asItIs);
     page.edges.set([]);

@@ -84,9 +84,10 @@ Abstract classes in the primitives package, used as injection tokens. One instan
 | `FitViewController` | Fit view, initially and on demand. |
 | `NodeIntersections` | Which nodes overlap a node or a rectangle. |
 | `FlowDeletion` | `deleteElements`: what goes with a deleted element, the guard, one transaction. |
+| `ElementTypes` | Which types of nodes and edges something draws. The kit says it; without the kit nobody knows. `ElementType` is one, `ElementTypeLists` what `connect()` takes. |
 | `DirectiveSources` | The nodes and edges that `wlNode` and `wlEdge` define in a template. |
 | `PortalRegistry` | Templates rendered in another layer. |
-| `EdgeLayer` | The renderer seam for edges: SVG by default, Canvas or WebGL as extensions. |
+| `EdgeLayer` | The renderer seam for edges: SVG by default, Canvas or WebGL as extensions. `choiceOf(edges)`, when a layer has it, is what a flow can be drawn with (`EdgeRendererChoice`), by name (`EdgeRendererName`: `svg`, `canvas`, `webgl`). |
 | `provideEdgeLayer(create)` | Provides an `EdgeLayer` for the flows below. A renderer package wraps it, as `provideCanvasEdgeLayer()` does. |
 | `FlowAnnouncer` | What is spoken to assistive technology. |
 | `FlowDiagnostics` | Error codes, development checks, the debug log. |
@@ -183,7 +184,9 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 | `withMessages({ … })` | Labels and announcements. |
 | `withSpatialIndex(factory)` | The spatial index implementation. |
 | `withClock(clock)` | The clock. |
-| `withAgentTools({ expose, project, confirm, prefix })` from `@wireloom/primitives/agent-tools` | The tool catalogue for agents. Off until provided. |
+| `withAgentTools({ expose, project, confirm, types, access, functions, prefix })` from `@wireloom/primitives/agent-tools` | The tool catalogue for agents. Off until provided. |
+| `withAgentCode({ compile })` from `@wireloom/primitives/agent-code` | Lets an agent write JavaScript: the command `flow.runCode`, and `{ code }` where a setting is a function. Off until provided, also with full access ([ADR-0039](../adr/0039-agent-code.md)). |
+| `withAgentSettings()` from `@wireloom/core/agent-settings` | The commands `flow.getSettings` and `flow.setSettings`: an agent sets up the canvas. Off until provided. |
 | `withWebMcp(options)` from `@wireloom/primitives/webmcp` | Registration of the catalogue with the browser (WebMCP). |
 
 **guard**: a function that answers "may the user do this?" before a transaction is built. `canConnect` is upstream's `isValidConnection`; the `before*` guards may rewrite, veto and be asynchronous. Guards run in the injection context of the flow.
@@ -284,7 +287,8 @@ Only the kit writes `angular-flow__*` classes (as upstream writes `react-flow__*
 
 | Name | Meaning |
 |---|---|
-| `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `labelFontSize`, `levelOfDetail`, `messages`. |
+| `provideCanvasEdgeLayer()`, `CanvasEdgeLayerOptions` | Draws the edges of a flow on a canvas. Options `renderer`, `labelFontSize`, `levelOfDetail`, `messages`. |
+| `injectEdgeRenderer()` from `@wireloom/renderers/canvas` | The signal with what draws the edges of a flow; writing to it changes it while the flow runs. |
 | `NodeLevelOfDetail` | Below which zoom nodes are pictures on the canvas and have no element, and the text on a picture: `below`, `label`. |
 | `CanvasEdgeLayerMessages` | The texts of the tab stop in front of the edges on the canvas. |
 | `provideWebglEdgeLayer()` | Draws the lines and markers of the edges with WebGL2, and everything else as `provideCanvasEdgeLayer()`, with its options. The canvas draws the lines too while there is no WebGL2. |
@@ -354,7 +358,7 @@ Exported by `@wireloom/primitives/testing`, and by `@wireloom/core/testing`, whi
 
 ## Commands
 
-`viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch` (add, update and remove in one step), `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`, `edgePoint.add`, `edgePoint.move`, `edgePoint.remove`, `edgePoint.focus`, `dnd.insert`.
+`viewport.zoomIn`, `viewport.zoomOut`, `viewport.zoomTo`, `viewport.panBy`, `viewport.set`, `viewport.fitView`, `selection.selectAll`, `selection.clear`, `selection.delete`, `selection.move`, `connection.cancel`, `flow.setInteractive`. For reading and editing the graph (WP-195): `graph.describe`, `graph.getTypes`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch` (add, update and remove in one step), `selection.get`, `selection.set`, `viewport.get`. Extensions add their own under their own prefix: `history.undo`, `history.redo`, `clipboard.copy`, `clipboard.cut`, `clipboard.paste`, `clipboard.duplicate`, `group.create`, `group.dissolve`, `group.collapse`, `group.expand`, `edgePoint.add`, `edgePoint.move`, `edgePoint.remove`, `edgePoint.focus`, `dnd.insert`.
 
 ## Agents
 
@@ -371,6 +375,12 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | **result**, **refusal** | The two answers of a call. A refusal is `{ ok: false, error: { code, message, issues } }` with the code `invalid-input`, `unknown-tool`, `unavailable`, `rejected` or `failed`. A call never throws. |
 | **projection** | The `project` option: the function every node and edge passes through before an agent sees it. |
 | **confirmation** | The `confirm` option: the function asked before a consequential command runs for an agent. |
+| **looks** | What an agent may say about how a node or an edge is drawn: a style of harmless properties, arrow heads, the background of a label. `lookSchemas` describes it, `lookIssues(kind, element)` checks it, `mergeLooks()` puts it on what an element has, and `graphInputIssues(input, context)` checks the whole input of a tool ([ADR-0036](../adr/0036-agents-and-looks.md)). |
+| **described type** | The `types` option (`AgentTypes`, `AgentType`): what an agent is told about a node or edge type, and the schema its `data` is checked against by `typeIssues(types, wanted, current)`. Read with `graph.getTypes`. |
+| **agent settings** | What an agent has set of the canvas on top of the template (`AgentSettings`): options, backgrounds, minimap and controls. Plain data, no part of the document and of undo ([ADR-0037](../adr/0037-agents-and-the-canvas.md)). |
+| **full access** | What `withAgentTools({ access: 'full' })` gives an agent (`AgentAccess`): everything a developer sets, without code. `lookSchemasOf(access)` and `fullLookIssues(kind, element)` are its rules, and `allowsMoreOf(changes)` says whether a change lets a person do more ([ADR-0038](../adr/0038-full-access.md)). |
+| **named function** | A function of the application that an agent chooses by name (`AgentFunction`, `AgentFunctions`). It needs no `withAgentCode()`. |
+| **agent code** | A function an agent has written (`AgentCode`, `{ code }`). `CompileAgentCode` makes a function of it, from the token `AGENT_CODE`. |
 | **adapter** | The translation of the catalogue to one protocol. It holds no flow logic and no validation. |
 | `validateInput(schema, value)`, `describeFlow(document, options)`, the model schemas | The pure half, in the kernel directory `tools`: validation against the supported subset of JSON Schema, the compact description of a flow, and the data model as JSON Schema. |
 | `modelSchemas` | The data model as JSON Schema, by type name: `modelSchemas.Node`. |
@@ -401,6 +411,8 @@ The decision is [ADR-0017](../adr/0017-agent-tools.md); the protocols are descri
 | `injectConnection(selector?)`, `injectOnSelectionChange(handler)`, `injectInteraction()` | What the user is doing. |
 | `injectKeyPress(keyCode, options)`, `injectFlowCommands()` | Keys and commands. |
 | `injectFlowTools()` from `@wireloom/primitives/agent-tools` | The tool catalogue and `call()`: what an agent may do, usable from application code and tests. |
+| `injectAgentSettings()` from `@wireloom/core/agent-settings` | What an agent has set of the canvas, to save it, restore it or take it back. |
+| `injectPartInputs()`, `PART_INPUTS`, `CanvasPart` | The values the background, the minimap and the controls show: their inputs, unless a feature gives others. `@internal`: for the kit, not for applications. |
 | `toDeclarations()`, `Declarations` | A `style` of data as CSS names with units. `@internal`: for the kit, not for applications. |
 | `handleOf()`, `injectMoveOf()` from `@wireloom/primitives/agent-tools` | The rules for an edit of an agent: which handle an edge gets, and how far a node moves. `@internal`: for `@wireloom/plugins/ag-ui`, not for applications. |
 | `injectFlowEvent(name, handler)`, `injectChangeInterceptor(fn)` | Events and interceptors with automatic clean-up. |

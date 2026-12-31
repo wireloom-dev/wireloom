@@ -30,7 +30,7 @@ export function withAgentTools(options: AgentToolOptions = {}): WireloomFeature 
     providers: [
       { provide: AGENT_TOOL_OPTIONS, useValue: options },
       { provide: AGENT_TOOLS, useValue: agentTools },
-      ...withCommands(...graphCommands).providers,
+      ...withCommands(...graphCommands(options.access)).providers,
       ...provideFlowBehavior(endWithFlow),
     ],
   };

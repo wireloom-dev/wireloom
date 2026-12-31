@@ -38,10 +38,12 @@ So the decision of the project owner (2026-12-23, [ADR-0011](../adr/0011-angular
 | `@wireloom/kernel` | kernel | Data types, geometry, graph, changes and transactions, edge paths, viewport math, spatial index, interaction sessions. No Angular, no DOM, no dependency | M1-M2 |
 | `@wireloom/primitives` | primitives | The runtime (one scope of services per flow), the headless directives, the composition API, `primitives.css` | M1-M3 |
 | `@wireloom/primitives/testing` | primitives | Sample driver, manual clock, harnesses for headless flows | M3 |
+| `@wireloom/primitives/agent-code` | primitives | `withAgentCode()`: an agent writes JavaScript. An application without it has nothing that runs a text as code | M5 |
 | `@wireloom/primitives/agent-tools` | primitives | `withAgentTools()`, `injectFlowTools()`, and what an agent is told about the built-in commands. An application without agents does not load it | M3 |
 | `@wireloom/primitives/webmcp` | primitives | `withWebMcp()`: the tool catalogue of a flow registered with the browser; `/testing` has a fake model context | M3 |
 | `@wireloom/core` | kit | `<wire-loom>`, built-in node and edge types, handle, panel, the upstream class names and `--xy-*` custom properties. **This is what applications install** | M0-M3 |
 | `@wireloom/core/background`, `/controls`, `/minimap`, `/node-resizer`, `/node-toolbar`, `/edge-toolbar` | kit | Additional components as secondary entry points, so unused ones cost nothing | M3 |
+| `@wireloom/core/agent-settings` | kit | `withAgentSettings()`, `injectAgentSettings()`: an agent sets up the canvas, with the three components it may add. An application without it does not load it | M5 |
 | `@wireloom/core/testing` | kit | Component harnesses for application tests | M3 |
 | `@wireloom/core/styles/*.css` | kit | `base.css` (required) and `style.css` (default theme) | M0 |
 | `@wireloom/schematics` | tooling | `ng add`, generators | M4 |

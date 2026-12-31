@@ -18,6 +18,7 @@ import { EdgeTemplateContext } from '@wireloom/primitives';
 import { HandleType } from '@wireloom/kernel';
 import * as i0 from '@angular/core';
 import * as i1 from '@wireloom/primitives';
+import { InjectionToken } from '@angular/core';
 import { InputSignal } from '@angular/core';
 import { InputSignalWithTransform } from '@angular/core';
 import { KeySample } from '@wireloom/primitives';
@@ -279,6 +280,9 @@ export abstract class BuiltInEdge {
     static ɵfac: i0.ɵɵFactoryDeclaration<BuiltInEdge, never>;
 }
 
+// @internal
+export type CanvasPart = 'background' | 'minimap' | 'controls';
+
 // @public
 export interface ConnectionLineContext<NodeType extends Node_2 = Node_2> extends ConnectionLineProps<NodeType> {
     readonly $implicit: ConnectionInProgress<NodeType>;
@@ -500,6 +504,9 @@ export class Handle {
     static ɵfac: i0.ɵɵFactoryDeclaration<Handle, never>;
 }
 
+// @internal
+export function injectPartInputs<Inputs extends object>(part: CanvasPart, inputs: Inputs): PartInputs<Inputs>;
+
 export { KeySample }
 
 // @public
@@ -521,6 +528,17 @@ export class Panel {
     // (undocumented)
     static ɵfac: i0.ɵɵFactoryDeclaration<Panel, never>;
 }
+
+// @internal
+export const PART_INPUTS: InjectionToken<PartInputsSource>;
+
+// @internal
+export type PartInputs<Inputs> = { readonly [Name in keyof Inputs]: Inputs[Name]; } & {
+    readonly hidden?: Signal<boolean>;
+};
+
+// @internal
+export type PartInputsSource = <Inputs extends object>(part: CanvasPart, inputs: Inputs) => PartInputs<Inputs>;
 
 export { PointerSample }
 

@@ -1,4 +1,6 @@
+import type { WritableSignal } from '@angular/core';
 import type { Edge, Viewport } from '@wireloom/kernel';
+import type { EdgesState } from './edges-state';
 
 /** The flags of an edge in {@link EdgeScene.flags}, combined with `|`. */
 export const edgeFlags = {
@@ -58,6 +60,17 @@ export interface EdgeRenderer {
   destroy(): void;
 }
 
+/** What can draw the edges of a flow. */
+export type EdgeRendererName = 'svg' | 'canvas' | 'webgl';
+
+/** What draws the edges of one flow, and what else could. */
+export interface EdgeRendererChoice {
+  /** What there is to choose from. */
+  readonly available: readonly EdgeRendererName[];
+  /** What draws them now. Write to it to change it while the flow runs. */
+  readonly current: WritableSignal<EdgeRendererName>;
+}
+
 /**
  * The renderer seam for edges. The default draws none, so every edge is SVG.
  *
@@ -85,4 +98,12 @@ export abstract class EdgeLayer {
    * @returns the renderer, or `null` when the browser cannot do it; every edge is SVG then
    */
   abstract create(canvas: HTMLCanvasElement): EdgeRenderer | null;
+
+  /**
+   * What draws the edges of a flow, to change it while the flow runs. A layer that has no choice leaves it out.
+   *
+   * @param edges - the edges of the flow, which stand for it
+   * @returns `undefined` for a flow the layer does not know
+   */
+  choiceOf?(edges: EdgesState): EdgeRendererChoice | undefined;
 }

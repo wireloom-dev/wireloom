@@ -269,6 +269,7 @@ export { EdgeLabelOptions }
 
 // @public
 export abstract class EdgeLayer {
+    choiceOf?(edges: EdgesState): EdgeRendererChoice | undefined;
     abstract create(canvas: HTMLCanvasElement): EdgeRenderer | null;
     abstract draws(edge: Edge): boolean;
 }
@@ -303,6 +304,15 @@ export interface EdgeRenderer {
     setScene(scene: EdgeScene): void;
     update(edges: readonly number[]): void;
 }
+
+// @public
+export interface EdgeRendererChoice {
+    readonly available: readonly EdgeRendererName[];
+    readonly current: WritableSignal<EdgeRendererName>;
+}
+
+// @public
+export type EdgeRendererName = 'svg' | 'canvas' | 'webgl';
 
 // @public
 export interface EdgeScene {
@@ -374,6 +384,25 @@ export interface ElementsQuery {
 // @public
 export interface ElementsSignal<Element, Change> extends WritableSignal<Element[]> {
     apply(changes: Iterable<Change>): void;
+}
+
+// @public
+export interface ElementType {
+    readonly custom: boolean;
+    readonly type: string;
+}
+
+// @public
+export interface ElementTypeLists {
+    readonly edges: Signal<readonly ElementType[]>;
+    readonly nodes: Signal<readonly ElementType[]>;
+}
+
+// @public
+export abstract class ElementTypes {
+    abstract connect(types: ElementTypeLists): Unregister;
+    abstract readonly edges: Signal<readonly ElementType[] | undefined>;
+    abstract readonly nodes: Signal<readonly ElementType[] | undefined>;
 }
 
 // @public
@@ -487,6 +516,15 @@ export interface FlowCommandMap {
         input: undefined;
         result: undefined;
     };
+    'flow.runCode': {
+        input: {
+            code: string;
+        };
+        result: {
+            value?: unknown;
+            error?: string;
+        };
+    };
     'flow.setInteractive': {
         input: {
             interactive: boolean;
@@ -538,6 +576,13 @@ export interface FlowCommandMap {
         result: {
             nodes: object[];
             cursor?: string;
+        };
+    };
+    'graph.getTypes': {
+        input: undefined;
+        result: {
+            nodes: object[];
+            edges: object[];
         };
     };
     'graph.moveNodes': {
@@ -1046,6 +1091,7 @@ export interface FlowRuntime {
     readonly edgeLayer: EdgeLayer;
     readonly edges: EdgesState;
     readonly elements: ElementRegistry;
+    readonly elementTypes: ElementTypes;
     readonly events: FlowEvents;
     readonly fitView: FitViewController;
     readonly handles: HandleRegistry;

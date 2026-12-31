@@ -1,5 +1,6 @@
 import { Component, ViewEncapsulation, computed, inject, input, numberAttribute } from '@angular/core';
 import { BackgroundVariant } from '@wireloom/kernel';
+import { injectPartInputs, type PartInputs } from '@wireloom/core';
 import { FLOW_ID, injectViewport } from '@wireloom/primitives';
 import { linePath, patternGeometry, patternOrigin, patternTranslation, type Pair } from './pattern-geometry';
 
@@ -42,7 +43,7 @@ const offsetOf = (value: number | string | [number, number] | undefined): number
             [class]="patternClasses()"
           />
         } @else {
-          <svg:path [attr.stroke-width]="lineWidth()" [attr.d]="path()" [class]="patternClasses()" />
+          <svg:path [attr.stroke-width]="given.lineWidth()" [attr.d]="path()" [class]="patternClasses()" />
         }
       </pattern>
       <rect x="0" y="0" width="100%" height="100%" [attr.fill]="'url(#' + patternId() + ')'" />
@@ -52,8 +53,9 @@ const offsetOf = (value: number | string | [number, number] | undefined): number
   host: {
     class: 'angular-flow__background angular-flow__container',
     'data-testid': 'wl__background',
-    '[style.--global--xy-background-color-props]': 'bgColor()',
-    '[style.--global--xy-background-pattern-color-props]': 'color()',
+    '[style.--global--xy-background-color-props]': 'given.bgColor()',
+    '[style.--global--xy-background-pattern-color-props]': 'given.color()',
+    '[style.display]': "given.hidden?.() ? 'none' : null",
   },
 })
 export class Background {
@@ -109,13 +111,15 @@ export class Background {
   /** A class for the pattern. */
   readonly patternClass = input<string>();
 
+  /** What it shows: the inputs, unless an agent has changed them. */
+  protected readonly given: PartInputs<Background> = injectPartInputs('background', this);
   /** The id the rectangle paints with: unique for each flow and each `id`. */
   protected readonly patternId = computed(() => `pattern-${this.flowId()}${this.id() ?? ''}`);
   /** A circle for dots, a path for the other patterns. */
-  protected readonly dots = computed(() => this.variant() === BackgroundVariant.Dots);
+  protected readonly dots = computed(() => this.given.variant() === BackgroundVariant.Dots);
   /** The classes of upstream for the shape, and `patternClass`. */
   protected readonly patternClasses = computed(() =>
-    ['angular-flow__background-pattern', this.variant(), this.patternClass()].filter(Boolean).join(' '),
+    ['angular-flow__background-pattern', this.given.variant(), this.given.patternClass()].filter(Boolean).join(' '),
   );
 
   // The zoom alone, so that panning computes nothing but the place of the pattern.
@@ -123,10 +127,10 @@ export class Background {
   /** The sizes of the pattern at the zoom of the flow. */
   protected readonly geometry = computed(() =>
     patternGeometry({
-      variant: this.variant(),
-      gap: this.gap(),
-      size: this.size(),
-      offset: this.offset(),
+      variant: this.given.variant(),
+      gap: this.given.gap(),
+      size: this.given.size(),
+      offset: this.given.offset(),
       zoom: this.zoom(),
     }),
   );

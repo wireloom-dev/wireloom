@@ -11,8 +11,8 @@ const SPEC = /\.(spec|test-d)\.tsx?$|^packages\/kernel\/src\/lib\/testing\//;
 
 const PUBLIC_ENTRY = {
   kernel: /^@wireloom\/kernel$/,
-  primitives: /^@wireloom\/primitives(\/(testing|agent-tools|webmcp|webmcp\/testing))?$/,
-  core: /^@wireloom\/core(\/(background|controls|minimap|node-resizer|node-toolbar|edge-toolbar|testing))?$/,
+  primitives: /^@wireloom\/primitives(\/(testing|agent-code|agent-tools|webmcp|webmcp\/testing))?$/,
+  core: /^@wireloom\/core(\/(background|controls|minimap|node-resizer|node-toolbar|edge-toolbar|agent-settings|testing))?$/,
 };
 
 /** Primitives and kit layers, lowest first. A layer may import its own and everything before it. */

@@ -473,6 +473,46 @@
     }
   },
   {
+    "id": "graph.getTypes",
+    "title": "Read the types",
+    "tool": {
+      "readOnly": true,
+      "consequential": false,
+      "untrustedContent": false,
+      "description": "Returns the types of nodes and edges there are, for the field `type`. `data` is the JSON Schema of the `data` of a type. Read it before you add nodes that are not plain.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
     "id": "graph.getNodes",
     "title": "Read nodes",
     "tool": {
@@ -813,7 +853,7 @@
       "readOnly": false,
       "consequential": false,
       "untrustedContent": false,
-      "description": "Adds nodes. Leave out `id` to get a new one; the result has it. Leave out `position` unless the place matters: such nodes are put in rows below the others. Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`. Use a `type` and the fields of `data` that nodes of the diagram have already; most show `data.label`. A parent must exist or be in the same call. The result names what was done by id, and in `skipped` what was not and why.",
+      "description": "Adds nodes. Leave out `id` to get a new one; the result has it. Leave out `position` unless the place matters: such nodes are put in rows below the others. Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`. Most types show `data.label`. Colours go into `style`, and what a `type` shows, such as an icon, into its `data`: see graph_getTypes. A parent must exist or be in the same call. The result names what was done by id, and in `skipped` what was not and why.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -902,6 +942,20 @@
                 "parentId": {
                   "type": "string",
                   "description": "The id of the node this one is inside of. The parent must exist."
+                },
+                "style": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look: CSS properties in camel case and their values. Allowed: background, backgroundColor, color, opacity, boxShadow, padding, border, borderColor, borderStyle, borderWidth, borderRadius, borderTop, borderRight, borderBottom, borderLeft, fontFamily, fontSize, fontStyle, fontWeight, letterSpacing, lineHeight, textAlign, textDecoration, textTransform, fill, fillOpacity, stroke, strokeOpacity, strokeWidth, strokeDasharray, strokeLinecap, strokeLinejoin, and the variables of the diagram, which start with --xy- or --wl-. No url(). A number is in pixels. null takes a property away."
                 }
               },
               "required": [],
@@ -1029,6 +1083,201 @@
                     "null"
                   ],
                   "description": "The id of the handle it ends at, when the target node has several."
+                },
+                "style": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the line: stroke is its colour; strokeWidth, strokeDasharray and opacity work as in SVG. null takes a property away."
+                },
+                "labelStyle": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the label, like style; fill is the colour of the text."
+                },
+                "labelShowBg": {
+                  "type": "boolean",
+                  "description": "Whether the label has a background, true by default."
+                },
+                "labelBgStyle": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the background of the label, like style; fill is its colour."
+                },
+                "labelBgPadding": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The space around the label inside its background, [horizontal, vertical]."
+                },
+                "labelBgBorderRadius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The corner radius of the background of the label."
+                },
+                "pathOptions": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "type": "number",
+                      "description": "For step paths: how far the line goes straight before it turns."
+                    },
+                    "borderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "For smoothstep paths: the radius of the corners."
+                    },
+                    "stepPosition": {
+                      "type": "number",
+                      "description": "For step paths: where the middle part is, from 0 at the source to 1 at the target."
+                    },
+                    "curvature": {
+                      "type": "number",
+                      "description": "For bezier paths: how much the line bends."
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "description": "Distance to the right, in flow units."
+                          },
+                          "y": {
+                            "type": "number",
+                            "description": "Distance down, in flow units."
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A point. x grows to the right and y grows downwards."
+                      },
+                      "description": "Where the line goes between its two ends. The built-in types ignore it.",
+                      "maxItems": 1000
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "description": "Settings of the built-in path of the type."
+                },
+                "markerStart": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "arrow",
+                        "arrowclosed"
+                      ],
+                      "description": "arrow is open, arrowclosed is filled."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "A CSS colour."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The width, 12.5 by default."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The height, 12.5 by default."
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "description": "The width of its line, 1 by default."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "description": "An arrow head where the edge starts. null takes it away."
+                },
+                "markerEnd": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "arrow",
+                        "arrowclosed"
+                      ],
+                      "description": "arrow is open, arrowclosed is filled."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "A CSS colour."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The width, 12.5 by default."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The height, 12.5 by default."
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "description": "The width of its line, 1 by default."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "description": "An arrow head where the edge ends. null takes it away."
                 }
               },
               "required": [
@@ -1088,9 +1337,9 @@
     "title": "Change nodes",
     "tool": {
       "readOnly": false,
-      "consequential": false,
+      "consequential": "depends on the input",
       "untrustedContent": false,
-      "description": "Changes fields of nodes. Name only the fields to change; the others stay, and so do the fields of `data` that are not named. A field cannot be removed. A `position` is a move and follows the rules of graph_moveNodes. The result names what was done by id, and in `skipped` what was not and why.",
+      "description": "Changes fields of nodes. Name only the fields to change; the others stay, and so do the fields of `data` that are not named. In `style`, null takes a property away; another field can be removed only when its schema takes null. A `position` is a move and follows the rules of graph_moveNodes. Colours go into `style`, and what a `type` shows, such as an icon, into its `data`: see graph_getTypes. The result names what was done by id, and in `skipped` what was not and why.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1175,6 +1424,20 @@
                 "ariaLabel": {
                   "type": "string",
                   "description": "What a screen reader says for the node."
+                },
+                "style": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look: CSS properties in camel case and their values. Allowed: background, backgroundColor, color, opacity, boxShadow, padding, border, borderColor, borderStyle, borderWidth, borderRadius, borderTop, borderRight, borderBottom, borderLeft, fontFamily, fontSize, fontStyle, fontWeight, letterSpacing, lineHeight, textAlign, textDecoration, textTransform, fill, fillOpacity, stroke, strokeOpacity, strokeWidth, strokeDasharray, strokeLinecap, strokeLinejoin, and the variables of the diagram, which start with --xy- or --wl-. No url(). A number is in pixels. null takes a property away."
                 }
               },
               "required": [
@@ -1233,9 +1496,9 @@
     "title": "Change edges",
     "tool": {
       "readOnly": false,
-      "consequential": false,
+      "consequential": "depends on the input",
       "untrustedContent": false,
-      "description": "Changes fields of edges, such as the `label`. Name only the fields to change; the others stay, and so do the fields of `data` that are not named. A field cannot be removed. To connect other nodes, remove the edge and add a new one. The result names what was done by id, and in `skipped` what was not and why.",
+      "description": "Changes fields of edges, such as the `label`, the `style` or the arrow heads. Name only the fields to change; the others stay, and so do the fields of `data` and of a style that are not named. null takes an arrow head or a property of a style away. To connect other nodes, remove the edge and add a new one. The result names what was done by id, and in `skipped` what was not and why.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1282,6 +1545,201 @@
                 "ariaLabel": {
                   "type": "string",
                   "description": "What a screen reader says for the edge."
+                },
+                "style": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the line: stroke is its colour; strokeWidth, strokeDasharray and opacity work as in SVG. null takes a property away."
+                },
+                "labelStyle": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the label, like style; fill is the colour of the text."
+                },
+                "labelShowBg": {
+                  "type": "boolean",
+                  "description": "Whether the label has a background, true by default."
+                },
+                "labelBgStyle": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": {
+                    "type": [
+                      "string",
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "description": "The look of the background of the label, like style; fill is its colour."
+                },
+                "labelBgPadding": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "The space around the label inside its background, [horizontal, vertical]."
+                },
+                "labelBgBorderRadius": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The corner radius of the background of the label."
+                },
+                "pathOptions": {
+                  "type": "object",
+                  "properties": {
+                    "offset": {
+                      "type": "number",
+                      "description": "For step paths: how far the line goes straight before it turns."
+                    },
+                    "borderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "For smoothstep paths: the radius of the corners."
+                    },
+                    "stepPosition": {
+                      "type": "number",
+                      "description": "For step paths: where the middle part is, from 0 at the source to 1 at the target."
+                    },
+                    "curvature": {
+                      "type": "number",
+                      "description": "For bezier paths: how much the line bends."
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "x": {
+                            "type": "number",
+                            "description": "Distance to the right, in flow units."
+                          },
+                          "y": {
+                            "type": "number",
+                            "description": "Distance down, in flow units."
+                          }
+                        },
+                        "required": [
+                          "x",
+                          "y"
+                        ],
+                        "additionalProperties": false,
+                        "description": "A point. x grows to the right and y grows downwards."
+                      },
+                      "description": "Where the line goes between its two ends. The built-in types ignore it.",
+                      "maxItems": 1000
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false,
+                  "description": "Settings of the built-in path of the type."
+                },
+                "markerStart": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "arrow",
+                        "arrowclosed"
+                      ],
+                      "description": "arrow is open, arrowclosed is filled."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "A CSS colour."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The width, 12.5 by default."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The height, 12.5 by default."
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "description": "The width of its line, 1 by default."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "description": "An arrow head where the edge starts. null takes it away."
+                },
+                "markerEnd": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "arrow",
+                        "arrowclosed"
+                      ],
+                      "description": "arrow is open, arrowclosed is filled."
+                    },
+                    "color": {
+                      "type": "string",
+                      "description": "A CSS colour."
+                    },
+                    "width": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The width, 12.5 by default."
+                    },
+                    "height": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 200,
+                      "description": "The height, 12.5 by default."
+                    },
+                    "strokeWidth": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 50,
+                      "description": "The width of its line, 1 by default."
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "description": "An arrow head where the edge ends. null takes it away."
                 }
               },
               "required": [
@@ -1595,6 +2053,20 @@
                     "parentId": {
                       "type": "string",
                       "description": "The id of the node this one is inside of. The parent must exist."
+                    },
+                    "style": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look: CSS properties in camel case and their values. Allowed: background, backgroundColor, color, opacity, boxShadow, padding, border, borderColor, borderStyle, borderWidth, borderRadius, borderTop, borderRight, borderBottom, borderLeft, fontFamily, fontSize, fontStyle, fontWeight, letterSpacing, lineHeight, textAlign, textDecoration, textTransform, fill, fillOpacity, stroke, strokeOpacity, strokeWidth, strokeDasharray, strokeLinecap, strokeLinejoin, and the variables of the diagram, which start with --xy- or --wl-. No url(). A number is in pixels. null takes a property away."
                     }
                   },
                   "required": [],
@@ -1667,6 +2139,201 @@
                         "null"
                       ],
                       "description": "The id of the handle it ends at, when the target node has several."
+                    },
+                    "style": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the line: stroke is its colour; strokeWidth, strokeDasharray and opacity work as in SVG. null takes a property away."
+                    },
+                    "labelStyle": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the label, like style; fill is the colour of the text."
+                    },
+                    "labelShowBg": {
+                      "type": "boolean",
+                      "description": "Whether the label has a background, true by default."
+                    },
+                    "labelBgStyle": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the background of the label, like style; fill is its colour."
+                    },
+                    "labelBgPadding": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "The space around the label inside its background, [horizontal, vertical]."
+                    },
+                    "labelBgBorderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "The corner radius of the background of the label."
+                    },
+                    "pathOptions": {
+                      "type": "object",
+                      "properties": {
+                        "offset": {
+                          "type": "number",
+                          "description": "For step paths: how far the line goes straight before it turns."
+                        },
+                        "borderRadius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "For smoothstep paths: the radius of the corners."
+                        },
+                        "stepPosition": {
+                          "type": "number",
+                          "description": "For step paths: where the middle part is, from 0 at the source to 1 at the target."
+                        },
+                        "curvature": {
+                          "type": "number",
+                          "description": "For bezier paths: how much the line bends."
+                        },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "description": "Distance to the right, in flow units."
+                              },
+                              "y": {
+                                "type": "number",
+                                "description": "Distance down, in flow units."
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A point. x grows to the right and y grows downwards."
+                          },
+                          "description": "Where the line goes between its two ends. The built-in types ignore it.",
+                          "maxItems": 1000
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false,
+                      "description": "Settings of the built-in path of the type."
+                    },
+                    "markerStart": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "arrow",
+                            "arrowclosed"
+                          ],
+                          "description": "arrow is open, arrowclosed is filled."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A CSS colour."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The width, 12.5 by default."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The height, 12.5 by default."
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50,
+                          "description": "The width of its line, 1 by default."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "description": "An arrow head where the edge starts. null takes it away."
+                    },
+                    "markerEnd": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "arrow",
+                            "arrowclosed"
+                          ],
+                          "description": "arrow is open, arrowclosed is filled."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A CSS colour."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The width, 12.5 by default."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The height, 12.5 by default."
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50,
+                          "description": "The width of its line, 1 by default."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "description": "An arrow head where the edge ends. null takes it away."
                     }
                   },
                   "required": [
@@ -1765,6 +2432,20 @@
                     "ariaLabel": {
                       "type": "string",
                       "description": "What a screen reader says for the node."
+                    },
+                    "style": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look: CSS properties in camel case and their values. Allowed: background, backgroundColor, color, opacity, boxShadow, padding, border, borderColor, borderStyle, borderWidth, borderRadius, borderTop, borderRight, borderBottom, borderLeft, fontFamily, fontSize, fontStyle, fontWeight, letterSpacing, lineHeight, textAlign, textDecoration, textTransform, fill, fillOpacity, stroke, strokeOpacity, strokeWidth, strokeDasharray, strokeLinecap, strokeLinejoin, and the variables of the diagram, which start with --xy- or --wl-. No url(). A number is in pixels. null takes a property away."
                     }
                   },
                   "required": [
@@ -1817,6 +2498,201 @@
                     "ariaLabel": {
                       "type": "string",
                       "description": "What a screen reader says for the edge."
+                    },
+                    "style": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the line: stroke is its colour; strokeWidth, strokeDasharray and opacity work as in SVG. null takes a property away."
+                    },
+                    "labelStyle": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the label, like style; fill is the colour of the text."
+                    },
+                    "labelShowBg": {
+                      "type": "boolean",
+                      "description": "Whether the label has a background, true by default."
+                    },
+                    "labelBgStyle": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ]
+                      },
+                      "description": "The look of the background of the label, like style; fill is its colour."
+                    },
+                    "labelBgPadding": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "description": "The space around the label inside its background, [horizontal, vertical]."
+                    },
+                    "labelBgBorderRadius": {
+                      "type": "number",
+                      "minimum": 0,
+                      "description": "The corner radius of the background of the label."
+                    },
+                    "pathOptions": {
+                      "type": "object",
+                      "properties": {
+                        "offset": {
+                          "type": "number",
+                          "description": "For step paths: how far the line goes straight before it turns."
+                        },
+                        "borderRadius": {
+                          "type": "number",
+                          "minimum": 0,
+                          "description": "For smoothstep paths: the radius of the corners."
+                        },
+                        "stepPosition": {
+                          "type": "number",
+                          "description": "For step paths: where the middle part is, from 0 at the source to 1 at the target."
+                        },
+                        "curvature": {
+                          "type": "number",
+                          "description": "For bezier paths: how much the line bends."
+                        },
+                        "points": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number",
+                                "description": "Distance to the right, in flow units."
+                              },
+                              "y": {
+                                "type": "number",
+                                "description": "Distance down, in flow units."
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y"
+                            ],
+                            "additionalProperties": false,
+                            "description": "A point. x grows to the right and y grows downwards."
+                          },
+                          "description": "Where the line goes between its two ends. The built-in types ignore it.",
+                          "maxItems": 1000
+                        }
+                      },
+                      "required": [],
+                      "additionalProperties": false,
+                      "description": "Settings of the built-in path of the type."
+                    },
+                    "markerStart": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "arrow",
+                            "arrowclosed"
+                          ],
+                          "description": "arrow is open, arrowclosed is filled."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A CSS colour."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The width, 12.5 by default."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The height, 12.5 by default."
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50,
+                          "description": "The width of its line, 1 by default."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "description": "An arrow head where the edge starts. null takes it away."
+                    },
+                    "markerEnd": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "arrow",
+                            "arrowclosed"
+                          ],
+                          "description": "arrow is open, arrowclosed is filled."
+                        },
+                        "color": {
+                          "type": "string",
+                          "description": "A CSS colour."
+                        },
+                        "width": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The width, 12.5 by default."
+                        },
+                        "height": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 200,
+                          "description": "The height, 12.5 by default."
+                        },
+                        "strokeWidth": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 50,
+                          "description": "The width of its line, 1 by default."
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false,
+                      "description": "An arrow head where the edge ends. null takes it away."
                     }
                   },
                   "required": [

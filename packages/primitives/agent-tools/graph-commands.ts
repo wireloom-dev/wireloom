@@ -1,4 +1,4 @@
-import type { JsonSchema } from '@wireloom/kernel';
+import { allowsMoreOf, type AgentAccess, type JsonSchema } from '@wireloom/kernel';
 import type {
   ElementsQuery,
   FlowCommand,
@@ -7,17 +7,21 @@ import type {
   FlowCommandResult,
   ToolMetadata,
 } from '@wireloom/primitives';
+import { forAgent, issuesForAgent, type AgentCommand } from './agent-command';
+import { checkGraphInput } from './check-graph-input';
+import { injectDescribedTypes } from './element-type-issues';
 import { GraphEdit, type EditResult, type GraphPatch, type NewEdge } from './graph-edit';
 import { describeGraph, readElements, readSelection, readViewport } from './graph-read';
 import {
   describeInput,
   editResult,
-  elements,
+  elementsFor,
   inputOf,
   pageResult,
   queryInput,
   selectionResult,
   someIds,
+  typesResult,
   viewportResult,
 } from './graph-schemas';
 
@@ -43,10 +47,16 @@ function edit<Name extends Id>(
   toPatch: (input: FlowCommandInput<Name>) => GraphPatch,
   toResult: (done: EditResult) => FlowCommandResult<Name>,
 ): FlowCommand<FlowCommandInput<Name>, FlowCommandResult<Name>> {
+  const run = (input: FlowCommandInput<Name>, edit: GraphEdit) => edit.apply(toPatch(input), id).then(toResult);
+  const agent: Pick<AgentCommand, typeof forAgent | typeof issuesForAgent> = {
+    [forAgent]: (input) => run(input as FlowCommandInput<Name>, new GraphEdit({ changesLooks: true })),
+    [issuesForAgent]: (input) => checkGraphInput(input as object, id === 'graph.addNodes' || id === 'graph.addEdges'),
+  };
   return {
+    ...agent,
     id,
     title,
-    execute: (input) => new GraphEdit().apply(toPatch(input), id).then(toResult),
+    execute: (input) => run(input, new GraphEdit()),
     tool: { readOnly: false, consequential: false, untrustedContent: false, ...tool },
   };
 }
@@ -57,6 +67,8 @@ const page =
 const skips = 'The result names what was done by id, and in `skipped` what was not and why.';
 const positions =
   'Positions are in flow units, x to the right and y down, and relative to the parent for a node with a `parentId`.';
+
+const looks = 'Colours go into `style`, and what a `type` shows, such as an icon, into its `data`: see graph_getTypes.';
 
 const reading = [
   read(
@@ -72,6 +84,22 @@ const reading = [
       outputSchema: { type: 'string' },
     },
     (input: FlowCommandInput<'graph.describe'>) => describeGraph(input),
+  ),
+  read(
+    'graph.getTypes',
+    'Read the types',
+    {
+      description:
+        'Returns the types of nodes and edges there are, for the field `type`. `data` is the JSON Schema of the `data` of ' +
+        'a type. Read it before you add nodes that are not plain.',
+      inputSchema: noInput,
+      outputSchema: typesResult,
+      untrustedContent: false,
+    },
+    () => {
+      const typesOf = injectDescribedTypes();
+      return { nodes: [...(typesOf('nodes') ?? [])], edges: [...(typesOf('edges') ?? [])] };
+    },
   ),
   read(
     'graph.getNodes',
@@ -137,15 +165,15 @@ const reading = [
   ),
 ];
 
-const editing = [
+const editing = (elements: ReturnType<typeof elementsFor>) => [
   edit(
     'graph.addNodes',
     'Add nodes',
     {
       description:
         'Adds nodes. Leave out `id` to get a new one; the result has it. Leave out `position` unless the place matters: such ' +
-        `nodes are put in rows below the others. ${positions} Use a \`type\` and the fields of \`data\` that nodes of the ` +
-        `diagram have already; most show \`data.label\`. A parent must exist or be in the same call. ${skips}`,
+        `nodes are put in rows below the others. ${positions} Most types show \`data.label\`. ${looks} A parent must ` +
+        `exist or be in the same call. ${skips}`,
       inputSchema: inputOf({ nodes: elements.newNodes }, ['nodes']),
       outputSchema: editResult('added'),
     },
@@ -172,10 +200,11 @@ const editing = [
     {
       description:
         'Changes fields of nodes. Name only the fields to change; the others stay, and so do the fields of `data` that are ' +
-        'not named. A field cannot be removed. A `position` is a move and follows the rules of graph_moveNodes. ' +
-        skips,
+        'not named. In `style`, null takes a property away; another field can be removed only when its schema takes null. A `position` is a move and ' +
+        `follows the rules of graph_moveNodes. ${looks} ${skips}`,
       inputSchema: inputOf({ nodes: elements.nodes }, ['nodes']),
       outputSchema: editResult('updated'),
+      consequential: ({ nodes }) => allowsMoreOf(nodes),
     },
     ({ nodes }) => ({ update: { nodes } }),
     ({ nodes, skipped }) => ({ updated: nodes.update, skipped }),
@@ -185,11 +214,12 @@ const editing = [
     'Change edges',
     {
       description:
-        'Changes fields of edges, such as the `label`. Name only the fields to change; the others stay, and so do the fields ' +
-        'of `data` that are not named. A field cannot be removed. To connect other nodes, remove the edge and add a new ' +
-        `one. ${skips}`,
+        'Changes fields of edges, such as the `label`, the `style` or the arrow heads. Name only the fields to change; the ' +
+        'others stay, and so do the fields of `data` and of a style that are not named. null takes an arrow head or a ' +
+        `property of a style away. To connect other nodes, remove the edge and add a new one. ${skips}`,
       inputSchema: inputOf({ edges: elements.edges }, ['edges']),
       outputSchema: editResult('updated'),
+      consequential: ({ edges }) => allowsMoreOf(edges),
     },
     ({ edges }) => ({ update: { edges } }),
     ({ edges, skipped }) => ({ updated: edges.update, skipped }),
@@ -238,7 +268,10 @@ const editing = [
         remove: inputOf(someIds),
       }),
       outputSchema: editResult('added', 'updated', 'removed'),
-      consequential: ({ remove }) => (remove?.nodes?.length ?? 0) + (remove?.edges?.length ?? 0) > 0,
+      consequential: ({ update, remove }) =>
+        (remove?.nodes?.length ?? 0) + (remove?.edges?.length ?? 0) > 0 ||
+        allowsMoreOf(update?.nodes) ||
+        allowsMoreOf(update?.edges),
     },
     ({ add, update, remove }) => ({
       ...(add && { add: add as GraphPatch['add'] & object }),
@@ -256,8 +289,17 @@ const editing = [
   ),
 ];
 
-/** The commands that mirror the flow instance, for an agent and for whoever else runs commands. */
-export const graphCommands: readonly FlowCommand[] = [
-  ...reading,
-  ...editing,
-] as readonly FlowCommand<never>[] as readonly FlowCommand[];
+/**
+ * The commands that mirror the flow instance, for an agent and for whoever else runs commands.
+ *
+ * @param access - how much of an element an agent may write
+ */
+export function graphCommands(access?: AgentAccess): readonly FlowCommand[] {
+  const commands = [...reading, ...editing(elementsFor(access))] as readonly unknown[] as readonly FlowCommand[];
+  for (const command of commands) own.add(command);
+  return commands;
+}
+
+const own = new WeakSet();
+/** Whether a command is one of these, so that its description needs no check. */
+export const isGraphCommand = (command: object): boolean => own.has(command);

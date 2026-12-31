@@ -1,5 +1,5 @@
 // Public API of @wireloom/renderers/canvas.
-export { provideCanvasEdgeLayer } from './provide-canvas-edge-layer';
+export { injectEdgeRenderer, provideCanvasEdgeLayer } from './provide-canvas-edge-layer';
 export type { CanvasEdgeLayerMessages, CanvasEdgeLayerOptions, NodeLevelOfDetail } from './canvas-edge-layer-options';
 
 // For the other renderers of this package, and for nobody else: names with this letter may change at any time.

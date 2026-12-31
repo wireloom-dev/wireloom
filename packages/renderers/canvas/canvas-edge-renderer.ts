@@ -20,6 +20,8 @@ export interface RendererHost {
   look(edge: Edge): Appearance | null;
   /** The middle of the label of an edge, from the function of its path. */
   labelPosition(edge: Edge): XYPosition | undefined;
+  /** Whether the graphics card may draw. */
+  usesWebgl(): boolean;
   /** An edge that is not to be seen now, because the user moves one of its ends. */
   leftOut(): string | undefined;
   /** The nodes that are drawn here, because they have no element now. */

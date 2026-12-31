@@ -9,6 +9,8 @@ import { Edge } from '@wireloom/kernel';
 import { EdgeLayer } from '@wireloom/primitives';
 import { EdgeLayerView } from '@wireloom/primitives';
 import { EdgeRenderer } from '@wireloom/primitives';
+import { EdgeRendererChoice } from '@wireloom/primitives';
+import { EdgeRendererName } from '@wireloom/primitives';
 import { EdgeScene } from '@wireloom/primitives';
 import { EdgesState } from '@wireloom/primitives';
 import { FlowClock } from '@wireloom/primitives';
@@ -31,7 +33,11 @@ export interface CanvasEdgeLayerOptions {
     readonly labelFontSize?: number;
     readonly levelOfDetail?: NodeLevelOfDetail;
     readonly messages?: Partial<CanvasEdgeLayerMessages>;
+    readonly renderer?: EdgeRendererName;
 }
+
+// @public
+export function injectEdgeRenderer(): WritableSignal<EdgeRendererName>;
 
 // @public
 export interface NodeLevelOfDetail {
@@ -60,12 +66,14 @@ export interface ɵAppearance {
 export class ɵCanvasEdgeLayer extends EdgeLayer {
     constructor(
     options: CanvasEdgeLayerOptions);
+    choiceOf(edges: EdgesState): EdgeRendererChoice | undefined;
     connect(edges: EdgesState, flow: ɵCanvasFlow): Unregister;
     create(canvas: HTMLCanvasElement): EdgeRenderer | null;
     draws(edge: Edge): boolean;
     flowOf(edges: EdgesState): ɵCanvasFlow | undefined;
     readonly options: CanvasEdgeLayerOptions;
     protected rendererOf(flow: ɵCanvasFlow, canvas: HTMLCanvasElement, context: CanvasRenderingContext2D): ɵCanvasEdgeRenderer;
+    readonly renderers: readonly EdgeRendererName[];
 }
 
 // @public
@@ -100,7 +108,8 @@ export class ɵCanvasEdgeRenderer implements EdgeRenderer {
 // @public
 export class ɵCanvasFlow implements ɵRendererHost {
     constructor(
-    options: CanvasEdgeLayerOptions);
+    options: CanvasEdgeLayerOptions, renderers: readonly EdgeRendererName[]);
+    readonly choice: EdgeRendererChoice;
     readonly clock: FlowClock;
     cursor: EdgeCursor | undefined;
     readonly drawn: Signal<ReadonlyMap<string, number>>;
@@ -123,6 +132,7 @@ export class ɵCanvasFlow implements ɵRendererHost {
     readonly root: HTMLElement;
     shows(scene: EdgeScene | undefined): void;
     start(renderer: ɵCanvasEdgeRenderer): EdgeRenderer;
+    usesWebgl(): boolean;
 }
 
 // @public
@@ -162,6 +172,7 @@ export interface ɵRendererHost {
     nodes(): Iterable<NodePicture>;
     reacts(width: number): void;
     shows(scene: EdgeScene | undefined): void;
+    usesWebgl(): boolean;
 }
 
 // (No @packageDocumentation comment for this package)

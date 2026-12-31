@@ -1,4 +1,5 @@
 import type { Node } from '@wireloom/kernel';
+import type { EdgeRendererName } from '@wireloom/primitives';
 
 /**
  * When nodes are too small to use and are drawn as plain pictures: a rectangle with a label.
@@ -29,6 +30,12 @@ export interface NodeLevelOfDetail {
  * ```
  */
 export interface CanvasEdgeLayerOptions {
+  /**
+   * What draws the edges at first. `injectEdgeRenderer()` changes it while the flow runs.
+   *
+   * @default the fastest one: `'webgl'` with `provideWebglEdgeLayer()`, else `'canvas'`
+   */
+  readonly renderer?: EdgeRendererName;
   /**
    * The size of the text of a label without a `fontSize` in its `labelStyle`, in pixels at a zoom of 1. A canvas does
    * not know the rules of a stylesheet, so give the size here if yours has another one.

@@ -1,7 +1,7 @@
 import type { FlowCommand, FlowDiagnostics } from '@wireloom/primitives';
 import { forAgent, type AgentCommand } from './agent-command';
 import { builtInTools } from './built-in-tools';
-import { graphCommands } from './graph-commands';
+import { isGraphCommand } from './graph-commands';
 import { selectForAgent } from './select-for-agent';
 import { toolProblem } from './tool-metadata';
 
@@ -27,7 +27,7 @@ export function describeCommand(command: FlowCommand, builtIn: boolean, diagnost
     return answering;
   }
   // Those of this entry point are checked by a test, not again for each flow.
-  const problem = graphCommands.includes(command) ? undefined : toolProblem(command);
+  const problem = isGraphCommand(command) ? undefined : toolProblem(command);
   if (!problem) return command;
   if (ngDevMode) {
     diagnostics.report('invalid-tool', `The command "${command.id}" is not offered to agents: ${problem}.`);

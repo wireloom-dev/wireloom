@@ -6,6 +6,7 @@ import {
   isConnectionValid,
   toolRefusal,
   validateInput,
+  type AgentAccess,
   type Connection,
   type Edge,
   type FlowToolIssue,
@@ -23,11 +24,11 @@ import {
   type MaybePromise,
   type TransactionMeta,
 } from '@wireloom/primitives';
-import { AGENT_TOOL_OPTIONS, handleOf, injectMoveOf } from '@wireloom/primitives/agent-tools';
+import { AGENT_TOOL_OPTIONS, handleOf, injectMoveOf, injectTypeIssues } from '@wireloom/primitives/agent-tools';
 import { Refused, toPointer, type JsonObject } from './json';
 import { applyPatch, parsePointer, type PatchOperation } from './json-patch';
 import { StateViews, planState, toChanges, type Elements, type StatePlan } from './plan-state';
-import { limits, rules, type ElementKind } from './shared-elements';
+import { limits, rulesFor, type ElementKind } from './shared-elements';
 
 /** Set by Angular: `false` in a production build, where everything behind it is left out. */
 declare const ngDevMode: unknown;
@@ -88,6 +89,7 @@ export class SharedState {
   private readonly injector = inject(Injector);
   private readonly options = inject(AGENT_TOOL_OPTIONS, { optional: true });
   private readonly moveOf = injectMoveOf();
+  private readonly typeIssues = injectTypeIssues();
   private readonly views = new StateViews(this.options?.project);
 
   /** The document, for the run input. */
@@ -131,7 +133,7 @@ export class SharedState {
   patch(delta: unknown, signal: AbortSignal): Promise<FlowToolRefusal | undefined> {
     return this.change('STATE_DELTA', signal, () => {
       const operations = this.checked(patchSchema, delta) as unknown as readonly PatchOperation[];
-      onlyFields(operations);
+      onlyFields(operations, this.options?.access);
       return (state) => applyPatch(state, operations);
     });
   }
@@ -210,7 +212,14 @@ export class SharedState {
         edges: new Map(edges.list().map((edge) => [edge.id, edge])),
       };
       const seen = this.state();
-      const plan = planState(elements, seen, toWanted(seen as JsonValue), this.options?.project);
+      const plan = planState(
+        elements,
+        seen,
+        toWanted(seen as JsonValue),
+        this.options?.project,
+        this.typeIssues,
+        this.options?.access,
+      );
       const issues: FlowToolIssue[] = [];
       const refuse = (kind: ElementKind, id: string, message: string, ...path: string[]): void => {
         issues.push({ path: toPointer(kind, id, ...path), message });
@@ -290,9 +299,11 @@ export class SharedState {
     const command = untracked(() => this.runtime.commands.list()).find(({ id }) => id === 'graph.patch');
     // It was there a moment ago. Without it nobody can be asked, and what nobody is asked about does not happen.
     if (!tool || !command) return readOnly();
-    const changed = ({ id, item, data }: StatePlan['editNodes'][number]): object => ({
+    const changed = ({ id, item, unset, data }: StatePlan['editNodes'][number]): object => ({
       id,
       ...item,
+      // Without its own `draggable: false` a node may be dragged again.
+      ...Object.fromEntries(unset.map((name) => [name, null])),
       ...(data && { data }),
     });
     const input = {
@@ -304,7 +315,9 @@ export class SharedState {
       remove: { nodes: idsOf(removed.nodes), edges: idsOf(removed.edges) },
     };
     const consequential = command.tool?.consequential;
-    if (!(typeof consequential === 'function' ? consequential(input) : consequential)) return undefined;
+    // An edge that ends somewhere else is named in full, with what the application has set and the agent has not.
+    const edits = { ...input, update: { ...input.update, edges: plan.editEdges.map(changed) } };
+    if (!(typeof consequential === 'function' ? consequential(edits) : consequential)) return undefined;
     const confirm = this.options?.confirm;
     if (!confirm) {
       if (ngDevMode) {
@@ -511,7 +524,7 @@ const readOnly = (): FlowToolRefusal =>
 const ids = ({ nodes, edges }: FlowElements): StatePlan['remove'] => ({ nodes: idsOf(nodes), edges: idsOf(edges) });
 
 /** Refuses an operation on one field an agent can only read. In the value of a whole element such a field is ignored. */
-function onlyFields(operations: readonly PatchOperation[]): void {
+function onlyFields(operations: readonly PatchOperation[], access: AgentAccess | undefined): void {
   const issues = operations.flatMap(({ op, path, from }, index) => {
     const pointers = [
       ['path', op === 'test' ? '' : path] as const,
@@ -519,7 +532,7 @@ function onlyFields(operations: readonly PatchOperation[]): void {
     ];
     return pointers.flatMap(([member, pointer]) => {
       const [kind, , field] = parsePointer(pointer) ?? [];
-      const known = kind === 'nodes' || kind === 'edges' ? rules[kind].fields : undefined;
+      const known = kind === 'nodes' || kind === 'edges' ? rulesFor(access)[kind].fields : undefined;
       return known && field !== undefined && field !== 'id' && !known.includes(field)
         ? [{ path: toPointer(index, member), message: 'This field cannot be changed through the shared state.' }]
         : [];

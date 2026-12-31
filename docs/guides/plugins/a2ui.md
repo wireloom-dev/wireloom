@@ -77,6 +77,8 @@ An update of the data model writes only the nodes and edges it is about. What th
 | `x`, `y` | the top left corner; leave both out and the node is laid out |
 | `width`, `height` | the size, if it is not up to the content |
 | `type` | a node type of your application |
+| `sourcePosition`, `targetPosition` | the side its edges start and end at: `top`, `right`, `bottom` or `left` |
+| `style` | colours, borders, fonts and the like, as [an agent may set them](/guides/agents) |
 | `slot` | the id of a component of the surface, shown inside the node |
 | `data` | values for a node type of your application |
 
@@ -86,6 +88,9 @@ An update of the data model writes only the nodes and edges it is about. What th
 | `id` | the id; without one the edge is named after its ends |
 | `label`, `animated` | the text, and whether the line moves |
 | `type` | `default`, `straight`, `step`, `smoothstep`, `simplebezier`, or an edge type of your application |
+| `style`, `labelStyle`, `labelBgStyle`, `labelShowBg` | the looks of the line and of its label |
+| `labelBgPadding`, `labelBgBorderRadius`, `pathOptions` | the shape of the background and of the line |
+| `markerStart`, `markerEnd` | the arrow heads, such as `{ "type": "arrow", "color": "teal" }`; `"markerEnd": null` for a line without one |
 | `sourceHandle`, `targetHandle` | a handle of a node type of your application |
 
 The component takes these properties besides them:
@@ -98,7 +103,7 @@ The component takes these properties besides them:
 | `fitView` | `false` keeps the view where it is; otherwise the whole diagram is in view until the user moves the view |
 | `interactive` | `false` stops moving, selecting and connecting |
 
-An agent cannot nest nodes, and it cannot set styles or class names. The user cannot delete: the diagram is the agent's.
+An agent cannot nest nodes, and it cannot set class names without [`access: 'full'`](/guides/agents#full-access). The user cannot delete: the diagram is the agent's.
 
 ## Components inside a node
 
@@ -138,6 +143,7 @@ What an agent sends is untrusted, and is checked before anything is drawn:
 - **Texts are texts.** Nothing of the agent becomes HTML, a selector or a class name.
 - **An address opens only when the user acts.** The basic catalog has `openUrl`, so an agent can open an address of its choice when the user clicks, as with any button of A2UI.
 - **Types are the ones you register.** Any other name draws the default node or edge.
+- **A style loads nothing and covers nothing,** unless you give `flowCatalog()` `access: 'full'`. Then an agent sets [what a developer sets](/guides/agents#full-access), still without code. Addresses, positions and the like are left out of it and reported; the node or edge is drawn without them.
 - **A wrong node or edge is left out,** and so is an edge to a node that is not there. The agent gets one error that names them.
 - **A diagram has a limit,** 500 nodes and 1000 edges unless `limits` says otherwise. Beyond it nothing is drawn; the user sees a message and the agent gets it as an error.
 

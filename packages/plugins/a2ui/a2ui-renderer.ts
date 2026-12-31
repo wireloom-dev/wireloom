@@ -51,9 +51,9 @@ export interface FlowCatalogOptions extends FlowSettings {
 }
 
 const nodesText =
-  'The nodes: a list, or an object by id. A node has id, label, x, y, width, height, type, slot and data; only the id is needed.';
+  'The nodes: a list, or an object by id. A node has id, label, x, y, width, height, type, slot, data, sourcePosition, targetPosition and style; only the id is needed.';
 const edgesText =
-  'The edges: a list, or an object by id. An edge has source, target, id, label, type, animated, sourceHandle and targetHandle; source and target are needed.';
+  'The edges: a list, or an object by id. An edge has source, target, id, label, type, animated, sourceHandle, targetHandle, style, labelStyle, markerStart and markerEnd; source and target are needed.';
 
 const FlowApi = {
   name: 'Flow',

@@ -1,4 +1,12 @@
-import type { Dimensions, Edge, Node, NodeHandle, Position, XYPosition } from '@wireloom/kernel';
+import {
+  lookSchemasOf,
+  type Dimensions,
+  type Edge,
+  type Node,
+  type NodeHandle,
+  type Position,
+  type XYPosition,
+} from '@wireloom/kernel';
 import type { AgentEdge, AgentGraph, AgentNode } from './agent-graph';
 import type { FlowDirection } from './layered-layout';
 import { compact, isSame, type Loose } from './plain';
@@ -37,9 +45,8 @@ export function guessSize({ label = '', slot, width, height }: AgentNode): Dimen
 }
 
 /** Where the handles of the default node are, so that the server draws the edges. */
-function handlesOf({ width, height }: Dimensions, direction: FlowDirection): NodeHandle[] {
+function handlesOf({ width, height }: Dimensions, source: Position, target: Position): NodeHandle[] {
   const size = 6;
-  const [source, target] = sides[direction];
   const at = (type: 'source' | 'target', position: Position): NodeHandle => ({
     type,
     position,
@@ -51,16 +58,23 @@ function handlesOf({ width, height }: Dimensions, direction: FlowDirection): Nod
   return [at('source', source), at('target', target)];
 }
 
+/** Every field of the looks, so that one the agent has taken away goes. */
+const looksIn = (kind: 'node' | 'edge', element: object): object =>
+  Object.fromEntries(
+    Object.keys(lookSchemasOf('full')[kind]).map((name) => [name, Reflect.get(element, name) as unknown]),
+  );
+
 /** An object with new fields. A field that is `undefined` goes. */
 const change = <Value extends object>(current: Value | undefined, fields: Loose<Value>): Value =>
   compact<Value>({ ...current, ...fields });
 
 function toNode(node: AgentNode, direction: FlowDirection, position: XYPosition, current: Node | undefined): Node {
   const { id, label, slot, width, height } = node;
-  const [sourcePosition, targetPosition] = sides[direction];
+  const { sourcePosition = sides[direction][0], targetPosition = sides[direction][1] } = node;
   // How large a node of the application is, the application knows.
   const size = node.type && !slot ? undefined : guessSize(node);
   return change<Node>(current, {
+    ...looksIn('node', node),
     id,
     type: slot ? slotType : node.type,
     position,
@@ -69,7 +83,7 @@ function toNode(node: AgentNode, direction: FlowDirection, position: XYPosition,
     height,
     initialWidth: size?.width,
     initialHeight: size?.height,
-    handles: size && handlesOf(size, direction),
+    handles: node.handles ?? (size && handlesOf(size, sourcePosition, targetPosition)),
     sourcePosition,
     targetPosition,
     ariaLabel: slot ? label : undefined,
@@ -117,15 +131,16 @@ export function nextNodes(state: FlowState, before?: Before<Node>): readonly Nod
   return settled(next, before?.elements);
 }
 
-const toEdge = (edge: AgentEdge, current: Edge | undefined): Edge =>
+const toEdge = ({ markerEnd, ...edge }: AgentEdge, current: Edge | undefined): Edge =>
   change<Edge>(current, {
     type: undefined,
     sourceHandle: undefined,
     targetHandle: undefined,
     label: undefined,
     animated: undefined,
-    markerEnd: { type: 'arrowclosed' },
+    ...looksIn('edge', edge),
     ...edge,
+    markerEnd: markerEnd === null ? undefined : (markerEnd ?? { type: 'arrowclosed' }),
   });
 
 /**

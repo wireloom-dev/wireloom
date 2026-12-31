@@ -29,6 +29,7 @@
     "./node-resizer": "./node-resizer/public-api.ts",
     "./node-toolbar": "./node-toolbar/public-api.ts",
     "./edge-toolbar": "./edge-toolbar/public-api.ts",
+    "./agent-settings": "./agent-settings/public-api.ts",
     "./testing": "./testing/public-api.ts",
     "./styles/*": "./styles/*"
   }

@@ -61,6 +61,7 @@ function start(host: Partial<RendererHost> = {}) {
     look: (edge) => appearanceOf(edge, null),
     labelPosition: () => ({ x: 50, y: 50 }),
     leftOut: () => undefined,
+    usesWebgl: () => false,
     nodes: () => [],
     reacts: () => undefined,
     shows,

@@ -1,3 +1,4 @@
+import type { FlowToolIssue } from '@wireloom/kernel';
 import type { FlowCommand, MaybePromise } from '@wireloom/primitives';
 
 /**
@@ -6,7 +7,11 @@ import type { FlowCommand, MaybePromise } from '@wireloom/primitives';
  */
 export const forAgent: unique symbol = Symbol('forAgent');
 
+/** What is wrong with the input of an agent that the schema of the command cannot say. Runs in the context of the flow. */
+export const issuesForAgent: unique symbol = Symbol('issuesForAgent');
+
 /** A command as {@link describeCommand} hands it on. */
 export interface AgentCommand extends FlowCommand {
   readonly [forAgent]?: (input: unknown) => MaybePromise<unknown>;
+  readonly [issuesForAgent]?: (input: unknown) => readonly FlowToolIssue[];
 }

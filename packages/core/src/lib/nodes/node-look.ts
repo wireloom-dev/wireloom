@@ -2,7 +2,7 @@ import type { TemplateRef, Type } from '@angular/core';
 import type { NodeTypeRegistry } from '../types/type-registry';
 
 /** The node types of the kit. */
-const builtIn = ['default', 'input', 'output', 'group'];
+export const builtIn: readonly string[] = ['default', 'input', 'output', 'group'];
 
 /** What draws a node. */
 export interface NodeLook {

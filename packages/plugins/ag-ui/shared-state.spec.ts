@@ -36,6 +36,73 @@ describe('the shared state', () => {
   });
 });
 
+describe('looks in the shared state', () => {
+  it('are changed as asked, and one that is not harmless changes nothing', async () => {
+    const { page, delta, refusal } = await open();
+    await delta(add('/nodes/a/style', { background: 'gold' }), add('/edges/ab/markerEnd', { type: 'arrow' }));
+    expect(refusal()).toBeUndefined();
+    expect(page.nodes().find(({ id }) => id === 'a')?.style).toEqual({ background: 'gold' });
+    expect(page.edges()[0]?.markerEnd).toEqual({ type: 'arrow' });
+    const before = page.nodes();
+    await delta(add('/nodes/a/style/background', 'url(https://example.com/?a)'));
+    expect(refusal()).toBeDefined();
+    expect(page.nodes()).toEqual(before);
+  });
+
+  it('may keep what the application has set, also what an agent could not', async () => {
+    const { page, flow, delta, refusal } = await open();
+    page.nodes.update((all) =>
+      all.map((node) => (node.id === 'a' ? { ...node, style: { position: 'static' } } : node)),
+    );
+    await flow.settle();
+    await delta(add('/nodes/a/style/color', 'red'));
+    expect(refusal()).toBeUndefined();
+    expect(page.nodes().find(({ id }) => id === 'a')?.style).toEqual({ position: 'static', color: 'red' });
+  });
+});
+
+describe('an agent with full access', () => {
+  it('writes every field of an element, and no code', async () => {
+    const { page, delta, refusal } = await open({ access: 'full' });
+    const node = () => page.nodes().find(({ id }) => id === 'a');
+    await delta(
+      add('/nodes/a/style', { background: 'url(https://example.com/a.png)' }),
+      add('/nodes/a/class', 'card'),
+      add('/edges/ab/class', 'hot'),
+    );
+    expect(refusal()).toBeUndefined();
+    expect(node()).toMatchObject({ class: 'card', style: { background: 'url(https://example.com/a.png)' } });
+    expect(page.edges()[0]?.class).toBe('hot');
+    const before = page.nodes();
+    await delta(add('/nodes/a/domAttributes', { onclick: 'alert(1)' }));
+    expect(refusal()).toEqual(['rejected', '/nodes/a/domAttributes/onclick']);
+    expect(page.nodes()).toEqual(before);
+  });
+
+  it('asks before a person may do more, also by taking a lock away', async () => {
+    const confirm = vi.fn(() => false);
+    const { page, delta, refusal } = await open({ access: 'full', confirm });
+    await delta(add('/nodes/a/draggable', false));
+    expect(confirm).not.toHaveBeenCalled();
+    await delta(remove('/nodes/a/draggable'));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(refusal()).toEqual(['rejected']);
+    expect(page.nodes().find(({ id }) => id === 'a')?.draggable).toBe(false);
+  });
+
+  it('is nothing an agent has by itself', async () => {
+    const confirm = vi.fn(() => false);
+    const { page, flow, delta, refusal } = await open({ confirm });
+    await delta(add('/nodes/a/class', 'card'));
+    expect(refusal()).toBeDefined();
+    // What the application allows for an edge is no wish of the agent that moves its end.
+    page.edges.update((edges) => edges.map((edge) => ({ ...edge, deletable: true })));
+    await flow.settle();
+    await delta(replace('/edges/ab/target', 'group'));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+});
+
 describe('a snapshot', () => {
   it('replaces the diagram in one transaction of the agent, and can be taken back', async () => {
     const { page, flow, snapshot, agUi, refusal } = await open(allow);

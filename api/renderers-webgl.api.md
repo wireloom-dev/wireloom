@@ -4,6 +4,7 @@
 
 ```ts
 
+import { EdgeRendererName } from '@wireloom/primitives';
 import { Node as Node_2 } from '@wireloom/kernel';
 import { Provider } from '@angular/core';
 

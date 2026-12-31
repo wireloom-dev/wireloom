@@ -45,6 +45,10 @@ Short records of decisions that are expensive to change. One file per decision, 
 | [0033](0033-deviations-from-upstream.md) | Deviations from upstream that have no decision of their own | Accepted |
 | [0034](0034-no-xl-mode.md) | No separate mode for a hundred thousand nodes; its parts go into the library | Accepted |
 | [0035](0035-carried-nodes.md) | A node that a drag only carries along has an element in view only | Accepted |
+| [0036](0036-agents-and-looks.md) | An agent decides how a diagram looks, within a list of harmless properties | Accepted (owner) |
+| [0037](0037-agents-and-the-canvas.md) | An agent sets up the canvas like the author of the template | Accepted (owner) |
+| [0038](0038-full-access.md) | An agent gets what a developer has, when the application says so | Accepted (owner) |
+| [0039](0039-agent-code.md) | An application may let an agent write code | Accepted (owner) |
 
 Read them in this order to understand the design: 0011 (why an engine of our own), 0012 (the layers), 0013 (state), 0014 (input), 0015 (writes), 0016 (authoring), 0017 (agents). ADR-0019 to ADR-0035 hold the rules and the measurements behind them; read the one your work package depends on. The vocabulary they fix is collected in the [glossary](../architecture/glossary.md).
 

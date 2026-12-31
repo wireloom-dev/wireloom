@@ -53,6 +53,43 @@ describe('readGraph', () => {
     expect([...graph.edges.values()].map(({ type }) => type)).toEqual([undefined, 'step', 'pulse']);
   });
 
+  it('keeps a list in the looks as a list, and leaves out one with a mistake inside', () => {
+    const ends = { source: 'a', target: 'b' };
+    const { edges, dropped } = read(abc, [
+      { id: 'good', ...ends, labelBgPadding: [8, 4], pathOptions: { offset: 30, points: [{ x: 1, y: 2 }] } },
+      { id: 'bad', ...ends, labelBgPadding: [8, 'x'], pathOptions: { offset: 30, points: [{ x: 1 }] } },
+    ]);
+    expect(edges.get('good')).toMatchObject({
+      labelBgPadding: [8, 4],
+      pathOptions: { offset: 30, points: [{ x: 1, y: 2 }] },
+    });
+    expect(edges.get('bad')).toEqual({ id: 'bad', ...ends });
+    expect(dropped).toContain('labelBgPadding/1');
+  });
+
+  it('takes every field from an agent the application trusts, and no code', () => {
+    const nodes = [
+      {
+        id: 'a',
+        class: 'card',
+        draggable: false,
+        style: { background: 'url(https://example.com/a.png)' },
+        domAttributes: { title: 'A', onclick: 'alert(1)' },
+        handles: [{ type: 'source', position: 'right', x: 'far', y: 0 }],
+      },
+    ];
+    const full = readGraph({ nodes, edges: [] }, { ...rules, access: 'full' });
+    expect(full.nodes.get('a')).toEqual({
+      id: 'a',
+      class: 'card',
+      draggable: false,
+      style: { background: 'url(https://example.com/a.png)' },
+      domAttributes: { title: 'A' },
+    });
+    expect(full.dropped).toContain('domAttributes/onclick');
+    expect(read(nodes).nodes.get('a')).toEqual({ id: 'a', style: {} });
+  });
+
   it('leaves out what is wrong, and says all of it once', () => {
     const graph = read(
       [{ id: 'a' }, { label: 'no id' }, { id: 'a' }, 'text', { id: 'far', x: 1e9, y: 0 }],
@@ -69,6 +106,32 @@ describe('readGraph', () => {
     expect(graph.dropped).toMatch(/^Left out of the diagram: \/nodes\/1: /);
     expect(graph.dropped).toContain('/nodes/2: there is another node with this id');
     expect(graph.dropped).toContain('and 3 more.');
+  });
+
+  it('takes looks, and leaves out only the part that is wrong', () => {
+    const graph = read(
+      [
+        { id: 'a', style: { background: 'gold', color: null }, sourcePosition: 'right', targetPosition: 'left' },
+        { id: 'b', style: { background: 'url(https://example.com/?a)', color: 'red' } },
+        { id: 'c', style: 'color: red' },
+      ],
+      [
+        { id: '1', source: 'a', target: 'b', style: { stroke: 'teal' }, markerEnd: { type: 'arrow', color: 'teal' } },
+        { id: '2', source: 'a', target: 'c', markerEnd: null, markerStart: null },
+        { id: '3', source: 'b', target: 'c', markerEnd: { type: 'arrow', color: 'url(x)' } },
+      ],
+    );
+    expect([...graph.nodes.values()]).toEqual([
+      { id: 'a', style: { background: 'gold' }, sourcePosition: 'right', targetPosition: 'left' },
+      { id: 'b', style: { color: 'red' } },
+      { id: 'c' },
+    ]);
+    expect([...graph.edges.values()]).toEqual([
+      { id: '1', source: 'a', target: 'b', style: { stroke: 'teal' }, markerEnd: { type: 'arrow', color: 'teal' } },
+      { id: '2', source: 'a', target: 'c', markerEnd: null },
+      { id: '3', source: 'b', target: 'c' },
+    ]);
+    expect(graph.dropped).toContain('must not use url()');
   });
 
   it('names the nodes an edge misses', () => {

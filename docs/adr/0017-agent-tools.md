@@ -43,6 +43,8 @@ A command may carry **tool metadata**: a description written for a model, a JSON
 
 A command without tool metadata is never offered to an agent. A command that only moves the keyboard focus, such as `edgePoint.focus` and `canvas-edges.focus`, has none on purpose: where the focus is belongs to the person at the page, and to an agent it is of no use. It is the only kind of command of the library without. Every built-in command has it once agent tools are on: its texts are part of `withAgentTools()`, so an application without agents does not load them, and `commands.list()` shows them only then. Plugin and application commands get it the same way, so `history.undo` or an application's `tasks.complete` is a tool as soon as its author describes it.
 
+> Extended by [ADR-0036](0036-agents-and-looks.md): `graph.getTypes`, and an agent may set how nodes and edges look.
+
 The built-in commands so far are about the viewport and the selection. Agents also need to read and edit the graph, so the runtime adds commands that mirror the flow instance: `graph.describe`, `graph.getNodes`, `graph.getEdges`, `graph.find`, `graph.addNodes`, `graph.addEdges`, `graph.updateNodes`, `graph.updateEdges`, `graph.moveNodes`, `graph.remove`, `graph.patch`, `selection.get`, `selection.set` and `viewport.get`. They are ordinary commands: a context menu or a test may run them too.
 
 ### 2. `FlowTools` is the only way in for an agent

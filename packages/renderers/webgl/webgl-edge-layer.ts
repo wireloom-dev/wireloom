@@ -3,11 +3,13 @@ import {
   type ɵCanvasEdgeRenderer as CanvasEdgeRenderer,
   type ɵCanvasFlow as CanvasFlow,
 } from '@wireloom/renderers/canvas';
+import type { EdgeRendererName } from '@wireloom/primitives';
 import { EdgePicture } from './edge-picture';
 import { WebglEdgeRenderer } from './webgl-edge-renderer';
 
 /** Draws the edges as the canvas does, and their lines and markers with WebGL2 where the browser can. */
 export class WebglEdgeLayer extends CanvasEdgeLayer {
+  override readonly renderers: readonly EdgeRendererName[] = ['svg', 'canvas', 'webgl'];
   private readonly pictures = new WeakMap<CanvasFlow, EdgePicture>();
 
   /**

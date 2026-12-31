@@ -69,6 +69,9 @@ export class AskUser {
   }
 
   protected input(): string {
-    return JSON.stringify(this.questions.current()?.call.input, null, 2);
+    const input = this.questions.current()?.call.input;
+    // Code is easier to read as it is.
+    if (typeof input === 'object' && input !== null && 'code' in input) return String(input.code);
+    return JSON.stringify(input, null, 2);
   }
 }

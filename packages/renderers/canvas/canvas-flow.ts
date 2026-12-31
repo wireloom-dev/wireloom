@@ -1,4 +1,4 @@
-import { ElementRef, computed, inject, signal, untracked } from '@angular/core';
+import { ElementRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { defaults, edgePaths, type Edge, type EdgePathFn, type XYPosition } from '@wireloom/kernel';
 import {
   EDGE_PATHS,
@@ -6,6 +6,8 @@ import {
   injectFlowRuntime,
   type EdgePathMap,
   type EdgeRenderer,
+  type EdgeRendererChoice,
+  type EdgeRendererName,
   type EdgeScene,
 } from '@wireloom/primitives';
 import { appearanceOf, type Appearance } from './appearance';
@@ -31,6 +33,8 @@ export class CanvasFlow implements RendererHost {
     ...injectExtensions(EDGE_PATHS),
   ) as Partial<EdgePathMap>;
   private readonly markerColor = this.runtime.options.get('defaultMarkerColor');
+  /** What draws the edges, and what else could. */
+  readonly choice: EdgeRendererChoice;
   /** The size of a label without a `fontSize`. */
   readonly labelFontSize: number;
 
@@ -45,7 +49,7 @@ export class CanvasFlow implements RendererHost {
   /** The edge whose end the user moves. The connection line stands for it. */
   readonly reconnecting = signal<string | undefined>(undefined);
   /** Whether there is something to draw on. */
-  readonly hasCanvas = computed(() => this.renderer() !== null);
+  readonly hasCanvas = computed(() => this.renderer() !== null && this.choice.current() !== 'svg');
   /** Whether the nodes are too small to use now. Without a canvas nothing could stand for them. */
   readonly isFar = computed(() => {
     const below = this.options.levelOfDetail?.below;
@@ -80,14 +84,21 @@ export class CanvasFlow implements RendererHost {
   constructor(
     /** What the application asked for. */
     readonly options: CanvasEdgeLayerOptions,
+    renderers: readonly EdgeRendererName[],
   ) {
+    const first = renderers.find((name) => name === options.renderer) ?? renderers.at(-1) ?? 'canvas';
+    this.choice = { available: renderers, current: signal(first) };
+    effect(() => {
+      this.choice.current();
+      this.redraw();
+    });
     this.labelFontSize = options.labelFontSize ?? 10;
     this.pictures = options.levelOfDetail && new NodePictures(this, options.levelOfDetail);
   }
 
   /** Whether an edge looks the same on the canvas, which is below all nodes and all SVG edges. */
   draws(edge: Edge): boolean {
-    if (!this.look(edge)) return false;
+    if (this.choice.current() === 'svg' || !this.look(edge)) return false;
     const zIndex = this.runtime.edges.zIndex(edge.id);
     return zIndex === 0 || (isRaised(zIndex) && this.manyRaised());
   }
@@ -134,6 +145,11 @@ export class CanvasFlow implements RendererHost {
     const path: EdgePathFn = this.paths[edge.type ?? 'default'] ?? edgePaths.default;
     const [, x, y] = path({ ...edge.pathOptions, ...endpoints });
     return { x, y };
+  }
+
+  /** Whether the graphics card may draw. */
+  usesWebgl(): boolean {
+    return untracked(this.choice.current) === 'webgl';
   }
 
   /** An edge that is not to be seen now, because the user moves one of its ends. */

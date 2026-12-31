@@ -1,9 +1,19 @@
-import { arrayOf, makeOptional, modelSchemas, pickProperties, type JsonSchema } from '@wireloom/kernel';
+import {
+  arrayOf,
+  lookSchemasOf,
+  makeOptional,
+  modelSchemas,
+  pickProperties,
+  type AgentAccess,
+  type JsonSchema,
+} from '@wireloom/kernel';
 
 /*
  * The schemas of the graph commands, from the ones of the data model. What an agent may write leaves out
- * what is not its business: styles, classes and HTML attributes, what the library measures, and everything
- * that says what a person may do with an element, or an agent could allow itself what the application forbids.
+ * what is not its business: classes and HTML attributes, what the library measures, and everything that says
+ * what a person may do with an element, or an agent could allow itself what the application forbids. Styles
+ * and arrow heads have schemas of their own, because not every style is harmless. With full access the
+ * kernel adds the rest.
  */
 
 /** How many elements one call may name. */
@@ -37,25 +47,32 @@ const edgeFields = ['id', 'type', 'label', 'data', 'hidden', 'animated', 'zIndex
 const some = (what: string, items: JsonSchema): JsonSchema =>
   arrayOf(items, { description: `The ${what}, at least one.`, minItems: 1, maxItems });
 
+const moves = some('nodes to move', {
+  ...modelSchemas.XYPosition,
+  properties: { id: text('The id of the node.'), ...modelSchemas.XYPosition.properties },
+  required: ['id', 'x', 'y'],
+  description: 'A node and its new position, in flow units. For a node with a parentId, measured from the parent.',
+});
+
 /** The lists of an edit, by what is done and to what. */
-export const elements = {
-  newNodes: some('nodes to add', makeOptional(pickProperties(modelSchemas.Node, [...nodeFields, 'parentId']))),
-  newEdges: some(
-    'edges to add',
-    makeOptional(
-      pickProperties(modelSchemas.Edge, [...edgeFields, 'source', 'target', 'sourceHandle', 'targetHandle']),
-      ['id'],
-    ),
-  ),
-  nodes: some('nodes to change', makeOptional(pickProperties(modelSchemas.Node, nodeFields), ['position', 'data'])),
-  edges: some('edges to change', pickProperties(modelSchemas.Edge, edgeFields)),
-  moves: some('nodes to move', {
-    ...modelSchemas.XYPosition,
-    properties: { id: text('The id of the node.'), ...modelSchemas.XYPosition.properties },
-    required: ['id', 'x', 'y'],
-    description: 'A node and its new position, in flow units. For a node with a parentId, measured from the parent.',
-  }),
-};
+export function elementsFor(access: AgentAccess | undefined) {
+  /** The fields of an element, and how it looks. */
+  const withLooks = (kind: 'node' | 'edge', schema: JsonSchema): JsonSchema => ({
+    ...schema,
+    properties: { ...schema.properties, ...lookSchemasOf(access)[kind] },
+  });
+  const nodeOf = (...more: string[]): JsonSchema =>
+    withLooks('node', pickProperties(modelSchemas.Node, [...nodeFields, ...more]));
+  const edgeOf = (...more: string[]): JsonSchema =>
+    withLooks('edge', pickProperties(modelSchemas.Edge, [...edgeFields, ...more]));
+  return {
+    newNodes: some('nodes to add', makeOptional(nodeOf('parentId'))),
+    newEdges: some('edges to add', makeOptional(edgeOf('source', 'target', 'sourceHandle', 'targetHandle'), ['id'])),
+    nodes: some('nodes to change', makeOptional(nodeOf(), ['position', 'data'])),
+    edges: some('edges to change', edgeOf()),
+    moves,
+  };
+}
 
 const page = {
   cursor: text('Where the page before ended, from its result. Leave the other fields as they were.'),
@@ -81,6 +98,10 @@ export const queryInput = inputOf({
   connectedTo: text('The id of a node: only its edges, and the nodes at their other ends.'),
   ...page,
 });
+
+const typeList: JsonSchema = { type: 'array', items: { type: 'object', additionalProperties: true } };
+/** The result of `graph.getTypes`. */
+export const typesResult = inputOf({ nodes: typeList, edges: typeList }, ['nodes', 'edges']);
 
 const ids: JsonSchema = { type: 'array', items: { type: 'string' } };
 /** What an edit left alone. */

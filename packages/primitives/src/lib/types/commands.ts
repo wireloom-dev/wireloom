@@ -142,6 +142,13 @@ export interface FlowCommandMap {
     input: (Omit<ElementsQuery, 'connectedTo'> & { around?: string; rect?: Rect }) | undefined;
     result: string;
   };
+  /**
+   * Runs JavaScript an agent has written, with `withAgentCode()`. `code` is the body of an async function. `value` is
+   * what it returned, and `error` what went wrong.
+   */
+  'flow.runCode': { input: { code: string }; result: { value?: unknown; error?: string } };
+  /** Reads which types of nodes and edges there are, and what their `data` holds. */
+  'graph.getTypes': { input: undefined; result: { nodes: object[]; edges: object[] } };
   /** Reads nodes. */
   'graph.getNodes': { input: ElementsQuery | undefined; result: { nodes: object[]; cursor?: string } };
   /** Reads edges. */
