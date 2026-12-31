@@ -2,7 +2,6 @@
 //   node --test apps/docs/tools/content.test.mjs
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -149,52 +148,4 @@ test('an export without TSDoc is a problem', async () => {
   );
   const { problems } = await buildReference(fake, root);
   assert.deepEqual(problems, ['@wireloom/kernel: bare has no TSDoc.']);
-});
-
-test('the site is committed to gh-pages: only its files, after the last commit, and only when it changed', () => {
-  const directory = mkdtempSync(join(tmpdir(), 'docs-'));
-  made.push(directory);
-  const git = (at, ...args) => execFileSync('git', ['-C', join(directory, at), ...args], { encoding: 'utf8' }).trim();
-  const write = (name, text) => {
-    mkdirSync(dirname(join(directory, name)), { recursive: true });
-    writeFileSync(join(directory, name), text);
-  };
-  const publish = () =>
-    spawnSync(process.execPath, [join(root, 'apps/docs/tools/publish.mjs')], {
-      cwd: join(directory, 'source'),
-      encoding: 'utf8',
-    });
-  mkdirSync(join(directory, 'remote'));
-  git('remote', 'init', '--quiet', '--bare');
-  write('source/.gitignore', 'dist\n*.json\n');
-  git('source', 'init', '--quiet');
-  git('source', 'config', 'user.name', 'Test');
-  git('source', 'config', 'user.email', 'test@example.com');
-  git('source', 'config', 'commit.gpgsign', 'false');
-  git('source', 'remote', 'add', 'origin', join(directory, 'remote'));
-  git('source', 'add', '.gitignore');
-  git('source', 'commit', '--quiet', '-m', 'the source');
-
-  assert.equal(publish().status, 1, 'nothing is built yet');
-
-  write('source/dist/pages/browser/index.html', 'one\n');
-  write('source/dist/pages/browser/.nojekyll', '');
-  write('source/dist/pages/browser/search.json', '[]');
-  write('source/dist/pages/browser/old/index.html', 'old');
-  const first = publish();
-  assert.equal(first.status, 0, first.stderr);
-  const files = () => git('remote', 'ls-tree', '-r', '--name-only', 'gh-pages').split('\n');
-  assert.deepEqual(files(), ['.nojekyll', 'index.html', 'old/index.html', 'search.json']);
-
-  assert.match(publish().stdout, /already has this site/);
-  assert.equal(git('remote', 'rev-list', '--count', 'gh-pages'), '1');
-
-  write('source/dist/pages/browser/index.html', 'two\n');
-  rmSync(join(directory, 'source/dist/pages/browser/old'), { recursive: true });
-  assert.equal(publish().status, 0);
-  assert.deepEqual(files(), ['.nojekyll', 'index.html', 'search.json']);
-  assert.equal(git('remote', 'show', 'gh-pages:index.html'), 'two');
-  assert.equal(git('remote', 'rev-list', '--count', 'gh-pages'), '2');
-  assert.equal(git('source', 'status', '--porcelain'), '');
-  assert.equal(git('source', 'branch', '--list', 'gh-pages'), '');
 });

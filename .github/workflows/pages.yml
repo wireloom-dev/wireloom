@@ -1,5 +1,5 @@
-# Builds the site from main and commits it to the branch gh-pages. GitHub Pages serves that branch: choose it once under
-# Settings > Pages > Deploy from a branch > gh-pages, / (root).
+# Builds the site from main and hands it to GitHub Pages. Two settings of the repository: Settings > Pages > Source is
+# "GitHub Actions", and the environment github-pages lets main deploy.
 name: Site
 
 on:
@@ -8,15 +8,14 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write # the commit on gh-pages
-  pages: write # the request to serve it
+  contents: read
 
 concurrency:
   group: site
   cancel-in-progress: false
 
 jobs:
-  site:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -33,16 +32,19 @@ jobs:
           name="${GITHUB_REPOSITORY#*/}"
           case "$name" in *.github.io) name="" ;; esac
           pnpm site:build "$name"
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          node apps/docs/tools/publish.mjs
-      # GitHub Pages does not build for a commit made with the token of a workflow, so ask for it.
-      - run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" --silent; then
-            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
-          else
-            echo "::notice::The site is on gh-pages. Switch GitHub Pages on: Settings > Pages > Deploy from a branch > gh-pages."
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/pages/browser
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # the deployment
+      id-token: write # who this is, for GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
