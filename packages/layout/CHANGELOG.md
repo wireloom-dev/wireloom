@@ -1,5 +1,14 @@
 # @wireloom/layout
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies [42d393e]
+  - @wireloom/kernel@1.1.0
+  - @wireloom/primitives@1.1.0
+  - @wireloom/core@1.1.0
+
 ## 1.0.0
 
 ### Minor Changes
